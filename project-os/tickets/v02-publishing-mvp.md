@@ -4373,6 +4373,17 @@ Not yet proven: item 4 (browser at 768 and 390 px, light and dark) was not obser
 - [ ] `--execute` run for Cook It Real Good on staging (King Rezi's go-ahead), thumbnails queued, runner drains the queue; record the before/after counts here. (Run 1, 2026-11-26, limit 1000: **0 thumbnails gained**. Facebook and Instagram: the Outstand import job was still `pending` after 10 minutes. TikTok: fetched 118, all already stored, 0 links refreshed: Outstand returned the **same** signed link we stored on 2026-10-23 (`x-expires=1792735200`, 2026-10-23), so Outstand keeps the media link from its first import and does not renew it. YouTube: Outstand reported `imported=29` but `GET /v1/posts` mapped 0 posts. Before and after: Facebook 10/200, Instagram 0/182, TikTok 0/118.)
 - [ ] Every imported Cook It Real Good post with a media link has a thumbnail, or the remaining ones are named with their reason.
 
+**Result after run 1 (checked 2026-11-30):** the full-history Outstand imports that run 1 left `pending` finished at Outstand later, and the daily `import.sync` processed them (Facebook, TikTok, YouTube on 2026-11-27; Instagram on 2026-11-28 through T-310's resume). Posts Outstand had not imported before came with fresh links, so their thumbnails worked. No duplicates.
+
+| Account | Posts | With thumbnail | Waiting | Failed |
+| --- | --- | --- | --- | --- |
+| Facebook | 1004 (801 older, 2020-09 to 2025-10, new) | 788 | 10 | 206 (190 imported 2026-10-23 to 2026-11-01, 16 new) |
+| Instagram | 1002 (818 older, 2018-09 to 2025-10, new) | 579 | 221 | 202 (182 from the 2026-10-23 import, 20 new) |
+| TikTok | 121 (3 older new) | 3 | 0 | 118 (the 2026-10-22/23 import) |
+| YouTube | 29 (new) | 0 | 0 | 29 |
+
+Still open: the 221 Instagram targets waiting (the queue takes 200 per account per import, so links may expire first); the ~500 posts from the October import, whose stored links Outstand will not renew; YouTube thumbnails all failing (cause not checked).
+
 **Investigation (2026-11-26, King Rezi's go-ahead after run 1):** where can a fresh image come from?
 
 - **Outstand:** stores each post's media link once, at its own first import, and never renews it. `GET /v1/posts/{id}` returns the same link we hold (Instagram reel `SsBhN`: expired 2026-10-24; TikTok `GE5zh`: expired 2026-10-23; Facebook `cMIFf`: still valid until 2026-11-26 10:15 UTC because that post is new). `GET /v1/posts/{id}/analytics` carries no media link. The OpenAPI specs (`/v1/posts`, `/v1/social-accounts`) have no refresh or re-fetch endpoint.
@@ -4393,7 +4404,7 @@ Result: no source Postific can reach today gives a fresh image for an already im
 
 | Field | Value |
 | --- | --- |
-| **Status** | 🟡 In progress |
+| **Status** | ✅ Verified (staging), 2026-11-30 |
 | **Mode** | AFK |
 | **Verification** | `staging` |
 | **Domain** | publishing (import, background jobs) |
@@ -4406,7 +4417,7 @@ Result: no source Postific can reach today gives a fresh image for an already im
 - [x] When the wait runs out on a queued daily job, save the Outstand import id with the `since`, `until` and `limit` it was asked with in the job's `result`, and let the runner retry (5, 15, 60 minutes, BG-D04). Do not mark the import as failed for good.
 - [x] A retry that finds a saved Outstand import id polls that import instead of starting a new one, and on `completed` processes it with the saved `since`/`until`/`limit` (watermark moves to the saved `until`). On Outstand `failed`, the saved id is cleared and the job fails as before.
 - [x] Unit tests for both paths in `import-posts-trigger.use-case.test.ts`. (3 new tests; they fail on the old code and pass with the fix. Full suite 2026-11-27: 3076 passed, 102 skipped.)
-- [ ] Staging: the Cook It Real Good Instagram and TikTok daily jobs finish (`done`) within the retries, and the watermark moves.
+- [x] Staging: the Cook It Real Good Instagram and TikTok daily jobs finish (`done`) within the retries, and the watermark moves. (2026-11-30, after PR 309 merged on 2026-11-27: Instagram 3 of 3 daily jobs `done` on the first retry (attempts 1, about 5 minutes after the first try) on 2026-11-28, 11-29 and 11-30; the 2026-11-28 job used the saved range (`since` 2026-10-23) and inserted 818 posts. TikTok, Facebook and YouTube `done`, YouTube once on its retry. No failed jobs. Watermarks moved: Instagram 2026-11-30 00:01 UTC (stuck at 2026-10-23 before), TikTok 2026-11-30 00:01 UTC (never set before the T-309 run).)
 
 Out of scope: the inline Sync Now and on-connect paths keep the 25-second wait (they answer a user request); the daily job picks up their range.
 
