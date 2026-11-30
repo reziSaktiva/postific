@@ -1859,7 +1859,7 @@ T-195; belum terbukti sampai pesan 400 terbaca (T-195.1 di staging).
 
 | Field | Value |
 | --- | --- |
-| **Status** | 🟡 In Progress (found 2026-11-27 by the Supabase advisor after T-196; T-312.1 done 2026-11-30, T-312.2 and T-312.3 open) |
+| **Status** | 🟡 In Progress (found 2026-11-27 by the Supabase advisor after T-196; T-312.1 and T-312.2 done 2026-11-30, T-312.3 SQL written and awaiting approval, not applied) |
 | **Mode** | HITL (which functions the browser needs is a decision for King Rezi), then AFK |
 | **Domain** | database, security |
 | **Spec** | none |
@@ -1903,8 +1903,19 @@ Options to list for T-312.2 (decision for King Rezi, not taken here):
 **Not yet proven:** whether Realtime and the invitation flow actually fail after a revoke (not tried, this lane applies nothing); which database role the app's Prisma sessions run as when policies evaluate (so the exact `PUBLIC` revoke impact on `app_runtime` is unconfirmed); `anon` was not called with real invitation or workspace data for the two membership helpers, only with unknown ids; production was not inspected (staging only).
 
 - [x] **T-312.1** Map each function to its callers (app via `app_runtime`, RLS policies, Realtime) and prove what `anon` gets from each, read only. Done 2026-11-30, findings above.
-- [ ] **T-312.2** Decision for King Rezi: per function, revoke EXECUTE from `anon`/`authenticated` (granting to `app_runtime`), switch to `SECURITY INVOKER`, or move out of the exposed schema.
-- [ ] **T-312.3** Migration with rollback, Realtime and sign-in checks on staging, advisor rerun.
+- [x] **T-312.2** Decision for King Rezi, 2026-11-30: the four system lookups get `REVOKE EXECUTE ... FROM PUBLIC, anon, authenticated` with an explicit `GRANT EXECUTE` to `app_runtime`; the four RLS helpers get `REVOKE EXECUTE ... FROM PUBLIC, anon`, keeping an explicit `GRANT EXECUTE` to `authenticated` and `app_runtime`. Function bodies and SECURITY mode do not change.
+- [ ] **T-312.3** Migration with rollback, Realtime and sign-in checks on staging, advisor rerun. Written, not applied: `apps/web/prisma/migrations/20261130120000_t312_revoke_public_execute_security_definer/` (`migration.sql` plus `rollback.sql`, which restores the grants read from staging on 2026-11-30). Applying needs King Rezi's approval of the exact SQL.
+
+  Staging verification checklist (project `ndcrkzqgqukqfmekgoze`):
+  - [ ] Before: run the `routine_privileges` / `aclexplode` query for the eight functions and keep the output.
+  - [ ] Apply the migration (after approval), then rerun the same query; expected matrix is in the migration header and the lane report.
+  - [ ] `anon` rpc: `POST /rest/v1/rpc/<name>` with the anon key for each of the eight returns permission denied (HTTP 401/403 with code 42501), not rows.
+  - [ ] Sign-in works (email and password, then session loads the workspace).
+  - [ ] Accept an invitation end to end (invitation list, accept, first-member insert policy).
+  - [ ] Realtime: a change on `publishing_posts` and one on `notifications` reaches a signed-in browser of a member of that workspace.
+  - [ ] As `app_runtime`: webhook lookup (owner and post targets), daily import cron (`import_list_accounts_for_periodic_sync`) and analytics cron (`analytics_list_active_connected_accounts`) still return rows.
+  - [ ] Rerun the Supabase advisor: lints 0028 and 0029 are cleared for the four lookups; the four RLS helpers still show 0029 (`authenticated`), recorded as accepted with the reason in T-312.1 (own-session scope).
+  - [ ] If any step fails, apply `rollback.sql` and record the failure here.
 
 
 ---
