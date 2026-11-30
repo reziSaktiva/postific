@@ -3,6 +3,8 @@
 --   lookups: postgres, anon, authenticated, service_role, app_runtime (no PUBLIC)
 --   helpers: postgres, PUBLIC, anon, authenticated, service_role (no explicit app_runtime)
 -- Re-opens the Data API exposure; use only to recover from a broken flow.
+-- Order: migration.sql was applied by hand, so until the staging deploy runs it (or
+-- `prisma migrate resolve --applied` records it) a deploy re-applies it and undoes this rollback.
 
 GRANT EXECUTE ON FUNCTION "public"."analytics_list_active_connected_accounts"() TO "anon", "authenticated";
 GRANT EXECUTE ON FUNCTION "public"."import_list_accounts_for_periodic_sync"() TO "anon", "authenticated";

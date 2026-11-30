@@ -1859,7 +1859,7 @@ T-195; belum terbukti sampai pesan 400 terbaca (T-195.1 di staging).
 
 | Field | Value |
 | --- | --- |
-| **Status** | 🟡 In Progress (found 2026-11-27 by the Supabase advisor after T-196; T-312.1 and T-312.2 done 2026-11-30, T-312.3 SQL written and awaiting approval, not applied) |
+| **Status** | 🟡 In Progress (found 2026-11-27 by the Supabase advisor after T-196; T-312.1 and T-312.2 done 2026-11-30, T-312.3 SQL applied to staging by hand 2026-11-30 with King Rezi's approval; open: sign-in, invitation, Realtime, cron and webhook checks) |
 | **Mode** | HITL (which functions the browser needs is a decision for King Rezi), then AFK |
 | **Domain** | database, security |
 | **Spec** | none |
@@ -1904,7 +1904,9 @@ Options to list for T-312.2 (decision for King Rezi, not taken here):
 
 - [x] **T-312.1** Map each function to its callers (app via `app_runtime`, RLS policies, Realtime) and prove what `anon` gets from each, read only. Done 2026-11-30, findings above.
 - [x] **T-312.2** Decision for King Rezi, 2026-11-30: the four system lookups get `REVOKE EXECUTE ... FROM PUBLIC, anon, authenticated` with an explicit `GRANT EXECUTE` to `app_runtime`; the four RLS helpers get `REVOKE EXECUTE ... FROM PUBLIC, anon`, keeping an explicit `GRANT EXECUTE` to `authenticated` and `app_runtime`. Function bodies and SECURITY mode do not change.
-- [ ] **T-312.3** Migration with rollback, Realtime and sign-in checks on staging, advisor rerun. Written, not applied: `apps/web/prisma/migrations/20261130120000_t312_revoke_public_execute_security_definer/` (`migration.sql` plus `rollback.sql`, which restores the grants read from staging on 2026-11-30). Applying needs King Rezi's approval of the exact SQL.
+- [ ] **T-312.3** Migration with rollback, Realtime and sign-in checks on staging, advisor rerun. Applied to staging by hand on 2026-11-30 (King Rezi approved the exact SQL): `apps/web/prisma/migrations/20261130120000_t312_revoke_public_execute_security_definer/` (`migration.sql` plus `rollback.sql`, which restores the grants read from staging on 2026-11-30). Keep this item open until the sign-in, accept-invitation, Realtime, cron and webhook checks below pass; run them on staging soon after the PR merges, because the change is already live there.
+  - Rollback order: the migration is not in `_prisma_migrations` yet, so the next staging deploy runs it again. `rollback.sql` is only valid after that deploy has run (or after `prisma migrate resolve --applied 20261130120000_t312_revoke_public_execute_security_definer` was run against staging); a rollback before that is undone by the deploy.
+  - Before the staging to `main` PR: confirm the `app_runtime` role exists on production. The migration skips the `app_runtime` grants when it is missing, so the four lookups would lose app access without any warning.
 
   Staging verification checklist (project `ndcrkzqgqukqfmekgoze`):
   - [x] Before (2026-11-30): `aclexplode` query on staging matched the rollback's assumptions (lookups: anon, app_runtime, authenticated, postgres, service_role; helpers: PUBLIC, anon, authenticated, postgres, service_role).
