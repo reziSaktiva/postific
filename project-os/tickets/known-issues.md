@@ -1859,7 +1859,7 @@ T-195; belum terbukti sampai pesan 400 terbaca (T-195.1 di staging).
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ Not started (found 2026-11-27 by the Supabase advisor after T-196) |
+| **Status** | 🟡 In Progress (found 2026-11-27 by the Supabase advisor after T-196; T-312.1 done 2026-11-30, T-312.2 and T-312.3 open) |
 | **Mode** | HITL (which functions the browser needs is a decision for King Rezi), then AFK |
 | **Domain** | database, security |
 | **Spec** | none |
@@ -1876,9 +1876,33 @@ T-195; belum terbukti sampai pesan 400 terbaca (T-195.1 di staging).
 - `current_user_email()`, `current_user_workspace_ids()`
 - `has_accepted_invitation(uuid, text, text)`, `is_first_member_of_workspace(uuid)`
 
-**Not yet proven:** what each one returns to `anon` (not called); the system-context lookups (the first four) look like cross-workspace reads. `current_user_*` and the two membership helpers are likely used inside RLS policies (including Realtime on `notifications` and `publishing_posts`), so revoking EXECUTE from `authenticated` could break Realtime.
+**Findings (T-312.1, 2026-11-30, read only, staging project `ndcrkzqgqukqfmekgoze`, confirmed through `get_project_url` and ADR-081).** All eight are owned by `postgres`, `SECURITY DEFINER`, `STABLE`, `search_path=public`, and `anon` plus `authenticated` hold EXECUTE (checked with `has_function_privilege`). The first four have no `PUBLIC` grant (explicit grants to `anon`, `authenticated`, `service_role`, `app_runtime`). The last four also have a `PUBLIC` grant, so revoking from `anon` alone would not remove access (`anon` still inherits it through `PUBLIC`). All eight bodies are a single `SELECT`, so none can write. `anon` result was proven by calling each inside `BEGIN; SET LOCAL ROLE anon; ...; ROLLBACK;` and returning counts only.
 
-- [ ] **T-312.1** Map each function to its callers (app via `app_runtime`, RLS policies, Realtime) and prove what `anon` gets from each, read only.
+| Function | Callers | Used by RLS / Realtime | `anon` got (proven) | Risk |
+| --- | --- | --- | --- | --- |
+| `analytics_list_active_connected_accounts()` | `workspace.repository.ts` (Prisma, `app_runtime`); no `.rpc(` call in `apps/web/src` | No | 5 rows (every active account, all workspaces; direct table read as `anon` returned 0 rows) | High: bypasses RLS, leaks workspace ids and Outstand account ids |
+| `import_list_accounts_for_periodic_sync()` | `workspace.repository.ts`, `import-thumbnail-reference.repository.ts` (Prisma) | No | 5 rows, same data plus `platform` | High: same |
+| `webhook_find_account_owner_by_outstand_account_id(text)` | `workspace.repository.ts` (Prisma, webhook and engagement sync) | No | 1 row for a known id (workspace id, account id, owner user id, status, handle) | High: lookup by guessable id returns the owner user id |
+| `webhook_find_post_targets_by_outstand_post_id(text)` | `publishing.repository.ts`, `resolve-scheduled-post-outcome-job-handler.ts`, `outstand-post-id-locks.ts` (Prisma) | No | 1 row for a known id (post id, workspace id, author id, target ids) | High: same |
+| `current_user_email()` | Policies `workspace_invitations_own_by_email` (SELECT) and `workspace_invitations_accept_by_invitee` (UPDATE); a test | Yes, RLS on `workspace_invitations` | `NULL` (reads `app.current_user_id`, unset for `anon`) | Low: reads only the caller's own setting |
+| `current_user_workspace_ids()` | Policies `workspace_members_workspace_isolation` (SELECT, UPDATE, DELETE variants) | Yes, indirectly Realtime: the Realtime policies on `publishing_posts` (`publishing_posts_realtime_workspace_members`) and `notifications` subquery `workspace_members`, whose SELECT policy calls this function | 0 rows | Low: scoped to the caller's own setting |
+| `has_accepted_invitation(uuid, text, text)` | Policy `workspace_members_insert` (WITH CHECK); comment in `workspace.repository.ts` | Yes, RLS INSERT on `workspace_members` | `false` for an unknown tuple (not called with real data) | Medium: an existence oracle for "this user id has an accepted invitation with this role in this workspace" |
+| `is_first_member_of_workspace(uuid)` | Policy `workspace_members_insert` (WITH CHECK) | Yes, same policy | `true` for an unknown workspace id | Medium: tells whether a workspace has any member |
+
+What revoking EXECUTE would break (function privilege is checked against the invoking role, and every policy above applies to role `public`):
+- Revoke from `authenticated` on `current_user_workspace_ids`: Realtime on `publishing_posts` and any `workspace_members` read through the `authenticated` role would error ("permission denied for function") instead of filtering. This is the case the ticket feared, and it is confirmed by the policy text, not yet by a live Realtime test.
+- Revoke from `authenticated` (and from `PUBLIC`) on `current_user_email`, `has_accepted_invitation`, `is_first_member_of_workspace`: the invitation list, accept-invitation and first-member insert policies would fail for any session that runs as `authenticated`. Which role the app's Prisma sessions use for these policies was not traced here; `app_runtime` reaches the four helpers only through the `PUBLIC` grant, so a `PUBLIC` revoke would also hit `app_runtime` unless it is granted explicitly.
+- The four system lookups have no policy callers, so revoking from `anon` and `authenticated` only needs `app_runtime` to keep EXECUTE (it holds an explicit grant already). Note migration `20260925094500_restore_webhook_lookup_privileges` exists because an earlier change dropped these privileges once; the T-312.3 migration must not repeat that.
+
+Options to list for T-312.2 (decision for King Rezi, not taken here):
+- Four system lookups: (a) `REVOKE EXECUTE ... FROM PUBLIC, anon, authenticated` and keep the `app_runtime` grant (smallest change; risk is a repeat of the 2026-09-25 privilege loss, so add a test that asserts the grants); (b) move them to a schema that PostgREST does not expose (for example a `private` schema) and update the Prisma call sites (more code, stronger against a later accidental grant).
+- `current_user_workspace_ids`, `current_user_email`: (a) `REVOKE ... FROM anon` only (and from `PUBLIC` with an explicit `authenticated` and `app_runtime` grant), since `anon` gets nothing useful anyway and Realtime and RLS keep working; (b) leave them callable and accept the advisor warning with a recorded reason (low data risk).
+- `has_accepted_invitation`, `is_first_member_of_workspace`: same as above for `anon`; `SECURITY INVOKER` is not an option for either, because they must read `workspace_invitations` and `workspace_members` while those tables' own policies are in the way (the reason T-093 made them definer functions).
+- For any option: a Realtime check on staging (`publishing_posts`, `notifications`) and a sign-in plus accept-invitation check are required before and after (T-312.3).
+
+**Not yet proven:** whether Realtime and the invitation flow actually fail after a revoke (not tried, this lane applies nothing); which database role the app's Prisma sessions run as when policies evaluate (so the exact `PUBLIC` revoke impact on `app_runtime` is unconfirmed); `anon` was not called with real invitation or workspace data for the two membership helpers, only with unknown ids; production was not inspected (staging only).
+
+- [x] **T-312.1** Map each function to its callers (app via `app_runtime`, RLS policies, Realtime) and prove what `anon` gets from each, read only. Done 2026-11-30, findings above.
 - [ ] **T-312.2** Decision for King Rezi: per function, revoke EXECUTE from `anon`/`authenticated` (granting to `app_runtime`), switch to `SECURITY INVOKER`, or move out of the exposed schema.
 - [ ] **T-312.3** Migration with rollback, Realtime and sign-in checks on staging, advisor rerun.
 
