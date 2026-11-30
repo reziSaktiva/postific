@@ -12,7 +12,7 @@ This document covers 8 critical screens that form the core of user interaction:
 
 | ID | Screen | Primary User |
 | -- | ------ | ------------ |
-| KSP-01 | Home | Maya |
+| KSP-01 | ~~Home~~ — removed by ADR-168 | ~~Maya~~ |
 | KSP-02 | Publish — Calendar | Raka + Maya |
 | KSP-03 | Publish — Queue | Raka |
 | KSP-04 | Publish — Drafts | Raka |
@@ -44,7 +44,9 @@ Each screen has this structure:
 
 ---
 
-## KSP-01 — Home
+## KSP-01 — Home (removed by ADR-168, 2026-11-30)
+
+**Removed.** Analyze already shows every number Home showed, F01 to F03 were never built and are dropped from the MVP, and Publish is the default page after sign-in. The text of this section is kept as history only.
 
 ### Identity
 
@@ -136,7 +138,7 @@ Users do not finish work on Home — they are directed to the right work screen.
 | IA Path | `Publish → Calendar` (one of the three views of the Publish page, ADR-165) |
 | Primary User | Raka (schedule verification, quick edits) |
 | Secondary User | Maya (schedule visibility without interaction) |
-| Entry Points | Sidebar → Publish (the default view the first time; afterwards Publish reopens the last view used, ADR-165); Home → Today's Schedule |
+| Entry Points | Sidebar → Publish (the default view the first time; afterwards Publish reopens the last view used, ADR-165) |
 | UX Principles | UXP-02, UXP-03, UXP-04, UXP-06 |
 
 ### Goal
@@ -536,7 +538,7 @@ This Confirmation Summary is the **most complete** confirmation pattern document
 | ----- | ----- |
 | IA Path | `Engage → Inbox` |
 | Primary User | Raka |
-| Entry Points | Sidebar → Engage; Notification badge; Deep link from Home |
+| Entry Points | Sidebar → Engage; Notification badge |
 | UX Principles | UXP-01, UXP-03, UXP-06 |
 
 ### Goal
@@ -568,7 +570,7 @@ The Inbox is the comment triage center — Raka reads and replies to comments fr
 | `resolved` (Selesai) | Already handled | `unread`, `replied` | `unread` (Buka kembali) |
 | `dismissed` (Diabaikan) | Does not need follow-up | `unread`, `replied` | `unread` (Buka kembali) |
 
-A sent reply does not demote `resolved` or `dismissed`. Old rows with status `done` are migrated to `resolved` (T-217.4). The sidebar badge and the Engagement Snapshot on Home still count `unread` only.
+A sent reply does not demote `resolved` or `dismissed`. Old rows with status `done` are migrated to `resolved` (T-217.4). The sidebar badge still counts `unread` only (the Engagement Snapshot on Home was removed by ADR-168).
 
 ---
 
@@ -648,7 +650,7 @@ The badge does not force Raka to interrupt the flow in progress. The badge count
 | IA Path | `Analyze → Dashboard` |
 | Primary User | Maya (weekly review) |
 | Secondary User | Raka (understanding content performance) |
-| Entry Points | Sidebar → Analyze; Home → Analytics Snapshot |
+| Entry Points | Sidebar → Analyze |
 | UX Principles | UXP-02, UXP-03, UXP-07 |
 
 ### Goal
@@ -1058,7 +1060,7 @@ Design decisions made in this document.
 
 | ID | Decision | Reason | Principle |
 | -- | -------- | ------ | --------- |
-| KSP-D01 | Home is an orientation screen, not a work dashboard — no heavy action is completed here | Home serves Maya's visibility needs without forcing Raka to pass through it (IA-D03) | UXP-02, UXP-03 |
+| KSP-D01 | ~~Home is an orientation screen, not a work dashboard — no heavy action is completed here~~ — **Withdrawn by ADR-168**: the Home screen is removed | Home serves Maya's visibility needs without forcing Raka to pass through it (IA-D03) | UXP-02, UXP-03 |
 | KSP-D02 | ~~The Draft Editor has two zones: left (Caption + Media) and right (Account, Schedule, Actions)~~ — **Amended by ADR-155**: two zones, left (Channel Row + Caption + Media + Per-Network Blocks) and right (live Preview), with an action footer (Save as Draft, Atur jadwal, Publish Now, Schedule); the per-account Preview picker is a `Select`, not tabs (ADR-156) | This separation lets Raka focus on writing on the left while configuring publishing on the right — a linear left-to-right flow | UXP-01, UXP-03 |
 | KSP-D03 | ~~AI Assist shows as a trigger inside the Caption Editor, not a separate panel opened deliberately~~ — **Removed by ADR-138**. The built-in AI was removed; there is no AI trigger in the Caption Editor | ~~AI is most useful when it appears right at the moment of writing, not as a navigation destination (UXP-05, I-06)~~ | UXP-05 |
 | KSP-D04 | The Account Selector shows Disconnected accounts — not hidden | Users must see the problem at the decision point, not after a post fails | UXP-04 |
@@ -1088,7 +1090,7 @@ Design decisions made in this document.
 
 | Screen | Main Pattern | Critical States |
 | ------ | ------------ | --------------- |
-| KSP-01 Home | 4 informative zones + deep link | Failed post in Recent Activity |
+| ~~KSP-01 Home~~ | Removed by ADR-168 | — |
 | KSP-02 Calendar | Grid per day × time + click → Editor | Failed item, Disconnected warning |
 | KSP-03 Queue | A linear ordered list (grouped by date) + 1 card per item + filter | Empty queue, filter with no results (Failed items move to History) |
 | KSP-04 Drafts | Draft list + New Post CTA | Empty Drafts |

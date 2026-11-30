@@ -22,3 +22,17 @@ test("workspace aktif adalah workspace E2E, bukan workspace nyata", async ({
       .getByText("Aktif"),
   ).toBeVisible();
 });
+
+/**
+ * T-315 (ADR-168): Publish is the default page. A signed-in user who opens
+ * `/` ends on `/publish`; there is no Home screen any more.
+ */
+test("membuka / mengarahkan pengguna yang sudah masuk ke /publish", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/publish/);
+  await expect(
+    page.getByRole("link", { name: "Home", exact: true }),
+  ).toHaveCount(0);
+});

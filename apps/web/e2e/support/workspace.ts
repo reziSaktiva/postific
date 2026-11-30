@@ -24,7 +24,7 @@ export async function ensureE2eWorkspaceActive(
     await page
       .getByRole("button", { name: "Buat Workspace", exact: true })
       .click();
-    await expect(page).toHaveURL(/\/$/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/\/(publish.*)?$/, { timeout: 30_000 });
   };
 
   await page.goto("/settings/account/workspaces");
@@ -37,7 +37,7 @@ export async function ensureE2eWorkspaceActive(
     const target = page.getByText(E2E_WORKSPACE_NAME);
     if ((await target.count()) > 0) {
       await target.click();
-      await expect(page).toHaveURL(/\/$/, { timeout: 30_000 });
+      await expect(page).toHaveURL(/\/(publish.*)?$/, { timeout: 30_000 });
     } else if (createIfMissing) {
       await createWorkspace();
     } else {
@@ -58,7 +58,7 @@ export async function ensureE2eWorkspaceActive(
   } else if ((await row.getByText("Aktif").count()) === 0) {
     await row.click();
     await page.getByRole("button", { name: "Pindah", exact: true }).click();
-    await expect(page).toHaveURL(/\/$/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/\/(publish.*)?$/, { timeout: 30_000 });
     await page.goto("/settings/account/workspaces");
   }
 
@@ -108,5 +108,5 @@ export async function switchToWorkspaceNamed(
   const move = page.getByRole("button", { name: "Pindah", exact: true });
   await expect(move).toBeVisible({ timeout: 15_000 });
   await move.click();
-  await expect(page).toHaveURL(/\/$/, { timeout: 30_000 });
+  await expect(page).toHaveURL(/\/(publish.*)?$/, { timeout: 30_000 });
 }

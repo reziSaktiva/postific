@@ -235,6 +235,35 @@ Hasil: Overview tab = konten existing `analyze-dashboard.html`, TIDAK diubah sam
 
 **KI-087 Resolved (2026-10-13):** service `cron-analytics` sempat membalas 401 karena image `curlimages/curl` menjalankan perintah tanpa shell, sehingga `$JOB_SECRET` terkirim sebagai teks literal. Nilai secret di `web`, `cron`, dan `cron-analytics` sudah sama (referensi `${{web.JOB_SECRET}}`). Perbaikan: image dikembalikan ke `alpine:3.20` dan perintah disamakan dengan service `cron` yang sudah jalan (`sh -c` + `apk add curl`), plus `?type=analytics`. Trigger manual 2026-10-13T03:59 UTC membalas **200**. Jadwal tetap `0 0 * * *`.
 
+### T-315 · Make Publish the default page and remove the Home screen (ADR-168)
+
+| Field | Value |
+| --- | --- |
+| **Status** | 🟡 Code done 2026-11-30 (design confirmed by King Rezi the same day). Ridwan review (one E2E finding fixed) and Najwa QA done; open: `/code-review`, PR to `staging` |
+| **Mode** | HITL (design confirmation by King Rezi) |
+| **Verification** | `staging` |
+| **Domain** | analytics, UI (navigation) |
+| **Spec** | — |
+| **Docs** | ADR-168, T-042, IA-D01, IA-D03, KSP-01, KSP-D01, `navigation-patterns.md` |
+| **Depends** | — |
+
+**What to build:** King Rezi decided on 2026-11-30 that Publish is the default page and the Home screen goes away (ADR-168). Analyze already shows every number Home shows.
+
+- [x] Design: Neymar updates the Postific design artifact (primary navigation without Home on desktop, tablet icon rail and mobile; `ScreenHome` and `templates/home.html` removed or archived; Analyze unchanged unless the audit below finds a gap). King Rezi confirms in Postific Design Review.
+- [x] Audit (no gap found; Analyze already has every Home number): compare `DashboardHome` against `AnalyzeDashboard` again before deleting. Any Home-only number or behavior is added to Analyze in this ticket.
+- [x] `apps/web/src/app/(app)/page.tsx` redirects a signed-in user to `/publish` (and a visitor without a session to `/login`, as today). No data fetching on `/`.
+- [x] Delete `DashboardHome.tsx` and `dashboard-actions.ts` (`getDashboardSummaryAction`). `AnalyticsService.getDashboardSummary`, `DashboardSummary`, `ActiveAccountsPort` and `WorkspaceService.countActiveConnectedAccounts` stay: the MCP read tool (`lib/mcp/tools/read-tools.ts`) still uses them. `StatTile` stays (Analyze uses it).
+- [x] Remove the "Home" item from the desktop sidebar, the tablet icon rail and the mobile top bar; update the tests that count or name nav items (for example `tablet-icon-rail.test.ts`).
+- [x] Change the Settings back label "Kembali ke Home" in `SettingsSideNav.tsx` to "Kembali ke aplikasi" (the design now says so; Neymar's report 2026-11-30).
+- [x] Check the redirects that target `/` (proxy for a signed-in user on an auth page, onboarding, workspace picker and switch): they still land on `/publish` through the redirect, with no loop.
+- [x] Docs, in this order (`AGENTS.md` rule 14): `product-discovery/04-ux/information-architecture.md` (IA-D01, IA-D03), `key-screen-patterns.md` (KSP-01 removed, KSP-D01 withdrawn, pattern summary table), `navigation-patterns.md` (sidebar diagram and the Home deep links); then `context/` only if a pointer changes.
+- [x] E2E: login wait in `e2e/support/creator-auth.ts` and the four URL waits in `e2e/support/workspace.ts` accept `/publish`; new test in `e2e/session.e2e.ts`. `session.e2e.ts` ran 4 of 4 on `local` (Najwa, 2026-11-30); the rest of the suite was not run.
+- [x] `bun run typecheck`, `bun run lint`, `bun run test` green (3085 passed, 106 skipped). Najwa checked signed-in desktop, tablet and mobile through the Playwright session; the Maya and Sinta roles and the onboarding and select-workspace redirects were not tested.
+
+**Blocked by:** none (design gate passed 2026-11-30).
+
+---
+
 ---
 
 ## Catatan Rilis

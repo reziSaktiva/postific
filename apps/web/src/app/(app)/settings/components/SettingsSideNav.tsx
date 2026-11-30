@@ -113,7 +113,7 @@ export function SettingsSideNav() {
               variant="ghost"
               size="icon-xs"
               className="size-7 shrink-0"
-              aria-label="Kembali ke Home"
+              aria-label="Kembali ke aplikasi"
             >
               <Link href="/" onClick={closeMobileSidebar}>
                 <HugeiconsIcon
