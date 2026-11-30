@@ -40,7 +40,7 @@ function createWorkspaceService(): WorkspaceService {
 /**
  * Switch workspace aktif (T-089.2, ADR-088) — validasi membership lewat
  * `WorkspaceService.switchWorkspace`, lalu overwrite cookie
- * `active-workspace-id` dan redirect Home. Gagal (bukan anggota
+ * `active-workspace-id` dan redirect ke Publish (halaman default, ADR-168). Gagal (bukan anggota
  * aktif) → return `{ error }`, TIDAK redirect.
  */
 export async function switchWorkspaceAction(
@@ -62,7 +62,7 @@ export async function switchWorkspaceAction(
     targetWorkspaceId,
     activeWorkspaceCookieOptions(),
   );
-  redirect("/");
+  redirect("/publish");
 }
 
 /**
@@ -70,7 +70,7 @@ export async function switchWorkspaceAction(
  * `WorkspaceService.createWorkspace` (T-006, sudah stabil). Sesuai copy
  * desain "Workspace baru akan langsung aktif dan Anda pindah ke sana
  * setelah dibuat" — cookie di-overwrite ke workspace baru, lalu redirect
- * Home, sama seperti alur `onboarding/components/actions.ts`.
+ * ke Publish, sama seperti alur `onboarding/components/actions.ts`.
  */
 export async function createWorkspaceAction(
   name: string,
@@ -92,5 +92,5 @@ export async function createWorkspaceAction(
     workspace.id,
     activeWorkspaceCookieOptions(),
   );
-  redirect("/");
+  redirect("/publish");
 }

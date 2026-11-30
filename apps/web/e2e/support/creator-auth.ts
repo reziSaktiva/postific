@@ -49,10 +49,10 @@ export async function creatorContext(
     await page.getByLabel("Email").fill(creds.email);
     await page.getByLabel("Password").fill(creds.password);
     await page.getByRole("button", { name: "Masuk" }).click();
-    // Tunggu redirect login benar-benar mendarat (Publish, lewat redirect dari `/`, atau pemilih workspace);
+    // Tunggu redirect login benar-benar mendarat (Publish atau pemilih workspace);
     // `goto` yang terlalu cepat beradu dengan redirect itu.
     await page.waitForURL(
-      (u) => /^\/(select-workspace|publish(\/.*)?)?$/.test(u.pathname),
+      (u) => /^\/(select-workspace|publish(\/.*)?)$/.test(u.pathname),
       {
         timeout: 60_000,
       },

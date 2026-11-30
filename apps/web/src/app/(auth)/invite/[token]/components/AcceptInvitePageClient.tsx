@@ -86,7 +86,7 @@ export function AcceptInvitePageClient({
       return;
     }
     const timer = setTimeout(() => {
-      router.push("/");
+      router.push("/publish");
       router.refresh();
     }, SUCCESS_REDIRECT_DELAY_MS);
     return () => clearTimeout(timer);

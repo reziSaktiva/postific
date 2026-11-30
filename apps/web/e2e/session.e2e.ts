@@ -32,6 +32,11 @@ test("membuka / mengarahkan pengguna yang sudah masuk ke /publish", async ({
 }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/publish/);
+  for (const name of ["Publish", "Engage", "Analyze", "Start Page"]) {
+    await expect(
+      page.getByRole("link", { name, exact: true }).first(),
+    ).toBeVisible();
+  }
   await expect(
     page.getByRole("link", { name: "Home", exact: true }),
   ).toHaveCount(0);

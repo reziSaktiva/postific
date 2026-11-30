@@ -36,7 +36,7 @@ export function VerifyEmailCard({ email }: { email: string }) {
 
     const { error: resendError } = await authClient.sendVerificationEmail({
       email,
-      callbackURL: "/",
+      callbackURL: "/publish",
     });
 
     setIsResending(false);

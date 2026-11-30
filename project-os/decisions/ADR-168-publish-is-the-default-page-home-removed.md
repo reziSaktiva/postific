@@ -22,7 +22,7 @@ King Rezi first proposed making Start Page (`/start-page`) the default page. Sta
 
 ### Decision
 
-1. **Publish (`/publish`) is the default page.** Opening `/` for a signed-in user redirects to `/publish`. Other places that send a user to `/` (the proxy for a signed-in user on an auth page, onboarding, workspace switch) keep targeting `/`, which then forwards to `/publish`; they are not changed one by one.
+1. **Publish (`/publish`) is the default page.** Opening `/` for a signed-in user redirects to `/publish`. The places that send a user to the app after sign-in (login, register, invite, verify email, the proxy for a signed-in user on an auth page, onboarding, workspace switch) target `/publish` directly, so they do not pay an extra redirect (code-review finding on PR 321). `/` stays as the fallback for the Settings back arrow, the logo link and old bookmarks.
 2. **The Home screen is removed**: the Home content of the `/` route, `DashboardHome`, its Server Action `getDashboardSummaryAction`, and the "Home" item in the primary navigation (desktop, tablet icon rail, and mobile). The `/` route stays only as the redirect.
 3. **Nothing moves into Analyze.** Home has no feature that Analyze lacks (the audit is repeated in the ticket before deleting code; if it finds a gap, the gap is added to Analyze in the same ticket).
 4. **Primary navigation becomes Publish, Engage, Analyze, Start Page** (amends IA-D01). IA-D03 (Home as an orientation screen) and KSP-D01 are withdrawn. KSP-01 is marked removed.

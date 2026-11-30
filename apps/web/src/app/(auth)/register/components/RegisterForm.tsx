@@ -69,13 +69,16 @@ export function RegisterForm({
       return;
     }
 
-    router.push("/");
+    router.push("/publish");
     router.refresh();
   }
 
   async function handleGoogleSignIn() {
     setIsGoogleLoading(true);
-    await authClient.signIn.social({ provider: "google", callbackURL: "/" });
+    await authClient.signIn.social({
+      provider: "google",
+      callbackURL: "/publish",
+    });
   }
 
   return (

@@ -100,7 +100,9 @@ describe("proxy (middleware)", () => {
 
     const response = await proxy(makeRequest("/login"));
 
-    expect(new URL(response.headers.get("location")!).pathname).toBe("/");
+    expect(new URL(response.headers.get("location")!).pathname).toBe(
+      "/publish",
+    );
   });
 
   it("passes /onboarding through without validating session or workspace", async () => {

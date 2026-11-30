@@ -5,7 +5,7 @@
 // `getEngagementSummaryAction` (T-044 — card "Engagement Summary", kolom
 // kanan `.dash-cols`), DAN `getComparativeReportAction` (T-045 — tab
 // "Reports", Comparative Reports) dengan period default ("weekly", sama
-// seperti Dashboard Home T-042.3) lalu delegasikan rendering + interaktivitas
+// seperti Dashboard Home T-042.3, dihapus T-315) lalu delegasikan rendering + interaktivitas
 // (selector rentang waktu, sort, switch tab Overview/Reports) ke
 // `AnalyzeDashboard` (Client Component). Kelima action dipanggil paralel
 // (`Promise.all`) — sama-sama scoped `workspaceId` + `period` yang sama,

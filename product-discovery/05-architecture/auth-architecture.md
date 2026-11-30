@@ -142,7 +142,7 @@ a Tier 2 confirmation dialog (`AlertDialog`, ADR-049 — "Pindah ke workspace
 does the switch mechanism run: (1) re-validate that the user really is a member of the
 target workspace, (2) **directly overwrite** the `active-workspace-id` cookie
 with the target workspace id (without a separate cookie-delete step), (3) redirect
-to `/`, which forwards to Publish (ADR-168). This page also provides a "Buat Workspace Baru" button (a dialog
+to Publish (`/publish`, ADR-168). This page also provides a "Buat Workspace Baru" button (a dialog
 with a workspace name form, without the ADR-049 confirmation tier because it is non-destructive —
 unlike the switch, which is now fenced by Tier 2 even though it is also non-destructive,
 because a switch replaces the entire working context the user is viewing).

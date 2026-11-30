@@ -10,7 +10,7 @@ import type { ConnectedAccountId, SocialPlatform } from "@postific/shared";
 export type SnapshotPeriod = "weekly" | "monthly";
 
 /**
- * Ringkasan Dashboard Home (T-042.2, KSP-01-F04 Analytics Snapshot) —
+ * Ringkasan dashboard (T-042.2; layar Home dihapus T-315/ADR-168, kini dipakai MCP read tool) —
  * gabungan angka dari `AnalyticsWorkspaceSnapshot` (`totalPosts`,
  * `totalEngagements`, `avgEngagementRate`) dengan `activeAccounts`, yang
  * berasal dari domain `workspace` (cross-domain lewat `ActiveAccountsPort`

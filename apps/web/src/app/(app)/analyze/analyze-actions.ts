@@ -25,7 +25,7 @@ import { getWorkspaceContext } from "@/lib/workspace/workspace-context";
  * KSP-07 Analyze → Dashboard). Dikonsumsi UI Table sortable T-043.2 (Mark
  * UI Engineer), yang tinggal memanggil ulang action ini dengan `period`
  * lain saat selector rentang waktu diganti — sama pola dengan
- * `getDashboardSummaryAction` (Dashboard Home, T-042.2).
+ * `getDashboardSummaryAction` (Dashboard Home, T-042.2; dihapus T-315/ADR-168).
  *
  * **Composition root dibalik (2026-09-18, refactor Temuan 1 Ridwan
  * Architecture Reviewer — circular dependency `analytics` <-> `publishing`):**
