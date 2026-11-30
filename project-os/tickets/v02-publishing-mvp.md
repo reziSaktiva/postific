@@ -4377,12 +4377,14 @@ Not yet proven: item 4 (browser at 768 and 390 px, light and dark) was not obser
 
 | Account | Posts | With thumbnail | Waiting | Failed |
 | --- | --- | --- | --- | --- |
-| Facebook | 1004 (801 older, 2020-09 to 2025-10, new) | 788 | 10 | 206 (190 imported 2026-10-23 to 2026-11-01, 16 new) |
-| Instagram | 1002 (818 older, 2018-09 to 2025-10, new) | 579 | 221 | 202 (182 from the 2026-10-23 import, 20 new) |
+| Facebook | 1004 (801 older, 2020-09 to 2025-10, new) | 788 | 10 (text posts, no media link) | 206 (190 imported 2026-10-23 to 2026-11-01, 16 new) |
+| Instagram | 1002 (818 older, 2018-09 to 2025-10, new) | 796 | 0 | 206 (182 from the 2026-10-23 import, 24 new) |
 | TikTok | 121 (3 older new) | 3 | 0 | 118 (the 2026-10-22/23 import) |
 | YouTube | 29 (new) | 0 | 0 | 29 |
 
-Still open: the 221 Instagram targets waiting (the queue takes 200 per account per import, so links may expire first); the ~500 posts from the October import, whose stored links Outstand will not renew; YouTube thumbnails all failing (cause not checked).
+The 221 Instagram targets that were waiting were queued with `--thumbnails-only` on 2026-11-30 (200, then 21): 217 got a thumbnail, 4 failed. No target with a media link is left waiting.
+
+Still open: the ~490 posts from the October import (Facebook 190, Instagram 182, TikTok 118), whose stored links Outstand will not renew; 40 newer posts whose thumbnail failed with a fresh link (Facebook 16, Instagram 24; cause not checked, possibly a video file as the first media link); YouTube thumbnails all failing (29, cause not checked).
 
 **Investigation (2026-11-26, King Rezi's go-ahead after run 1):** where can a fresh image come from?
 
