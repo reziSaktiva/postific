@@ -1913,13 +1913,13 @@ T-195; belum terbukti sampai pesan 400 terbaca (T-195.1 di staging).
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ Not started |
+| **Status** | 🔄 In progress (T-314.1 done 2026-11-28, T-314.2 partly answered, T-314.3 probed 2026-11-30 but still open) |
 | **Mode** | HITL (needs an answer from Outstand and a product decision) |
 | **Domain** | publishing (import, Outstand ACL) |
 | **Spec** | none |
 | **Docs** | KI-112, ADR-093, ADR-135, T-310, `apps/web/src/lib/adapters/outstand/real-outstand-adapter.ts` (`importPosts`, `fetchImportJobStatus`), `import-posts-trigger.use-case.ts` |
-| **Related** | T-310 (daily import timeout, in progress), T-132 (Post/Reel/Story classification), T-309 |
-| **Depends** | T-310 for T-314.3 |
+| **Related** | T-310 (daily import timeout, Verified, Instagram imports resumed 2026-11-28), T-132 (Post/Reel/Story classification), T-309 |
+| **Depends** | T-310 (satisfied) |
 
 **Goal (King Rezi, 2026-11-27):** Postific imports Instagram and Facebook Stories, so a Story posted on the platform shows up in Postific. The question of why it does not today is only the first step.
 
@@ -1928,14 +1928,14 @@ T-195; belum terbukti sampai pesan 400 terbaca (T-195.1 di staging).
 **Evidence (read-only, 2026-11-27, the Supabase project behind the staging MCP, workspace `d18300b6-722e-42a7-b7d1-5f35299bcb13`):**
 
 - Imported posts by format: Instagram 80 `post` + 102 `reel` + **0 `story`**; Facebook 776 `post` + 225 `reel` + **0 `story`**. Both accounts list `story` in `supportedContentFormats`.
-- Every Instagram `import.sync` job for this account failed with "Import masih diproses di Outstand setelah menunggu 25 detik" (38 jobs, 2026-10-22 to 2026-11-27, including one manual). The watermark `last_imported_until` is stuck at 2026-10-23. The newest Instagram post in Postific is a reel from 2026-10-22. This is the T-310 problem, not a Story problem, and it means **no new Instagram content of any kind** arrives right now. Facebook, TikTok and YouTube watermarks advance.
+- (Superseded for the timeout by T-310 on 2026-11-28; see T-314.3 below.) Every Instagram `import.sync` job for this account failed with "Import masih diproses di Outstand setelah menunggu 25 detik" (38 jobs, 2026-10-22 to 2026-11-27, including one manual). The watermark `last_imported_until` is stuck at 2026-10-23. The newest Instagram post in Postific is a reel from 2026-10-22. This is the T-310 problem, not a Story problem, and it means **no new Instagram content of any kind** arrives right now. Facebook, TikTok and YouTube watermarks advance.
 - The failed Instagram jobs record `outstandSkipped` values that grow over time (1, 3, 5, 7, 9, 11, 14) with `outstandImported` 0. Those numbers are read when the 25-second wait ends, while the Outstand job may still be running, so they are partial. They are not proof that Stories were skipped.
 - Our import pulls a job summary, then `GET /v1/posts?social_account_id=...&created_after=...`, and keeps only `socialAccounts[]` entries with `status === "published"` and a `platformPostId` (adapter docstring). The import endpoint has no content-type field (ADR-135).
 - ADR-135: an Instagram Story older than 24 hours returned `metrics_error.code: metrics_expired` from Outstand analytics. Facebook has no official Story signal in that endpoint.
 
-**What is proven:** (1) Postific holds zero Stories for both accounts. (2) Instagram imports have not completed since 2026-10-22 because of the 25-second wait. **What is not proven:** whether Outstand's import or `GET /v1/posts` ever returns Stories that were posted natively on the platform, and for how long after posting.
+**What is proven:** (1) Postific holds zero Stories for both accounts. (2) as of 2026-11-27, Instagram imports had not completed since 2026-10-22 because of the 25-second wait (fixed by T-310, see T-314.1). **What is not proven:** whether Outstand's import or `GET /v1/posts` ever returns Stories that were posted natively on the platform, and for how long after posting.
 
-- [ ] **T-314.1** (AFK) Finish the T-310 staging proof first, so an Instagram import completes and the watermark moves. Without this, T-314.3 cannot tell "timed out" from "Stories not returned".
+- [x] **T-314.1** (AFK) Finish the T-310 staging proof first, so an Instagram import completes and the watermark moves. Done: T-310 is Verified and Instagram imports completed again from 2026-11-28 (T-310 section in `tickets/v02-publishing-mvp.md`).
 - [ ] **T-314.2** (HITL) Find out from Outstand how Postific can get Stories: do `POST /v1/social-accounts/{id}/imports` and `GET /v1/posts` return native Instagram and Facebook Stories, how long after posting, and is there another endpoint or webhook for Stories? Use the Outstand MCP when it connects, else the OpenAPI specs (`api.outstand.so/v1/social-accounts/openapi.json`, `api.outstand.so/v1/posts/openapi.json`) or Outstand support. Record the answer and its source in this ticket.
   - **Answer (date 2026-11-27) - not answered in full; the checkbox stays open.** Outstand MCP did not connect (`CONNECT_TIMEOUT`, retried once). Sources read: the two public OpenAPI specs (`https://api.outstand.so/v1/social-accounts/openapi.json`, `https://api.outstand.so/v1/posts/openapi.json`) and `https://www.outstand.so/docs/llms.txt`.
   - Proven by spec, Facebook: `POST /v1/social-accounts/{id}/imports` imports "published Page posts and Reels" and states "Stories are not imported." (social-accounts spec, import description.) So native Facebook Stories will never arrive through imports.
@@ -1946,6 +1946,13 @@ T-195; belum terbukti sampai pesan 400 terbaca (T-195.1 di staging).
   - Unknown: (1) whether Instagram imports return native Stories; (2) delay after posting, if so (Instagram Stories expire after 24 hours, so a daily job could miss them); (3) any other endpoint or webhook that reports native Stories.
   - Question to send to Outstand support: "Does `POST /v1/social-accounts/{id}/imports` import native Instagram Stories (media_product_type STORY), and does `GET /v1/posts` return them? If yes, how soon after posting are they available, and how can we tell a Story from a feed post? Is there any other endpoint or webhook event that reports native Instagram or Facebook Stories before they expire after 24 hours? Your docs say Facebook Stories are not imported."
 - [ ] **T-314.3** (HITL, depends T-314.1) Real-data probe on the Cook It Real Good Instagram account: after a completed import, check whether Outstand's response for that window contains Story items and what `skipped` counts. Use the daily job; do not start extra manual imports (Outstand charges per import, ADR-093 cooldown applies).
+  - **Probe result (2026-11-30, read-only SQL on the Supabase project behind the staging MCP, `https://ndcrkzqgqukqfmekgoze.supabase.co`; workspace `d18300b6-722e-42a7-b7d1-5f35299bcb13` Cook It Real Good found there; no Outstand call, no import started). The checkbox stays open.**
+  - Instagram `import.sync` jobs since 2026-11-27: 4 (1 failed, 3 done). 2026-11-27 failed with the 25-second wait (`outstandSkipped` 14, `outstandImported` 0, partial, window since 2026-10-23). 2026-11-28 done: `outstandImported` 1, `outstandSkipped` 14, `outstandFailed` 0, `fetchedPosts` 818, `insertedCount` 818 (window since 2026-10-23, so this one caught up the backlog). 2026-11-29 done: imported 1, skipped 0, fetched 1, inserted 1. 2026-11-30 done: imported 0, skipped 0, fetched 1, inserted 1. No errors on the three done jobs.
+  - Watermark `last_imported_until` for Instagram is 2026-11-30 00:01 UTC (was stuck at 2026-10-23); Facebook, TikTok and YouTube advance too.
+  - Imported posts for the workspace, by format: Instagram 891 `post` + 115 `reel`; Facebook 780 `post` + 228 `reel`; **no imported `story` on either platform**. Newest imported Instagram post is a feed post from 2026-11-28 21:00 UTC. No row has `/stories/` in `platform_post_url`.
+  - The only `story` row anywhere is 1 Instagram draft with `created_via = mcp` (created 2026-11-27 inside Postific, never published, no platform post id). It is a Postific draft, not an import, so it is not evidence either way.
+  - Proven: after the first completed Instagram imports, still 0 imported Stories. The one-off `outstandSkipped` 14 on the 2026-11-28 job did not recur (0 on 2026-11-29 and 2026-11-30), and the job result has no breakdown by type.
+  - Not yet proven: (1) whether the 14 skipped items were Stories, since the job result has no type breakdown; (2) whether the account posted any native Instagram Story inside the windows imported on 2026-11-29 and 2026-11-30, so "0 Stories" may be "none posted" or "none returned" (the daily window is one import, a small sample); (3) a Story older than 24 hours expires, so a daily job may miss it even if Outstand could return it; (4) Facebook Stories are excluded by Outstand's own spec (T-314.2). To close T-314.3: have King Rezi post a native Instagram Story on the account, then read the next daily job and the posts table the following morning (inside the 24 hours), with no manual import.
 - [ ] **T-314.4** (HITL decision, ADR if the baseline changes, AGENTS rule 2) Choose the way Postific imports Stories, from T-314.2 and T-314.3:
   - If Outstand returns Stories through the import: map them to `ContentFormat.Story` (ADR-135 already reads `mediaProductType === "STORY"` for Instagram) and decide how Facebook Stories are told apart from posts.
   - If it does not: pick another source. Stories expire after 24 hours, so this likely needs capturing them while they are live (the `post.published` webhook only covers posts made through Postific, so a live poll or another Outstand source would be needed).
@@ -1953,4 +1960,4 @@ T-195; belum terbukti sampai pesan 400 terbaca (T-195.1 di staging).
 
 Out of scope: the 25-second wait itself (T-310) and thumbnails (T-309).
 
-**Blocked by:** T-314.2 and T-314.3 for the decision; T-310 for T-314.3.
+**Blocked by:** T-314.2 and T-314.3 for the decision (T-310 is no longer a blocker).
