@@ -1859,7 +1859,7 @@ T-195; belum terbukti sampai pesan 400 terbaca (T-195.1 di staging).
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ Not started (found 2026-11-27 by the Supabase advisor after T-196) |
+| **Status** | 🟡 In Progress (found 2026-11-27 by the Supabase advisor after T-196; T-312.1 and T-312.2 done 2026-11-30, T-312.3 SQL applied to staging by hand 2026-11-30 with King Rezi's approval; open: sign-in, invitation, Realtime, cron and webhook checks) |
 | **Mode** | HITL (which functions the browser needs is a decision for King Rezi), then AFK |
 | **Domain** | database, security |
 | **Spec** | none |
@@ -1876,11 +1876,49 @@ T-195; belum terbukti sampai pesan 400 terbaca (T-195.1 di staging).
 - `current_user_email()`, `current_user_workspace_ids()`
 - `has_accepted_invitation(uuid, text, text)`, `is_first_member_of_workspace(uuid)`
 
-**Not yet proven:** what each one returns to `anon` (not called); the system-context lookups (the first four) look like cross-workspace reads. `current_user_*` and the two membership helpers are likely used inside RLS policies (including Realtime on `notifications` and `publishing_posts`), so revoking EXECUTE from `authenticated` could break Realtime.
+**Findings (T-312.1, 2026-11-30, read only, staging project `ndcrkzqgqukqfmekgoze`, confirmed through `get_project_url` and ADR-081).** All eight are owned by `postgres`, `SECURITY DEFINER`, `STABLE`, `search_path=public`, and `anon` plus `authenticated` hold EXECUTE (checked with `has_function_privilege`). The first four have no `PUBLIC` grant (explicit grants to `anon`, `authenticated`, `service_role`, `app_runtime`). The last four also have a `PUBLIC` grant, so revoking from `anon` alone would not remove access (`anon` still inherits it through `PUBLIC`). All eight bodies are a single `SELECT`, so none can write. `anon` result was proven by calling each inside `BEGIN; SET LOCAL ROLE anon; ...; ROLLBACK;` and returning counts only.
 
-- [ ] **T-312.1** Map each function to its callers (app via `app_runtime`, RLS policies, Realtime) and prove what `anon` gets from each, read only.
-- [ ] **T-312.2** Decision for King Rezi: per function, revoke EXECUTE from `anon`/`authenticated` (granting to `app_runtime`), switch to `SECURITY INVOKER`, or move out of the exposed schema.
-- [ ] **T-312.3** Migration with rollback, Realtime and sign-in checks on staging, advisor rerun.
+| Function | Callers | Used by RLS / Realtime | `anon` got (proven) | Risk |
+| --- | --- | --- | --- | --- |
+| `analytics_list_active_connected_accounts()` | `workspace.repository.ts` (Prisma, `app_runtime`); no `.rpc(` call in `apps/web/src` | No | 5 rows (every active account, all workspaces; direct table read as `anon` returned 0 rows) | High: bypasses RLS, leaks workspace ids and Outstand account ids |
+| `import_list_accounts_for_periodic_sync()` | `workspace.repository.ts`, `import-thumbnail-reference.repository.ts` (Prisma) | No | 5 rows, same data plus `platform` | High: same |
+| `webhook_find_account_owner_by_outstand_account_id(text)` | `workspace.repository.ts` (Prisma, webhook and engagement sync) | No | 1 row for a known id (workspace id, account id, owner user id, status, handle) | High: lookup by guessable id returns the owner user id |
+| `webhook_find_post_targets_by_outstand_post_id(text)` | `publishing.repository.ts`, `resolve-scheduled-post-outcome-job-handler.ts`, `outstand-post-id-locks.ts` (Prisma) | No | 1 row for a known id (post id, workspace id, author id, target ids) | High: same |
+| `current_user_email()` | Policies `workspace_invitations_own_by_email` (SELECT) and `workspace_invitations_accept_by_invitee` (UPDATE); a test | Yes, RLS on `workspace_invitations` | `NULL` (reads `app.current_user_id`, unset for `anon`) | Low: reads only the caller's own setting |
+| `current_user_workspace_ids()` | Policies `workspace_members_workspace_isolation` (SELECT, UPDATE, DELETE variants) | Yes, indirectly Realtime: the Realtime policies on `publishing_posts` (`publishing_posts_realtime_workspace_members`) and `notifications` subquery `workspace_members`, whose SELECT policy calls this function | 0 rows | Low: scoped to the caller's own setting |
+| `has_accepted_invitation(uuid, text, text)` | Policy `workspace_members_insert` (WITH CHECK); comment in `workspace.repository.ts` | Yes, RLS INSERT on `workspace_members` | `false` for an unknown tuple (not called with real data) | Medium: an existence oracle for "this user id has an accepted invitation with this role in this workspace" |
+| `is_first_member_of_workspace(uuid)` | Policy `workspace_members_insert` (WITH CHECK) | Yes, same policy | `true` for an unknown workspace id | Medium: tells whether a workspace has any member |
+
+What revoking EXECUTE would break (function privilege is checked against the invoking role, and every policy above applies to role `public`):
+- Revoke from `authenticated` on `current_user_workspace_ids`: Realtime on `publishing_posts` and any `workspace_members` read through the `authenticated` role would error ("permission denied for function") instead of filtering. This is the case the ticket feared, and it is confirmed by the policy text, not yet by a live Realtime test.
+- Revoke from `authenticated` (and from `PUBLIC`) on `current_user_email`, `has_accepted_invitation`, `is_first_member_of_workspace`: the invitation list, accept-invitation and first-member insert policies would fail for any session that runs as `authenticated`. Which role the app's Prisma sessions use for these policies was not traced here; `app_runtime` reaches the four helpers only through the `PUBLIC` grant, so a `PUBLIC` revoke would also hit `app_runtime` unless it is granted explicitly.
+- The four system lookups have no policy callers, so revoking from `anon` and `authenticated` only needs `app_runtime` to keep EXECUTE (it holds an explicit grant already). Note migration `20260925094500_restore_webhook_lookup_privileges` exists because an earlier change dropped these privileges once; the T-312.3 migration must not repeat that.
+
+Options to list for T-312.2 (decision for King Rezi, not taken here):
+- Four system lookups: (a) `REVOKE EXECUTE ... FROM PUBLIC, anon, authenticated` and keep the `app_runtime` grant (smallest change; risk is a repeat of the 2026-09-25 privilege loss, so add a test that asserts the grants); (b) move them to a schema that PostgREST does not expose (for example a `private` schema) and update the Prisma call sites (more code, stronger against a later accidental grant).
+- `current_user_workspace_ids`, `current_user_email`: (a) `REVOKE ... FROM anon` only (and from `PUBLIC` with an explicit `authenticated` and `app_runtime` grant), since `anon` gets nothing useful anyway and Realtime and RLS keep working; (b) leave them callable and accept the advisor warning with a recorded reason (low data risk).
+- `has_accepted_invitation`, `is_first_member_of_workspace`: same as above for `anon`; `SECURITY INVOKER` is not an option for either, because they must read `workspace_invitations` and `workspace_members` while those tables' own policies are in the way (the reason T-093 made them definer functions).
+- For any option: a Realtime check on staging (`publishing_posts`, `notifications`) and a sign-in plus accept-invitation check are required before and after (T-312.3).
+
+**Not yet proven:** whether Realtime and the invitation flow actually fail after a revoke (not tried, this lane applies nothing); which database role the app's Prisma sessions run as when policies evaluate (so the exact `PUBLIC` revoke impact on `app_runtime` is unconfirmed); `anon` was not called with real invitation or workspace data for the two membership helpers, only with unknown ids; production was not inspected (staging only).
+
+- [x] **T-312.1** Map each function to its callers (app via `app_runtime`, RLS policies, Realtime) and prove what `anon` gets from each, read only. Done 2026-11-30, findings above.
+- [x] **T-312.2** Decision for King Rezi, 2026-11-30: the four system lookups get `REVOKE EXECUTE ... FROM PUBLIC, anon, authenticated` with an explicit `GRANT EXECUTE` to `app_runtime`; the four RLS helpers get `REVOKE EXECUTE ... FROM PUBLIC, anon`, keeping an explicit `GRANT EXECUTE` to `authenticated` and `app_runtime`. Function bodies and SECURITY mode do not change.
+- [ ] **T-312.3** Migration with rollback, Realtime and sign-in checks on staging, advisor rerun. Applied to staging by hand on 2026-11-30 (King Rezi approved the exact SQL): `apps/web/prisma/migrations/20261130120000_t312_revoke_public_execute_security_definer/` (`migration.sql` plus `rollback.sql`, which restores the grants read from staging on 2026-11-30). Keep this item open until the sign-in, accept-invitation, Realtime, cron and webhook checks below pass; run them on staging soon after the PR merges, because the change is already live there.
+  - Rollback order: the migration is not in `_prisma_migrations` yet, so the next staging deploy runs it again. `rollback.sql` is only valid after that deploy has run (or after `prisma migrate resolve --applied 20261130120000_t312_revoke_public_execute_security_definer` was run against staging); a rollback before that is undone by the deploy.
+  - Before the staging to `main` PR: confirm the `app_runtime` role exists on production. The migration skips the `app_runtime` grants when it is missing, so the four lookups would lose app access without any warning.
+
+  Staging verification checklist (project `ndcrkzqgqukqfmekgoze`):
+  - [x] Before (2026-11-30): `aclexplode` query on staging matched the rollback's assumptions (lookups: anon, app_runtime, authenticated, postgres, service_role; helpers: PUBLIC, anon, authenticated, postgres, service_role).
+  - [x] Apply (2026-11-30, King Rezi approved the exact SQL in chat, applied to staging by hand with `execute_sql`, SQL unchanged). Result: lookups `app_runtime, postgres, service_role`; helpers `app_runtime, authenticated, postgres, service_role`; `has_function_privilege` anon false for all eight, authenticated false for the four lookups and true for the four helpers, app_runtime true for all eight. Prisma will run the same idempotent SQL again on the next staging deploy; it is not recorded in `_prisma_migrations` yet.
+  - [~] `anon` rpc: as `anon` (SQL, `SET LOCAL ROLE anon`, rolled back) `analytics_list_active_connected_accounts()` returns `permission denied` (42501). The other seven were proven by `has_function_privilege`, not called; the HTTP call with the anon key is not done.
+  - [ ] Sign-in works (email and password, then session loads the workspace).
+  - [ ] Accept an invitation end to end (invitation list, accept, first-member insert policy).
+  - [ ] Realtime: a change on `publishing_posts` and one on `notifications` reaches a signed-in browser of a member of that workspace.
+  - [ ] As `app_runtime`: webhook lookup (owner and post targets), daily import cron (`import_list_accounts_for_periodic_sync`) and analytics cron (`analytics_list_active_connected_accounts`) still return rows.
+  - [x] Rerun the Supabase advisor (2026-11-30, after apply): lint 0028 no longer appears and 0029 lists only the four RLS helpers (`authenticated`), accepted with the reason in T-312.1 (own-session scope). The four lookups are cleared.
+  - Not yet proven (2026-11-30): sign-in, accept invitation, Realtime and the `app_runtime` paths (cron, webhook) were not run; `SET ROLE app_runtime` is not allowed for the MCP role, so only `has_function_privilege` shows `app_runtime` can execute. These need a browser pass or a real cron/webhook run on staging, then T-312.3 can be ticked.
+  - [ ] If any step fails, apply `rollback.sql` and record the failure here.
 
 
 ---
@@ -1913,13 +1951,13 @@ T-195; belum terbukti sampai pesan 400 terbaca (T-195.1 di staging).
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ Not started |
+| **Status** | 🔄 In progress (T-314.1 done 2026-11-28, T-314.2 partly answered, T-314.3 probed 2026-11-30 but still open) |
 | **Mode** | HITL (needs an answer from Outstand and a product decision) |
 | **Domain** | publishing (import, Outstand ACL) |
 | **Spec** | none |
 | **Docs** | KI-112, ADR-093, ADR-135, T-310, `apps/web/src/lib/adapters/outstand/real-outstand-adapter.ts` (`importPosts`, `fetchImportJobStatus`), `import-posts-trigger.use-case.ts` |
-| **Related** | T-310 (daily import timeout, in progress), T-132 (Post/Reel/Story classification), T-309 |
-| **Depends** | T-310 for T-314.3 |
+| **Related** | T-310 (daily import timeout, Verified, Instagram imports resumed 2026-11-28), T-132 (Post/Reel/Story classification), T-309 |
+| **Depends** | T-310 (satisfied) |
 
 **Goal (King Rezi, 2026-11-27):** Postific imports Instagram and Facebook Stories, so a Story posted on the platform shows up in Postific. The question of why it does not today is only the first step.
 
@@ -1928,14 +1966,14 @@ T-195; belum terbukti sampai pesan 400 terbaca (T-195.1 di staging).
 **Evidence (read-only, 2026-11-27, the Supabase project behind the staging MCP, workspace `d18300b6-722e-42a7-b7d1-5f35299bcb13`):**
 
 - Imported posts by format: Instagram 80 `post` + 102 `reel` + **0 `story`**; Facebook 776 `post` + 225 `reel` + **0 `story`**. Both accounts list `story` in `supportedContentFormats`.
-- Every Instagram `import.sync` job for this account failed with "Import masih diproses di Outstand setelah menunggu 25 detik" (38 jobs, 2026-10-22 to 2026-11-27, including one manual). The watermark `last_imported_until` is stuck at 2026-10-23. The newest Instagram post in Postific is a reel from 2026-10-22. This is the T-310 problem, not a Story problem, and it means **no new Instagram content of any kind** arrives right now. Facebook, TikTok and YouTube watermarks advance.
+- (Superseded for the timeout by T-310 on 2026-11-28; see T-314.3 below.) Every Instagram `import.sync` job for this account failed with "Import masih diproses di Outstand setelah menunggu 25 detik" (38 jobs, 2026-10-22 to 2026-11-27, including one manual). The watermark `last_imported_until` is stuck at 2026-10-23. The newest Instagram post in Postific is a reel from 2026-10-22. This is the T-310 problem, not a Story problem, and it means **no new Instagram content of any kind** arrives right now. Facebook, TikTok and YouTube watermarks advance.
 - The failed Instagram jobs record `outstandSkipped` values that grow over time (1, 3, 5, 7, 9, 11, 14) with `outstandImported` 0. Those numbers are read when the 25-second wait ends, while the Outstand job may still be running, so they are partial. They are not proof that Stories were skipped.
 - Our import pulls a job summary, then `GET /v1/posts?social_account_id=...&created_after=...`, and keeps only `socialAccounts[]` entries with `status === "published"` and a `platformPostId` (adapter docstring). The import endpoint has no content-type field (ADR-135).
 - ADR-135: an Instagram Story older than 24 hours returned `metrics_error.code: metrics_expired` from Outstand analytics. Facebook has no official Story signal in that endpoint.
 
-**What is proven:** (1) Postific holds zero Stories for both accounts. (2) Instagram imports have not completed since 2026-10-22 because of the 25-second wait. **What is not proven:** whether Outstand's import or `GET /v1/posts` ever returns Stories that were posted natively on the platform, and for how long after posting.
+**What is proven:** (1) Postific holds zero Stories for both accounts. (2) as of 2026-11-27, Instagram imports had not completed since 2026-10-22 because of the 25-second wait (fixed by T-310, see T-314.1). **What is not proven:** whether Outstand's import or `GET /v1/posts` ever returns Stories that were posted natively on the platform, and for how long after posting.
 
-- [ ] **T-314.1** (AFK) Finish the T-310 staging proof first, so an Instagram import completes and the watermark moves. Without this, T-314.3 cannot tell "timed out" from "Stories not returned".
+- [x] **T-314.1** (AFK) Finish the T-310 staging proof first, so an Instagram import completes and the watermark moves. Done: T-310 is Verified and Instagram imports completed again from 2026-11-28 (T-310 section in `tickets/v02-publishing-mvp.md`).
 - [ ] **T-314.2** (HITL) Find out from Outstand how Postific can get Stories: do `POST /v1/social-accounts/{id}/imports` and `GET /v1/posts` return native Instagram and Facebook Stories, how long after posting, and is there another endpoint or webhook for Stories? Use the Outstand MCP when it connects, else the OpenAPI specs (`api.outstand.so/v1/social-accounts/openapi.json`, `api.outstand.so/v1/posts/openapi.json`) or Outstand support. Record the answer and its source in this ticket.
   - **Answer (date 2026-11-27) - not answered in full; the checkbox stays open.** Outstand MCP did not connect (`CONNECT_TIMEOUT`, retried once). Sources read: the two public OpenAPI specs (`https://api.outstand.so/v1/social-accounts/openapi.json`, `https://api.outstand.so/v1/posts/openapi.json`) and `https://www.outstand.so/docs/llms.txt`.
   - Proven by spec, Facebook: `POST /v1/social-accounts/{id}/imports` imports "published Page posts and Reels" and states "Stories are not imported." (social-accounts spec, import description.) So native Facebook Stories will never arrive through imports.
@@ -1946,6 +1984,13 @@ T-195; belum terbukti sampai pesan 400 terbaca (T-195.1 di staging).
   - Unknown: (1) whether Instagram imports return native Stories; (2) delay after posting, if so (Instagram Stories expire after 24 hours, so a daily job could miss them); (3) any other endpoint or webhook that reports native Stories.
   - Question to send to Outstand support: "Does `POST /v1/social-accounts/{id}/imports` import native Instagram Stories (media_product_type STORY), and does `GET /v1/posts` return them? If yes, how soon after posting are they available, and how can we tell a Story from a feed post? Is there any other endpoint or webhook event that reports native Instagram or Facebook Stories before they expire after 24 hours? Your docs say Facebook Stories are not imported."
 - [ ] **T-314.3** (HITL, depends T-314.1) Real-data probe on the Cook It Real Good Instagram account: after a completed import, check whether Outstand's response for that window contains Story items and what `skipped` counts. Use the daily job; do not start extra manual imports (Outstand charges per import, ADR-093 cooldown applies).
+  - **Probe result (2026-11-30, read-only SQL on the Supabase project behind the staging MCP, `https://ndcrkzqgqukqfmekgoze.supabase.co`; workspace `d18300b6-722e-42a7-b7d1-5f35299bcb13` Cook It Real Good found there; no Outstand call, no import started). The checkbox stays open.**
+  - Instagram `import.sync` jobs since 2026-11-27: 4 (1 failed, 3 done). 2026-11-27 failed with the 25-second wait (`outstandSkipped` 14, `outstandImported` 0, partial, window since 2026-10-23). 2026-11-28 done: `outstandImported` 1, `outstandSkipped` 14, `outstandFailed` 0, `fetchedPosts` 818, `insertedCount` 818 (window since 2026-10-23, so this one caught up the backlog). 2026-11-29 done: imported 1, skipped 0, fetched 1, inserted 1. 2026-11-30 done: imported 0, skipped 0, fetched 1, inserted 1. No errors on the three done jobs.
+  - Watermark `last_imported_until` for Instagram is 2026-11-30 00:01 UTC (was stuck at 2026-10-23); Facebook, TikTok and YouTube advance too.
+  - Imported posts for the workspace, by format: Instagram 891 `post` + 115 `reel`; Facebook 780 `post` + 228 `reel`; **no imported `story` on either platform**. Newest imported Instagram post is a feed post from 2026-11-28 21:00 UTC. No row has `/stories/` in `platform_post_url`.
+  - The only `story` row anywhere is 1 Instagram draft with `created_via = mcp` (created 2026-11-27 inside Postific, never published, no platform post id). It is a Postific draft, not an import, so it is not evidence either way.
+  - Proven: after the first completed Instagram imports, still 0 imported Stories. The one-off `outstandSkipped` 14 on the 2026-11-28 job did not recur (0 on 2026-11-29 and 2026-11-30), and the job result has no breakdown by type.
+  - Not yet proven: (1) whether the 14 skipped items were Stories, since the job result has no type breakdown; (2) whether the account posted any native Instagram Story inside the windows imported on 2026-11-29 and 2026-11-30, so "0 Stories" may be "none posted" or "none returned" (the daily window is one import, a small sample); (3) a Story older than 24 hours expires, so a daily job may miss it even if Outstand could return it; (4) Facebook Stories are excluded by Outstand's own spec (T-314.2). To close T-314.3: have King Rezi post a native Instagram Story on the account, then read the next daily job and the posts table the following morning (inside the 24 hours), with no manual import.
 - [ ] **T-314.4** (HITL decision, ADR if the baseline changes, AGENTS rule 2) Choose the way Postific imports Stories, from T-314.2 and T-314.3:
   - If Outstand returns Stories through the import: map them to `ContentFormat.Story` (ADR-135 already reads `mediaProductType === "STORY"` for Instagram) and decide how Facebook Stories are told apart from posts.
   - If it does not: pick another source. Stories expire after 24 hours, so this likely needs capturing them while they are live (the `post.published` webhook only covers posts made through Postific, so a live poll or another Outstand source would be needed).
@@ -1953,4 +1998,4 @@ T-195; belum terbukti sampai pesan 400 terbaca (T-195.1 di staging).
 
 Out of scope: the 25-second wait itself (T-310) and thumbnails (T-309).
 
-**Blocked by:** T-314.2 and T-314.3 for the decision; T-310 for T-314.3.
+**Blocked by:** T-314.2 and T-314.3 for the decision (T-310 is no longer a blocker).
