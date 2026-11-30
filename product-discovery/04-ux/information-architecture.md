@@ -43,7 +43,7 @@ Raka needs to go straight into work. Maya needs to see the status picture quickl
 
 The IA provides:
 
-- **Home** — an entry point with a status summary for Maya's visibility needs.
+- ~~**Home** — an entry point with a status summary for Maya's visibility needs.~~ **Removed by ADR-168.**
 - **Publish** — an entry point straight into work for Raka's execution needs.
 
 Both are first-class entry points in the navigation.
@@ -66,11 +66,10 @@ Primary navigation is the main navigation that is always visible and can be acce
 
 | # | Label | Description |
 | - | ----- | ----------- |
-| 1 | Home | Status summary and latest activity |
-| 2 | Publish | The whole content publishing work area |
-| 3 | Engage | Audience comments inbox |
-| 4 | Analyze | Performance dashboard |
-| 5 | Start Page | Public page management |
+| 1 | Publish | The whole content publishing work area (the default page after sign-in, ADR-168) |
+| 2 | Engage | Audience comments inbox |
+| 3 | Analyze | Performance dashboard |
+| 4 | Start Page | Public page management |
 
 The navigation order is not alphabetical — the order reflects the **product value flow** from I-05:
 Publishing reliability → Engagement triage → Analytics snapshot.
@@ -100,12 +99,14 @@ Based on UXP-05 and UXP-03, several elements are deliberately **not** navigation
 
 # Screen Hierarchy
 
-## 1. Home
+## 1. Home — removed by ADR-168 (2026-11-30)
+
+**Removed.** Analyze already shows every number Home showed, and the other three zones were never built. Publish is the default page. The text below is kept as history only.
 
 An entry point that gives a status summary across domains.
 
 ```
-Home
+Home (removed, ADR-168)
 ├── Today's Schedule          — content scheduled for today
 ├── Recent Activity           — latest publishing activity (success / failure)
 ├── Engagement Snapshot       — number of unread comments (last 12 months) from the last sync
@@ -278,16 +279,15 @@ Login → Publish → Calendar / Queue / Drafts → Draft Editor → Schedule �
        → Engage → Inbox → Reply
 ```
 
-Raka does not need to pass through Home to start work. Publish is the direct entry point.
+Login lands on Publish (ADR-168), so Raka starts work directly.
 
 ---
 
 ## Maya (Buyer — Visibility)
 
 ```
-Login → Home → status summary
+Login → Publish → Calendar → check the active schedule
               ↘ Analyze → Dashboard → weekly review
-              ↘ Publish → Calendar → check the active schedule
 ```
 
 Maya does not need to go into the Draft Editor to get the information she needs.
@@ -300,9 +300,9 @@ Structural decisions made in this document.
 
 | ID | Decision | Reason | Principle |
 | -- | -------- | ------ | --------- |
-| IA-D01 | Primary navigation: Home, Publish, Engage, Analyze, Start Page | Reflects the product value cycle, not a feature list | UXP-01, UXP-07 |
+| IA-D01 | ~~Primary navigation: Home, Publish, Engage, Analyze, Start Page~~ — **Amended by ADR-168**: primary navigation is Publish, Engage, Analyze, Start Page; Publish is the default page after sign-in | Reflects the product value cycle, not a feature list | UXP-01, UXP-07 |
 | IA-D02 | AI is not a navigation item | The built-in AI was removed (ADR-138); there is no AI menu or navigation item. The user's AI comes in through MCP (Settings → Account → Klien AI, IA-D08) | UXP-05 |
-| IA-D03 | Home as an orientation screen, not a work dashboard | Serves Maya without disrupting Raka's flow | UXP-02 |
+| IA-D03 | ~~Home as an orientation screen, not a work dashboard~~ — **Withdrawn by ADR-168**: the Home screen is removed | Serves Maya without disrupting Raka's flow | UXP-02 |
 | IA-D04 | Calendar as the default view in Publish | Calendar gives the best overview of content status | UXP-02, UXP-04 |
 | IA-D05 | Settings (Organization + Account groups) outside the primary nav, accessed via the avatar/user menu | Not daily access — do not fill the main navigation slots | UXP-03 |
 | IA-D06 | Navigation depth is at most two levels | More than two levels adds cognitive load without value | UXP-03 |

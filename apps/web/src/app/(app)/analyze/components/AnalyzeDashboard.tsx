@@ -2,7 +2,7 @@
 
 // Analyze — Post Performance table (T-043.2, KSP-07 Analyze → Dashboard).
 //
-// Pola sama seperti `DashboardHome.tsx` (T-042.3–T-042.5): Client Component
+// Pola sama seperti Dashboard Home (T-042.3–T-042.5, dihapus T-315): Client Component
 // menerima initial data dari Server Component induk (`page.tsx`), mengelola
 // state `period` sendiri (`useState` + `useTransition`) dan re-fetch lewat
 // Server Action `getPostPerformanceAction` saat selector rentang waktu
@@ -1035,7 +1035,7 @@ export function AnalyzeDashboard({
     direction: "desc",
   });
   const [isPending, startTransition] = useTransition();
-  // Guard yang sama seperti `DashboardHome.tsx` — mencegah response
+  // Guard yang sama seperti Dashboard Home lama (T-315) — mencegah response
   // out-of-order (period diganti dua kali cepat-cepat) menimpa state yang
   // lebih baru.
   const latestRequestedPeriod = useRef<SnapshotPeriod>(initialPeriod);
@@ -1168,7 +1168,7 @@ export function AnalyzeDashboard({
           {/* Summary row (T-047.2, `.summary-row` di analyze-dashboard.html,
               dikunci "SYNCED" T-043 design prep — grid 3 kolom, Total Posts →
               Total Reach → Engagement Rate, DI ATAS `.dash-cols`). Pola SAMA
-              `StatTile` grid di `DashboardHome.tsx` (T-042.3) — diekstrak jadi
+              `StatTile` grid di Dashboard Home lama (T-042.3) — diekstrak jadi
               `../../components/stat-tile` supaya tidak duplikasi. `totalPosts`
               selalu angka (termasuk "0"); `totalReach`/`avgEngagementRate`
               masing-masing independen render "Belum ada data" saat `null`

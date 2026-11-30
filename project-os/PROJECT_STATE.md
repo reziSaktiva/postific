@@ -199,16 +199,11 @@ the whole Known Issues list.
 
 The latest ADRs. Full list (index + link to each ADR): see `DECISIONS.md`.
 
+- **ADR-168** — Publish is the default page after sign-in; the Home screen is removed because Analyze already shows every Home number; Start Page is not the default (amends IA-D01, IA-D03, KSP-01; T-315).
 - **ADR-166** — Infinite scroll with cursor queries, 20 items per page, for Publish List and Board, Engage list and comments, and Notifications; one loading pattern; media picker dropped by addendum; true counts (spec S-009).
 - **ADR-165** — Publish follows the Buffer Publish pattern: Calendar · List · Board switcher, Approvals view of `In Review`, inline video, view-only timezone picker, best-time suggestions for an empty Queue (amending KSP-02, KSP-03, KSP-04, and KSP-02-F09 / T-032.0 on the timezone; spec S-008).
 - **ADR-164** — S-007 tickets live in their own file `tickets/s007-documentation-language.md` (amending ADR-159).
 - **ADR-163** — Layer 3 documents move to English, keywords change with them, an Append-Only exception for keyword replacement in history (amending ADR-160; S-007, T-263).
-- **ADR-162** — The eight `.claude/agents/` files follow English as part of layer 2 (amending ADR-160; S-004, T-254).
-- **ADR-161** — ✅ tickets are at Done (code); items that need staging move to the wave verification ticket, the intermediate status 🟡 `waiting for Verified (staging)` is removed, the Verification field is `local` or `staging` (amending ADR-153; T-247).
-- **ADR-160** — Orchestration language: layers 1 and 2 move to English; the rule text lives only in `AGENTS.md` rule 8 (S-004, T-234).
-- **ADR-159** — S-004 tickets live in their own file (amending ADR-131 and ADR-134).
-- **ADR-158** — Imported post media is stored at Import as a small thumbnail, not a hotlinked platform CDN URL (amending ADR-093; T-228).
-- **ADR-157** — Engage follows the Community Buffer pattern: the main unit is per post, statuses `replied` / `resolved` / `dismissed`, Filter & Sort panel, By post / List toggle; Mentions deferred (amending KSP-06 and KSP-D06 via T-221; spec S-006).
 
 ---
 

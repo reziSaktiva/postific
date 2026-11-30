@@ -44,18 +44,21 @@ export function LoginForm({ isGoogleEnabled }: { isGoogleEnabled: boolean }) {
     }
 
     // Di tengah alur OAuth klien AI (T-148) server membalas `redirect: true`
-    // dan plugin klien yang menavigasi; push("/") akan menimpanya.
+    // dan plugin klien yang menavigasi; push("/publish") akan menimpanya.
     if (data && "redirect" in data && data.redirect) {
       return;
     }
 
-    router.push("/");
+    router.push("/publish");
     router.refresh();
   }
 
   async function handleGoogleSignIn() {
     setIsGoogleLoading(true);
-    await authClient.signIn.social({ provider: "google", callbackURL: "/" });
+    await authClient.signIn.social({
+      provider: "google",
+      callbackURL: "/publish",
+    });
   }
 
   return (

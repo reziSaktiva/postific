@@ -180,7 +180,7 @@ Each flow has this structure:
 2. The Calendar shows all content scheduled in the current period (the month by default, ADR-165), visually distinguished per account and status — **only 3 of the 6 canonical statuses can appear in the grid: `Scheduled`, `Published`, `Failed`** (KSP-02-F02 amendment, UI polish 2026-08-27). `Draft`, `In Review`, and `Ready to Schedule` never appear in the Calendar because they do not yet have a `scheduledAt`/`publishedAt` to plot onto a date/hour cell — items with those statuses remain visible in **Publish → Drafts**.
 3. Raka scans the content distribution: which account has the most / the fewest, which days are empty.
 4. Raka clicks an item in the Calendar to open the Draft Editor and edit if needed.
-5. Maya (in her own session) opens **Home → Today's Schedule** or goes straight to **Publish → Calendar**.
+5. Maya (in her own session) goes straight to **Publish → Calendar** (the default page after sign-in, ADR-168).
 6. Maya sees the same Calendar — reading this week's publishing status without needing any interaction.
 7. Maya gets enough of a picture for a team discussion or a content priority decision.
 
@@ -324,14 +324,14 @@ Each flow has this structure:
 
 **Trigger:** The end or start of the week — Maya starts the weekly review.
 
-**Module:** Analytics (Dashboard), Home
+**Module:** Analytics (Dashboard)
 
 ---
 
 ### Happy Path
 
-1. Maya opens **Home** — the **Analytics Snapshot** on the Home screen shows this week's performance highlights: total posts, total reach, overall engagement rate.
-2. Maya decides she wants to see more detail — clicks the **Analytics Snapshot** or navigates directly to **Analyze → Dashboard**.
+1. Maya opens **Analyze → Dashboard** (Home was removed by ADR-168) — the Summary Row shows this period's performance highlights: total posts, total reach, overall engagement rate.
+2. Maya decides she wants to see more detail — scrolls to Post Performance or Account Overview.
 3. The Dashboard shows:
    - **Account Overview** — performance per connected social account.
    - **Post Performance** — metrics per post (reach, engagement, clicks if available).
@@ -362,7 +362,7 @@ Each flow has this structure:
 ### UX Principles
 
 * **UXP-02** — Analyze is Maya's main work screen in visibility mode; she must be able to read a meaningful summary without layered navigation.
-* **UXP-03** — The Analytics Snapshot on Home is the first shortcut — Maya does not have to go into Analyze to get a quick picture.
+* **UXP-03** — The Summary Row is the first thing on Analyze — Maya gets a quick picture without scrolling.
 * **I-05** — Analytics is a retention layer; its value appears after Raka builds a consistent publishing rhythm.
 
 ---
@@ -393,7 +393,7 @@ UF-03 (Review Calendar) ←─────────────────�
     ↓
 UF-04 (Triage Inbox)
     ↓
-UF-06 (View Performance)  ←── Maya entry point from Home
+UF-06 (View Performance)  ←── Maya entry point from the Analyze sidebar item
 ```
 
 This cycle reflects **UXP-01**: Draft → Schedule → Publish → Engage → Review is one cycle, not a collection of separate features.

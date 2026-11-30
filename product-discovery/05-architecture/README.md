@@ -133,7 +133,7 @@ Architecture decisions do not automatically change the Business, Product, or UX 
 
 ## From UX Planning Baseline v1.0
 
-* Main navigation: Home, Publish, Engage, Analyze, Start Page.
+* Main navigation: Publish, Engage, Analyze, Start Page (Home removed, ADR-168).
 * 5 core user flows: Create & Publish, Content Calendar, Queue Management, Engagement, Analytics.
 * Key screen patterns for the 8 main screens are ready to serve as a reference for domain entities.
 * UX decisions (KSP-D01 through KSP-D11, NP-D01 through NP-D09) become domain design constraints.

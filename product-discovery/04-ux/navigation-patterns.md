@@ -56,11 +56,11 @@ The product uses a **Persistent Sidebar Navigation** model for web.
 ┌─────────────────────────────────────────────────────┐
 │  [Sidebar]          │  [Main Content Area]           │
 │  [+ New Post]       │                                │
-│  • Home             │  Active screen content         │
-│  • Publish          │  changes according to          │
-│  • Engage  [badge]  │  the selected navigation       │
-│  • Analyze          │                                │
+│  • Publish          │  Active screen content         │
+│  • Engage  [badge]  │  changes according to          │
+│  • Analyze          │  the selected navigation       │
 │  • Start Page       │                                │
+│                     │                                │
 ├─────────────────────┤                                │
 │  Channels           │                                │
 │  (quick-glance)      │                                │
@@ -89,7 +89,6 @@ Primary navigation consists of four vertical zones:
 ┌──────────────────────┐
 │  [+ New Post]        │  ← CTA, pinned at the top of the sidebar
 ├──────────────────────┤
-│  Home                │
 │  Publish             │  ← navigation items
 │  Engage   [badge]    │
 │  Analyze             │
@@ -104,9 +103,9 @@ Primary navigation consists of four vertical zones:
 └──────────────────────┘
 ```
 
-**CTA zone:** The "+ New Post" button (primary, full-width) — pinned at the top of the sidebar, above the navigation items. Available from any section (Home, Publish, Engage, Analyze, Settings), not only when the user is in Publish (NP-D12). It complements, and does not replace, the New Post CTA that already sits directly on the Calendar/Queue/Drafts screens (NP-D09) — both open the same Draft Editor.
+**CTA zone:** The "+ New Post" button (primary, full-width) — pinned at the top of the sidebar, above the navigation items. Available from any section (Publish, Engage, Analyze, Settings), not only when the user is in Publish (NP-D12). It complements, and does not replace, the New Post CTA that already sits directly on the Calendar/Queue/Drafts screens (NP-D09) — both open the same Draft Editor.
 
-**Middle zone:** 5 navigation items — Home, Publish, Engage, Analyze, Start Page. The order reflects the product value flow (UXP-07): Publishing reliability → Engagement triage → Analytics snapshot.
+**Middle zone:** 4 navigation items — Publish, Engage, Analyze, Start Page (Home was removed by ADR-168; Publish is the default page after sign-in). The order reflects the product value flow (UXP-07): Publishing reliability → Engagement triage → Analytics snapshot.
 
 **Channels zone:** The list of connected social media accounts (quick-glance), below the navigation items and above the utilities zone (NP-D14). See the "Channels (Sidebar)" section below for full details.
 
@@ -324,7 +323,7 @@ Happens when users finish one of the three terminal actions in the Draft Editor 
                                                            until History is built — KSP-D10)
 ```
 
-**Reason:** Users must immediately see the result of their action in the relevant place — not be left in the source section (for example Home or Analyze) that is no longer related to the content just created. This complements UXP-04 (Publishing Trust): trust comes from seeing directly that the action succeeded and knowing where to check its status.
+**Reason:** Users must immediately see the result of their action in the relevant place — not be left in the source section (for example Analyze) that is no longer related to the content just created. This complements UXP-04 (Publishing Trust): trust comes from seeing directly that the action succeeded and knowing where to check its status.
 
 **Relationship with NP-D05:** NP-D05 ("no automatic redirect after cross-section navigation") applies to the case of error-status link → Settings, not to form terminal actions that create/change content. This pattern is defined separately (NP-D13) and does not change NP-D05.
 
@@ -408,8 +407,6 @@ Some user flows involve moving between sections triggered by a link or action �
 Some actions take users straight to a specific sub-screen, bypassing the default tab.
 
 ```
-Home → Analytics Snapshot → [click]  → Analyze → Dashboard
-Home → Today's Schedule   → [click item]  → Publish → Calendar → Draft Editor (item)
 Empty State Analytics     → [Create First Post]  → Publish → Drafts → Draft Editor (new)
 ```
 
@@ -455,7 +452,7 @@ Navigation decisions made in this document.
 
 | Context | Pattern | Transition |
 | ------- | ------- | ---------- |
-| Switch section (Home, Publish, etc.) | Click a sidebar item | Replace the Main Content Area content |
+| Switch section (Publish, Engage, etc.) | Click a sidebar item | Replace the Main Content Area content |
 | Switch sub-screen within Publish | Click a tab (Calendar / Queue / Drafts / History) | Replace the content within the Publish section |
 | Open an item from Calendar / Queue / Drafts | Click the item | Open the Draft Editor as a modal overlay, default variant Standard (ADR-052/NP-D11/ADR-065) |
 | Create a new post from Calendar or Queue | Click the "New Post" CTA | Open an empty Draft Editor (modal); Close closes the modal back to the source sub-screen without URL navigation |

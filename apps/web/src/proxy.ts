@@ -191,7 +191,7 @@ export async function proxy(request: NextRequest) {
   }
 
   if (hasSessionCookie && isPublicAuthPage) {
-    return redirectTo("/");
+    return redirectTo("/publish");
   }
 
   if (isPublicAuthPage) {

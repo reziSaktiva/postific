@@ -9,7 +9,6 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Analytics01Icon,
   Calendar03Icon,
-  Home01Icon,
   LinkSquare01Icon,
   Message01Icon,
   Moon02Icon,
@@ -79,14 +78,12 @@ import {
 // kode). Dipilih berdasarkan makna tiap section, bukan tebakan sembarang —
 // dicek dulu lewat daftar icon `@hugeicons/core-free-icons` yang benar-benar
 // ter-install:
-// - Home: rumah sederhana.
 // - Publish: kalender (jadwal konten — publish/queue/drafts/history semua
 //   berbasis tanggal).
 // - Engage: gelembung pesan (inbox komentar/DM).
 // - Analyze: grafik analitik.
 // - Start Page: ikon link (Start Page = halaman link-in-bio, domains/start-page).
 const NAV_ITEMS = [
-  { label: "Home", path: "/", icon: Home01Icon },
   { label: "Publish", path: "/publish", icon: Calendar03Icon },
   { label: "Engage", path: "/engage", icon: Message01Icon },
   { label: "Analyze", path: "/analyze", icon: Analytics01Icon },
@@ -285,10 +282,7 @@ export function WorkspaceSideNav({
           <SidebarGroupLabel>Menu</SidebarGroupLabel>
           <SidebarMenu>
             {NAV_ITEMS.map((item) => {
-              const isSelected =
-                item.path === "/"
-                  ? pathname === item.path
-                  : pathname.startsWith(item.path);
+              const isSelected = pathname.startsWith(item.path);
               return (
                 <SidebarMenuItem key={item.label}>
                   <SidebarMenuButton

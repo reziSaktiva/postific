@@ -128,7 +128,7 @@ The Better Auth session **does not store** `workspaceId` directly. The workspace
 
 **Reasons:**
 - A user can be a member of more than one workspace, but only 1 workspace is active at a time (`active-workspace-id`); the cookie acts as the marker of that active workspace.
-- All workspace-scoped routes (Home, Publish, Engage, Analyze, Start Page, Settings) live under the `(app)` route group — the workspace context does not depend on the URL structure (`../06-engineering/monorepo-setup.md`).
+- All workspace-scoped routes (Publish, Engage, Analyze, Start Page, Settings) live under the `(app)` route group — the workspace context does not depend on the URL structure (`../06-engineering/monorepo-setup.md`).
 - The cookie is still re-validated against `workspace_members` on every request (not trusted raw) — preventing a stale or manipulated cookie from granting access to the wrong workspace.
 - If the cookie is missing or invalid (e.g. new browser, cookie deleted), the user is redirected back to the workspace picker in the onboarding flow (see "Onboarding Flow" below) — this is a *recovery* case, different from a deliberate switch (see "Deliberate Workspace Switch" below).
 
@@ -142,7 +142,7 @@ a Tier 2 confirmation dialog (`AlertDialog`, ADR-049 — "Pindah ke workspace
 does the switch mechanism run: (1) re-validate that the user really is a member of the
 target workspace, (2) **directly overwrite** the `active-workspace-id` cookie
 with the target workspace id (without a separate cookie-delete step), (3) redirect
-to Home. This page also provides a "Buat Workspace Baru" button (a dialog
+to Publish (`/publish`, ADR-168). This page also provides a "Buat Workspace Baru" button (a dialog
 with a workspace name form, without the ADR-049 confirmation tier because it is non-destructive —
 unlike the switch, which is now fenced by Tier 2 even though it is also non-destructive,
 because a switch replaces the entire working context the user is viewing).
@@ -284,7 +284,7 @@ Middleware matchers:
 ├── /api/mcp        → MCP Server endpoint (bypass proxy — token validated in the Route Handler via `mcpHandler`) (ADR-139)
 ├── /.well-known/*  → MCP OAuth metadata (bypass proxy) (ADR-139)
 └── (app)/*         → Protected routes (session + workspace context from the cookie required)
-    └── Home, Publish, Engage, Analyze, Start Page, Settings — all require a workspace membership check
+    └── Publish, Engage, Analyze, Start Page, Settings — all require a workspace membership check
 ```
 
 ## Middleware Flow Diagram

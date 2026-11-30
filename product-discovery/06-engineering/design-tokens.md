@@ -41,7 +41,7 @@ moved from Claude Design to the artifact by ADR-140) — the `Postific` artifact
 
 Make sure the design result aligns with the UX Baseline (`../04-ux/`):
 
-- Primary nav: Home → Publish → Engage → Analyze → Start Page
+- Primary nav: Publish → Engage → Analyze → Start Page
 - Publish default: Calendar
 - No Approval Workflow in the MVP
 - No built-in AI in the UI (ADR-138)

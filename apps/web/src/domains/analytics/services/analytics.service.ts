@@ -74,7 +74,7 @@ export class AnalyticsService {
   }
 
   /**
-   * Ringkasan Dashboard Home (T-042.2, KSP-01-F04 Analytics Snapshot):
+   * Ringkasan dashboard (T-042.2; layar Home dihapus T-315/ADR-168, kini dipakai MCP read tool):
    * `totalPosts`, `totalEngagements`, `avgEngagementRate` dari snapshot
    * workspace + `activeAccounts` dari `workspace` (via `ActiveAccountsPort`).
    * Null berarti belum ada snapshot untuk `period` ini sama sekali — caller
