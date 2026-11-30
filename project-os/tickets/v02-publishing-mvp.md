@@ -4370,8 +4370,21 @@ Not yet proven: item 4 (browser at 768 and 390 px, light and dark) was not obser
 
 - [x] Re-import refreshes media links: in `upsertImportedPostsTx`, a duplicate target of an Imported post with no thumbnail gets the new `mediaUrls` and a cleared thumbnail attempt when the first https link changed; other `platformOptions` keys are kept. Unit tests in `upsert-imported-posts.test.ts`.
 - [x] One-off script `apps/web/scripts/t309-reimport-workspace-full-history.ts`: full history (no `since`), `--limit` (default 1000), polls Outstand up to 10 minutes, process + classify + watermark, then queues thumbnails. Dry run by default; `--thumbnails-only` queues the next 200 per account.
-- [ ] `--execute` run for Cook It Real Good on staging (King Rezi's go-ahead), thumbnails queued, runner drains the queue; record the before/after counts here. (Run 1, 2026-11-26, limit 1000: **0 thumbnails gained**. Facebook and Instagram: the Outstand import job was still `pending` after 10 minutes. TikTok: fetched 118, all already stored, 0 links refreshed: Outstand returned the **same** signed link we stored on 2026-10-23 (`x-expires=1792735200`, 2026-10-23), so Outstand keeps the media link from its first import and does not renew it. YouTube: Outstand reported `imported=29` but `GET /v1/posts` mapped 0 posts. Before and after: Facebook 10/200, Instagram 0/182, TikTok 0/118.)
+- [x] `--execute` run for Cook It Real Good on staging (King Rezi's go-ahead), thumbnails queued, runner drains the queue; record the before/after counts here. (Counts after the queue drained: see the 2026-11-30 result below. Run 1, 2026-11-26, limit 1000: **0 thumbnails gained**. Facebook and Instagram: the Outstand import job was still `pending` after 10 minutes. TikTok: fetched 118, all already stored, 0 links refreshed: Outstand returned the **same** signed link we stored on 2026-10-23 (`x-expires=1792735200`, 2026-10-23), so Outstand keeps the media link from its first import and does not renew it. YouTube: Outstand reported `imported=29` but `GET /v1/posts` mapped 0 posts. Before and after: Facebook 10/200, Instagram 0/182, TikTok 0/118.)
 - [ ] Every imported Cook It Real Good post with a media link has a thumbnail, or the remaining ones are named with their reason.
+
+**Result after run 1 (checked 2026-11-30):** the full-history Outstand imports that run 1 left `pending` finished at Outstand later, and the daily `import.sync` processed them (Facebook, TikTok, YouTube on 2026-11-27; Instagram on 2026-11-28 through T-310's resume). Posts Outstand had not imported before came with fresh links, so their thumbnails worked. No duplicates. This does not change the Investigation below: posts Outstand already held still get no fresh link.
+
+| Account | Posts | With thumbnail | Waiting | Failed |
+| --- | --- | --- | --- | --- |
+| Facebook | 1004 (801 new, mostly older, 2020-09 to 2026-11-26) | 788 | 10 (text posts, no media link) | 206 (190 imported 2026-10-23 to 2026-11-01, 16 new) |
+| Instagram | 1002 (818 new, mostly older, 2018-09 to 2026-11-26) | 796 | 0 | 206 (182 from the 2026-10-23 import, 24 new) |
+| TikTok | 121 (3 new, 2020-02 to 2024-01) | 3 | 0 | 118 (the 2026-10-22/23 import) |
+| YouTube | 29 (all new, 2018-05 to 2024-01) | 0 | 0 | 29 |
+
+The 221 Instagram targets that were waiting were queued with `--thumbnails-only` on 2026-11-30 (200, then 21): 217 got a thumbnail, 4 failed. No target with a media link is left waiting.
+
+Still open: the ~490 posts from the October import (Facebook 190, Instagram 182, TikTok 118), whose stored links Outstand will not renew; 40 newer posts whose thumbnail failed with a fresh link (Facebook 16, Instagram 24; cause not checked, possibly a video file as the first media link); YouTube thumbnails all failing (29, cause not checked).
 
 **Investigation (2026-11-26, King Rezi's go-ahead after run 1):** where can a fresh image come from?
 
@@ -4393,7 +4406,7 @@ Result: no source Postific can reach today gives a fresh image for an already im
 
 | Field | Value |
 | --- | --- |
-| **Status** | 🟡 In progress |
+| **Status** | ✅ Verified (staging), 2026-11-30 |
 | **Mode** | AFK |
 | **Verification** | `staging` |
 | **Domain** | publishing (import, background jobs) |
@@ -4406,7 +4419,7 @@ Result: no source Postific can reach today gives a fresh image for an already im
 - [x] When the wait runs out on a queued daily job, save the Outstand import id with the `since`, `until` and `limit` it was asked with in the job's `result`, and let the runner retry (5, 15, 60 minutes, BG-D04). Do not mark the import as failed for good.
 - [x] A retry that finds a saved Outstand import id polls that import instead of starting a new one, and on `completed` processes it with the saved `since`/`until`/`limit` (watermark moves to the saved `until`). On Outstand `failed`, the saved id is cleared and the job fails as before.
 - [x] Unit tests for both paths in `import-posts-trigger.use-case.test.ts`. (3 new tests; they fail on the old code and pass with the fix. Full suite 2026-11-27: 3076 passed, 102 skipped.)
-- [ ] Staging: the Cook It Real Good Instagram and TikTok daily jobs finish (`done`) within the retries, and the watermark moves.
+- [x] Staging: the Cook It Real Good Instagram and TikTok daily jobs finish (`done`) within the retries, and the watermark moves. (2026-11-30, after PR 309 merged on 2026-11-27: Instagram 3 of 3 daily jobs `done` on the first retry (attempts 1, about 5 minutes after the first try) on 2026-11-28, 11-29 and 11-30, which is the resume path (a new import would again exceed the 25 s wait); the 2026-11-28 job inserted 818 posts. Its `since` 2026-10-23 is consistent with the saved range but does not prove it, since the watermark gave the same value; Outstand's import list was not checked. TikTok, Facebook and YouTube `done`, YouTube once on its retry. No failed jobs. Watermarks moved: Instagram 2026-11-30 00:01 UTC (stuck at 2026-10-23 before), TikTok 2026-11-30 00:01 UTC (never set before the T-309 run).)
 
 Out of scope: the inline Sync Now and on-connect paths keep the 25-second wait (they answer a user request); the daily job picks up their range.
 
