@@ -1907,14 +1907,15 @@ Options to list for T-312.2 (decision for King Rezi, not taken here):
 - [ ] **T-312.3** Migration with rollback, Realtime and sign-in checks on staging, advisor rerun. Written, not applied: `apps/web/prisma/migrations/20261130120000_t312_revoke_public_execute_security_definer/` (`migration.sql` plus `rollback.sql`, which restores the grants read from staging on 2026-11-30). Applying needs King Rezi's approval of the exact SQL.
 
   Staging verification checklist (project `ndcrkzqgqukqfmekgoze`):
-  - [ ] Before: run the `routine_privileges` / `aclexplode` query for the eight functions and keep the output.
-  - [ ] Apply the migration (after approval), then rerun the same query; expected matrix is in the migration header and the lane report.
-  - [ ] `anon` rpc: `POST /rest/v1/rpc/<name>` with the anon key for each of the eight returns permission denied (HTTP 401/403 with code 42501), not rows.
+  - [x] Before (2026-11-30): `aclexplode` query on staging matched the rollback's assumptions (lookups: anon, app_runtime, authenticated, postgres, service_role; helpers: PUBLIC, anon, authenticated, postgres, service_role).
+  - [x] Apply (2026-11-30, King Rezi approved the exact SQL in chat, applied to staging by hand with `execute_sql`, SQL unchanged). Result: lookups `app_runtime, postgres, service_role`; helpers `app_runtime, authenticated, postgres, service_role`; `has_function_privilege` anon false for all eight, authenticated false for the four lookups and true for the four helpers, app_runtime true for all eight. Prisma will run the same idempotent SQL again on the next staging deploy; it is not recorded in `_prisma_migrations` yet.
+  - [~] `anon` rpc: as `anon` (SQL, `SET LOCAL ROLE anon`, rolled back) `analytics_list_active_connected_accounts()` returns `permission denied` (42501). The other seven were proven by `has_function_privilege`, not called; the HTTP call with the anon key is not done.
   - [ ] Sign-in works (email and password, then session loads the workspace).
   - [ ] Accept an invitation end to end (invitation list, accept, first-member insert policy).
   - [ ] Realtime: a change on `publishing_posts` and one on `notifications` reaches a signed-in browser of a member of that workspace.
   - [ ] As `app_runtime`: webhook lookup (owner and post targets), daily import cron (`import_list_accounts_for_periodic_sync`) and analytics cron (`analytics_list_active_connected_accounts`) still return rows.
-  - [ ] Rerun the Supabase advisor: lints 0028 and 0029 are cleared for the four lookups; the four RLS helpers still show 0029 (`authenticated`), recorded as accepted with the reason in T-312.1 (own-session scope).
+  - [x] Rerun the Supabase advisor (2026-11-30, after apply): lint 0028 no longer appears and 0029 lists only the four RLS helpers (`authenticated`), accepted with the reason in T-312.1 (own-session scope). The four lookups are cleared.
+  - Not yet proven (2026-11-30): sign-in, accept invitation, Realtime and the `app_runtime` paths (cron, webhook) were not run; `SET ROLE app_runtime` is not allowed for the MCP role, so only `has_function_privilege` shows `app_runtime` can execute. These need a browser pass or a real cron/webhook run on staging, then T-312.3 can be ticked.
   - [ ] If any step fails, apply `rollback.sql` and record the failure here.
 
 
