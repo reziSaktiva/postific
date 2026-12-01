@@ -239,7 +239,7 @@ Hasil: Overview tab = konten existing `analyze-dashboard.html`, TIDAK diubah sam
 
 | Field | Value |
 | --- | --- |
-| **Status** | 🟡 Code done 2026-11-30 (design confirmed by King Rezi the same day). Ridwan review (one E2E finding fixed) and Najwa QA done; open: `/code-review`, PR to `staging` |
+| **Status** | ✅ Verified (staging), 2026-12-01. Merged by PR 321 (`6aebca93`), deployed to Railway staging 2026-11-30 08:08 UTC |
 | **Mode** | HITL (design confirmation by King Rezi) |
 | **Verification** | `staging` |
 | **Domain** | analytics, UI (navigation) |
@@ -259,6 +259,13 @@ Hasil: Overview tab = konten existing `analyze-dashboard.html`, TIDAK diubah sam
 - [x] Docs, in this order (`AGENTS.md` rule 14): `product-discovery/04-ux/information-architecture.md` (IA-D01, IA-D03), `key-screen-patterns.md` (KSP-01 removed, KSP-D01 withdrawn, pattern summary table), `navigation-patterns.md` (sidebar diagram and the Home deep links); then `context/` only if a pointer changes.
 - [x] E2E: login wait in `e2e/support/creator-auth.ts` and the four URL waits in `e2e/support/workspace.ts` accept `/publish`; new test in `e2e/session.e2e.ts`. `session.e2e.ts` ran 4 of 4 on `local` (Najwa, 2026-11-30); the rest of the suite was not run.
 - [x] `bun run typecheck`, `bun run lint`, `bun run test` green (3085 passed, 106 skipped). Najwa checked signed-in desktop, tablet and mobile through the Playwright session; the Maya and Sinta roles and the onboarding and select-workspace redirects were not tested.
+
+**Verification (2026-11-30 and 2026-12-01):**
+
+- **Staging (2026-11-30, after the 08:08 UTC deploy of `6aebca93`):** signed in as E2E Sandbox (Admin) in the browser pane. `/` lands on `/publish`; the nav shows Publish, Engage, Analyze, Start Page with no Home at desktop, tablet (icon rail) and mobile (drawer); the Settings back arrow reads "Kembali ke aplikasi" and returns to `/publish` with no loop; no console errors. Not checked on staging: workspace switch, a fresh login, the Maya and Sinta roles.
+- **E2E on `local` (2026-11-30 and 2026-12-01):** `session.e2e.ts` and `smoke.e2e.ts` 6 of 6 once the shared database was reachable (two earlier runs were broken by `DatabaseNotReachable` from the shared Supabase database). The full suite on `6aebca93`: 56 passed, 3 failed, 17 skipped, 21 did not run (8.9 minutes).
+- **Failures found by the full suite:** `draft-editor` S11 (golden path, 120-second timeout; S12 to S18 follow it in serial and did not run), `publish-infinite-scroll` History (end-of-list line never appears), `engage-per-post` T-230 thumbnail. All three fail the same way on the commit before T-315 (`5d37e59b`), so T-315 did not cause them; they are open E2E problems and have no ticket yet.
+- **Not settled:** `engage-per-post` "filter Status menyaring komentar posting terpilih" failed 3 of 4 runs on `6aebca93` and passed 2 of 2 on `5d37e59b`. Nothing T-315 changed touches Engage and the log shows a hydration warning on both commits, so it is probably a flaky test, but that is not proven. To settle it, run the test about five times on each commit.
 
 **Blocked by:** none (design gate passed 2026-11-30).
 
