@@ -643,6 +643,8 @@ The badge does not force Raka to interrupt the flow in progress. The badge count
 
 ## KSP-07 — Analyze — Dashboard
 
+> **Amended by ADR-169 (spec S-010, 2026-12-01):** Analyze becomes one page with date presets, a channel filter kept in the URL, summary tiles with change against the previous range, Top 5 posts, a channel table, a posts chart, rule-based Weekly Takeaways and CSV export. The text below describes the screen as built until the redesign ships; the first S-010 ticket rewrites this section to match the confirmed design.
+
 ### Identity
 
 | Field | Value |
