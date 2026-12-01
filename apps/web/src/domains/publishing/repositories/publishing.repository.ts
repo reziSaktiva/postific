@@ -841,6 +841,23 @@ export interface IPublishingRepository {
   ): Promise<number>;
 
   /**
+   * Published post targets per connected account in the half-open range
+   * `[since, until)`, limited to `channelIds` (T-321, S-010 Analyze range
+   * read model). One target is one post on one channel (ADR-136, ADR-169
+   * addendum 2): a post sent to three channels counts 3. Accounts with no
+   * target are omitted. `userId` is the acting user for `withCurrentUser`.
+   */
+  countPublishedTargetsByAccount(
+    input: {
+      workspaceId: WorkspaceId;
+      since: Date;
+      until: Date;
+      channelIds: ConnectedAccountId[];
+    },
+    userId: UserId,
+  ): Promise<{ connectedAccountId: ConnectedAccountId; count: number }[]>;
+
+  /**
    * Detail satu History item (T-034.1) — mendukung route
    * `/publish/history/[postId]` (UI-nya T-034.3), supaya composition
    * root halaman detail tidak perlu query seluruh riwayat workspace

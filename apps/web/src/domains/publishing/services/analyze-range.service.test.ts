@@ -1,0 +1,444 @@
+import {
+  asConnectedAccountId,
+  asPostId,
+  asUserId,
+  asWorkspaceId,
+  SocialPlatform,
+  type ConnectedAccountId,
+} from "@postific/shared";
+import { describe, expect, it } from "vitest";
+
+import type {
+  AnalyticsInstantRange,
+  RangeMetricsAnswer,
+  RangePostMetricRow,
+} from "@/domains/analytics";
+import { buildRangeMetricsResult } from "@/domains/analytics";
+
+import { AnalyzeRangeService } from "./analyze-range.service";
+
+const WORKSPACE = asWorkspaceId("ws-1");
+const USER = asUserId("user-1");
+const IG = asConnectedAccountId("ig");
+const FB = asConnectedAccountId("fb");
+const OLD = asConnectedAccountId("disconnected");
+
+const JAKARTA = "Asia/Jakarta";
+// Dec 2 01:30 in Jakarta; Dec 1 18:30 UTC.
+const NOW = new Date("2026-12-01T18:30:00Z");
+
+const ACCOUNTS = [
+  {
+    id: IG,
+    platform: SocialPlatform.Instagram,
+    handle: "@ig",
+    status: "active",
+    reconnectRequired: false,
+  },
+  {
+    id: FB,
+    platform: SocialPlatform.Facebook,
+    handle: "@fb",
+    status: "active",
+    reconnectRequired: false,
+  },
+  {
+    id: OLD,
+    platform: SocialPlatform.Facebook,
+    handle: "@old",
+    status: "disconnected",
+    reconnectRequired: false,
+  },
+];
+
+interface Harness {
+  service: AnalyzeRangeService;
+  asked: {
+    metricRanges: {
+      current: AnalyticsInstantRange;
+      previous: AnalyticsInstantRange;
+    }[];
+    metricChannelIds: ConnectedAccountId[][];
+    countedRanges: AnalyticsInstantRange[];
+  };
+}
+
+function createHarness(options: {
+  counts: (
+    range: AnalyticsInstantRange,
+    channelIds: ConnectedAccountId[],
+  ) => { connectedAccountId: ConnectedAccountId; count: number }[];
+  metrics: RangeMetricsAnswer;
+  postRows?: RangePostMetricRow[];
+  accounts?: typeof ACCOUNTS;
+}): Harness {
+  const asked: Harness["asked"] = {
+    metricRanges: [],
+    metricChannelIds: [],
+    countedRanges: [],
+  };
+  const service = new AnalyzeRangeService(
+    {
+      countPublishedTargetsByAccount: async (input) => {
+        asked.countedRanges.push({ start: input.since, end: input.until });
+        return options.counts(
+          { start: input.since, end: input.until },
+          input.channelIds,
+        );
+      },
+    },
+    {
+      getRangeMetrics: async (_ws, input) => {
+        asked.metricRanges.push({
+          current: input.current,
+          previous: input.previous,
+        });
+        asked.metricChannelIds.push(input.channelIds);
+        return options.metrics;
+      },
+      getRangePostRows: async () => options.postRows ?? [],
+    },
+    { listConnectedAccounts: async () => options.accounts ?? ACCOUNTS },
+  );
+  return { service, asked };
+}
+
+const run = (h: Harness, params: Record<string, string | string[]> = {}) =>
+  h.service.getAnalyzeRange(WORKSPACE, USER, params, {
+    now: NOW,
+    timeZone: JAKARTA,
+  });
+
+describe("AnalyzeRangeService.getAnalyzeRange", () => {
+  it("answers the current and the previous range of equal length, with days in the user's zone", async () => {
+    const h = createHarness({
+      counts: () => [],
+      metrics: {
+        current: buildRangeMetricsResult([]),
+        previous: buildRangeMetricsResult([]),
+      },
+    });
+
+    const answer = await run(h, { dateRange: "7d" });
+
+    // Jakarta is already Dec 2: 7 days = Nov 26 - Dec 2, previous Nov 19 - Nov 25.
+    expect(answer.selection.current).toEqual({
+      startDate: "2026-11-26",
+      endDate: "2026-12-02",
+    });
+    expect(answer.selection.previous).toEqual({
+      startDate: "2026-11-19",
+      endDate: "2026-11-25",
+    });
+    expect(h.asked.metricRanges[0].current.start.toISOString()).toBe(
+      "2026-11-25T17:00:00.000Z",
+    );
+    expect(h.asked.metricRanges[0].current.end.toISOString()).toBe(
+      "2026-12-02T17:00:00.000Z",
+    );
+    expect(h.asked.metricRanges[0].previous.end.toISOString()).toBe(
+      h.asked.metricRanges[0].current.start.toISOString(),
+    );
+  });
+
+  it("counts posts per post and channel, and the channel rows add up to the Posts tile", async () => {
+    const h = createHarness({
+      counts: (range) =>
+        range.start.toISOString() === "2026-11-02T17:00:00.000Z"
+          ? [
+              { connectedAccountId: IG, count: 5 },
+              { connectedAccountId: FB, count: 3 },
+            ]
+          : [{ connectedAccountId: IG, count: 4 }],
+      metrics: {
+        current: buildRangeMetricsResult([]),
+        previous: buildRangeMetricsResult([]),
+      },
+    });
+
+    const answer = await run(h);
+
+    expect(answer.summary.posts).toEqual({
+      current: 8,
+      previous: 4,
+      change: { direction: "up", value: 100, unit: "percent" },
+    });
+    const tileTotal = answer.channels.reduce(
+      (sum, row) => sum + row.posts.current,
+      0,
+    );
+    expect(tileTotal).toBe(answer.summary.posts.current);
+  });
+
+  it("returns the metric tiles with badges, and no badge when the range has no data", async () => {
+    const h = createHarness({
+      counts: () => [],
+      metrics: {
+        current: buildRangeMetricsResult([
+          {
+            connectedAccountId: IG,
+            metricRows: 2,
+            reach: 1500,
+            impressions: 3000,
+            likes: 90,
+            comments: 30,
+            engagementRateSum: 0.12,
+          },
+        ]),
+        previous: buildRangeMetricsResult([
+          {
+            connectedAccountId: IG,
+            metricRows: 2,
+            reach: 1000,
+            impressions: 2000,
+            likes: 90,
+            comments: 0,
+            engagementRateSum: 0.14,
+          },
+        ]),
+      },
+    });
+
+    const { summary } = await run(h);
+
+    expect(summary.reach).toEqual({
+      current: 1500,
+      previous: 1000,
+      change: { direction: "up", value: 50, unit: "percent" },
+    });
+    expect(summary.impressions.change?.value).toBe(50);
+    // Same value: rounds to 0, no badge.
+    expect(summary.reactions).toEqual({
+      current: 90,
+      previous: 90,
+      change: null,
+    });
+    // Previous is 0: no badge.
+    expect(summary.comments).toEqual({
+      current: 30,
+      previous: 0,
+      change: null,
+    });
+    // 0.06 vs 0.07 = -1 point.
+    expect(summary.engagementRate.change).toEqual({
+      direction: "down",
+      value: -1,
+      unit: "points",
+    });
+  });
+
+  it("shows no data (null), not 0, and no badge when nothing was ingested", async () => {
+    const h = createHarness({
+      counts: () => [{ connectedAccountId: IG, count: 2 }],
+      metrics: {
+        current: buildRangeMetricsResult([]),
+        previous: buildRangeMetricsResult([]),
+      },
+    });
+
+    const { summary } = await run(h);
+
+    expect(summary.reach).toEqual({
+      current: null,
+      previous: null,
+      change: null,
+    });
+    expect(summary.engagementRate).toEqual({
+      current: null,
+      previous: null,
+      change: null,
+    });
+    expect(summary.posts.current).toBe(2);
+  });
+
+  it("Accounts is the active connected channels now, with no previous value", async () => {
+    const h = createHarness({
+      counts: () => [],
+      metrics: {
+        current: buildRangeMetricsResult([]),
+        previous: buildRangeMetricsResult([]),
+      },
+    });
+
+    const { summary } = await run(h);
+
+    // The disconnected account is not counted.
+    expect(summary.accounts).toBe(2);
+  });
+
+  it("builds one row per selected channel with its own change, highest reach first", async () => {
+    const h = createHarness({
+      counts: () => [],
+      metrics: {
+        current: buildRangeMetricsResult([
+          {
+            connectedAccountId: IG,
+            metricRows: 1,
+            reach: 100,
+            impressions: 0,
+            likes: 10,
+            comments: 0,
+            engagementRateSum: 0.05,
+          },
+          {
+            connectedAccountId: FB,
+            metricRows: 1,
+            reach: 400,
+            impressions: 0,
+            likes: 8,
+            comments: 2,
+            engagementRateSum: 0.02,
+          },
+        ]),
+        previous: buildRangeMetricsResult([
+          {
+            connectedAccountId: IG,
+            metricRows: 1,
+            reach: 50,
+            impressions: 0,
+            likes: 10,
+            comments: 0,
+            engagementRateSum: 0.05,
+          },
+        ]),
+      },
+    });
+
+    const answer = await run(h);
+
+    expect(answer.channels.map((row) => row.accountHandle)).toEqual([
+      "@fb",
+      "@ig",
+    ]);
+    const ig = answer.channels.find((row) => row.connectedAccountId === IG);
+    expect(ig?.reach).toEqual({
+      current: 100,
+      previous: 50,
+      change: { direction: "up", value: 100, unit: "percent" },
+    });
+    const fb = answer.channels.find((row) => row.connectedAccountId === FB);
+    // No previous data on this channel: no badge.
+    expect(fb?.reach.change).toBeNull();
+  });
+
+  it("limits the answer to the selected channels and drops one the workspace does not own", async () => {
+    const h = createHarness({
+      counts: (_range, channelIds) =>
+        channelIds.map((id) => ({ connectedAccountId: id, count: 1 })),
+      metrics: {
+        current: buildRangeMetricsResult([]),
+        previous: buildRangeMetricsResult([]),
+      },
+    });
+
+    const answer = await run(h, {
+      "channels[]": [FB, "not-in-this-workspace", OLD],
+    });
+
+    expect(answer.selection.channelIds).toEqual([FB]);
+    expect(answer.channels.map((row) => row.connectedAccountId)).toEqual([FB]);
+    expect(h.asked.metricChannelIds[0]).toEqual([FB]);
+    expect(answer.summary.posts.current).toBe(1);
+  });
+
+  it("falls back to 30 days for a bad range instead of failing", async () => {
+    const h = createHarness({
+      counts: () => [],
+      metrics: {
+        current: buildRangeMetricsResult([]),
+        previous: buildRangeMetricsResult([]),
+      },
+    });
+
+    const answer = await run(h, {
+      dateRange: "custom",
+      start: "2026-12-10",
+      end: "2026-12-01",
+    });
+
+    expect(answer.selection.preset).toBe("30d");
+    expect(answer.selection.current.endDate).toBe("2026-12-02");
+  });
+
+  it("a workspace with no active channel answers with empty rows and no query for counts", async () => {
+    const h = createHarness({
+      counts: () => {
+        throw new Error("must not count without channels");
+      },
+      metrics: {
+        current: buildRangeMetricsResult([]),
+        previous: buildRangeMetricsResult([]),
+      },
+      accounts: [ACCOUNTS[2]],
+    });
+
+    const answer = await run(h);
+
+    expect(answer.summary.accounts).toBe(0);
+    expect(answer.summary.posts).toEqual({
+      current: 0,
+      previous: 0,
+      change: null,
+    });
+    expect(answer.channels).toEqual([]);
+    expect(answer.posts).toEqual([]);
+  });
+
+  it("returns per-post rows of the current range with the channel handle", async () => {
+    const publishedAt = new Date("2026-12-01T05:00:00Z");
+    const h = createHarness({
+      counts: () => [],
+      metrics: {
+        current: buildRangeMetricsResult([]),
+        previous: buildRangeMetricsResult([]),
+      },
+      postRows: [
+        {
+          postId: asPostId("p1"),
+          connectedAccountId: IG,
+          platform: SocialPlatform.Instagram,
+          caption: "hello",
+          publishedAt,
+          reach: 10,
+          impressions: 20,
+          likes: 3,
+          comments: 1,
+          engagementRate: 0.04,
+        },
+        {
+          postId: asPostId("p2"),
+          connectedAccountId: FB,
+          platform: SocialPlatform.Facebook,
+          caption: "not ingested",
+          publishedAt,
+          reach: null,
+          impressions: null,
+          likes: null,
+          comments: null,
+          engagementRate: null,
+        },
+      ],
+    });
+
+    const { posts } = await run(h);
+
+    expect(posts[0]).toEqual({
+      postId: "p1",
+      connectedAccountId: IG,
+      platform: SocialPlatform.Instagram,
+      accountHandle: "@ig",
+      caption: "hello",
+      publishedAt,
+      reach: 10,
+      impressions: 20,
+      reactions: 3,
+      comments: 1,
+      engagementRate: 0.04,
+    });
+    expect(posts[1]).toMatchObject({
+      accountHandle: "@fb",
+      reach: null,
+      reactions: null,
+    });
+  });
+});

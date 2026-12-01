@@ -7,7 +7,13 @@ import type {
   WorkspaceId,
   WorkspaceSnapshotId,
 } from "@postific/shared";
-import type { BestTimeSample, SnapshotPeriod } from "../types";
+import type {
+  AnalyticsInstantRange,
+  BestTimeSample,
+  RangeChannelMetricAggregate,
+  RangePostMetricRow,
+  SnapshotPeriod,
+} from "../types";
 
 export interface PostMetricsRecord {
   id: PostMetricsId;
@@ -126,6 +132,33 @@ export interface IAnalyticsRepository {
     window: { since: Date; until: Date },
     actingUserId?: UserId,
   ): Promise<BestTimeSample[]>;
+
+  /**
+   * Metric sums per connected account for published posts whose publish time
+   * is within `[range.start, range.end)` (T-321, S-010 Analyze range read
+   * model). Metric rows are joined to published post targets of the workspace
+   * (post status `published`/`imported`, not soft-deleted, target `published`),
+   * limited to `channelIds`. Only channels with at least one metric row are
+   * returned. Computed live in SQL, no rollup table (ADR-169 decision 9).
+   */
+  findRangeChannelAggregates(
+    workspaceId: WorkspaceId,
+    range: AnalyticsInstantRange,
+    channelIds: ConnectedAccountId[],
+    actingUserId?: UserId,
+  ): Promise<RangeChannelMetricAggregate[]>;
+
+  /**
+   * One row per published post target in `[range.start, range.end)` (post and
+   * channel, ADR-136), newest first, left-joined to stored metrics so a post
+   * not yet ingested still appears with `null` metrics (T-321, S-010).
+   */
+  findRangePostRows(
+    workspaceId: WorkspaceId,
+    range: AnalyticsInstantRange,
+    channelIds: ConnectedAccountId[],
+    actingUserId?: UserId,
+  ): Promise<RangePostMetricRow[]>;
 
   /**
    * Upsert satu baris metrik post per (postId, connectedAccountId) —

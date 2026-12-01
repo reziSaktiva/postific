@@ -1,10 +1,22 @@
-import type { PostId, UserId, WorkspaceId } from "@postific/shared";
+import type {
+  ConnectedAccountId,
+  PostId,
+  UserId,
+  WorkspaceId,
+} from "@postific/shared";
 import type {
   IAnalyticsRepository,
   PostMetricsRecord,
   WorkspaceSnapshotRecord,
 } from "../repositories/analytics.repository";
-import type { DashboardSummary, SnapshotPeriod } from "../types";
+import { buildRangeMetricsResult } from "../range-metrics";
+import type {
+  AnalyticsInstantRange,
+  DashboardSummary,
+  RangeMetricsAnswer,
+  RangePostMetricRow,
+  SnapshotPeriod,
+} from "../types";
 
 /**
  * Port lokal untuk cross-domain `analytics` → `workspace` (T-042.2,
@@ -113,6 +125,67 @@ export class AnalyticsService {
       avgEngagementRate: snapshot.avgEngagementRate,
       activeAccounts,
     };
+  }
+
+  /**
+   * Metric totals for the current and the previous range in one answer
+   * (T-321, S-010 Analyze range read model): workspace totals plus one entry
+   * per channel with data. Both ranges are half-open instant ranges already
+   * resolved by the caller in the user's time zone. Empty `channelIds` means
+   * no channel is selected, so there is nothing to read and no query runs.
+   * A range without metric rows has `null` metrics, never 0.
+   */
+  async getRangeMetrics(
+    workspaceId: WorkspaceId,
+    input: {
+      current: AnalyticsInstantRange;
+      previous: AnalyticsInstantRange;
+      channelIds: ConnectedAccountId[];
+    },
+    actingUserId: UserId,
+  ): Promise<RangeMetricsAnswer> {
+    if (input.channelIds.length === 0) {
+      const empty = buildRangeMetricsResult([]);
+      return { current: empty, previous: empty };
+    }
+    const [current, previous] = await Promise.all([
+      this.repository.findRangeChannelAggregates(
+        workspaceId,
+        input.current,
+        input.channelIds,
+        actingUserId,
+      ),
+      this.repository.findRangeChannelAggregates(
+        workspaceId,
+        input.previous,
+        input.channelIds,
+        actingUserId,
+      ),
+    ]);
+    return {
+      current: buildRangeMetricsResult(current),
+      previous: buildRangeMetricsResult(previous),
+    };
+  }
+
+  /**
+   * Per post and channel rows of a range with their stored metrics (T-321,
+   * S-010), newest first. A post without a metric row yet has `null` metrics.
+   */
+  async getRangePostRows(
+    workspaceId: WorkspaceId,
+    input: { range: AnalyticsInstantRange; channelIds: ConnectedAccountId[] },
+    actingUserId: UserId,
+  ): Promise<RangePostMetricRow[]> {
+    if (input.channelIds.length === 0) {
+      return [];
+    }
+    return this.repository.findRangePostRows(
+      workspaceId,
+      input.range,
+      input.channelIds,
+      actingUserId,
+    );
   }
 
   /**
