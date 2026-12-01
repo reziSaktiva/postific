@@ -1029,6 +1029,105 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 
 ---
 
+### T-316 · E2E: Draft Editor S11 golden path times out after 120 seconds, and S12 to S18 never run
+
+| Field | Value |
+| --- | --- |
+| **Status** | ⏳ Not started |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | QA (E2E) |
+| **Spec** | S-002 |
+| **Docs** | ADR-149, T-172, T-176, `apps/web/e2e/draft-editor.e2e.ts` (S11, line 781) |
+| **Depends** | none |
+
+**What to build:** found on 2026-11-30 and 2026-12-01 while running the full E2E suite for T-315. `S11 golden path: akun, caption, media, Pratinjau, jadwal dalam batas, Save as Draft, Edit Draft` fails with "Test timeout of 120000ms exceeded". It fails the same way on `5d37e59b` (the commit before T-315), so it is not caused by the navigation change. The last line in the error is its own cleanup (`dialog(page).count()` at line 844, "Target page, context or browser has been closed"), so the step that is really slow is earlier and is not yet known. The tests after S11 in the same serial file (S12 to S18, about 21 tests in the full run) are reported as "did not run", so they have had no coverage in those runs.
+
+- [ ] Find the slow or stuck step: run S11 alone with `--trace on` and read the trace (account select, caption, `uploadPng`, Pratinjau, `pickScheduleDay`, Save as Draft, Edit Draft).
+- [ ] Decide whether it is the test (outdated after the Draft Editor redesign, ADR-155) or the app, and fix the cause. If the app is wrong, write a separate ticket first (AGENTS.md rule 13).
+- [ ] Make S12 to S18 run even when S11 fails, or note why they must stay serial.
+- [ ] `draft-editor.e2e.ts` passes in full on `local` (S1 to S18), with the test account's `e2e-qa` drafts cleaned up afterwards (S10).
+
+**Not yet proven:** which step hangs, and whether S12 to S18 pass at all today.
+
+**Blocked by:** none
+
+---
+
+### T-317 · E2E: Publish History infinite-scroll test cannot reach the end of a very long list
+
+| Field | Value |
+| --- | --- |
+| **Status** | ⏳ Not started |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | QA (E2E), Publish |
+| **Spec** | S-009 |
+| **Docs** | ADR-166, T-305, `apps/web/e2e/publish-infinite-scroll.e2e.ts` (line 51), `apps/web/e2e/support/workspace.ts` (`MULTI_ACCOUNT_WORKSPACE_NAME`) |
+| **Depends** | none |
+
+**What to build:** `History loads the next page on scroll and its count is the true total` fails with `getByText('Sudah sampai posting terlama.')` not found, after 2.4 to 5.4 minutes. It fails the same way on `5d37e59b` (before T-315). The test switches to the Cook It Real Good workspace (`MULTI_ACCOUNT_WORKSPACE_NAME`), whose History holds well over a thousand posts after the Instagram and Facebook imports, and its scroll loop stops after 60 pages of 20 rows (1,200 rows). **Likely cause, not proven:** the loop ends before the last page, so the end line never shows. The two tests after it in the same file (a filter change, a Board column) show as "did not run" when this one fails.
+
+- [ ] Confirm the cause: print the History total and the loaded row count when the loop ends.
+- [ ] Fix the test so it does not depend on the size of a real workspace: for example check the end line on a tab or filter with fewer than about 100 posts, or raise the loop limit to the total divided by the page size plus a margin. The paging claim in ADR-166 (20 per page, true total, one line at the end) must still be tested.
+- [ ] If the end line really never shows in the app, write a bug ticket instead (AGENTS.md rule 13).
+- [ ] The whole file passes on `local` in a reasonable time, and the other two tests in it run.
+
+**Not yet proven:** that the loop limit is the cause, and that the end line works for a long list in the app itself.
+
+**Blocked by:** none
+
+---
+
+### T-318 · E2E: Engage T-230 thumbnail test finds three images in the card, expects one
+
+| Field | Value |
+| --- | --- |
+| **Status** | ⏳ Not started |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | QA (E2E), Engage |
+| **Spec** | S-006 |
+| **Docs** | T-226 (harden selectors), T-230, `apps/web/e2e/engage-per-post.e2e.ts` (line 502) |
+| **Depends** | none |
+
+**What to build:** `T-230: thumbnail tersimpan (signed URL Storage) tampil, mengalahkan URL eksternal` fails at `expect(img).toHaveCount(1)` with "Received: 3". It fails the same way on `5d37e59b` (before T-315) and in every full run. The locator is the post card plus `.locator("img")`, so it also matches other images inside the card (for example the platform and account avatars), not only the thumbnail. This is most likely a selector that became too loose when the Engage cards gained more images; it is not proven that the thumbnail itself is right.
+
+- [ ] Open the card in the browser or the failure screenshot and list the three `img` elements (thumbnail, platform icon, avatar).
+- [ ] Narrow the selector to the thumbnail (a role, a `data-slot` or a `data-testid` on the thumbnail), then keep the `src` check for the Storage signed URL. Adding a `data-testid` in `apps/web/src` counts as a code change in this ticket (AGENTS.md rule 13).
+- [ ] The test passes on `local`. This ticket may be done together with T-226.
+
+**Not yet proven:** that the stored thumbnail is what the card shows first.
+
+**Blocked by:** none
+
+---
+
+### T-319 · E2E: Engage "filter Status" test is flaky
+
+| Field | Value |
+| --- | --- |
+| **Status** | ⏳ Not started |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | QA (E2E), Engage |
+| **Spec** | S-006 |
+| **Docs** | T-226, `apps/web/e2e/engage-per-post.e2e.ts` (`filter Status menyaring komentar posting terpilih`, line 252; `chooseStatus`, line 119) |
+| **Depends** | none |
+
+**What to build:** after `chooseStatus(page, "Selesai")` the row for comment `c1` is not visible within 5 seconds (line 261). Results on 2026-12-01: it failed 3 of 4 runs on `6aebca93` (T-315) and passed 2 of 2 on `5d37e59b` (before T-315). Nothing T-315 changed touches Engage, and the dev-server log shows the same hydration warning on both commits, so it is probably a flaky test. **That is not proven.** Do not close this ticket as "flaky" without the repeat runs below.
+
+- [ ] Run the test at least 5 times on each of `5d37e59b` and `6aebca93` (the whole file, because the tests share seeded data) and record the pass counts here.
+- [ ] If both commits fail at a similar rate, find the race (the status filter applies before the list refetch finishes, or the seed is not yet visible) and make the test wait for the filtered list, not a fixed 5 seconds.
+- [ ] If only `6aebca93` fails, find which change causes it and write a bug ticket (AGENTS.md rule 13).
+- [ ] The test passes 5 of 5 runs on `local`.
+
+**Not yet proven:** whether T-315 changed this test's pass rate.
+
+**Blocked by:** none
+
+---
+
 ## Dari Known Issue
 
 Tiket yang lahir sebagai pelacak Known Issue ada di [`known-issues.md`](known-issues.md) (ADR-134); daftar lengkapnya hanya di file itu, tidak disalin ke sini. KI-027 tetap di T-008 di file ini.
