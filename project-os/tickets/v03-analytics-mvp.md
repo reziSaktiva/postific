@@ -273,6 +273,355 @@ Hasil: Overview tab = konten existing `analyze-dashboard.html`, TIDAK diubah sam
 
 ---
 
+## Analyze redesign following the Buffer Insights pattern (ADR-169, spec S-010)
+
+Design `ScreenAnalyzeRedesign` confirmed by King Rezi 2026-12-01 in the Postific Design Review gallery (entry "Analyze: redesign (S-010, ADR-169)"). Work order: T-320 and T-321 first, in parallel; T-322 after T-321; T-323, T-324, T-325 and T-326 after T-322 and in parallel; T-327 after T-322, T-323 and T-324; Phase B is T-330 (any time), T-331 after T-322 and T-330, T-332 after T-322 and T-323, and T-333 (any time); T-329 after T-322 to T-327 and after the integration PR of the wave is merged. All copy on Analyze is English (ADR-169 decision 10).
+
+### T-320 · Outstand data check for followers, impressions and per-platform metrics
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done 2026-12-01: data check recorded; King Rezi decided the Phase B scope (addendum to ADR-169) |
+| **Mode** | HITL (King Rezi reads the result and decides the Phase B scope) |
+| **Verification** | `local` |
+| **Domain** | analytics, Outstand adapter |
+| **Spec** | S-010 |
+| **Docs** | ADR-169 (decision 11), ADR-119, IL-D06, S-010 "Test seams" |
+| **Depends** | — |
+
+**What to build:** a recorded answer to what Outstand returns, so Phase B is shaped from facts and not a guess. No production code path changes.
+
+- [x] Check what `GET /v1/social-accounts/{id}/metrics` returns today for a connected account, field by field, against what `fetchWorkspaceMetrics` keeps (posts count, reach, summed engagement counts).
+- [x] Check whether Outstand exposes a follower count, a follower history, impressions, and per-platform metrics (views, shares, saves, watch time), and for which platforms.
+- [x] Record the result in this ticket, and note what Cook It Real Good cannot show. No fake adapter on the production path (hard rule 11).
+- [x] King Rezi decides the Phase B scope from the result; the scope and any new table go in an addendum to ADR-169 (done; T-328 was split into T-330 to T-332).
+
+**Findings, 2026-12-01, from Outstand's public OpenAPI spec (`social-accounts` and `posts`). Not yet checked against a live account.**
+
+- **What `GET /v1/social-accounts/{id}/metrics` returns** (`since` and `until` are Unix seconds, default 30 days): `followers_count`, `following_count`, `posts_count`, `engagement` (views, likes, comments, shares, saves, reposts, quotes, reach, accounts_engaged, total_interactions, replies, profile_links_taps; "vary by platform"), `stories` and `follower_growth` (Instagram), `platform_specific` (raw), `period`, `fetched_at`. We keep only `posts_count`, `engagement.reach` and the sum of likes, comments, shares, reposts and quotes. We already receive `followers_count` and drop it.
+- **Followers:** `followers_count` is one current number, nullable, on every network. There is no total-followers history. Instagram alone returns `follower_growth.daily_new_followers` (new followers per day; omitted under 100 followers; up to 48 hours late). A follower history therefore needs our own daily capture of `followers_count`, starting on the day it is switched on, with no backfill. This keeps the "daily table per account, filled by the existing analytics sync" plan in S-010.
+- **Date ranges:** Instagram, Facebook, Threads, LinkedIn, X and Pinterest honour `since`/`until`. TikTok, YouTube and Bluesky return a current or lifetime snapshot and ignore the range. Account-level numbers from those three cannot answer a 7-day or 30-day range, so Summary must keep using our per-post numbers for ranges.
+- **Impressions:** per-post `impressions` and `aggregated_metrics.total_impressions` exist (already stored). The account-level `engagement` schema has no `impressions`. Facebook impressions and reach are derived from media views since Meta's June 2026 change and read lower. A tile can show Impressions from stored post metrics, with "No data yet" where a network returns none.
+- **Per-platform metrics:** views, saves and shares exist at account level (varying by platform); watch time exists only per post (`average_watch_time_ms`, `total_watch_time_ms` for Instagram Reels and Facebook video). Instagram Stories have `replies`, `profile_visits`, `follows`, `link_clicks`, and null likes, comments and saves.
+- **Cost:** X metrics call about $0.005 per post read (up to about $2.50 per call). Do not call it on every sync. No X account is connected on Cook It Real Good.
+- **Not stated by the spec:** the longest `since` lookback, and the exact keys inside `platform_specific` per network.
+- **Cook It Real Good (staging) has:** Facebook, TikTok, Instagram and YouTube. It cannot show Threads, LinkedIn, X, Bluesky or Pinterest metrics.
+
+**Live check, 2026-12-01, through the Outstand connector (`get_account_metrics`, default last 30 days, one call per connected account on Cook It Real Good):**
+
+| Account | `followers_count` | Range honoured | What came back in `engagement` |
+| --- | --- | --- | --- |
+| Facebook page | 3,920 | Yes | `impressions` 3,738, `reach` 2,906, `post_engagements` 30. No likes, comments or shares. |
+| Instagram (Business) | 3,750 | Yes | `views` 7,746, likes 86, comments 19, shares 21, saves 73, `reach` 3,840, `accounts_engaged` 137, `total_interactions` 221. Also `stories` (views 2,510, reach 217) and `follower_growth`. No `impressions`. |
+| TikTok | 169 | No (current snapshot) | `total_likes` 30,631 (lifetime) |
+| YouTube | 145 | No (lifetime) | `views` 28,519 (lifetime); likes, comments and shares null |
+
+- **Followers exist for all four accounts**, as one current number each. No total history anywhere. Instagram's `follower_growth` gave gained 14, lost 34, net -20, and `daily_new_followers` for 29 days (Nov 2 to Nov 30; gains only, losses only as a total), so Instagram can show growth for a range but not a daily total.
+- **Impressions are not uniform:** Facebook returns `impressions` and Instagram returns `views` instead (Meta's change). The Impressions tile must label this honestly per channel, or use stored per-post values; the per-post `impressions` we store for Instagram was not checked in this ticket.
+- **Gap in what we keep today:** Facebook has no likes, comments or shares here, only `post_engagements`, so our `totalEngagements` for a Facebook page is 0. The sums we keep also skip `saves`, `views` and `total_interactions`.
+- **Response shape:** the connector returned the numbers under `metrics`; our adapter reads `data`, as the OpenAPI spec says. The connector is likely a wrapper, but the adapter was not exercised in this ticket, so confirm the key against the app's own call before building on it.
+- **Not checked:** Threads, LinkedIn, X, Bluesky and Pinterest (not connected on Cook It Real Good, or out of scope here); the longest `since` lookback; whether Facebook's June 2026 lowering of impressions and reach changes the stored numbers.
+
+**Decision (King Rezi, 2026-12-01: Followers tile and section, Instagram-only extras; see the addendum to ADR-169).** The data supports a Followers tile and section, with our own daily capture of `followers_count` for all four connected channels starting the day it is switched on. It supports a growth view for Instagram only. Per-platform extras for a single channel are real for Instagram (views, shares, saves, stories) and thin for the rest. The scope and the new table are in the addendum to ADR-169, and T-328 is split into T-330 to T-332.
+
+**Blocked by:** none
+
+---
+
+### T-321 · Analyze range read model: any date range, previous range, channel filter, URL state (no UI)
+
+| Field | Value |
+| --- | --- |
+| **Status** | ⏳ Not Started |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | analytics, publishing |
+| **Spec** | S-010 |
+| **Docs** | ADR-169 (decisions 2, 3, 9), ADR-146, IL-D06, hard rules 3 to 5, S-010 "Test seams" |
+| **Depends** | — |
+
+**What to build:** the data layer behind the new page. Presets and custom ranges are computed live from post metrics. No screen changes yet.
+
+- [ ] A range answer for `{ start, end, channelIds }` returns the current range and the previous range of equal length ending the day before it starts, in one result: Posts (one per post and channel, as ADR-136), Reach, Impressions, Reactions (stored likes), Comments, Eng. Rate, plus the active connected channels count (no previous value), with the same no-data and no-badge rules as today (no change when either side has no data, when the previous value is 0, or when the change rounds to 0).
+- [ ] Per-channel rows and per-post rows for the same range, read from post metrics joined to published post targets; post counts come from publishing through its public API.
+- [ ] Day boundaries follow the user's time zone (ADR-146); DB integration tests cover range edges in a non-UTC zone.
+- [ ] Pure functions for the preset to range rule (7 days, 30 days, Month to date, Last month, Custom), the previous-range rule, deltas and bucket-by-day, unit-tested with local doubles (hard rule 11).
+- [ ] URL state (`dateRange`, custom start and end, `channels[]`) is parsed and validated in one place: a bad range or a channel the workspace does not own falls back safely; unit tests for both.
+- [ ] Entry points only parse the URL state and call services (hard rule 3). The weekly and monthly snapshots and MCP `get_analytics` are not changed.
+
+**Blocked by:** none
+
+---
+
+### T-322 · Analyze page frame: presets, channel filter, Summary tiles with change, Reports merged
+
+| Field | Value |
+| --- | --- |
+| **Status** | ⏳ Not Started |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | analytics, UI |
+| **Spec** | S-010 |
+| **Docs** | ADR-169 (decisions 1 to 4, 10), ADR-168, ADR-097, ADR-140, ADR-146, `ScreenAnalyzeRedesign`, KSP-07, T-045, T-047.1 |
+| **Depends** | T-321 (the updated design, with the Accounts tile and the Create your first post button, was re-confirmed by King Rezi 2026-12-01) |
+
+**What to build:** `/analyze` becomes one page in the confirmed design, with the Overview and Reports tabs merged.
+
+- [ ] Date preset bar (toggle group on desktop, Select on phone): 7 days, 30 days, Month to date, Last month, Custom with a calendar. Default 30 days. The range shows its dates and a "Compared to" range.
+- [ ] Channel filter: multi-select, searchable, Select all; the only filter. Preset, custom range and channels live in the URL and survive a refresh; a change updates the page without a full reload.
+- [ ] Summary tiles (Posts, Reach, Impressions, Reactions, Comments, Eng. Rate) with change badges and a definition button per tile, and an Accounts tile (active connected channels now, no badge); "No data yet", never 0.
+- [ ] The Overview and Reports tabs and the Weekly/Monthly select are removed from the UI; the period and account comparison now live on the main page. Today's Engagement Summary numbers appear in the tiles.
+- [ ] Loading skeletons per part, an inline alert with Retry per failed part, and a guard that ignores a late answer for an older selection. Today's empty states stay, with all text replaced by English (the design is already English); with no connected channel the empty state has "Connect a channel" and "Create your first post" buttons, and with channels but no published posts it has "Create your first post" once, in the Top 5 block (it opens the Draft Editor).
+- [ ] shadcn/ui and hugeicons; components are looked up with the MCP workflow in `apps/web/.claude/CLAUDE.md`, not guessed. All copy is English.
+- [ ] Docs, in this order (hard rule 14): in `product-discovery/04-ux/`, rewrite KSP-07 in `key-screen-patterns.md` to match the confirmed design and remove the amendment note; update `navigation-patterns.md` (§ Analyze, which says there are no tabs), `information-architecture.md` (§ Analyze and its feature table) and `user-flows.md` (UF-06, Summary Row); then `context/` only if a pointer changes.
+
+**Blocked by:** T-321
+
+---
+
+### T-323 · Analyze Top 5 posts with Reactions or Comments toggle, View comments, Duplicate post
+
+| Field | Value |
+| --- | --- |
+| **Status** | ⏳ Not Started |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | analytics, publishing, engagement, UI |
+| **Spec** | S-010 |
+| **Docs** | ADR-169 (decision 5), ADR-097, `ScreenAnalyzeRedesign`, KSP-07 |
+| **Depends** | T-322 |
+
+**What to build:** the Top 5 section of the selected range and channels.
+
+- [ ] A toggle ranks posts by Reactions or by Comments; each row shows rank, count, publish date, post type tag when known, caption and channel.
+- [ ] "View comments" opens Engage for that post through the Engagement public API; "Duplicate post" opens the Draft Editor with the content copied, through the Draft Editor's existing open function.
+- [ ] Ranking is a pure function with unit tests (ties, fewer than 5 posts, none); no data shows an empty state, not a blank card.
+- [ ] Phone layout as in the design.
+
+**Blocked by:** T-322
+
+---
+
+### T-324 · Analyze channel table with change per metric; Post Performance table moved last
+
+| Field | Value |
+| --- | --- |
+| **Status** | ⏳ Not Started |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | analytics, UI |
+| **Spec** | S-010 |
+| **Docs** | ADR-169 (decisions 5, 6), ADR-097, `ScreenAnalyzeRedesign`, T-043, T-046 |
+| **Depends** | T-322 |
+
+**What to build:** "Performance by channel" replaces Account Overview and the account comparison; Post Performance stays, below the charts.
+
+- [ ] One row per selected channel with Posts, Reach, Reactions, Comments, Eng. Rate and each change against the previous range; columns sort; "View More" on a row applies that channel as the filter.
+- [ ] The sortable Post Performance table (caption, channel, reach, eng. rate) stays and sits last on the page, after the charts. Nothing it shows today is removed.
+- [ ] Tables scroll sideways on phone, as in the design. Empty states as in the design.
+
+**Blocked by:** T-322
+
+---
+
+### T-325 · Analyze "Posts per channel" stacked bar chart
+
+| Field | Value |
+| --- | --- |
+| **Status** | ⏳ Not Started |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | publishing, UI |
+| **Spec** | S-010 |
+| **Docs** | ADR-169 (decision 6), ADR-097, `ScreenAnalyzeRedesign`, `platform-icons.tsx` (brand colours) |
+| **Depends** | T-322 |
+
+**What to build:** posts sent by day, split by channel, built from published posts.
+
+- [ ] Bars by day, or by week for ranges over 31 days, one series per selected channel in the platform brand colours (TikTok black in light mode, white in dark), legend matching the bars.
+- [ ] The chart is not scrollable: it fits its card at every width, and x-axis labels thin out only when they would not fit, always showing the first and last.
+- [ ] Bucket-by-day and by-week are pure functions with unit tests, including a non-UTC zone.
+- [ ] The shadcn chart component is used if it exists in the registry (found with the MCP workflow in `apps/web/.claude/CLAUDE.md`); if it does not, the ticket records what was built instead.
+- [ ] Light and dark; a text summary for screen readers; empty state as in the design.
+
+**Blocked by:** T-322
+
+---
+
+### T-326 · Analyze Weekly Takeaways, rule-based
+
+| Field | Value |
+| --- | --- |
+| **Status** | ⏳ Not Started |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | analytics, publishing, engagement, UI |
+| **Spec** | S-010 |
+| **Docs** | ADR-169 (decision 7), ADR-097, `ScreenAnalyzeRedesign`, KSP-07, IL-D06 |
+| **Depends** | T-322 |
+
+**What to build:** up to 3 cards about the last 7 days, in a collapsible band above the presets. No AI call and no rating in v1.
+
+- [ ] Rules as pure functions over service results, one unit test per rule: unanswered comments (from Engagement's public API), the top post of the last 7 days, posting cadence below the previous 7 days, empty or paused schedule days (from Publish).
+- [ ] The cards follow the channel filter and ignore the date range; the card says so. With no data there are no cards, with a quiet line.
+- [ ] Each card names its channel, has a headline, one sentence and a button that goes to the place to act (Engage, Create or Duplicate post, Publish schedule).
+- [ ] The band collapses with the shadcn Accordion; on phone the cards are a swipe row.
+
+**Blocked by:** T-322
+
+---
+
+### T-327 · Analyze CSV export of the current view
+
+| Field | Value |
+| --- | --- |
+| **Status** | ⏳ Not Started |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | analytics, UI |
+| **Spec** | S-010 |
+| **Docs** | ADR-169 (decision 8), ADR-097, `ScreenAnalyzeRedesign`, T-045.3 |
+| **Depends** | T-322, T-323, T-324 |
+
+**What to build:** an Export menu with CSV.
+
+- [ ] One CSV with the summary, the channel table and the top posts for the current range and channels, built in the browser like the CSV in T-045.3, with the values and escaping covered by unit tests.
+- [ ] The PDF item is shown disabled as "Later"; it does nothing.
+- [ ] The file name carries the range.
+
+**Blocked by:** T-322, T-323, T-324
+
+---
+
+### T-328 · Analyze Phase B: followers and per-platform metrics
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Superseded 2026-12-01: split into T-330 to T-332 after the data check (T-320) and the addendum to ADR-169 |
+| **Mode** | HITL |
+| **Verification** | `staging` |
+| **Domain** | analytics |
+| **Spec** | S-010 |
+| **Docs** | ADR-169 (decision 11 and the addendum) |
+| **Depends** | — |
+
+**What to build:** nothing in this ticket. The scope is in T-330 (daily follower capture), T-331 (Followers tile and section) and T-332 (Instagram extras).
+
+---
+
+### T-330 · Daily follower capture: table, adapter and sync
+
+| Field | Value |
+| --- | --- |
+| **Status** | ⏳ Not Started |
+| **Mode** | HITL (migration review, ADR-141 and ADR-167) |
+| **Verification** | `staging` |
+| **Domain** | analytics, Outstand adapter, database |
+| **Spec** | S-010 |
+| **Docs** | ADR-169 addendum, T-320, ADR-141, ADR-167, IL-D06, hard rules 3 to 5 |
+| **Depends** | — |
+
+**What to build:** one stored follower count per connected account per day, filled by the existing analytics sync.
+
+- [ ] A table with one row per connected account per day (account, day in UTC, `followers_count`), unique on account and day, with RLS through the migration review path; shared types in `packages/shared`.
+- [ ] The adapter returns `followers_count` from the metrics call (nullable; the real response key is confirmed against the app's own call, as noted in T-320); no fake adapter on the production path.
+- [ ] The analytics sync writes today's row through the analytics repository only, idempotent for the same day, and skips a null count without writing 0.
+- [ ] Capture starts the day this ships; there is no backfill. Disconnected accounts stop being captured and keep their rows.
+- [ ] Repository integration tests, including the same-day rewrite and a null count; unit tests with a local double for the sync (hard rule 11).
+
+**Blocked by:** none
+
+---
+
+### T-331 · Analyze Followers tile and section
+
+| Field | Value |
+| --- | --- |
+| **Status** | ⏳ Not Started |
+| **Mode** | HITL (design check for the Instagram-only Growth state) |
+| **Verification** | `staging` |
+| **Domain** | analytics, UI |
+| **Spec** | S-010 |
+| **Docs** | ADR-169 addendum, ADR-097, ADR-140, `ScreenAnalyzeRedesign` (Phase B scenarios) |
+| **Depends** | T-322, T-330 |
+
+**What to build:** the Followers part of the confirmed design, on real captured data.
+
+- [ ] Before code, check with Neymar that the design shows the Growth view only for Instagram and the "No data yet" state before two days exist; King Rezi confirms any change in the gallery (hard rule 10).
+- [ ] Followers tile with change against the previous range; Followers section with Bar and Line toggle and a per-channel table (At start, Change, Now, % change). Growth view shows only for Instagram, from its gained, lost and daily new followers.
+- [ ] Follower numbers for a range come from the daily rows; a range with fewer than two days of data says so instead of showing 0.
+- [ ] Anything Cook It Real Good cannot show yet (a long history) is recorded as not yet proven.
+
+**Blocked by:** T-322, T-330
+
+---
+
+### T-332 · Analyze Instagram extras for a single-channel view
+
+| Field | Value |
+| --- | --- |
+| **Status** | ⏳ Not Started |
+| **Mode** | HITL (decide how the numbers reach the page) |
+| **Verification** | `staging` |
+| **Domain** | analytics, Outstand adapter, UI |
+| **Spec** | S-010 |
+| **Docs** | ADR-169 addendum, T-320, ADR-097, `ScreenAnalyzeRedesign`, IL-D06 |
+| **Depends** | T-322, T-323 |
+
+**What to build:** with exactly Instagram selected, Summary adds Views, Shares, Saves and Stories, and Top 5 shows the post type.
+
+- [ ] Decide first, with King Rezi, whether these numbers are stored by the sync or read live from Outstand for the range, given IL-D06 (analytics is pull-based); record the choice in this ticket. A new table needs its own migration review.
+- [ ] Views, Shares, Saves and Stories (views, reach) tiles with change against the previous range, only for Instagram; other channels show the multi-channel tiles.
+- [ ] Top 5 rows show the post type (Reel, Story, Post) when known.
+- [ ] Impressions are labelled per channel: Instagram shows Views, Facebook shows Impressions (ADR-169 addendum, point 5).
+
+**Blocked by:** T-322, T-323
+
+---
+
+### T-333 · Facebook engagement counts 0 in the workspace metrics
+
+| Field | Value |
+| --- | --- |
+| **Status** | ⏳ Not Started |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | analytics, Outstand adapter |
+| **Spec** | none, fits one session |
+| **Docs** | ADR-169 addendum (point 7), T-320 |
+| **Depends** | — |
+
+**What to build:** the workspace metrics call sums likes, comments, shares, reposts and quotes. A Facebook page returns `post_engagements` and none of those, so its total engagements are always 0.
+
+- [ ] Reproduce on a Facebook account with the adapter's own call, and read the real response key and fields.
+- [ ] Count `post_engagements` for Facebook without double-counting another network, and keep the rule in one place with a unit test per network shape.
+- [ ] Say in the ticket whether stored weekly and monthly snapshots need no correction or a re-sync, and what Analyze (T-322) reads.
+
+**Blocked by:** none
+
+---
+
+### T-329 · Analyze redesign: E2E and staging verification of the wave
+
+| Field | Value |
+| --- | --- |
+| **Status** | ⏳ Not Started |
+| **Mode** | HITL (King Rezi's check on staging) |
+| **Verification** | `staging` |
+| **Domain** | analytics, QA |
+| **Spec** | S-010 |
+| **Docs** | ADR-169, ADR-149, ADR-153, ADR-161, S-010 "Test seams" |
+| **Depends** | T-322 to T-327, and the integration PR of the wave merged |
+
+**What to build:** one E2E pass and one staging pass for the whole wave, on Cook It Real Good.
+
+- [ ] Playwright E2E: a preset and a channel filter change the numbers and the URL; a refreshed URL restores the view; Top 5 "Duplicate post" opens the Draft Editor; CSV downloads; light, dark, 768 and 390 px.
+- [ ] Verified (staging) once for the wave (ADR-161); record what was and was not seen. Failures that existed before the wave get their own tickets.
+
+**Blocked by:** T-322 to T-327
+
+---
+
 ## Catatan Rilis
 
 - T-046–T-049 sengaja dikosongkan sebagai ruang penambahan task v0.3. **Update 2026-09-18:** T-046 (Account Overview) dan T-047 (Summary row /analyze) sudah terpakai — gap perencanaan murni ditemukan saat implementasi T-043 (dua section `analyze-dashboard.html` yang sengaja dikecualikan dari scope T-043 ternyata belum pernah dapat nomor task). **Update 2026-09-28:** T-048 (wire JOB-04 Analytics Sync) sudah terpakai — gap ditemukan saat investigasi Home masih empty state meski T-025/T-027 sudah selesai. Tersisa **T-049** sebagai ruang kosong.

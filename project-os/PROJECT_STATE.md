@@ -6,7 +6,7 @@
 - **Active Mode:** Ready for Development — implement product features according to the Architecture & Engineering Baseline
 - **Top Next Tasks:** S-009 infinite scroll is Verified (staging) (T-305, 2026-11-26; S-009 closed). T-307 (token economy) PR to `staging`. Follow-up T-308 Verified (staging) 2026-11-26: deleted posts leave Publish List tabs, and the staging E2E run is fully green (88 passed). Then T-299. Older open work: T-037, T-115, T-013, T-171.
 - **Blocker:** 1 active blocker — KI-015 (Google OAuth). The T-051 migration and the remaining KI-025 follow-ups are verified closed on staging (2026-10-13). Details in the **Blockers** section.
-- **Active specs:** S-008 Publish redesign (ADR-165). S-009 infinite scroll (ADR-166) closed 2026-11-26. Earlier context per spec is in "Snapshot history" at the end of this file (not read at session start).
+- **Active specs:** S-008 Publish redesign (ADR-165). S-009 infinite scroll (ADR-166) closed 2026-11-26. S-010 Analyze redesign following Buffer Insights (ADR-169; design confirmed 2026-12-01, [`specs/S-010.md`](specs/S-010.md); tickets T-321 to T-333; T-320 data check done 2026-12-01 and Phase B scope set by the ADR-169 addendum). Earlier context per spec is in "Snapshot history" at the end of this file (not read at session start).
 - **Task queue:** [`AVAILABLE_TICKETS.md`](AVAILABLE_TICKETS.md). Tickets, including finished ones, are in `tickets/`. Do not look for task details in this file.
 - Phase/mode/issue details are in the sections below. Finished tickets are in `tickets/`. Decisions are in `DECISIONS.md`.
 
@@ -199,6 +199,7 @@ the whole Known Issues list.
 
 The latest ADRs. Full list (index + link to each ADR): see `DECISIONS.md`.
 
+- **ADR-169** — Analyze follows the Buffer Insights pattern: date presets and a channel filter in the URL, summary tiles with change against the previous range, Top 5 posts, channel table, posts chart, rule-based Weekly Takeaways, CSV export; Phase B scope set by the 2026-12-01 addendum after the Outstand data check: daily follower capture, Instagram-only growth and extras (amends KSP-07; spec S-010).
 - **ADR-168** — Publish is the default page after sign-in; the Home screen is removed because Analyze already shows every Home number; Start Page is not the default (amends IA-D01, IA-D03, KSP-01; T-315).
 - **ADR-166** — Infinite scroll with cursor queries, 20 items per page, for Publish List and Board, Engage list and comments, and Notifications; one loading pattern; media picker dropped by addendum; true counts (spec S-009).
 - **ADR-165** — Publish follows the Buffer Publish pattern: Calendar · List · Board switcher, Approvals view of `In Review`, inline video, view-only timezone picker, best-time suggestions for an empty Queue (amending KSP-02, KSP-03, KSP-04, and KSP-02-F09 / T-032.0 on the timezone; spec S-008).
