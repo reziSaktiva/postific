@@ -332,7 +332,7 @@ Design `ScreenAnalyzeRedesign` confirmed by King Rezi 2026-12-01 in the Postific
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ Not Started |
+| **Status** | ✅ Done (code) 2026-12-01, S-010 wave 1 (with T-333) |
 | **Mode** | AFK |
 | **Verification** | `local` |
 | **Domain** | analytics, publishing |
@@ -342,12 +342,16 @@ Design `ScreenAnalyzeRedesign` confirmed by King Rezi 2026-12-01 in the Postific
 
 **What to build:** the data layer behind the new page. Presets and custom ranges are computed live from post metrics. No screen changes yet.
 
-- [ ] A range answer for `{ start, end, channelIds }` returns the current range and the previous range of equal length ending the day before it starts, in one result: Posts (one per post and channel, as ADR-136), Reach, Impressions, Reactions (stored likes), Comments, Eng. Rate, plus the active connected channels count (no previous value), with the same no-data and no-badge rules as today (no change when either side has no data, when the previous value is 0, or when the change rounds to 0).
-- [ ] Per-channel rows and per-post rows for the same range, read from post metrics joined to published post targets; post counts come from publishing through its public API.
-- [ ] Day boundaries follow the user's time zone (ADR-146); DB integration tests cover range edges in a non-UTC zone.
-- [ ] Pure functions for the preset to range rule (7 days, 30 days, Month to date, Last month, Custom), the previous-range rule, deltas and bucket-by-day, unit-tested with local doubles (hard rule 11).
-- [ ] URL state (`dateRange`, custom start and end, `channels[]`) is parsed and validated in one place: a bad range or a channel the workspace does not own falls back safely; unit tests for both.
-- [ ] Entry points only parse the URL state and call services (hard rule 3). The weekly and monthly snapshots and MCP `get_analytics` are not changed.
+- [x] A range answer for `{ start, end, channelIds }` returns the current range and the previous range of equal length ending the day before it starts, in one result: Posts (one per post and channel, as ADR-136), Reach, Impressions, Reactions (stored likes), Comments, Eng. Rate, plus the active connected channels count (no previous value), with the same no-data and no-badge rules as today (no change when either side has no data, when the previous value is 0, or when the change rounds to 0).
+- [x] Per-channel rows and per-post rows for the same range, read from post metrics joined to published post targets; post counts come from publishing through its public API.
+- [x] Day boundaries follow the user's time zone (ADR-146); DB integration tests cover range edges in a non-UTC zone.
+- [x] Pure functions for the preset to range rule (7 days, 30 days, Month to date, Last month, Custom), the previous-range rule, deltas and bucket-by-day, unit-tested with local doubles (hard rule 11).
+- [x] URL state (`dateRange`, custom start and end, `channels[]`) is parsed and validated in one place: a bad range or a channel the workspace does not own falls back safely; unit tests for both.
+- [x] Entry points only parse the URL state and call services (hard rule 3). The weekly and monthly snapshots and MCP `get_analytics` are not changed.
+
+Defaults taken in the lane, recorded for T-322 to confirm or change: URL keys `dateRange=7d|30d|mtd|last-month|custom`, `start` and `end` as `YYYY-MM-DD`, `channels[]`; only active channels can be selected and counted, so a disconnected channel's old posts drop out of the totals (the channel table must add up to the Posts tile); a channel the workspace does not own is dropped and an empty selection means every active channel; presets include today; a custom range falls back to 30 days when malformed, reversed, starting before 2000-01-01 or longer than 366 days. Known caveats for T-322: the stored columns default to 0, so a channel that reports no impressions (Instagram sends views) adds 0, and its 0 rates pull the Eng. Rate average down, as in today's Analyze; the "published target in range" rule lives twice (raw SQL in analytics, a Prisma filter in publishing) and is aligned by one status constant.
+
+Not yet proven: the range-edge integration test (Asia/Jakarta and a New York DST span, a failed post, a non-member read) is opt-in and skipped without `DATABASE_URL`, so the raw SQL has never run against a database; it moves to T-329. Unit and service tests are green.
 
 **Blocked by:** none
 
@@ -583,7 +587,7 @@ Design `ScreenAnalyzeRedesign` confirmed by King Rezi 2026-12-01 in the Postific
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ Not Started |
+| **Status** | ✅ Done (code) 2026-12-01, S-010 wave 1 (with T-321) |
 | **Mode** | AFK |
 | **Verification** | `local` |
 | **Domain** | analytics, Outstand adapter |
@@ -593,9 +597,13 @@ Design `ScreenAnalyzeRedesign` confirmed by King Rezi 2026-12-01 in the Postific
 
 **What to build:** the workspace metrics call sums likes, comments, shares, reposts and quotes. A Facebook page returns `post_engagements` and none of those, so its total engagements are always 0.
 
-- [ ] Reproduce on a Facebook account with the adapter's own call, and read the real response key and fields.
-- [ ] Count `post_engagements` for Facebook without double-counting another network, and keep the rule in one place with a unit test per network shape.
-- [ ] Say in the ticket whether stored weekly and monthly snapshots need no correction or a re-sync, and what Analyze (T-322) reads.
+- [x] Reproduce on a Facebook account: not reproduced with the adapter's own call. The Facebook shape (`impressions`, `reach`, `post_engagements`, no likes, comments or shares) comes from the T-320 live check; the real response key (`data` in the adapter, `metrics` in the connector) is checked on staging in T-329.
+- [x] Count `post_engagements` for Facebook without double-counting another network, and keep the rule in one place with a unit test per network shape.
+- [x] Say in the ticket whether stored weekly and monthly snapshots need no correction or a re-sync, and what Analyze (T-322) reads.
+
+Result: Facebook totals `post_engagements` (rule `sumAccountEngagements`, one function, with a test per shape: Facebook, no `network` field, Instagram, TikTok, YouTube, unknown). Stored weekly and monthly `totalEngagements` for workspaces with a connected Facebook page stay wrong until the next `analytics.sync` overwrites them; no backfill (King Rezi, 2026-12-01). Analyze (T-322) reads ranges from stored post metrics (ADR-169 decision 9), so this changes only the account-level total in the workspace snapshot and MCP `get_analytics`. TikTok and YouTube still total 0 engagements: a decided gap (ADR-169 addendum 6), not a bug.
+
+Not yet proven: the live response key and a real Facebook page total after a sync (moved to T-329).
 
 **Blocked by:** none
 
@@ -616,6 +624,7 @@ Design `ScreenAnalyzeRedesign` confirmed by King Rezi 2026-12-01 in the Postific
 **What to build:** one E2E pass and one staging pass for the whole wave, on Cook It Real Good.
 
 - [ ] Playwright E2E: a preset and a channel filter change the numbers and the URL; a refreshed URL restores the view; Top 5 "Duplicate post" opens the Draft Editor; CSV downloads; light, dark, 768 and 390 px.
+- [ ] Carried over from the first wave (T-321, T-333): run the opt-in range-edge integration test against the shared database (`ANALYTICS_DB_TEST=1`), and check on staging that a connected Facebook page shows non-zero engagements after an `analytics.sync`, and which response key the app's own call sees.
 - [ ] Verified (staging) once for the wave (ADR-161); record what was and was not seen. Failures that existed before the wave get their own tickets.
 
 **Blocked by:** T-322 to T-327
