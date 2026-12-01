@@ -294,7 +294,7 @@ Design `ScreenAnalyzeRedesign` confirmed by King Rezi 2026-12-01 in the Postific
 - [x] Check what `GET /v1/social-accounts/{id}/metrics` returns today for a connected account, field by field, against what `fetchWorkspaceMetrics` keeps (posts count, reach, summed engagement counts).
 - [x] Check whether Outstand exposes a follower count, a follower history, impressions, and per-platform metrics (views, shares, saves, watch time), and for which platforms.
 - [x] Record the result in this ticket, and note what Cook It Real Good cannot show. No fake adapter on the production path (hard rule 11).
-- [x] King Rezi decides the Phase B scope from the result; the scope and any new table go in an addendum to ADR-169 (T-328 waits for it).
+- [x] King Rezi decides the Phase B scope from the result; the scope and any new table go in an addendum to ADR-169 (done; T-328 was split into T-330 to T-332).
 
 **Findings, 2026-12-01, from Outstand's public OpenAPI spec (`social-accounts` and `posts`). Not yet checked against a live account.**
 
@@ -322,7 +322,7 @@ Design `ScreenAnalyzeRedesign` confirmed by King Rezi 2026-12-01 in the Postific
 - **Response shape:** the connector returned the numbers under `metrics`; our adapter reads `data`, as the OpenAPI spec says. The connector is likely a wrapper, but the adapter was not exercised in this ticket, so confirm the key against the app's own call before building on it.
 - **Not checked:** Threads, LinkedIn, X, Bluesky and Pinterest (not connected on Cook It Real Good, or out of scope here); the longest `since` lookback; whether Facebook's June 2026 lowering of impressions and reach changes the stored numbers.
 
-**Decision (King Rezi, 2026-12-01: Followers tile and section, Instagram-only extras; see the addendum to ADR-169).** The data supports: the data supports a Followers tile and section, with our own daily capture of `followers_count` for all four connected channels starting the day it is switched on. It supports a growth view for Instagram only. Per-platform extras for a single channel are real for Instagram (views, shares, saves, stories) and thin for the rest. The scope and the new table are in the addendum to ADR-169, and T-328 is split into T-330 to T-332.
+**Decision (King Rezi, 2026-12-01: Followers tile and section, Instagram-only extras; see the addendum to ADR-169).** The data supports a Followers tile and section, with our own daily capture of `followers_count` for all four connected channels starting the day it is switched on. It supports a growth view for Instagram only. Per-platform extras for a single channel are real for Instagram (views, shares, saves, stories) and thin for the rest. The scope and the new table are in the addendum to ADR-169, and T-328 is split into T-330 to T-332.
 
 **Blocked by:** none
 
@@ -342,7 +342,7 @@ Design `ScreenAnalyzeRedesign` confirmed by King Rezi 2026-12-01 in the Postific
 
 **What to build:** the data layer behind the new page. Presets and custom ranges are computed live from post metrics. No screen changes yet.
 
-- [ ] A range answer for `{ start, end, channelIds }` returns the current range and the previous range of equal length ending the day before it starts, in one result: Posts, Reach, Impressions, Reactions (stored likes), Comments, Eng. Rate, with the same no-data and no-badge rules as today (no change when either side has no data, when the previous value is 0, or when the change rounds to 0).
+- [ ] A range answer for `{ start, end, channelIds }` returns the current range and the previous range of equal length ending the day before it starts, in one result: Posts (one per post and channel, as ADR-136), Reach, Impressions, Reactions (stored likes), Comments, Eng. Rate, plus the active connected channels count (no previous value), with the same no-data and no-badge rules as today (no change when either side has no data, when the previous value is 0, or when the change rounds to 0).
 - [ ] Per-channel rows and per-post rows for the same range, read from post metrics joined to published post targets; post counts come from publishing through its public API.
 - [ ] Day boundaries follow the user's time zone (ADR-146); DB integration tests cover range edges in a non-UTC zone.
 - [ ] Pure functions for the preset to range rule (7 days, 30 days, Month to date, Last month, Custom), the previous-range rule, deltas and bucket-by-day, unit-tested with local doubles (hard rule 11).
@@ -363,17 +363,17 @@ Design `ScreenAnalyzeRedesign` confirmed by King Rezi 2026-12-01 in the Postific
 | **Domain** | analytics, UI |
 | **Spec** | S-010 |
 | **Docs** | ADR-169 (decisions 1 to 4, 10), ADR-168, ADR-097, ADR-140, ADR-146, `ScreenAnalyzeRedesign`, KSP-07, T-045, T-047.1 |
-| **Depends** | T-321 |
+| **Depends** | T-321 (the updated design, with the Accounts tile and the Create your first post button, was re-confirmed by King Rezi 2026-12-01) |
 
 **What to build:** `/analyze` becomes one page in the confirmed design, with the Overview and Reports tabs merged.
 
 - [ ] Date preset bar (toggle group on desktop, Select on phone): 7 days, 30 days, Month to date, Last month, Custom with a calendar. Default 30 days. The range shows its dates and a "Compared to" range.
 - [ ] Channel filter: multi-select, searchable, Select all; the only filter. Preset, custom range and channels live in the URL and survive a refresh; a change updates the page without a full reload.
-- [ ] Summary tiles (Posts, Reach, Impressions, Reactions, Comments, Eng. Rate) with change badges and a definition button per tile; "No data yet", never 0.
+- [ ] Summary tiles (Posts, Reach, Impressions, Reactions, Comments, Eng. Rate) with change badges and a definition button per tile, and an Accounts tile (active connected channels now, no badge); "No data yet", never 0.
 - [ ] The Overview and Reports tabs and the Weekly/Monthly select are removed from the UI; the period and account comparison now live on the main page. Today's Engagement Summary numbers appear in the tiles.
-- [ ] Loading skeletons per part, an inline alert with Retry per failed part, and a guard that ignores a late answer for an older selection. Today's empty states stay; with no connected channel the empty state has a "Connect a channel" button.
+- [ ] Loading skeletons per part, an inline alert with Retry per failed part, and a guard that ignores a late answer for an older selection. Today's empty states stay, with all text replaced by English (the design is already English); with no connected channel the empty state has "Connect a channel" and "Create your first post" buttons, and with channels but no published posts it has "Create your first post" once, in the Top 5 block (it opens the Draft Editor).
 - [ ] shadcn/ui and hugeicons; components are looked up with the MCP workflow in `apps/web/.claude/CLAUDE.md`, not guessed. All copy is English.
-- [ ] Docs, in this order (hard rule 14): rewrite KSP-07 in `product-discovery/04-ux/` to match the confirmed design and remove the amendment note; then `context/` only if a pointer changes.
+- [ ] Docs, in this order (hard rule 14): in `product-discovery/04-ux/`, rewrite KSP-07 in `key-screen-patterns.md` to match the confirmed design and remove the amendment note; update `navigation-patterns.md` (§ Analyze, which says there are no tabs), `information-architecture.md` (§ Analyze and its feature table) and `user-flows.md` (UF-06, Summary Row); then `context/` only if a pointer changes.
 
 **Blocked by:** T-321
 

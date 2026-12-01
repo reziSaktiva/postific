@@ -135,6 +135,7 @@ dilakukan coordinator secara operasional (bukan kode/tiket baru).
 
 ### Related
 
+- **Note 2026-12-01 (ADR-168):** the Home screen was removed, so the Home parts of this ADR (the Home `totalPosts` source and label) no longer have a screen. The snapshot source and the calendar-month window still serve Analyze and the MCP `get_analytics` tool.
 - Menutup T-130 (KI-093), bagian T-134 (KI-094 — lihat `Alternatives
 Considered` untuk opsi yang ditolak), T-135 (KI-095), T-136 (KI-096).
   Detail implementasi, checklist, dan status verifikasi E2E browser tertunda

@@ -199,7 +199,7 @@ the whole Known Issues list.
 
 The latest ADRs. Full list (index + link to each ADR): see `DECISIONS.md`.
 
-- **ADR-169** — Analyze follows the Buffer Insights pattern: date presets and a channel filter in the URL, summary tiles with change against the previous range, Top 5 posts, channel table, posts chart, rule-based Weekly Takeaways, CSV export; followers wait for an Outstand data check (amends KSP-07; spec S-010).
+- **ADR-169** — Analyze follows the Buffer Insights pattern: date presets and a channel filter in the URL, summary tiles with change against the previous range, Top 5 posts, channel table, posts chart, rule-based Weekly Takeaways, CSV export; Phase B scope set by the 2026-12-01 addendum after the Outstand data check: daily follower capture, Instagram-only growth and extras (amends KSP-07; spec S-010).
 - **ADR-168** — Publish is the default page after sign-in; the Home screen is removed because Analyze already shows every Home number; Start Page is not the default (amends IA-D01, IA-D03, KSP-01; T-315).
 - **ADR-166** — Infinite scroll with cursor queries, 20 items per page, for Publish List and Board, Engage list and comments, and Notifications; one loading pattern; media picker dropped by addendum; true counts (spec S-009).
 - **ADR-165** — Publish follows the Buffer Publish pattern: Calendar · List · Board switcher, Approvals view of `In Review`, inline video, view-only timezone picker, best-time suggestions for an empty Queue (amending KSP-02, KSP-03, KSP-04, and KSP-02-F09 / T-032.0 on the timezone; spec S-008).

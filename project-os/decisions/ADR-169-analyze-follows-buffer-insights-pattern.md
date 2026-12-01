@@ -6,7 +6,7 @@ Analyze follows the Buffer Insights pattern: one page with date presets and a ch
 
 ### Status
 
-**Accepted** (King Rezi's decisions in chat, 2026-12-01). Followers and per-platform metrics (Phase B) were not accepted here; they are accepted in the addendum below (2026-12-01), after the Outstand data check (T-320). The new Analyze screen needs a design confirmed by King Rezi in the Postific Design Review gallery before any code (`AGENTS.md` rule 10).
+**Accepted** (King Rezi's decisions in chat, 2026-12-01). Followers and per-platform metrics (Phase B) were not accepted here; they are accepted in the addendum below (2026-12-01), after the Outstand data check (T-320). The design `ScreenAnalyzeRedesign` was confirmed by King Rezi in the Postific Design Review gallery on 2026-12-01 (`AGENTS.md` rule 10); code may start per the tickets in S-010.
 
 ### Date
 
@@ -32,7 +32,7 @@ What our data supports today: `analytics_post_metrics` stores impressions, reach
 8. **Export as CSV** of the current view, built in the browser. PDF export is a later, separate decision.
 9. **Ranges are computed live from post metrics.** Daily rollup tables are added only if a large workspace proves slow.
 10. **All Analyze copy is in English** (matches the Notifications panel, ADR-166 addendum).
-11. **Followers (Phase B) wait for the Outstand data check.** The first ticket after the design checks what Outstand returns for followers, impressions and per-platform metrics. The follower scope, and any new table, is decided after seeing the result, in an addendum.
+11. **Followers (Phase B) waited for the Outstand data check.** The check (T-320) is done and the scope is set in the addendum at the end of this ADR (2026-12-01).
 12. **Delivery:** spec S-010. Design first (Neymar makes `ScreenAnalyzeRedesign`; King Rezi confirms it in Postific Design Review), then tickets in the order in S-010, per `AGENTS.md` rules 10 and 13.
 
 ### Reason
@@ -79,3 +79,11 @@ The check read Outstand's public API spec and called `get_account_metrics` for t
 5. **Impressions are labelled per channel.** Facebook returns impressions; Instagram returns views instead (Meta's change). The tile says which it shows and never mixes them silently.
 6. **TikTok and YouTube follower counts** are current snapshots, which suits the daily capture; their engagement numbers are lifetime totals and are not used for ranges.
 7. **Known gap, outside this addendum:** our adapter sums likes, comments, shares, reposts and quotes, so a Facebook page counts 0 engagements (Facebook returns `post_engagements`). T-333 records it.
+
+### Addendum 2026-12-01 (2): Accounts tile, Posts count rule, English empty states
+
+Found by the docs consistency audit; decided by King Rezi.
+
+1. **An Accounts tile stays in Summary** (amends decision 4). Today's Analyze shows "Akun" (active connected accounts), and ADR-168 relied on Analyze keeping every number Home showed. The tile shows the count of active connected channels now; it has no change badge, because it is a count and not a range value. It is a design addition; King Rezi confirmed it in Postific Design Review on 2026-12-01.
+2. **The Posts tile counts one per post and channel**, as Analyze does today (ADR-136): one post sent to three channels counts 3, so the channel table adds up to the tile.
+3. **Empty states and every other Analyze string are English** (decision 10 applies without exception). The confirmed design is already fully English; the Bahasa text ("Belum ada data analytics." and others) is in today's product code, so the page-frame ticket replaces it. 4. **The empty states get a "Create your first post" button** (King Rezi, 2026-12-01), as today's empty state has. With no connected channel: "Connect a channel" (primary) and "Create your first post" (secondary). With channels but no published posts: "Create your first post" only, shown once, in the Top 5 posts block (the other empty blocks have text only). It opens the Draft Editor. King Rezi re-confirmed the updated design (Accounts tile and this button) in Postific Design Review on 2026-12-01.
