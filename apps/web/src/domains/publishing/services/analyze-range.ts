@@ -87,7 +87,19 @@ export function countRangeDays(range: DateKeyRange): number {
   return Math.round((end - start) / MS_PER_DAY) + 1;
 }
 
-/** A custom range is usable when both days are real dates and start <= end. */
+/**
+ * Earliest custom start day. Keeps the previous range (which starts one span
+ * earlier) a real date: `Date.UTC` maps years 0 to 99 to 1900 to 1999.
+ */
+const MIN_CUSTOM_START_DATE = "2000-01-01";
+
+/** Longest custom range in days; also bounds `getRangePostRows` (no row limit). */
+const MAX_CUSTOM_RANGE_DAYS = 366;
+
+/**
+ * A custom range is usable when both days are real dates, start <= end, the
+ * start is not before 2000-01-01 and the span is at most 366 days.
+ */
 function isValidDateKeyRange(
   startDate: string | undefined,
   endDate: string | undefined,
@@ -95,7 +107,9 @@ function isValidDateKeyRange(
   if (startDate === undefined || endDate === undefined) return false;
   const start = dateKeyToUtcMs(startDate);
   const end = dateKeyToUtcMs(endDate);
-  return start !== null && end !== null && start <= end;
+  if (start === null || end === null || start > end) return false;
+  if (start < (dateKeyToUtcMs(MIN_CUSTOM_START_DATE) as number)) return false;
+  return Math.round((end - start) / MS_PER_DAY) + 1 <= MAX_CUSTOM_RANGE_DAYS;
 }
 
 /**

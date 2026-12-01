@@ -1117,7 +1117,11 @@ describe("RealOutstandAdapter analytics (fetchPostMetrics/fetchWorkspaceMetrics,
       expect(result.totalEngagements).toBe(126);
     });
 
-    it("TikTok: reports total_likes only, so the generic sum stays 0 (open question, not changed here)", async () => {
+    // Known, decided gap (ADR-169 addendum 6): TikTok and YouTube lifetime
+    // totals are not used for ranges, so the workspace-level total stays at 0
+    // for them. The two tests below pin that current behavior; 0 is not a
+    // correct engagement count and must not be read as one.
+    it("TikTok: known gap, total_likes is not counted so totalEngagements is 0 (ADR-169 addendum 6)", async () => {
       const result = await engagementsFor({
         network: "tiktok",
         engagement: { total_likes: 30631 },
@@ -1125,7 +1129,7 @@ describe("RealOutstandAdapter analytics (fetchPostMetrics/fetchWorkspaceMetrics,
       expect(result.totalEngagements).toBe(0);
     });
 
-    it("YouTube: null likes, comments and shares sum to 0 without throwing", async () => {
+    it("YouTube: known gap, lifetime totals are not used so totalEngagements is 0 and null fields do not throw (ADR-169 addendum 6)", async () => {
       const result = await engagementsFor({
         network: "youtube",
         engagement: { views: 28519, likes: null, comments: null, shares: null },

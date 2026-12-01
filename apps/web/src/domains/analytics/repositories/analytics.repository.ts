@@ -140,12 +140,13 @@ export interface IAnalyticsRepository {
    * (post status `published`/`imported`, not soft-deleted, target `published`),
    * limited to `channelIds`. Only channels with at least one metric row are
    * returned. Computed live in SQL, no rollup table (ADR-169 decision 9).
+   * `actingUserId` is required (RLS): the query always runs in `withCurrentUser`.
    */
   findRangeChannelAggregates(
     workspaceId: WorkspaceId,
     range: AnalyticsInstantRange,
     channelIds: ConnectedAccountId[],
-    actingUserId?: UserId,
+    actingUserId: UserId,
   ): Promise<RangeChannelMetricAggregate[]>;
 
   /**
@@ -157,7 +158,7 @@ export interface IAnalyticsRepository {
     workspaceId: WorkspaceId,
     range: AnalyticsInstantRange,
     channelIds: ConnectedAccountId[],
-    actingUserId?: UserId,
+    actingUserId: UserId,
   ): Promise<RangePostMetricRow[]>;
 
   /**

@@ -415,7 +415,7 @@ describe.skipIf(!enabled)("Analyze range read model (Postgres, T-321)", () => {
     expect(rows).toHaveLength(3);
   });
 
-  it("leaves out soft-deleted posts, non-published posts, failed targets and other workspaces", async () => {
+  it("leaves out soft-deleted posts, non-published posts, failed posts, failed targets and other workspaces", async () => {
     const at = "2026-11-03T05:00:00Z";
     await createPost({
       workspace: wsA,
@@ -443,6 +443,15 @@ describe.skipIf(!enabled)("Analyze range read model (Postgres, T-321)", () => {
           metric: { reach: 4 },
         },
       ],
+    });
+    // A failed post that still has a published target and a metric row: it
+    // must be out of Posts as well as out of the metric sums.
+    await createPost({
+      workspace: wsA,
+      actor: owner,
+      publishedAt: at,
+      status: ContentStatus.Failed,
+      targets: [ig(32)],
     });
     await createPost({
       workspace: wsB,

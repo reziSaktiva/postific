@@ -163,9 +163,7 @@ export const analyticsRepository: IAnalyticsRepository = {
           )
         GROUP BY m.connected_account_id
       `;
-    const rows = actingUserId
-      ? await withCurrentUser(actingUserId, load)
-      : await load(prisma);
+    const rows = await withCurrentUser(actingUserId, load);
 
     return rows.map((row) => ({
       connectedAccountId: asConnectedAccountId(row.connected_account_id),
@@ -214,9 +212,7 @@ export const analyticsRepository: IAnalyticsRepository = {
           AND t.connected_account_id = ANY(${channelIds}::uuid[])
         ORDER BY p.published_at DESC, p.id ASC, t.connected_account_id ASC
       `;
-    const rows = actingUserId
-      ? await withCurrentUser(actingUserId, load)
-      : await load(prisma);
+    const rows = await withCurrentUser(actingUserId, load);
 
     return rows.map((row) => ({
       postId: asPostId(row.post_id),

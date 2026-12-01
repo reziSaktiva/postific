@@ -356,10 +356,60 @@ describe("resolveAnalyzeViewState (URL state)", () => {
       "custom with a date that does not exist",
       { dateRange: "custom", start: "2026-02-30", end: "2026-03-05" },
     ],
+    [
+      "custom starting in year 100 (its previous range would leave the calendar)",
+      { dateRange: "custom", start: "0100-01-01", end: "0100-01-10" },
+    ],
+    [
+      "custom starting before 2000-01-01",
+      { dateRange: "custom", start: "1999-12-31", end: "2000-01-10" },
+    ],
+    [
+      "custom longer than 366 days",
+      { dateRange: "custom", start: "2025-11-01", end: "2026-11-02" },
+    ],
   ])("%s falls back to 30 days", (_name, params) => {
     const state = resolveAnalyzeViewState(params, context);
     expect(state.preset).toBe("30d");
     expect(state.current).toEqual(last30);
+  });
+
+  it("accepts the edges: a range of exactly 366 days and a start on 2000-01-01", () => {
+    const longest = resolveAnalyzeViewState(
+      { dateRange: "custom", start: "2025-11-01", end: "2026-11-01" },
+      context,
+    );
+    expect(longest.preset).toBe("custom");
+    expect(longest.current).toEqual({
+      startDate: "2025-11-01",
+      endDate: "2026-11-01",
+    });
+
+    const earliest = resolveAnalyzeViewState(
+      { dateRange: "custom", start: "2000-01-01", end: "2000-01-31" },
+      context,
+    );
+    expect(earliest.preset).toBe("custom");
+    expect(earliest.previous).toEqual({
+      startDate: "1999-12-01",
+      endDate: "1999-12-31",
+    });
+  });
+
+  it("never throws on any custom start in the early years", () => {
+    for (const start of [
+      "0000-01-01",
+      "0050-06-15",
+      "0100-01-01",
+      "0199-12-31",
+    ]) {
+      expect(() =>
+        resolveAnalyzeViewState(
+          { dateRange: "custom", start, end: "2026-01-01" },
+          context,
+        ),
+      ).not.toThrow();
+    }
   });
 
   it("drops a channel the workspace does not own and keeps the owned ones", () => {
