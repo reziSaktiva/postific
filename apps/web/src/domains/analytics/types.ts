@@ -1,5 +1,9 @@
 /** Domain-specific types for analytics. */
-import type { ConnectedAccountId, SocialPlatform } from "@postific/shared";
+import type {
+  ConnectedAccountId,
+  PostId,
+  SocialPlatform,
+} from "@postific/shared";
 
 /**
  * Periode agregasi `WorkspaceSnapshot` (domain-model.md BC-06). Hanya
@@ -75,4 +79,82 @@ export interface AccountBestTimeSuggestions {
   platform: SocialPlatform;
   /** Ordered by time ascending; at most the requested limit. */
   slots: BestTimeSlot[];
+}
+
+/**
+ * Half-open instant range `[start, end)` for the Analyze range read model
+ * (T-321, S-010). The caller (publishing) resolves calendar days in the user's
+ * time zone (ADR-146) into these two instants; analytics itself knows no
+ * time zone. `end` is exclusive: a post published exactly at `end` belongs to
+ * the next range, so two adjacent ranges never count the same post twice.
+ */
+export interface AnalyticsInstantRange {
+  start: Date;
+  end: Date;
+}
+
+/**
+ * Metric sums for one connected account over a range, straight from the
+ * repository (T-321). `metricRows` is the number of published post targets of
+ * the range that have a stored metric row; `0` means "no data", not zero reach.
+ * `engagementRateSum` is the sum of the stored per-row rates so totals can be
+ * re-averaged across channels.
+ */
+export interface RangeChannelMetricAggregate {
+  connectedAccountId: ConnectedAccountId;
+  metricRows: number;
+  reach: number;
+  impressions: number;
+  likes: number;
+  comments: number;
+  engagementRateSum: number;
+}
+
+/**
+ * Metric totals of a range. Every metric is `null` when no stored metric row
+ * exists in the range ("No data yet", never 0). `engagementRate` is the mean
+ * of the stored per-post rates (decimal, `0.065` = 6.5%), as Analyze computes
+ * it today. `likes` is shown as "Reactions" (ADR-169).
+ */
+export interface RangeMetricTotals {
+  metricRows: number;
+  reach: number | null;
+  impressions: number | null;
+  likes: number | null;
+  comments: number | null;
+  engagementRate: number | null;
+}
+
+export interface RangeChannelMetricTotals extends RangeMetricTotals {
+  connectedAccountId: ConnectedAccountId;
+}
+
+export interface RangeMetricsResult {
+  totals: RangeMetricTotals;
+  /** One entry per channel that has at least one metric row in the range. */
+  channels: RangeChannelMetricTotals[];
+}
+
+/** Current and previous range metrics in one answer (T-321). */
+export interface RangeMetricsAnswer {
+  current: RangeMetricsResult;
+  previous: RangeMetricsResult;
+}
+
+/**
+ * One published post target in a range with its stored metrics (T-321): a
+ * post sent to three channels gives three rows (ADR-136). Metric fields are
+ * `null` when no metric row exists yet for the post and channel.
+ */
+export interface RangePostMetricRow {
+  postId: PostId;
+  connectedAccountId: ConnectedAccountId;
+  platform: SocialPlatform;
+  caption: string;
+  publishedAt: Date;
+  reach: number | null;
+  impressions: number | null;
+  likes: number | null;
+  comments: number | null;
+  engagementRate: number | null;
 }

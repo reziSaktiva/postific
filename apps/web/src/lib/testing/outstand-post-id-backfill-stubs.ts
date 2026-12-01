@@ -48,9 +48,10 @@ export const noopClassifyRepositoryStub: Pick<
  */
 export const noopTerminalPostsRepositoryStub: Pick<
   IPublishingRepository,
-  "countTerminalPosts"
+  "countTerminalPosts" | "countPublishedTargetsByAccount"
 > = {
   countTerminalPosts: async () => 0,
+  countPublishedTargetsByAccount: async () => [],
 };
 
 export const noopFetchAllPostIdMappings: IOutstandAdapter["fetchAllPostIdMappings"] =

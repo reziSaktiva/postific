@@ -45,6 +45,7 @@ import {
 import { backfillImportedPostOutstandIdsTx } from "@/lib/repositories/publishing/backfill-outstand-post-ids";
 import { classifyImportedPostTargetsTx } from "@/lib/repositories/publishing/classify-imported-post-targets";
 import { firstExternalMediaUrl } from "@/lib/repositories/publishing/first-external-media-url";
+import { countPublishedTargetsWhere } from "@/lib/repositories/publishing/count-published-targets";
 import { countTerminalPostsWhere } from "@/lib/repositories/publishing/count-terminal-posts";
 import {
   decodePostPageCursor,
@@ -995,6 +996,31 @@ export const publishingRepository: IPublishingRepository = {
         where: countTerminalPostsWhere(workspaceId, since, until),
       }),
     );
+  },
+
+  async countPublishedTargetsByAccount(
+    { workspaceId, since, until, channelIds },
+    userId,
+  ) {
+    if (channelIds.length === 0) {
+      return [];
+    }
+    const groups = await withCurrentUser(userId, (tx) =>
+      tx.publishingPostTarget.groupBy({
+        by: ["connectedAccountId"],
+        where: countPublishedTargetsWhere(
+          workspaceId,
+          since,
+          until,
+          channelIds,
+        ),
+        _count: { _all: true },
+      }),
+    );
+    return groups.map((group) => ({
+      connectedAccountId: asConnectedAccountId(group.connectedAccountId),
+      count: group._count._all,
+    }));
   },
 
   async getHistoryById({ workspaceId, postId }, userId) {
