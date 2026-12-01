@@ -1063,6 +1063,84 @@ describe("RealOutstandAdapter analytics (fetchPostMetrics/fetchWorkspaceMetrics,
     expect(parsed.searchParams.has("until")).toBe(true);
     expect(Number(parsed.searchParams.get("since"))).not.toBeNaN();
   });
+
+  describe("fetchWorkspaceMetrics totalEngagements per network shape (T-333)", () => {
+    async function engagementsFor(data: Record<string, unknown>) {
+      const fetchImpl = vi
+        .fn()
+        .mockResolvedValue(jsonResponse(200, { success: true, data }));
+      const adapter = buildAdapter(fetchImpl);
+      return adapter.fetchWorkspaceMetrics("acc-1", "last_30_days");
+    }
+
+    it("Facebook: counts post_engagements only (real shape: impressions, reach, post_engagements, no likes/comments/shares)", async () => {
+      const result = await engagementsFor({
+        network: "facebook",
+        posts_count: 4,
+        engagement: {
+          impressions: 3738,
+          reach: 2906,
+          post_engagements: 30,
+        },
+      });
+      expect(result.totalEngagements).toBe(30);
+      expect(result.totalReach).toBe(2906);
+    });
+
+    it("Facebook without network field: post_engagements shape still counts (shape-based fallback)", async () => {
+      const result = await engagementsFor({
+        engagement: { reach: 100, post_engagements: 7 },
+      });
+      expect(result.totalEngagements).toBe(7);
+    });
+
+    it("Facebook never double-counts: post_engagements wins over likes/comments/shares if both appear", async () => {
+      const result = await engagementsFor({
+        network: "facebook",
+        engagement: { post_engagements: 30, likes: 10, comments: 5, shares: 2 },
+      });
+      expect(result.totalEngagements).toBe(30);
+    });
+
+    it("Instagram: sums likes, comments, shares, reposts and quotes (saves and views are not counted)", async () => {
+      const result = await engagementsFor({
+        network: "instagram",
+        engagement: {
+          views: 7746,
+          likes: 86,
+          comments: 19,
+          shares: 21,
+          saves: 73,
+          reach: 3840,
+        },
+      });
+      expect(result.totalEngagements).toBe(126);
+    });
+
+    it("TikTok: reports total_likes only, so the generic sum stays 0 (open question, not changed here)", async () => {
+      const result = await engagementsFor({
+        network: "tiktok",
+        engagement: { total_likes: 30631 },
+      });
+      expect(result.totalEngagements).toBe(0);
+    });
+
+    it("YouTube: null likes, comments and shares sum to 0 without throwing", async () => {
+      const result = await engagementsFor({
+        network: "youtube",
+        engagement: { views: 28519, likes: null, comments: null, shares: null },
+      });
+      expect(result.totalEngagements).toBe(0);
+    });
+
+    it("unknown network shape: falls back to the generic sum of the known keys", async () => {
+      const result = await engagementsFor({
+        network: "threads",
+        engagement: { likes: 4, comments: 2, reposts: 1, quotes: 1 },
+      });
+      expect(result.totalEngagements).toBe(8);
+    });
+  });
 });
 
 describe("RealOutstandAdapter.fetchComments / replyToComment (T-025.6, redesain KI-068/ADR-113)", () => {
