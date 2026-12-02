@@ -169,7 +169,7 @@ describe("buildAnalyzeCsv", () => {
     });
     const csv = buildAnalyzeCsv(withPoints);
     expect(csv).toContain("Engagement rate,5.0%,5.6%,down 0.6 pt");
-    // A plain @handle is the one allowed start; formula characters are not.
+    // No generated cell starts with a formula character.
     expect(csv).not.toMatch(/(^|,)[=+\-]/m);
   });
 
@@ -215,7 +215,7 @@ describe("buildAnalyzeCsv", () => {
     expect(out[at + 1]).toBe(
       "Channel,Platform,Posts,Reach,Reactions,Comments,Engagement rate",
     );
-    expect(out[at + 2]).toBe("@ig0,Instagram,3,9860,10,,6.5%");
+    expect(out[at + 2]).toBe("ig0,Instagram,3,9860,10,,6.5%");
   });
 
   it("ranks the Top 5 by Reactions and by Comments separately, newest first on ties", () => {
@@ -244,10 +244,10 @@ describe("buildAnalyzeCsv", () => {
     const comm = out.indexOf("Top 5 by Comments");
 
     expect(out[react + 2]).toBe(
-      "1,@ig0,Instagram,2026-11-20T03:00:00.000Z,B,100,150,8,1,6.5%",
+      "1,ig0,Instagram,2026-11-20T03:00:00.000Z,B,100,150,8,1,6.5%",
     );
     expect(out[react + 3]).toBe(
-      "2,@ig0,Instagram,2026-11-20T03:00:00.000Z,A,100,150,5,9,6.5%",
+      "2,ig0,Instagram,2026-11-20T03:00:00.000Z,A,100,150,5,9,6.5%",
     );
     // Post C has no metrics yet: it has nothing to rank, so it is left out.
     expect(out.join("\n")).not.toMatch(/,C,/);
@@ -282,7 +282,7 @@ describe("buildAnalyzeCsv", () => {
     );
     const react = out.indexOf("Top 5 by Reactions");
     expect(out[react + 2]).toBe(
-      "1,@ig0,Instagram,2026-11-20T03:00:00.000Z,Hello,,,10,2,",
+      "1,ig0,Instagram,2026-11-20T03:00:00.000Z,Hello,,,10,2,",
     );
   });
 
@@ -303,7 +303,7 @@ describe("buildAnalyzeCsv", () => {
     expect(csv).not.toMatch(/,=cmd/);
   });
 
-  it("writes a plain @handle as is, but still guards other handle text that starts with @", () => {
+  it("writes a plain @handle without the @ (Excel reads a leading @ as a formula), and still guards other handle text that starts with @", () => {
     const csv = buildAnalyzeCsv(
       answer({
         posts: [
@@ -312,12 +312,13 @@ describe("buildAnalyzeCsv", () => {
         ],
       }),
     );
-    expect(csv).toContain(",@brand.official_1,");
+    expect(csv).toContain(",brand.official_1,");
+    expect(csv).not.toContain(",@brand.official_1,");
     expect(csv).toContain(",'@SUM(A1:A9),");
   });
 
   it.each([
-    ["@A1", ",@A1,"],
+    ["@A1", ",A1,"],
     ["@ig\n", null],
     ["@a|b!c", null],
     ["@ig handle", null],

@@ -139,6 +139,27 @@ describe("AnalyzeExport", () => {
     ).toBe(false);
   });
 
+  it("disables the CSV item when a new view starts loading while the menu is open", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <AnalyzeExport answer={answer} status="ready" hasChannels />,
+    );
+    await user.click(screen.getByRole("button", { name: "Export" }));
+    expect(
+      screen
+        .getByRole("menuitem", { name: "Export as CSV" })
+        .getAttribute("aria-disabled"),
+    ).toBeNull();
+
+    rerender(<AnalyzeExport answer={answer} status="loading" hasChannels />);
+
+    const csv = screen.getByRole("menuitem", { name: "Export as CSV" });
+    expect(csv.getAttribute("aria-disabled")).toBe("true");
+    await user.click(csv);
+    expect(downloads).toEqual([]);
+    await user.keyboard("{Escape}");
+  });
+
   it.each([
     ["no answer", null, "ready", true],
     // A new view is loading: `answer` is still the previous view.

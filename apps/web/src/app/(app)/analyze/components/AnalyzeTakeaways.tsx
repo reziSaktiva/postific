@@ -61,9 +61,9 @@ function TakeawayButton({ card }: { card: TakeawayCard }) {
 function TakeawayCardView({ card }: { card: TakeawayCard }) {
   const entry = PLATFORM_ICON[card.platform];
   return (
-    <li>
-      <Card>
-        <CardContent className="flex flex-col items-start gap-1.5">
+    <li className="h-full">
+      <Card className="h-full">
+        <CardContent className="flex flex-1 flex-col items-start gap-1.5">
           <span className="flex max-w-full min-w-0 items-center gap-2 text-xs text-muted-foreground">
             <span
               aria-hidden
@@ -77,7 +77,9 @@ function TakeawayCardView({ card }: { card: TakeawayCard }) {
             {card.headline}
           </h3>
           <p className="mb-1.5 text-muted-foreground">{card.text}</p>
-          <TakeawayButton card={card} />
+          <span className="mt-auto">
+            <TakeawayButton card={card} />
+          </span>
         </CardContent>
       </Card>
     </li>
@@ -194,7 +196,8 @@ export function AnalyzeTakeaways({
               </span>
             </span>
           </AccordionTrigger>
-          <AccordionContent>{body}</AccordionContent>
+          {/* h-auto: the wrapper's fixed height was measured on the skeletons and clipped the loaded cards */}
+          <AccordionContent className="h-auto">{body}</AccordionContent>
         </AccordionItem>
       </Accordion>
     </section>
