@@ -15,6 +15,7 @@ import { noopFetchAllPostIdMappings } from "@/lib/testing/outstand-post-id-backf
 import type {
   IAnalyticsRepository,
   PostMetricsRecord,
+  UpsertDailyFollowerCountInput,
   UpsertPostMetricInput,
   UpsertWorkspaceSnapshotInput,
   WorkspaceSnapshotRecord,
@@ -39,6 +40,8 @@ function createFakeRepository(
     findRangeChannelAggregates: async () => [],
     findRangePostRows: async () => ({ rows: [], truncated: false }),
     findLatestWorkspaceSnapshot: async () => null,
+    upsertDailyFollowerCount: async (input) => input,
+    findDailyFollowerCounts: async () => [],
     upsertPostMetrics: async (input) =>
       ({
         id: asPostMetricsId(
@@ -573,5 +576,120 @@ describe("AnalyticsIngestionUseCase.syncWorkspaceSnapshot", () => {
     expect(snapshots[0]).toEqual(
       expect.objectContaining({ totalPosts: 5, totalReach: 2000 }),
     );
+  });
+});
+
+describe("AnalyticsIngestionUseCase.syncWorkspaceSnapshot follower capture (T-330)", () => {
+  const CAPTURE_AT = new Date("2026-12-02T23:59:30.000Z");
+  const accounts = [
+    { connectedAccountId: CONNECTED_ACCOUNT_1, outstandAccountId: "out-1" },
+    { connectedAccountId: CONNECTED_ACCOUNT_2, outstandAccountId: "out-2" },
+  ];
+
+  function build(
+    followersByOutstandId: Record<string, number | null | undefined>,
+  ) {
+    const writes: UpsertDailyFollowerCountInput[] = [];
+    const useCase = new AnalyticsIngestionUseCase(
+      createFakeRepository({
+        upsertDailyFollowerCount: async (input) => {
+          writes.push(input);
+          return input;
+        },
+      }),
+      createFakeOutstandAdapter({
+        fetchWorkspaceMetrics: async (outstandAccountId) => ({
+          totalPosts: 0,
+          totalReach: 0,
+          totalEngagements: 0,
+          avgEngagementRate: 0,
+          followersCount: followersByOutstandId[outstandAccountId],
+        }),
+      }),
+      createFakeTerminalPostsPort(),
+    );
+    return { useCase, writes };
+  }
+
+  const baseInput = {
+    workspaceId: WORKSPACE_ID,
+    period: "weekly" as const,
+    periodStart: new Date("2026-11-26T00:00:00Z"),
+    periodEnd: new Date("2026-12-02T00:00:00Z"),
+    accounts,
+  };
+
+  it("writes one row per account keyed to the UTC day of the capture", async () => {
+    const { useCase, writes } = build({ "out-1": 3920, "out-2": 169 });
+
+    await useCase.syncWorkspaceSnapshot(
+      { ...baseInput, followerCapture: { at: CAPTURE_AT } },
+      ACTING_USER_ID,
+    );
+
+    expect(writes).toEqual([
+      {
+        workspaceId: WORKSPACE_ID,
+        connectedAccountId: CONNECTED_ACCOUNT_1,
+        day: new Date("2026-12-02T00:00:00.000Z"),
+        followersCount: 3920,
+        capturedAt: CAPTURE_AT,
+      },
+      {
+        workspaceId: WORKSPACE_ID,
+        connectedAccountId: CONNECTED_ACCOUNT_2,
+        day: new Date("2026-12-02T00:00:00.000Z"),
+        followersCount: 169,
+        capturedAt: CAPTURE_AT,
+      },
+    ]);
+  });
+
+  it("skips a null or missing count instead of writing 0, and keeps a real 0", async () => {
+    const { useCase, writes } = build({ "out-1": null, "out-2": 0 });
+
+    await useCase.syncWorkspaceSnapshot(
+      { ...baseInput, followerCapture: { at: CAPTURE_AT } },
+      ACTING_USER_ID,
+    );
+
+    expect(writes.map((w) => [w.connectedAccountId, w.followersCount])).toEqual(
+      [[CONNECTED_ACCOUNT_2, 0]],
+    );
+
+    const { useCase: absent, writes: absentWrites } = build({});
+    await absent.syncWorkspaceSnapshot(
+      { ...baseInput, followerCapture: { at: CAPTURE_AT } },
+      ACTING_USER_ID,
+    );
+    expect(absentWrites).toEqual([]);
+  });
+
+  it("stores nothing when the caller does not ask for a capture", async () => {
+    const { useCase, writes } = build({ "out-1": 10, "out-2": 20 });
+
+    await useCase.syncWorkspaceSnapshot(baseInput, ACTING_USER_ID);
+
+    expect(writes).toEqual([]);
+  });
+
+  it("targets the same (account, day) key on a second run the same UTC day", async () => {
+    const { useCase, writes } = build({ "out-1": 10, "out-2": 20 });
+    const later = new Date("2026-12-02T01:00:00.000Z");
+
+    await useCase.syncWorkspaceSnapshot(
+      { ...baseInput, followerCapture: { at: CAPTURE_AT } },
+      ACTING_USER_ID,
+    );
+    await useCase.syncWorkspaceSnapshot(
+      { ...baseInput, followerCapture: { at: later } },
+      ACTING_USER_ID,
+    );
+
+    const keys = new Set(
+      writes.map((w) => `${w.connectedAccountId}|${w.day.toISOString()}`),
+    );
+    expect(writes).toHaveLength(4);
+    expect(keys.size).toBe(2);
   });
 });

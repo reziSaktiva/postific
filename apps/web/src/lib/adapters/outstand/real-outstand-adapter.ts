@@ -166,6 +166,13 @@ function toNumber(value: unknown, fallback = 0): number {
   return typeof value === "number" && Number.isFinite(value) ? value : fallback;
 }
 
+/** A reported count as an integer, or `null` when absent (never 0 by default). */
+function toNullableCount(value: unknown): number | null {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0
+    ? value
+    : null;
+}
+
 /**
  * Satu-satunya aturan total engagement per akun (T-333, ADR-169 addendum 7).
  * Facebook (Meta) mengembalikan `post_engagements` dan TIDAK mengembalikan
@@ -1437,6 +1444,7 @@ export function createRealOutstandAdapter(
         totalReach: toNumber(engagement.reach),
         totalEngagements,
         avgEngagementRate: 0,
+        followersCount: toNullableCount(data.followers_count),
       };
     },
 

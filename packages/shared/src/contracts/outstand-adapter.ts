@@ -456,6 +456,13 @@ export interface FetchWorkspaceMetricsResult {
   totalReach: number;
   totalEngagements: number;
   avgEngagementRate: number;
+  /**
+   * Current follower count of the account (`followers_count` in the metrics
+   * response, T-330). `null` when the network does not report one; optional so
+   * existing callers and doubles that never read it keep compiling (absent is
+   * treated as `null`). Never default it to 0: 0 is data, absent is not.
+   */
+  followersCount?: number | null;
 }
 
 /**

@@ -1055,6 +1055,7 @@ describe("RealOutstandAdapter analytics (fetchPostMetrics/fetchWorkspaceMetrics,
     // Known gap (2026-09-23): Outstand's account metrics endpoint has no
     // average-engagement-rate field at all.
     expect(result.avgEngagementRate).toBe(0);
+    expect(result.followersCount).toBe(1000);
 
     const [url] = fetchImpl.mock.calls[0];
     const parsed = new URL(url);
@@ -1105,6 +1106,36 @@ describe("RealOutstandAdapter analytics (fetchPostMetrics/fetchWorkspaceMetrics,
       expect(result.totalEngagements).toBe(30);
       expect(result.totalReach).toBe(2906);
       expect(result.totalPosts).toBe(2);
+    });
+
+    it("followersCount: reads followers_count under `data` or `metrics`, and is null (never 0) when absent or not a count (T-330)", async () => {
+      expect(
+        (await engagementsFor({ followers_count: 3920 })).followersCount,
+      ).toBe(3920);
+      expect(
+        (await engagementsFor({ followers_count: 0 })).followersCount,
+      ).toBe(0);
+      expect(
+        (await engagementsFor({ engagement: {} })).followersCount,
+      ).toBeNull();
+      expect(
+        (await engagementsFor({ followers_count: null })).followersCount,
+      ).toBeNull();
+      expect(
+        (await engagementsFor({ followers_count: "169" })).followersCount,
+      ).toBeNull();
+
+      const fetchImpl = vi.fn().mockResolvedValue(
+        jsonResponse(200, {
+          success: true,
+          metrics: { followers_count: 169 },
+        }),
+      );
+      const viaMetrics = await buildAdapter(fetchImpl).fetchWorkspaceMetrics(
+        "acc-1",
+        "last_30_days",
+      );
+      expect(viaMetrics.followersCount).toBe(169);
     });
 
     it("Facebook without network field: post_engagements shape still counts (shape-based fallback)", async () => {

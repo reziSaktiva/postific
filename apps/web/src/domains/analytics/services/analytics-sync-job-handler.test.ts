@@ -255,6 +255,11 @@ describe("AnalyticsSyncJobHandler.handle", () => {
       (call) => call[0].period,
     );
     expect(periods).toEqual(["weekly", "monthly"]);
+    // T-330: the follower count is stored once per sync, not once per period.
+    const captures = syncWorkspaceSnapshot.mock.calls
+      .map((call) => call[0].followerCapture)
+      .filter(Boolean);
+    expect(captures).toEqual([{ at: NOW }]);
     for (const [input, actingUserId] of syncWorkspaceSnapshot.mock.calls) {
       expect(input.accounts).toEqual([
         {

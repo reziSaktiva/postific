@@ -170,3 +170,10 @@ export interface RangePostRows {
   /** `true` when the range holds more rows than were returned. */
   truncated: boolean;
 }
+
+/** Midnight UTC of the calendar day of `date` (the key of a daily follower row, T-330). */
+export function toUtcDay(date: Date): Date {
+  return new Date(
+    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()),
+  );
+}
