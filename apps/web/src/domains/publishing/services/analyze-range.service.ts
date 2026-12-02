@@ -6,11 +6,12 @@ import type {
   WorkspaceId,
 } from "@postific/shared";
 
-import type {
-  AnalyticsInstantRange,
-  RangeMetricsAnswer,
-  RangeMetricTotals,
-  RangePostMetricRow,
+import {
+  RANGE_POST_ROWS_LIMIT,
+  type AnalyticsInstantRange,
+  type RangeMetricsAnswer,
+  type RangeMetricTotals,
+  type RangePostRows,
 } from "@/domains/analytics";
 import { resolveConnectionDisplayStatus } from "@/domains/workspace";
 
@@ -46,7 +47,7 @@ interface AnalyzeRangeMetricsPort {
     workspaceId: WorkspaceId,
     input: { range: AnalyticsInstantRange; channelIds: ConnectedAccountId[] },
     actingUserId: UserId,
-  ): Promise<RangePostMetricRow[]>;
+  ): Promise<RangePostRows>;
 }
 
 /** Local port `publishing` -> `workspace` (same shape as `ConnectedAccountsPort`). */
@@ -127,6 +128,13 @@ export interface AnalyzeChannelOption {
   accountHandle: string;
 }
 
+/**
+ * Shown beside every part that reads `AnalyzeRangeAnswer.posts` when
+ * `postsTruncated` is true: those parts then miss the older posts, while the
+ * Posts tile and the channel table still count every post.
+ */
+export const ANALYZE_POSTS_TRUNCATED_NOTICE = `Showing the newest ${RANGE_POST_ROWS_LIMIT} posts only. Pick a shorter range or fewer channels for exact numbers.`;
+
 /** The whole Analyze answer for one validated selection (T-321). */
 export interface AnalyzeRangeAnswer {
   /** The validated URL state, after fallbacks. */
@@ -149,8 +157,13 @@ export interface AnalyzeRangeAnswer {
   summary: AnalyzeRangeSummary;
   /** One row per selected channel, highest current reach first. */
   channels: AnalyzeChannelRow[];
-  /** Every post and channel of the current range, newest first. */
+  /** The post and channel rows of the current range, newest first. */
   posts: AnalyzePostRow[];
+  /**
+   * `true` when the range holds more rows than `posts` carries (only the
+   * newest are kept). The tiles and the channel table are not affected.
+   */
+  postsTruncated: boolean;
 }
 
 function metricOf(
@@ -308,7 +321,7 @@ export class AnalyzeRangeService {
       return b.reach.current - a.reach.current;
     });
 
-    const posts: AnalyzePostRow[] = postRows.map((row) => ({
+    const posts: AnalyzePostRow[] = postRows.rows.map((row) => ({
       postId: row.postId,
       connectedAccountId: row.connectedAccountId,
       platform: row.platform,
@@ -338,6 +351,7 @@ export class AnalyzeRangeService {
       summary,
       channels,
       posts,
+      postsTruncated: postRows.truncated,
     };
   }
 

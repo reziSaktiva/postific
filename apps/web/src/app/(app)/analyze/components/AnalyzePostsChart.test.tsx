@@ -21,7 +21,10 @@ afterEach(cleanup);
 
 const metric = { current: null, previous: null, change: null };
 
-function answer(posts: AnalyzeRangeAnswer["posts"]): AnalyzeRangeAnswer {
+function answer(
+  posts: AnalyzeRangeAnswer["posts"],
+  postsTruncated = false,
+): AnalyzeRangeAnswer {
   return {
     selection: {
       preset: "7d",
@@ -53,6 +56,7 @@ function answer(posts: AnalyzeRangeAnswer["posts"]): AnalyzeRangeAnswer {
     },
     channels: [],
     posts,
+    postsTruncated,
   } as unknown as AnalyzeRangeAnswer;
 }
 
@@ -129,5 +133,23 @@ describe("AnalyzePostsChart", () => {
     );
     expect(chart.textContent).toContain("@brand");
     expect(chart.textContent).toContain("@brand_tt");
+  });
+
+  it("says the newest posts only are charted when the range holds more than were loaded", () => {
+    renderChart({
+      answer: answer([post("ig1", "2026-11-03T03:00:00Z")], true),
+    });
+
+    expect(screen.getByRole("note").textContent).toBe(
+      "Showing the newest 500 posts only. Pick a shorter range or fewer channels for exact numbers.",
+    );
+  });
+
+  it("shows no notice when every post of the range was loaded", () => {
+    renderChart({
+      answer: answer([post("ig1", "2026-11-03T03:00:00Z")]),
+    });
+
+    expect(screen.queryByRole("note")).toBeNull();
   });
 });

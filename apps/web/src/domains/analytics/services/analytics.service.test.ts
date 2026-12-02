@@ -27,7 +27,7 @@ function createFakeRepository(
     findMetricsByPosts: async () => [],
     findBestTimeSamples: async () => [],
     findRangeChannelAggregates: async () => [],
-    findRangePostRows: async () => [],
+    findRangePostRows: async () => ({ rows: [], truncated: false }),
     findLatestWorkspaceSnapshot: async () => null,
     upsertPostMetrics: async (input) => ({
       id: asPostMetricsId("metric-stub"),

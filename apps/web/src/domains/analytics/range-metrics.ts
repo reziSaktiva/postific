@@ -2,7 +2,32 @@ import type {
   RangeChannelMetricAggregate,
   RangeMetricsResult,
   RangeMetricTotals,
+  RangePostMetricRow,
+  RangePostRows,
 } from "./types";
+
+/**
+ * Most post rows `findRangePostRows` returns (newest first). The range can be
+ * a year, and the answer goes to the browser with full captions, so it is
+ * capped; the Posts tile counts every post, not only these rows. Rows beyond
+ * the cap are reported through `RangePostRows.truncated`, never dropped
+ * silently.
+ */
+export const RANGE_POST_ROWS_LIMIT = 500;
+
+/**
+ * Turns what the repository fetched with `LIMIT limit + 1` into the capped
+ * rows plus the truncation flag: one extra row proves that more exist.
+ */
+export function capRangePostRows(
+  fetched: RangePostMetricRow[],
+  limit: number = RANGE_POST_ROWS_LIMIT,
+): RangePostRows {
+  if (fetched.length <= limit) {
+    return { rows: fetched, truncated: false };
+  }
+  return { rows: fetched.slice(0, limit), truncated: true };
+}
 
 /**
  * Pure aggregation for the Analyze range read model (T-321). Turns the

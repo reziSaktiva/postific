@@ -7,10 +7,12 @@ import {
   type SocialPlatform,
   type UserId,
 } from "@postific/shared";
-import type {
-  IAnalyticsRepository,
-  PostMetricsRecord,
-  WorkspaceSnapshotRecord,
+import {
+  capRangePostRows,
+  RANGE_POST_ROWS_LIMIT,
+  type IAnalyticsRepository,
+  type PostMetricsRecord,
+  type WorkspaceSnapshotRecord,
 } from "@/domains/analytics";
 import type {
   AnalyticsPostMetric,
@@ -59,13 +61,6 @@ function mapWorkspaceSnapshot(
     createdAt: row.createdAt,
   };
 }
-
-/**
- * Most post rows `findRangePostRows` returns (newest first). The range can be
- * a year, and the answer goes to the browser with full captions, so it is
- * capped; the Posts tile counts every post, not only these rows.
- */
-export const RANGE_POST_ROWS_LIMIT = 500;
 
 export const analyticsRepository: IAnalyticsRepository = {
   async findMetricsByPosts(postIds, actingUserId) {
@@ -190,7 +185,7 @@ export const analyticsRepository: IAnalyticsRepository = {
 
   async findRangePostRows(workspaceId, range, channelIds, actingUserId) {
     if (channelIds.length === 0) {
-      return [];
+      return { rows: [], truncated: false };
     }
     const load = (tx: PrismaTransactionClient) =>
       tx.$queryRaw<
@@ -223,25 +218,29 @@ export const analyticsRepository: IAnalyticsRepository = {
           AND p.published_at < ${range.end}
           AND t.connected_account_id = ANY(${channelIds}::uuid[])
         ORDER BY p.published_at DESC, p.id ASC, t.connected_account_id ASC
-        LIMIT ${RANGE_POST_ROWS_LIMIT}
+        LIMIT ${RANGE_POST_ROWS_LIMIT + 1}
       `;
     const rows = await withCurrentUser(actingUserId, load);
 
-    return rows.map((row) => ({
-      postId: asPostId(row.post_id),
-      connectedAccountId: asConnectedAccountId(row.connected_account_id),
-      platform: row.platform as SocialPlatform,
-      caption: row.caption,
-      publishedAt: row.published_at,
-      reach: row.reach,
-      impressions: row.impressions,
-      likes: row.likes,
-      comments: row.comments,
-      // The metric row is absent (all metric columns null) when the post has
-      // not been ingested yet; the rate then stays null, not 0.
-      engagementRate:
-        row.engagement_rate === null ? null : Number(row.engagement_rate),
-    }));
+    // One row more than the cap was fetched: it only proves the range holds
+    // more, and `capRangePostRows` drops it.
+    return capRangePostRows(
+      rows.map((row) => ({
+        postId: asPostId(row.post_id),
+        connectedAccountId: asConnectedAccountId(row.connected_account_id),
+        platform: row.platform as SocialPlatform,
+        caption: row.caption,
+        publishedAt: row.published_at,
+        reach: row.reach,
+        impressions: row.impressions,
+        likes: row.likes,
+        comments: row.comments,
+        // The metric row is absent (all metric columns null) when the post has
+        // not been ingested yet; the rate then stays null, not 0.
+        engagementRate:
+          row.engagement_rate === null ? null : Number(row.engagement_rate),
+      })),
+    );
   },
 
   async findLatestWorkspaceSnapshot(workspaceId, period, actingUserId) {

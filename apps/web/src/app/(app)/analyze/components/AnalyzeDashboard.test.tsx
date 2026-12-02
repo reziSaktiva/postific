@@ -91,6 +91,7 @@ function answer(
     },
     channels: [],
     posts: [],
+    postsTruncated: false,
   } as unknown as AnalyzeRangeAnswer;
 }
 

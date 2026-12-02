@@ -41,6 +41,7 @@ import {
 import type { AnalyzeSectionProps } from "../analyze-section-props";
 import { formatCount } from "../analyze-format";
 import { AnalyzePartAlert } from "./AnalyzePartAlert";
+import { AnalyzePostsTruncatedNotice } from "./AnalyzePostsTruncatedNotice";
 
 const SKELETON_BAR_HEIGHTS = [
   40, 70, 55, 90, 30, 60, 80, 45, 65, 35, 75, 50, 85, 40, 60, 70, 30, 55, 80,
@@ -294,7 +295,12 @@ export function AnalyzePostsChart({
           longer than 31 days). Built from published posts.
         </CardDescription>
       </CardHeader>
-      <CardContent>{body}</CardContent>
+      <CardContent className="flex flex-col gap-3">
+        {status === "ready" && answer?.postsTruncated ? (
+          <AnalyzePostsTruncatedNotice />
+        ) : null}
+        {body}
+      </CardContent>
     </Card>
   );
 }
