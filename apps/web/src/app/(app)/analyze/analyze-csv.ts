@@ -113,8 +113,23 @@ function postsRow(posts: AnalyzePostsMetric): CsvRow {
  * needs no guard. Any other text goes through the formula guard.
  */
 const PLAIN_HANDLE = /^@[\w.]+$/;
-const handleCell = (handle: string): CsvCell =>
-  PLAIN_HANDLE.test(handle) ? trusted(handle.slice(1)) : handle;
+
+/**
+ * A handle without the `@` that a spreadsheet would still turn into a number
+ * ("0123", "2024.10", "1e5"), a boolean ("true") or a date ("mar1", "1mar").
+ * It gets the same leading quote as the formula guard, so it stays text.
+ */
+const MONTH = "(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)";
+const SHEET_COERCED = new RegExp(
+  `^(?:\\.?\\d[\\d.]*(?:e\\d+)?|true|false|${MONTH}\\d{1,2}|\\d{1,2}${MONTH})$`,
+  "i",
+);
+
+const handleCell = (handle: string): CsvCell => {
+  if (!PLAIN_HANDLE.test(handle)) return handle;
+  const name = handle.slice(1);
+  return trusted(SHEET_COERCED.test(name) ? `'${name}` : name);
+};
 
 function platformLabel(platform: SocialPlatform): string {
   return PLATFORM_ICON[platform]?.label ?? platform;

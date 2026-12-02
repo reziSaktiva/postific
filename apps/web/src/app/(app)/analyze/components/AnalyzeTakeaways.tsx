@@ -37,19 +37,28 @@ import {
 const ITEM = "weekly-takeaways";
 
 /** A card's button: it goes to the place to act. */
-function TakeawayButton({ card }: { card: TakeawayCard }) {
+function TakeawayButton({
+  card,
+  className,
+}: {
+  card: TakeawayCard;
+  className?: string;
+}) {
   const { action } = card;
-  if (action.type === "engage") return <ViewCommentsButton label="Engage" />;
+  if (action.type === "engage") {
+    return <ViewCommentsButton label="Engage" className={className} />;
+  }
   if (action.type === "duplicate") {
     return (
       <DuplicatePostButton
         connectedAccountId={action.connectedAccountId}
         caption={action.caption}
+        className={className}
       />
     );
   }
   return (
-    <Button asChild variant="outline" size="sm">
+    <Button asChild variant="outline" size="sm" className={className}>
       <Link href="/publish">
         <HugeiconsIcon icon={Clock01Icon} size={14} aria-hidden />
         Publish schedule
@@ -77,9 +86,7 @@ function TakeawayCardView({ card }: { card: TakeawayCard }) {
             {card.headline}
           </h3>
           <p className="mb-1.5 text-muted-foreground">{card.text}</p>
-          <span className="mt-auto">
-            <TakeawayButton card={card} />
-          </span>
+          <TakeawayButton card={card} className="mt-auto" />
         </CardContent>
       </Card>
     </li>
@@ -196,8 +203,7 @@ export function AnalyzeTakeaways({
               </span>
             </span>
           </AccordionTrigger>
-          {/* h-auto: the wrapper's fixed height was measured on the skeletons and clipped the loaded cards */}
-          <AccordionContent className="h-auto">{body}</AccordionContent>
+          <AccordionContent>{body}</AccordionContent>
         </AccordionItem>
       </Accordion>
     </section>

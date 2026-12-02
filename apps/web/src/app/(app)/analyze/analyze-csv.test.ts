@@ -318,6 +318,25 @@ describe("buildAnalyzeCsv", () => {
   });
 
   it.each([
+    ["@0123", ",'0123,"],
+    ["@12345678901234567890", ",'12345678901234567890,"],
+    ["@2024.10", ",'2024.10,"],
+    ["@1e5", ",'1e5,"],
+    ["@true", ",'true,"],
+    ["@mar1", ",'mar1,"],
+    ["@1mar", ",'1mar,"],
+    ["@marco", ",marco,"],
+  ])(
+    "keeps a handle a spreadsheet would coerce as text: %s",
+    (handle, written) => {
+      const csv = buildAnalyzeCsv(
+        answer({ posts: [post({ accountHandle: handle })] }),
+      );
+      expect(csv).toContain(written);
+    },
+  );
+
+  it.each([
     ["@A1", ",A1,"],
     ["@ig\n", null],
     ["@a|b!c", null],
