@@ -42,6 +42,7 @@ import { ALL_FILTER_VALUE } from "./engage-model";
 import { CommentListView } from "./CommentListView";
 import { EngageToolbar } from "./EngageToolbar";
 import { EngageViewToggle } from "./EngageViewToggle";
+import { FocusedPostBar } from "./FocusedPostBar";
 import { useEngageInbox } from "./useEngageInbox";
 
 /** Jam + singkatan zona pengguna dari Intl ("10.30 WIB", "05.30 GMT-4") — T-147. */
@@ -65,6 +66,8 @@ export interface EngageInboxViewProps {
   initialLoadFailed: boolean;
   /** Akun terkoneksi workspace (opsi filter Akun dan nama akun kartu). */
   accounts: ConnectedAccountRecord[];
+  /** T-334: posting dari `/engage?postId=`; `null`/kosong = inbox biasa. */
+  focusedPost?: InboxPostGroupDto | null;
 }
 
 /**
@@ -81,6 +84,7 @@ export function EngageInboxView({
   initialCounts,
   initialLoadFailed,
   accounts,
+  focusedPost = null,
 }: EngageInboxViewProps) {
   const timeZone = useUserTimeZone();
   const inbox = useEngageInbox({
@@ -88,11 +92,14 @@ export function EngageInboxView({
     initialNextCursor,
     initialCounts,
     initialLoadFailed,
+    focusedPost,
   });
+  // T-334: satu posting dari tautan menggantikan daftar posting dan List.
+  const focus = inbox.view === "post" ? inbox.focus : null;
 
   const isList = inbox.view === "list";
   // Layar detail penuh di layar sempit hanya berlaku di By post.
-  const inDetail = !isList && inbox.mobileView === "detail";
+  const inDetail = !isList && !focus && inbox.mobileView === "detail";
   const statusValue =
     inbox.statusFilter === ALL_FILTER_VALUE
       ? "all"
@@ -112,6 +119,7 @@ export function EngageInboxView({
   // Muat awal (atau Refresh) gagal tanpa data apa pun: hanya Alert gagal yang
   // tampil; "Belum ada interaksi" akan menyesatkan.
   const loadFailedEmpty =
+    !focus &&
     inbox.refreshFailed &&
     (isList ? inbox.flat.length === 0 : inbox.groups.length === 0);
   const statusFilterActive = inbox.statusFilter !== ALL_FILTER_VALUE;
@@ -193,7 +201,65 @@ export function EngageInboxView({
         }
       />
 
-      {loadFailedEmpty ? null : isEmpty ? (
+      {focus ? (
+        <>
+          <FocusedPostBar
+            group={focus}
+            accounts={accounts}
+            onShowAll={inbox.showAllComments}
+          />
+          {focus.totalCount === 0 ? (
+            <div className="flex min-h-0 flex-1 items-center justify-center rounded-xl border border-border bg-card p-4">
+              <Empty>
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <HugeiconsIcon icon={Comment01Icon} strokeWidth={2} />
+                  </EmptyMedia>
+                  <EmptyTitle>No comments on this post yet</EmptyTitle>
+                  <EmptyDescription>
+                    New comments appear here after the next sync.
+                  </EmptyDescription>
+                </EmptyHeader>
+                <EmptyContent>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={inbox.showAllComments}
+                  >
+                    Back to all comments
+                  </Button>
+                </EmptyContent>
+              </Empty>
+            </div>
+          ) : (
+            <div className="flex min-h-0 flex-1 overflow-hidden rounded-xl border border-border bg-card">
+              <PostCommentsPanel
+                group={focus}
+                accounts={accounts}
+                comments={inbox.comments}
+                list={inbox.commentsList}
+                statusFilter={statusValue}
+                timeZone={timeZone}
+                hiddenOnMobile={false}
+                bannerDismissed={inbox.bannerDismissed}
+                replyTarget={inbox.replyTarget}
+                draft={inbox.draft}
+                isSending={inbox.isSending}
+                justSent={inbox.justSent}
+                onBack={inbox.showAllComments}
+                onDismissBanner={inbox.dismissBanner}
+                onReply={inbox.startReply}
+                onChangeStatus={(comment, status) =>
+                  void inbox.changeStatus(comment, status)
+                }
+                onDraftChange={inbox.setDraft}
+                onCancelReply={inbox.cancelReply}
+                onSend={() => void inbox.sendReply()}
+              />
+            </div>
+          )}
+        </>
+      ) : loadFailedEmpty ? null : isEmpty ? (
         <div className="flex min-h-0 flex-1 items-center justify-center rounded-xl border border-border bg-card p-4">
           <Empty>
             <EmptyHeader>

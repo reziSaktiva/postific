@@ -185,7 +185,9 @@ export interface ListInboxPostGroupsPageInput extends InboxPageScopeInput {
   includeEmpty?: boolean;
   /**
    * Hanya satu kelompok (membuka posting di luar halaman yang dimuat): id
-   * posting, atau `null` untuk kelompok "Tanpa posting".
+   * posting, atau `null` untuk kelompok "Tanpa posting". Bersama
+   * `includeEmpty`, posting terbit tanpa komentar juga dikembalikan
+   * (deep link `/engage?postId=`, T-334).
    */
   postId?: PostId | null;
 }
@@ -428,6 +430,13 @@ export class EngagementService {
       );
       if (none.items.length > limit - summaries.length) next = "C";
       else summaries.push(...none.items);
+    }
+
+    // Deep link to one post (T-334): a published post with no comments in
+    // range has no group above, so look for it among the empty posts.
+    if (postId && input.includeEmpty && !status && summaries.length === 0) {
+      const all = await loadEmpties();
+      summaries.push(...all.filter((group) => group.postId === postId));
     }
 
     let counts: InboxPostGroupCounts | null = null;
