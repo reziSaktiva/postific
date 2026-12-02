@@ -11,6 +11,7 @@ import { describe, expect, it } from "vitest";
 import type {
   AnalyticsDayRange,
   AnalyticsInstantRange,
+  InstagramRangeExtras,
   RangeFollowersResult,
   RangeMetricsAnswer,
   RangePostMetricRow,
@@ -23,6 +24,7 @@ import {
 import {
   ANALYZE_POSTS_TRUNCATED_NOTICE,
   AnalyzeRangeService,
+  postTypeOf,
 } from "./analyze-range.service";
 
 const WORKSPACE = asWorkspaceId("ws-1");
@@ -39,6 +41,7 @@ const ACCOUNTS = [
   {
     id: IG,
     platform: SocialPlatform.Instagram,
+    outstandAccountId: "out-ig",
     handle: "@ig",
     status: "active",
     reconnectRequired: false,
@@ -46,6 +49,7 @@ const ACCOUNTS = [
   {
     id: FB,
     platform: SocialPlatform.Facebook,
+    outstandAccountId: "out-fb",
     handle: "@fb",
     status: "active",
     reconnectRequired: false,
@@ -53,6 +57,7 @@ const ACCOUNTS = [
   {
     id: OLD,
     platform: SocialPlatform.Facebook,
+    outstandAccountId: "out-old",
     handle: "@old",
     status: "disconnected",
     reconnectRequired: false,
@@ -68,6 +73,7 @@ interface Harness {
     }[];
     metricChannelIds: ConnectedAccountId[][];
     countedRanges: AnalyticsInstantRange[];
+    extrasAsks: { outstandAccountIds: string[]; now: Date }[];
     followerAsks: {
       current: AnalyticsDayRange;
       previous: AnalyticsDayRange;
@@ -95,12 +101,14 @@ function createHarness(options: {
   postRowsTruncated?: boolean;
   accounts?: typeof ACCOUNTS;
   followers?: RangeFollowersResult;
+  extras?: InstagramRangeExtras;
 }): Harness {
   const asked: Harness["asked"] = {
     metricRanges: [],
     metricChannelIds: [],
     countedRanges: [],
     followerAsks: [],
+    extrasAsks: [],
   };
   const service = new AnalyzeRangeService(
     {
@@ -128,6 +136,19 @@ function createHarness(options: {
       getRangeFollowers: async (_ws, input) => {
         asked.followerAsks.push(input);
         return options.followers ?? NO_FOLLOWERS;
+      },
+      getInstagramRangeExtras: async (input) => {
+        asked.extrasAsks.push({
+          outstandAccountIds: input.outstandAccountIds,
+          now: input.now,
+        });
+        return (
+          options.extras ?? {
+            status: "ok",
+            current: { shares: null, saves: null, storyViews: null },
+            previous: { shares: null, saves: null, storyViews: null },
+          }
+        );
       },
     },
     { listConnectedAccounts: async () => options.accounts ?? ACCOUNTS },
@@ -435,6 +456,7 @@ describe("AnalyzeRangeService.getAnalyzeRange", () => {
           postId: asPostId("p1"),
           connectedAccountId: IG,
           platform: SocialPlatform.Instagram,
+          contentFormat: "reel",
           caption: "hello",
           publishedAt,
           reach: 10,
@@ -447,6 +469,7 @@ describe("AnalyzeRangeService.getAnalyzeRange", () => {
           postId: asPostId("p2"),
           connectedAccountId: FB,
           platform: SocialPlatform.Facebook,
+          contentFormat: "story",
           caption: "not ingested",
           publishedAt,
           reach: null,
@@ -465,6 +488,7 @@ describe("AnalyzeRangeService.getAnalyzeRange", () => {
       connectedAccountId: IG,
       platform: SocialPlatform.Instagram,
       accountHandle: "@ig",
+      postType: "Reel",
       caption: "hello",
       publishedAt,
       reach: 10,
@@ -475,6 +499,7 @@ describe("AnalyzeRangeService.getAnalyzeRange", () => {
     });
     expect(posts[1]).toMatchObject({
       accountHandle: "@fb",
+      postType: "Story",
       reach: null,
       reactions: null,
     });
@@ -601,6 +626,104 @@ describe("AnalyzeRangeService.getAnalyzeRange", () => {
       expect(byHandle["@fb"].change).toBe(0);
       expect(byHandle["@fb"].changePercent).toBe(0);
       expect(answer.summary.followers.change).toBeNull();
+    });
+  });
+
+  describe("Instagram extras (T-332)", () => {
+    const empty = {
+      current: buildRangeMetricsResult([]),
+      previous: buildRangeMetricsResult([]),
+    };
+    const extras: InstagramRangeExtras = {
+      status: "ok",
+      current: { shares: 64, saves: 118, storyViews: 3240 },
+      previous: { shares: 51, saves: 131, storyViews: null },
+    };
+
+    it("reads shares, saves and story views live for exactly one selected Instagram channel, and calls the tile Views", async () => {
+      const h = createHarness({ counts: () => [], metrics: empty, extras });
+
+      const { summary } = await run(h, { channels: [IG] });
+
+      expect(h.asked.extrasAsks).toEqual([
+        { outstandAccountIds: ["out-ig"], now: NOW },
+      ]);
+      expect(summary.impressionsLabel).toBe("Views");
+      expect(summary.instagram).toEqual({
+        status: "ok",
+        shares: {
+          current: 64,
+          previous: 51,
+          change: { direction: "up", value: 25, unit: "percent" },
+        },
+        saves: {
+          current: 118,
+          previous: 131,
+          change: { direction: "down", value: -10, unit: "percent" },
+        },
+        // No story views in the previous range: no badge, not a guess.
+        stories: { current: 3240, previous: null, change: null },
+      });
+    });
+
+    it("makes no live call and keeps Impressions for several channels, or for a single Facebook channel", async () => {
+      const both = createHarness({ counts: () => [], metrics: empty, extras });
+      const onlyFb = createHarness({
+        counts: () => [],
+        metrics: empty,
+        extras,
+      });
+
+      const all = await run(both);
+      const fb = await run(onlyFb, { channels: [FB] });
+
+      expect(both.asked.extrasAsks).toEqual([]);
+      expect(onlyFb.asked.extrasAsks).toEqual([]);
+      expect(all.summary.instagram).toBeNull();
+      expect(all.summary.impressionsLabel).toBe("Impressions");
+      expect(fb.summary.instagram).toBeNull();
+      expect(fb.summary.impressionsLabel).toBe("Impressions");
+    });
+
+    it("skips the live read for callers that do not show the tiles", async () => {
+      const h = createHarness({ counts: () => [], metrics: empty, extras });
+
+      const answer = await h.service.getAnalyzeRange(
+        WORKSPACE,
+        USER,
+        { channels: [IG] },
+        { now: NOW, timeZone: JAKARTA, withInstagramExtras: false },
+      );
+
+      expect(h.asked.extrasAsks).toEqual([]);
+      expect(answer.summary.instagram).toBeNull();
+    });
+
+    it("passes a failed live read on as unavailable, with no numbers", async () => {
+      const h = createHarness({
+        counts: () => [],
+        metrics: empty,
+        extras: {
+          status: "unavailable",
+          current: { shares: null, saves: null, storyViews: null },
+          previous: { shares: null, saves: null, storyViews: null },
+        },
+      });
+
+      const { summary } = await run(h, { channels: [IG] });
+
+      expect(summary.instagram?.status).toBe("unavailable");
+      expect(summary.instagram?.shares.current).toBeNull();
+    });
+
+    it("labels the post type only for Instagram and Facebook", () => {
+      expect(postTypeOf(SocialPlatform.Instagram, "reel")).toBe("Reel");
+      expect(postTypeOf(SocialPlatform.Facebook, "story")).toBe("Story");
+      expect(postTypeOf(SocialPlatform.Instagram, "post")).toBe("Post");
+      expect(postTypeOf(SocialPlatform.Instagram, null)).toBeNull();
+      // Other platforms store the default "post": that is not a real answer.
+      expect(postTypeOf(SocialPlatform.TikTok, "post")).toBeNull();
+      expect(postTypeOf(SocialPlatform.Pinterest, "pin")).toBeNull();
     });
   });
 });

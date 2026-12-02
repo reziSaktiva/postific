@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 
+import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardAction,
@@ -77,7 +78,9 @@ function TopPostRow({
       </span>
       <span className="flex w-full min-w-0 flex-col gap-1 sm:w-auto sm:flex-1">
         <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          {/* No post type tag yet: rows carry no type until T-332. */}
+          {row.postType ? (
+            <Badge variant="outline">{row.postType}</Badge>
+          ) : null}
           <span>{formatDateKey(dayKey, showYear)}</span>
           <span
             aria-hidden

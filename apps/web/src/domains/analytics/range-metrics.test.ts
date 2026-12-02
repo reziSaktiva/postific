@@ -169,6 +169,7 @@ describe("capRangePostRows", () => {
       likes: null,
       comments: null,
       engagementRate: null,
+      contentFormat: "post",
     }));
 
   it("keeps every row and is not truncated below the limit", () => {

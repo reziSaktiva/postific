@@ -161,6 +161,8 @@ export interface RangePostMetricRow {
   likes: number | null;
   comments: number | null;
   engagementRate: number | null;
+  /** Stored format of the post target ("post", "reel", "story", "pin"); `null` when unknown. */
+  contentFormat: string | null;
 }
 
 /** The capped per post and channel rows of a range (T-321, S-010). */
@@ -176,6 +178,26 @@ export function toUtcDay(date: Date): Date {
   return new Date(
     Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()),
   );
+}
+
+/** Instagram numbers of one range, summed over the accounts that report them (T-332). */
+export interface InstagramExtrasTotals {
+  /** `null` when no account reports the number (0 is data, absent is not). */
+  shares: number | null;
+  saves: number | null;
+  /** Views of Instagram Stories. */
+  storyViews: number | null;
+}
+
+/**
+ * Shares, saves and story views of the current and the previous range, read
+ * live from Outstand (T-332, IL-D06). `unavailable` means a read failed, so no
+ * number is shown instead of a partial sum.
+ */
+export interface InstagramRangeExtras {
+  status: "ok" | "unavailable";
+  current: InstagramExtrasTotals;
+  previous: InstagramExtrasTotals;
 }
 
 /**

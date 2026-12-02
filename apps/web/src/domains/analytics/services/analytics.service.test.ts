@@ -279,6 +279,98 @@ describe("AnalyticsService.getRangeMetrics", () => {
     expect(answer.current.totals.reach).toBeNull();
   });
 
+  describe("getInstagramRangeExtras (T-332)", () => {
+    const current = {
+      start: new Date("2026-11-02T00:00:00Z"),
+      end: new Date("2026-12-02T00:00:00Z"),
+    };
+    const previous = {
+      start: new Date("2026-10-02T00:00:00Z"),
+      end: new Date("2026-11-02T00:00:00Z"),
+    };
+    const now = new Date("2026-12-01T12:00:00Z");
+
+    it("reads both ranges live with Unix seconds, cutting an end in the future at now", async () => {
+      const asked: { id: string; since: number; until: number }[] = [];
+      const service = new AnalyticsService(createFakeRepository(), undefined, {
+        fetchInstagramRangeMetrics: async (id, range) => {
+          asked.push({ id, ...range });
+          return range.since === 1793577600
+            ? { shares: 64, saves: 118, storyViews: 3240 }
+            : { shares: 51, saves: null, storyViews: null };
+        },
+      });
+
+      const result = await service.getInstagramRangeExtras({
+        outstandAccountIds: ["out-ig"],
+        current,
+        previous,
+        now,
+      });
+
+      expect(asked).toContainEqual({
+        id: "out-ig",
+        since: 1793577600,
+        until: 1796126400,
+      });
+      expect(asked).toContainEqual({
+        id: "out-ig",
+        since: 1790899200,
+        until: 1793577600,
+      });
+      expect(result).toEqual({
+        status: "ok",
+        current: { shares: 64, saves: 118, storyViews: 3240 },
+        // Not reported stays null: never 0.
+        previous: { shares: 51, saves: null, storyViews: null },
+      });
+    });
+
+    it("sums what several accounts report and keeps a real 0", async () => {
+      const service = new AnalyticsService(createFakeRepository(), undefined, {
+        fetchInstagramRangeMetrics: async (id) =>
+          id === "a"
+            ? { shares: 0, saves: 5, storyViews: null }
+            : { shares: 0, saves: null, storyViews: null },
+      });
+
+      const result = await service.getInstagramRangeExtras({
+        outstandAccountIds: ["a", "b"],
+        current,
+        previous,
+        now,
+      });
+
+      expect(result.current).toEqual({
+        shares: 0,
+        saves: 5,
+        storyViews: null,
+      });
+    });
+
+    it("gives unavailable with no numbers when one read fails, not a partial sum", async () => {
+      const service = new AnalyticsService(createFakeRepository(), undefined, {
+        fetchInstagramRangeMetrics: async (id) => {
+          if (id === "b") throw new Error("outstand down");
+          return { shares: 5, saves: 5, storyViews: 5 };
+        },
+      });
+
+      const result = await service.getInstagramRangeExtras({
+        outstandAccountIds: ["a", "b"],
+        current,
+        previous,
+        now,
+      });
+
+      expect(result).toEqual({
+        status: "unavailable",
+        current: { shares: null, saves: null, storyViews: null },
+        previous: { shares: null, saves: null, storyViews: null },
+      });
+    });
+  });
+
   describe("getRangeFollowers (T-331)", () => {
     const ws = asWorkspaceId("ws-1");
     const user = asUserId("user-1");

@@ -33,6 +33,8 @@ export interface SummaryTileData {
   value: string | null;
   change: MetricChange | null;
   definition: string;
+  /** The live Instagram read failed: the tile says so instead of "No data yet". */
+  unavailable?: boolean;
 }
 
 const DEFINITIONS = {
@@ -41,6 +43,11 @@ const DEFINITIONS = {
   reach:
     "Reach added up across your posts in the range. The same person can be counted once for each post they saw.",
   impressions: "Total times your posts were shown, including repeat views.",
+  views:
+    "Total times your Instagram posts, Reels and Stories were viewed, including repeat views.",
+  shares: "Times your Instagram posts and Reels were shared.",
+  saves: "Times your Instagram posts and Reels were saved.",
+  stories: "Views of your Instagram Stories in the range.",
   reactions: "Likes on your posts.",
   comments: "Comments on your posts.",
   engagementRate: "Average engagement rate across the posts in the range.",
@@ -65,7 +72,30 @@ function metricTile(
   };
 }
 
-/** The seven tiles, in the order of the confirmed design (T-322). */
+/**
+ * Shares, Saves and Stories, only when exactly Instagram is selected (T-332).
+ * They come live from Outstand; a failed read says so on the tile.
+ */
+function instagramTiles(summary: AnalyzeRangeSummary): SummaryTileData[] {
+  const extras = summary.instagram;
+  if (!extras) return [];
+  const unavailable = extras.status === "unavailable";
+  const tile = (
+    key: "shares" | "saves" | "stories",
+    label: string,
+    metric: AnalyzeMetric,
+  ): SummaryTileData => ({
+    ...metricTile(key, label, metric, formatCount),
+    unavailable,
+  });
+  return [
+    tile("shares", "Shares", extras.shares),
+    tile("saves", "Saves", extras.saves),
+    tile("stories", "Stories", extras.stories),
+  ];
+}
+
+/** The tiles in the order of the confirmed design (T-322, T-331, T-332). */
 export function buildSummaryTiles(
   summary: AnalyzeRangeSummary,
   selectedChannels = 0,
@@ -83,7 +113,22 @@ export function buildSummaryTiles(
       definition: DEFINITIONS.posts,
     },
     metricTile("reach", "Reach", summary.reach, formatCount),
-    metricTile("impressions", "Impressions", summary.impressions, formatCount),
+    summary.impressionsLabel === "Views"
+      ? {
+          ...metricTile(
+            "impressions",
+            "Views",
+            summary.impressions,
+            formatCount,
+          ),
+          definition: DEFINITIONS.views,
+        }
+      : metricTile(
+          "impressions",
+          "Impressions",
+          summary.impressions,
+          formatCount,
+        ),
     metricTile("reactions", "Reactions", summary.reactions, formatCount),
     metricTile("comments", "Comments", summary.comments, formatCount),
     metricTile(
@@ -92,6 +137,7 @@ export function buildSummaryTiles(
       summary.engagementRate,
       formatRate,
     ),
+    ...instagramTiles(summary),
     metricTile(
       "followers",
       selectedChannels === 1 ? "Followers" : "Total Followers",
@@ -143,7 +189,7 @@ function SummaryTile({ tile }: { tile: SummaryTileData }) {
         <span className="flex min-h-8 flex-wrap items-center gap-2">
           {tile.value === null ? (
             <Text variant="muted" as="span">
-              No data yet
+              {tile.unavailable ? "Couldn't load" : "No data yet"}
             </Text>
           ) : (
             <>

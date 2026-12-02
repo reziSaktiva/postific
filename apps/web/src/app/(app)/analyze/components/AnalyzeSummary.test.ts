@@ -21,6 +21,8 @@ function summary(
       change: { direction: "up", value: 15, unit: "percent" },
     },
     impressions: noData,
+    impressionsLabel: "Impressions",
+    instagram: null,
     reactions: {
       current: 712,
       previous: 742,
@@ -54,6 +56,68 @@ describe("buildSummaryTiles", () => {
       "Total Followers",
       "Accounts",
     ]);
+  });
+
+  it("shows Views, Shares, Saves and Stories for a single Instagram channel, Views being the Impressions tile renamed", () => {
+    const change = (value: number) => ({
+      direction: "up" as const,
+      value,
+      unit: "percent" as const,
+    });
+    const tiles = buildSummaryTiles(
+      summary({
+        impressions: { current: 7897, previous: 7000, change: change(13) },
+        impressionsLabel: "Views",
+        instagram: {
+          status: "ok",
+          shares: { current: 64, previous: 51, change: change(25) },
+          saves: { current: 118, previous: 131, change: null },
+          stories: { current: 3240, previous: null, change: null },
+        },
+      }),
+      1,
+    );
+
+    expect(tiles.map((t) => t.label)).toEqual([
+      "Posts",
+      "Reach",
+      "Views",
+      "Reactions",
+      "Comments",
+      "Eng. Rate",
+      "Shares",
+      "Saves",
+      "Stories",
+      "Followers",
+      "Accounts",
+    ]);
+    // Same single tile: no second Impressions tile next to Views.
+    expect(tiles.filter((t) => t.key === "impressions")).toHaveLength(1);
+    expect(tiles.find((t) => t.label === "Views")?.value).toBe("7,897");
+    expect(tiles.find((t) => t.key === "stories")?.value).toBe("3,240");
+    expect(tiles.find((t) => t.key === "shares")?.change?.value).toBe(25);
+  });
+
+  it("marks the Instagram tiles unavailable, with no number, when the live read failed", () => {
+    const noMetric = { current: null, previous: null, change: null };
+    const tiles = buildSummaryTiles(
+      summary({
+        impressionsLabel: "Views",
+        instagram: {
+          status: "unavailable",
+          shares: noMetric,
+          saves: noMetric,
+          stories: noMetric,
+        },
+      }),
+      1,
+    );
+
+    for (const key of ["shares", "saves", "stories"]) {
+      const tile = tiles.find((t) => t.key === key);
+      expect(tile?.value).toBeNull();
+      expect(tile?.unavailable).toBe(true);
+    }
   });
 
   it("calls the Followers tile Followers for one channel, and says No data yet without data", () => {

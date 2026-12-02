@@ -190,10 +190,20 @@ export function buildAnalyzeCsv(answer: AnalyzeRangeAnswer): string {
     ["Metric", "Current", "Previous", "Change"],
     postsRow(summary.posts),
     metricRow("Reach", summary.reach),
-    metricRow("Impressions", summary.impressions),
+    // Instagram calls it Views (T-332): the same number, named as on the page.
+    metricRow(summary.impressionsLabel, summary.impressions),
     metricRow("Reactions", summary.reactions),
     metricRow("Comments", summary.comments),
     metricRow("Engagement rate", summary.engagementRate, formatRate),
+    // Only with exactly Instagram selected; a failed live read leaves them empty.
+    ...(summary.instagram
+      ? [
+          metricRow("Shares", summary.instagram.shares),
+          metricRow("Saves", summary.instagram.saves),
+          metricRow("Stories", summary.instagram.stories),
+        ]
+      : []),
+    metricRow("Followers", summary.followers),
     // A count of active channels now: no previous value and no change.
     ["Accounts", summary.accounts, null, null],
   ]);

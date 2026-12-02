@@ -126,6 +126,7 @@ describe("AnalyzeTakeaways", () => {
               connectedAccountId: IG,
               platform: SocialPlatform.Instagram,
               accountHandle: "@kopi",
+              postType: "Post",
               caption: "Brown sugar iced latte",
               publishedAt: new Date("2026-11-30T00:00:00Z"),
               reach: null,
