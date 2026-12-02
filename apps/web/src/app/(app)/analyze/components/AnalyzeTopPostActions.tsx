@@ -13,13 +13,15 @@ import { engagePostHref } from "@/domains/engagement";
 import { useDraftEditor } from "../../components/draft-editor/Context";
 
 /**
- * "View comments" (T-323): opens Engage for one post. The link comes from the
+ * Engage button (T-323): links to Engage for one post. The link comes from the
  * Engagement public API, so Analyze never spells the Engage route itself.
- * Weekly Takeaways reuses this button (T-326).
+ * Engage does not read `postId` yet (T-334), so it lands on the plain inbox;
+ * the label says "Open Engage" until then and becomes "View comments" with
+ * T-334. Weekly Takeaways reuses this button (T-326).
  */
 export function ViewCommentsButton({
   postId,
-  label = "View comments",
+  label = "Open Engage",
 }: {
   postId?: PostId;
   label?: string;
@@ -52,6 +54,7 @@ export function DuplicatePostButton({
       type="button"
       variant="outline"
       size="sm"
+      title="Copies the caption and the channel. Media is not copied."
       onClick={() => openNewPost({ connectedAccountId, caption })}
     >
       <HugeiconsIcon icon={Copy01Icon} size={14} aria-hidden />

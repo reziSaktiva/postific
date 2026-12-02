@@ -107,6 +107,17 @@ export function bucketTitle(bucket: PostsChartBucket): string {
   return `${formatDateKey(bucket.startDate, false)} – ${formatDateKey(bucket.endDate, true)}`;
 }
 
+/**
+ * Colour of a series whose platform already has `sameBefore` series before it:
+ * the brand colour itself for the first, then the same hue mixed toward the
+ * card colour (lighter in light mode, darker in dark mode), never below 35%.
+ */
+export function shadeSeriesColor(color: string, sameBefore: number): string {
+  if (sameBefore <= 0) return color;
+  const share = Math.max(35, 100 - sameBefore * 30);
+  return `color-mix(in srgb, ${color} ${share}%, var(--card))`;
+}
+
 /** One chart series: a selected channel and the key its numbers use in the rows. */
 export interface PostsChartSeries {
   /** Row key: "ch0", "ch1", ... (a safe CSS and data key). */

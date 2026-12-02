@@ -7,7 +7,11 @@ import {
 } from "@postific/shared";
 
 import type { IPublishingRepository } from "../repositories/publishing.repository";
-import type { AnalyzeSearchParams, DateKeyRange } from "./analyze-range";
+import {
+  toInstantRange,
+  type AnalyzeSearchParams,
+  type DateKeyRange,
+} from "./analyze-range";
 import type {
   AnalyzePostRow,
   AnalyzeRangeAnswer,
@@ -100,7 +104,9 @@ export class AnalyzeTakeawaysService {
     const [unreplied, scheduled] = await Promise.all([
       this.engagement.countUnrepliedByAccount(workspaceId, userId, {
         connectedAccountIds: selectedIds,
-        since: new Date(now.getTime() - TAKEAWAYS_WINDOW_DAYS * DAY_MS),
+        // Same window as the posts: the first calendar day of the week in the
+        // user's time zone (ADR-146), not a rolling 7 x 24 h.
+        since: toInstantRange(week.selection.current, context.timeZone).start,
       }),
       this.schedule.listCalendarPosts(
         {
@@ -137,9 +143,13 @@ export class AnalyzeTakeawaysService {
         accountHandle: row.accountHandle,
         postsCurrent: row.posts.current,
         postsPrevious: row.posts.previous,
-        posts: week.posts.filter(
-          (post) => post.connectedAccountId === row.connectedAccountId,
-        ),
+        // The range keeps only the newest rows (`postsTruncated`); a top post
+        // picked from an incomplete set could be wrong, so the rule gets none.
+        posts: week.postsTruncated
+          ? []
+          : week.posts.filter(
+              (post) => post.connectedAccountId === row.connectedAccountId,
+            ),
         unrepliedComments: unrepliedById.get(row.connectedAccountId) ?? 0,
         scheduledNext7Days: scheduledById.get(row.connectedAccountId) ?? 0,
       })),

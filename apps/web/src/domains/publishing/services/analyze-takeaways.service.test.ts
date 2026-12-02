@@ -42,7 +42,10 @@ const post = (
   engagementRate: null,
 });
 
-function weekAnswer(channelIds: (typeof IG)[]): AnalyzeRangeAnswer {
+function weekAnswer(
+  channelIds: (typeof IG)[],
+  postsTruncated = false,
+): AnalyzeRangeAnswer {
   const row = (id: typeof IG, current: number, previous: number) => ({
     connectedAccountId: id,
     platform: SocialPlatform.Instagram,
@@ -58,10 +61,11 @@ function weekAnswer(channelIds: (typeof IG)[]): AnalyzeRangeAnswer {
     },
     channels: channelIds.map((id, index) => row(id, 2 + index, 5)),
     posts: [post("p1", IG, 9), post("p2", FB, 3), post("p3", IG, null)],
+    postsTruncated,
   } as unknown as AnalyzeRangeAnswer;
 }
 
-function setup(channelIds: (typeof IG)[] = [IG, FB]) {
+function setup(channelIds: (typeof IG)[] = [IG, FB], postsTruncated = false) {
   const rangeCalls: AnalyzeSearchParams[] = [];
   const unrepliedCalls: { ids: string[]; since: Date }[] = [];
   const scheduleCalls: Parameters<
@@ -71,7 +75,7 @@ function setup(channelIds: (typeof IG)[] = [IG, FB]) {
     {
       getAnalyzeRange: async (_ws, _user, params) => {
         rangeCalls.push(params);
-        return weekAnswer(channelIds);
+        return weekAnswer(channelIds, postsTruncated);
       },
     },
     {
@@ -136,12 +140,24 @@ describe("AnalyzeTakeawaysService.getTakeawaysInput", () => {
     expect(ig.posts.map((p) => p.postId)).toEqual(["p1", "p3"]);
     expect(fb).toMatchObject({ unrepliedComments: 0, scheduledNext7Days: 1 });
     expect(fb.posts.map((p) => p.postId)).toEqual(["p2"]);
-    expect(unrepliedCalls[0].since).toEqual(new Date(NOW.getTime() - 7 * DAY));
+    // 2026-11-25 00:00 in Asia/Jakarta (UTC+7), the first day of the week.
+    expect(unrepliedCalls[0].since).toEqual(
+      new Date("2026-11-24T17:00:00.000Z"),
+    );
     expect(scheduleCalls[0]).toMatchObject({
       from: NOW,
       to: new Date(NOW.getTime() + 7 * DAY),
       statuses: [ContentStatus.Scheduled],
     });
+  });
+
+  it("gives the rules no posts when the range kept only the newest rows", async () => {
+    const { service } = setup([IG, FB], true);
+
+    const input = await service.getTakeawaysInput(WS, USER, [], CONTEXT);
+
+    expect(input.channels.map((c) => c.posts)).toEqual([[], []]);
+    expect(input.channels[0].postsCurrent).toBe(2);
   });
 
   it("asks Engagement and Publish nothing when no channel is selected", async () => {

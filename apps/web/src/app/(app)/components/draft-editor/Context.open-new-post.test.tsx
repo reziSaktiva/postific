@@ -59,8 +59,24 @@ const FACEBOOK = {
   status: "active",
 };
 
+// This jsdom setup has no usable `localStorage`; the editor reads and writes
+// the unsaved new post there, so give it an in-memory one.
+function installLocalStorage() {
+  const store = new Map<string, string>();
+  Object.defineProperty(window, "localStorage", {
+    configurable: true,
+    value: {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => void store.set(key, value),
+      removeItem: (key: string) => void store.delete(key),
+      clear: () => store.clear(),
+    },
+  });
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
+  installLocalStorage();
   Element.prototype.hasPointerCapture ??= () => false;
   Element.prototype.setPointerCapture ??= () => {};
   Element.prototype.releasePointerCapture ??= () => {};
@@ -139,5 +155,42 @@ describe("openNewPost with a caption (Duplicate post, T-323)", () => {
     const caption = await screen.findByRole("textbox", { name: "Caption" });
     expect((caption as HTMLTextAreaElement).value).toBe("Copied");
     expect(screen.queryAllByTestId("channel-chip")).toHaveLength(0);
+  });
+
+  describe("with an unsaved new post already stored", () => {
+    const key = "sm_draft_editor_new_post_unsaved_v1:ws-1";
+    beforeEach(() => {
+      window.localStorage.setItem(
+        key,
+        JSON.stringify({ caption: "Half-written post", savedAt: Date.now() }),
+      );
+    });
+    afterEach(() => window.localStorage.removeItem(key));
+
+    it("asks before replacing it, and keeps the stored text if the user resumes", async () => {
+      const user = userEvent.setup();
+      renderApp({ connectedAccountId: "acc-1", caption: "Duplicated" });
+
+      await user.click(screen.getByRole("button", { name: "Open editor" }));
+      await screen.findByText("Resume unfinished post?");
+      await user.click(screen.getByRole("button", { name: "Resume" }));
+
+      const caption = await screen.findByRole("textbox", { name: "Caption" });
+      expect((caption as HTMLTextAreaElement).value).toBe("Half-written post");
+      expect(window.localStorage.getItem(key)).toContain("Half-written post");
+    });
+
+    it("starts the duplicate when the user discards the stored post", async () => {
+      const user = userEvent.setup();
+      renderApp({ connectedAccountId: "acc-1", caption: "Duplicated" });
+
+      await user.click(screen.getByRole("button", { name: "Open editor" }));
+      await screen.findByText("Resume unfinished post?");
+      await user.click(screen.getByRole("button", { name: "Mulai Baru" }));
+
+      const caption = await screen.findByRole("textbox", { name: "Caption" });
+      expect((caption as HTMLTextAreaElement).value).toBe("Duplicated");
+      expect(window.localStorage.getItem(key)).toBeNull();
+    });
   });
 });

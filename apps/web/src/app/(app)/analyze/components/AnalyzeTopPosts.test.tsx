@@ -150,11 +150,11 @@ describe("AnalyzeTopPosts", () => {
     expect(screen.getByText(/Ranked by Comments/)).toBeTruthy();
   });
 
-  it("'View comments' goes to Engage for that post", () => {
+  it("'Open Engage' goes to Engage for that post", () => {
     renderTop(props(posts));
 
     const link = within(items()[0]).getByRole("link", {
-      name: "View comments",
+      name: "Open Engage",
     });
     expect(link.getAttribute("href")).toBe("/engage?postId=b");
   });

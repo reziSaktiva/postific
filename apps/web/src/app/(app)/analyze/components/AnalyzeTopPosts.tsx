@@ -106,7 +106,7 @@ function TopPostRow({
 
 /**
  * Top 5 posts of the selected range and channels (T-323, S-010, ADR-169
- * decision 5): ranked by Reactions or Comments, each with "View comments" and
+ * decision 5): ranked by Reactions or Comments, each with "Open Engage" (T-334 makes it "View comments") and
  * "Duplicate post". It also carries the one "Create your first post" button of
  * the page, shown here when the channels are connected and nothing is ranked.
  */

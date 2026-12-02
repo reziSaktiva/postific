@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { AnalyzeRangeAnswer } from "@/domains/publishing";
+import { cn } from "@/lib/utils";
 import { useUserTimeZone } from "@/lib/time/user-time-zone-context";
 
 import {
@@ -35,6 +36,7 @@ import {
   bucketPostsForChart,
   channelTotal,
   postsChartSummary,
+  shadeSeriesColor,
   toChartRows,
   type PostsChartSeries,
 } from "../analyze-posts-chart";
@@ -43,9 +45,28 @@ import { formatCount } from "../analyze-format";
 import { AnalyzePartAlert } from "./AnalyzePartAlert";
 import { AnalyzePostsTruncatedNotice } from "./AnalyzePostsTruncatedNotice";
 
+// Bar heights as Tailwind fractions (no inline style): about 30% to 90%.
 const SKELETON_BAR_HEIGHTS = [
-  40, 70, 55, 90, 30, 60, 80, 45, 65, 35, 75, 50, 85, 40, 60, 70, 30, 55, 80,
-  45,
+  "h-2/5",
+  "h-3/4",
+  "h-1/2",
+  "h-11/12",
+  "h-1/3",
+  "h-3/5",
+  "h-4/5",
+  "h-2/5",
+  "h-2/3",
+  "h-1/3",
+  "h-3/4",
+  "h-1/2",
+  "h-11/12",
+  "h-2/5",
+  "h-3/5",
+  "h-3/4",
+  "h-1/3",
+  "h-1/2",
+  "h-4/5",
+  "h-2/5",
 ];
 
 function ChartSkeleton() {
@@ -58,9 +79,7 @@ function ChartSkeleton() {
       {SKELETON_BAR_HEIGHTS.map((height, index) => (
         <Skeleton
           key={index}
-          className="min-w-0 flex-1 rounded-sm"
-          // A bar height is data, not a style choice: there is no token for it.
-          style={{ height: `${height}%` }}
+          className={cn("min-w-0 flex-1 rounded-sm", height)}
         />
       ))}
     </span>
@@ -134,10 +153,19 @@ function PostsChartBody({ answer }: { answer: AnalyzeRangeAnswer }) {
   const rows = useMemo(() => toChartRows(buckets, series), [buckets, series]);
 
   const config: ChartConfig = {};
+  const perPlatform = new Map<string, number>();
   channels.forEach((channel, index) => {
+    // A second account of the same platform keeps the brand hue but is shaded,
+    // so its bars and legend swatch can be told apart from the first.
+    const sameBefore = perPlatform.get(channel.platform) ?? 0;
+    perPlatform.set(channel.platform, sameBefore + 1);
+    const brand = platformBrandColors(channel.platform);
     config[`ch${index}`] = {
       label: channel.accountHandle,
-      theme: platformBrandColors(channel.platform),
+      theme: {
+        light: shadeSeriesColor(brand.light, sameBefore),
+        dark: shadeSeriesColor(brand.dark, sameBefore),
+      },
     };
   });
 
@@ -173,12 +201,14 @@ function PostsChartBody({ answer }: { answer: AnalyzeRangeAnswer }) {
               key={channel.connectedAccountId}
               className="flex min-w-0 items-center gap-1.5 text-sm"
             >
-              <span
+              <svg
                 aria-hidden="true"
-                className="size-2.5 flex-none rounded-xs"
-                // The series colour is the platform brand colour for the active theme.
-                style={{ backgroundColor: color }}
-              />
+                viewBox="0 0 10 10"
+                className="size-2.5 flex-none"
+              >
+                {/* The series colour is the platform brand colour for the active theme. */}
+                <rect width="10" height="10" rx="2" fill={color} />
+              </svg>
               {entry ? (
                 <entry.Icon size={14} color={color} aria-hidden />
               ) : null}

@@ -31,7 +31,12 @@ export interface UnsavedNewPost {
 
 export type DraftEditorState =
   | { mode: "closed" }
-  | { mode: "resume-check"; unsaved: UnsavedNewPost }
+  | {
+      mode: "resume-check";
+      unsaved: UnsavedNewPost;
+      /** A new post with a caption (Duplicate post) that waits for the choice: discarding starts it. */
+      pending?: NewPostPreset;
+    }
   | {
       mode: "create";
       prefillCaption?: string;
@@ -94,6 +99,16 @@ function readUnsavedNewPost(workspaceId: string): UnsavedNewPost | null {
   }
 }
 
+/** The "create" state a preset opens (account, caption, date and time). */
+function createStateFromPreset(preset: NewPostPreset): DraftEditorState {
+  return {
+    mode: "create",
+    preSelectedAccountId: preset.connectedAccountId,
+    prefillCaption: preset.caption,
+    preset,
+  };
+}
+
 export function DraftEditorProvider({
   workspaceId,
   children,
@@ -115,12 +130,14 @@ export function DraftEditorProvider({
       if (arg && typeof arg === "object") {
         const { connectedAccountId, caption, date, time } = arg;
         if (connectedAccountId || caption || date || time) {
-          setState({
-            mode: "create",
-            preSelectedAccountId: connectedAccountId,
-            prefillCaption: caption,
-            preset: arg,
-          });
+          // A preset with a caption (Duplicate post) would replace the stored
+          // unsaved post on the next autosave, so ask first (resume or discard).
+          const unsaved = caption ? readUnsavedNewPost(workspaceId) : null;
+          setState(
+            unsaved
+              ? { mode: "resume-check", unsaved, pending: arg }
+              : createStateFromPreset(arg),
+          );
           return;
         }
       }
@@ -149,7 +166,11 @@ export function DraftEditorProvider({
 
   const discardAndStartNew = useCallback(() => {
     window.localStorage.removeItem(storageKey(workspaceId));
-    setState({ mode: "create" });
+    setState((prev) =>
+      prev.mode === "resume-check" && prev.pending
+        ? createStateFromPreset(prev.pending)
+        : { mode: "create" },
+    );
   }, [workspaceId]);
 
   const close = useCallback(() => setState({ mode: "closed" }), []);

@@ -8,6 +8,7 @@ import {
   bucketPostsPerWeek,
   bucketTitle,
   postsChartSummary,
+  shadeSeriesColor,
   toChartRows,
 } from "./analyze-posts-chart";
 
@@ -182,6 +183,24 @@ describe("chart text", () => {
       }),
     ).toBe(
       "Stacked bars of posts sent per day from Nov 2 to Nov 3, 2026, 3 posts in total. @brand on Instagram 2, @brand on TikTok 1.",
+    );
+  });
+});
+
+describe("shadeSeriesColor", () => {
+  it("keeps the brand colour for the first series of a platform", () => {
+    expect(shadeSeriesColor("#E4405F", 0)).toBe("#E4405F");
+  });
+
+  it("mixes later series of the same platform toward the card colour, never below 35%", () => {
+    expect(shadeSeriesColor("#E4405F", 1)).toBe(
+      "color-mix(in srgb, #E4405F 70%, var(--card))",
+    );
+    expect(shadeSeriesColor("#E4405F", 2)).toBe(
+      "color-mix(in srgb, #E4405F 40%, var(--card))",
+    );
+    expect(shadeSeriesColor("#E4405F", 5)).toBe(
+      "color-mix(in srgb, #E4405F 35%, var(--card))",
     );
   });
 });
