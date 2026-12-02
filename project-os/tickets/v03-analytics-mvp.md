@@ -549,7 +549,7 @@ Not yet proven: the real browser download and the file opened in Excel and Googl
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ Not Started |
+| **Status** | ✅ Done (code) 2026-12-02, S-010 followers and engage wave |
 | **Mode** | HITL (migration review, ADR-141 and ADR-167) |
 | **Verification** | `staging` |
 | **Domain** | analytics, Outstand adapter, database |
@@ -559,11 +559,15 @@ Not yet proven: the real browser download and the file opened in Excel and Googl
 
 **What to build:** one stored follower count per connected account per day, filled by the existing analytics sync.
 
-- [ ] A table with one row per connected account per day (account, day in UTC, `followers_count`), unique on account and day, with RLS through the migration review path; shared types in `packages/shared`.
-- [ ] The adapter returns `followers_count` from the metrics call (nullable; the real response key is confirmed against the app's own call, as noted in T-320); no fake adapter on the production path.
-- [ ] The analytics sync writes today's row through the analytics repository only, idempotent for the same day, and skips a null count without writing 0.
-- [ ] Capture starts the day this ships; there is no backfill. Disconnected accounts stop being captured and keep their rows.
-- [ ] Repository integration tests, including the same-day rewrite and a null count; unit tests with a local double for the sync (hard rule 11).
+- [x] A table with one row per connected account per day (account, day in UTC, `followers_count`), unique on account and day, with RLS through the migration review path; shared types in `packages/shared`.
+- [x] The adapter returns `followers_count` from the metrics call (nullable; the real response key is confirmed against the app's own call, as noted in T-320); no fake adapter on the production path.
+- [x] The analytics sync writes today's row through the analytics repository only, idempotent for the same day, and skips a null count without writing 0.
+- [x] Capture starts the day this ships; there is no backfill. Disconnected accounts stop being captured and keep their rows.
+- [x] Repository integration tests, including the same-day rewrite and a null count; unit tests with a local double for the sync (hard rule 11).
+
+**Result (2026-12-02):** table `analytics_daily_follower_counts` (Prisma model `AnalyticsDailyFollowerCount`: workspace, connected account, `day` as `DATE` in UTC, `followers_count`, `captured_at`; unique on account and day; FKs cascade) with the workspace-isolation RLS policy of T-017 in migration `20261202100000_t330_daily_follower_capture` (written, not applied; applied after merge in the migration review). The adapter returns `followersCount?: number | null` from `fetchWorkspaceMetrics` (`FetchWorkspaceMetricsResult` in `packages/shared`); it reads `followers_count` from `data` and falls back to `metrics` (both keys, as T-320 left it open); a non-integer or negative value is `null`. `AnalyticsIngestionUseCase.syncWorkspaceSnapshot` takes an optional `followerCapture: { at }` and writes through `analyticsRepository.upsertDailyFollowerCount` (upsert on account and day, latest capture of the day wins), skipping a null or absent count and keeping a real 0. `AnalyticsSyncJobHandler` passes the capture for the first period only, so the day is written once per sync. Only active accounts are synced, so a disconnected account stops and keeps its rows. Read path for T-331: `findDailyFollowerCounts`. Tests: use case, handler and adapter unit tests with local doubles; repository integration test `daily-follower-counts.integration.test.ts` (opt-in, `ANALYTICS_DB_TEST=1`).
+
+Not yet proven: the repository integration tests did not run in this session (no database; they need the migration applied), the live `followers_count` response key from the app's own call, and a real row after a staging sync (moved to T-329).
 
 **Blocked by:** none
 
@@ -645,7 +649,7 @@ Not yet proven: the live response key and a real Facebook page total after a syn
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ Not Started |
+| **Status** | ✅ Done (code) 2026-12-02, S-010 wave 4 (lane T-334) |
 | **Mode** | AFK (HITL if the empty "no comments for this post" state needs a design) |
 | **Verification** | `local` |
 | **Domain** | engagement, UI |
@@ -655,9 +659,11 @@ Not yet proven: the live response key and a real Facebook page total after a syn
 
 **What to build:** the "View comments" button in Analyze Top 5 links to `/engage?postId=…` (`engagePostHref`), but `engage/page.tsx` ignores search params, so it lands on the plain inbox.
 
-- [ ] `/engage` reads `postId` and opens the inbox filtered to that post (`engage-queries.ts` already filters by `postId`); a bad or foreign id falls back to the plain inbox without an error.
-- [ ] A post with no comments is not in Engage's list: decide the state with King Rezi against the design (a short "No comments on this post yet" with a way back to the full inbox) before code, and confirm it in the Postific design (hard rule 10).
-- [ ] Entry point only parses the param and calls the service (hard rule 3); unit tests for the parse and the filter.
+- [x] `/engage` reads `postId` and opens the inbox filtered to that post (`engage-queries.ts` already filters by `postId`); a bad or foreign id falls back to the plain inbox without an error.
+- [x] A post with no comments is not in Engage's list: decide the state with King Rezi against the design (a short "No comments on this post yet" with a way back to the full inbox) before code, and confirm it in the Postific design (hard rule 10).
+- [x] Entry point only parses the param and calls the service (hard rule 3); unit tests for the parse and the filter.
+
+Lane notes: design confirmed by King Rezi 2026-12-02 (Postific Design Review, "Engage: per posting (T-216)", scenarios 20-22). `page.tsx` parses `postId` (`parseEngagePostId`, UUID only) and asks `loadPostGroupsPage` for that one post with `includeEmpty`; `EngagementService.listInboxPostGroupsPage` now also returns a published post with no comments when `postId` and `includeEmpty` are both set. A bad, foreign or failing lookup opens the plain inbox without an error. The view shows the "Showing comments on one post" bar and "Show all comments", or the "No comments on this post yet" empty state with "Back to all comments". Known limits: the bar shows the account only (the design also shows the post date; the group has no publish date); a post is found only if it is among the 50 newest published posts per account (same source as the sync) ("no comments" no longer depends on the 12-month range: after code review the service looks for the post's comments with no date range first, and only then falls back to the published post as an empty group). Not yet proven: browser check (no `.env.local` in the lane worktree), see T-329.
 
 **Blocked by:** T-323
 
@@ -685,6 +691,7 @@ Not yet proven: the live response key and a real Facebook page total after a syn
 - [ ] Wave 3 decisions to confirm or reverse (the lanes took defaults): the create button reads "Create your first post" only when the range and the previous range have no posts and "Create a post" otherwise; Duplicate copies the caption and channel only and skips the unsaved-draft prompt (ADR-058 addendum point 9); the Takeaways band shows a quiet line with channels but no posts (the design hides it); the empty-schedule rule reads as "nothing scheduled in the next 7 days on a channel that posted in the last 14"; the two 7-day windows in Takeaways differ (calendar days against rolling 7 x 24 h); two accounts of one platform share a chart colour; the rules run in the browser, not in a domain service.
 - [ ] Row cap: the range post rows are capped at the newest 500, so Top 5 and the chart miss older posts on a long or busy range (a notice now says so in Top 5, the chart and Post Performance). If a real workspace hits it, rank and bucket on the server; record the finding here. Also open: the Takeaways service reads the same capped weekly rows, so a busy channel could be capped there with no notice; and the opt-in range-edge test (`ANALYTICS_DB_TEST=1`) now covers the `LIMIT + 1` query, which has not run against a database.
 - [ ] Carried over from wave 4 (T-327, no browser in the lane): on staging, click Export on a real range and channel selection, open the CSV in Excel and in Google Sheets (BOM, line breaks, `up`/`down` change words, a caption that starts with - or +), check the file name and that Export is disabled while a view loads, and check the button at 390 px.
+- [ ] Carried over from the S-010 followers and engage wave (T-330, T-334): run `daily-follower-counts.integration.test.ts` (`ANALYTICS_DB_TEST=1`) against the migrated database and check after an `analytics.sync` that one follower row per active account per day exists (none for a null count, none duplicated on a second sync); on staging open `/engage?postId=` for a post with comments, for one without, and for a bad id, at 390 px; confirm or reverse the T-334 gaps (the bar shows the account but not the post date; a post older than an account's 50 newest falls back to the plain inbox, so "View comments" from Analyze Top 5 can land on the inbox).
 - [ ] Verified (staging) once for the wave (ADR-161); record what was and was not seen. Failures that existed before the wave get their own tickets.
 
 **Blocked by:** T-322 to T-327

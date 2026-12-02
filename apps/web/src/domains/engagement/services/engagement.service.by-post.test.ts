@@ -64,6 +64,8 @@ interface RepoState {
   numbered: InboxPostGroupSummary[];
   noPost: InboxPostGroupSummary | null;
   commented: PostId[];
+  /** Posts whose comments are all older than the requested range. */
+  outOfRange: PostId[];
   groupCalls: {
     filter: InboxPostGroupFilter;
     scope: string;
@@ -81,6 +83,7 @@ function makeRepo(state: Partial<RepoState> = {}) {
     numbered: [],
     noPost: null,
     commented: [],
+    outOfRange: [],
     groupCalls: [],
     countCalls: [],
     itemCalls: [],
@@ -98,9 +101,18 @@ function makeRepo(state: Partial<RepoState> = {}) {
       if (scope === "none") {
         return { items: s.noPost ? [s.noPost] : [], nextCursor: null };
       }
-      const all = filter.postId
-        ? s.numbered.filter((group) => group.postId === filter.postId)
-        : s.numbered;
+      const all = (
+        filter.postId
+          ? s.numbered.filter((group) => group.postId === filter.postId)
+          : s.numbered
+      ).filter(
+        (group) =>
+          !(
+            filter.receivedSince &&
+            group.postId &&
+            s.outOfRange.includes(group.postId)
+          ),
+      );
       const start = request.cursor ? Number(request.cursor) : 0;
       const end = start + request.limit;
       return {
@@ -350,6 +362,86 @@ describe("EngagementService.listInboxPostGroupsPage", () => {
       NOW,
     );
     expect(page.groups.map((g) => g.postId)).toEqual([postUuid(1)]);
+  });
+
+  describe("deep link to one post (T-334)", () => {
+    const empty = postUuid(101);
+    const commented = postUuid(1);
+
+    it("returns a published post that has no comments when includeEmpty names it", async () => {
+      const { service } = makeService(
+        { numbered: [summary(commented)], commented: [commented] },
+        { syncable: { [ACC_IG]: [commented, empty] } },
+      );
+      const page = await service.listInboxPostGroupsPage(
+        { workspaceId: WS, postId: empty, includeEmpty: true },
+        USER,
+        NOW,
+      );
+      expect(page.groups).toHaveLength(1);
+      expect(page.groups[0]).toMatchObject({ postId: empty, totalCount: 0 });
+    });
+
+    it("still returns the commented group, not an empty one, for a post with comments", async () => {
+      const { service } = makeService(
+        { numbered: [summary(commented)], commented: [commented] },
+        { syncable: { [ACC_IG]: [commented, empty] } },
+      );
+      const page = await service.listInboxPostGroupsPage(
+        { workspaceId: WS, postId: commented, includeEmpty: true },
+        USER,
+        NOW,
+      );
+      expect(page.groups.map((g) => g.postId)).toEqual([commented]);
+      expect(page.groups[0]?.totalCount).toBe(2);
+    });
+
+    it("returns the commented group for a post whose comments are all older than the range, not an empty one", async () => {
+      const { service, state } = makeService(
+        { numbered: [summary(commented)], outOfRange: [commented] },
+        { syncable: { [ACC_IG]: [commented] } },
+      );
+      const page = await service.listInboxPostGroupsPage(
+        { workspaceId: WS, postId: commented, includeEmpty: true },
+        USER,
+        NOW,
+      );
+      expect(page.groups.map((g) => g.postId)).toEqual([commented]);
+      expect(page.groups[0]?.totalCount).toBe(2);
+      // The comment lookup for the one post has no date range.
+      expect(
+        state.groupCalls.some(
+          (call) =>
+            call.filter.postId === commented && !call.filter.receivedSince,
+        ),
+      ).toBe(true);
+    });
+
+    it("returns nothing for a post the workspace does not publish", async () => {
+      const { service } = makeService(
+        { numbered: [], commented: [] },
+        { syncable: { [ACC_IG]: [empty] } },
+      );
+      const page = await service.listInboxPostGroupsPage(
+        { workspaceId: WS, postId: postUuid(999), includeEmpty: true },
+        USER,
+        NOW,
+      );
+      expect(page.groups).toEqual([]);
+    });
+
+    it("does not look among empty posts unless includeEmpty is set", async () => {
+      const { service } = makeService(
+        { numbered: [], commented: [] },
+        { syncable: { [ACC_IG]: [empty] } },
+      );
+      const page = await service.listInboxPostGroupsPage(
+        { workspaceId: WS, postId: empty },
+        USER,
+        NOW,
+      );
+      expect(page.groups).toEqual([]);
+    });
   });
 
   it("hitungan sebenarnya dari count query, ditambah posting kosong, hanya bila diminta", async () => {

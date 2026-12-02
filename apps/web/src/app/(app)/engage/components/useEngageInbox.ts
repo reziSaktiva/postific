@@ -92,6 +92,11 @@ export interface UseEngageInboxArgs {
   initialCounts: InboxPostGroupCounts | null;
   /** Muat awal daftar posting gagal: tampilkan Alert gagal, bukan state "kosong". */
   initialLoadFailed: boolean;
+  /**
+   * T-334: kelompok satu posting dari `/engage?postId=`; `null` = inbox biasa.
+   * Tampilan satu posting berlaku sampai pengguna memilih "Show all comments".
+   */
+  focusedPost?: InboxPostGroupDto | null;
 }
 
 /**
@@ -111,7 +116,9 @@ export function useEngageInbox({
   initialNextCursor,
   initialCounts,
   initialLoadFailed,
+  focusedPost = null,
 }: UseEngageInboxArgs) {
+  const [focus, setFocus] = useState<InboxPostGroupDto | null>(focusedPost);
   const [accountFilter, setAccountFilter] = useState(ALL_FILTER_VALUE);
   const [platformFilter, setPlatformFilter] = useState(ALL_FILTER_VALUE);
   const [statusFilter, setStatusFilter] = useState(ALL_FILTER_VALUE);
@@ -261,14 +268,16 @@ export function useEngageInbox({
       ? pinned.group
       : null;
   const pinnedKey = pinnedGroup ? groupKey(pinnedGroup) : null;
-  const effectiveKey =
-    groups.some((g) => groupKey(g) === selectedKey) ||
-    (pinnedKey !== null && pinnedKey === selectedKey)
+  const effectiveKey = focus
+    ? groupKey(focus)
+    : groups.some((g) => groupKey(g) === selectedKey) ||
+        (pinnedKey !== null && pinnedKey === selectedKey)
       ? selectedKey
       : groups[0]
         ? groupKey(groups[0])
         : null;
   const selectedGroup =
+    focus ??
     groups.find((g) => groupKey(g) === effectiveKey) ??
     (pinnedGroup && pinnedKey === effectiveKey ? pinnedGroup : null);
 
@@ -294,8 +303,9 @@ export function useEngageInbox({
     compare: useMemo(() => compareComments(sort), [sort]),
   });
   const refreshCommentsList = commentsList.refresh;
+  // Posting fokus tanpa komentar tidak punya apa pun untuk dimuat (T-334).
   const commentsSignature =
-    view === "post" && effectiveKey
+    view === "post" && effectiveKey && !(focus && focus.totalCount === 0)
       ? JSON.stringify([commentsRequest, refreshTick])
       : null;
   useLayoutEffect(() => {
@@ -481,6 +491,11 @@ export function useEngageInbox({
           });
         });
       }
+      setFocus((prev) =>
+        prev && groupKey(prev) === key
+          ? applyStatusToGroup(prev, from, to)
+          : prev,
+      );
       setPinned((prev) =>
         prev && groupKey(prev.group) === key
           ? { ...prev, group: applyStatusToGroup(prev.group, from, to) }
@@ -545,6 +560,7 @@ export function useEngageInbox({
 
   const setView = useCallback((next: EngageView) => {
     setViewState(next);
+    setFocus(null);
     // Pindah tampilan memuat ulang daftarnya dari halaman pertama (efek
     // `*Signature`), jadi tidak ada data basi dari tampilan sebelumnya.
     setReplyTargetId(null);
@@ -590,6 +606,18 @@ export function useEngageInbox({
   }, []);
 
   const cancelReply = useCallback(() => {
+    setReplyTargetId(null);
+    setDraft("");
+  }, []);
+
+  /** Keluar dari tampilan satu posting (T-334) ke inbox biasa. */
+  const showAllComments = useCallback(() => {
+    setFocus(null);
+    // Drop `?postId=` so a reload opens the plain inbox, not the one post again.
+    if (typeof window !== "undefined" && window.location.search) {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+    setMobileView("list");
     setReplyTargetId(null);
     setDraft("");
   }, []);
@@ -652,6 +680,8 @@ export function useEngageInbox({
   return {
     view,
     setView,
+    focus,
+    showAllComments,
     openPostFromList,
     flat,
     flatList,

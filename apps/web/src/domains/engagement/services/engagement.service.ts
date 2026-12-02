@@ -185,7 +185,9 @@ export interface ListInboxPostGroupsPageInput extends InboxPageScopeInput {
   includeEmpty?: boolean;
   /**
    * Hanya satu kelompok (membuka posting di luar halaman yang dimuat): id
-   * posting, atau `null` untuk kelompok "Tanpa posting".
+   * posting, atau `null` untuk kelompok "Tanpa posting". Bersama
+   * `includeEmpty`, posting terbit tanpa komentar juga dikembalikan
+   * (deep link `/engage?postId=`, T-334).
    */
   postId?: PostId | null;
 }
@@ -428,6 +430,42 @@ export class EngagementService {
       );
       if (none.items.length > limit - summaries.length) next = "C";
       else summaries.push(...none.items);
+    }
+
+    // Deep link to one post (T-334): the post has no group in range. First
+    // look for comments outside the range (a post whose comments are all
+    // older than the range is not empty), then fall back to the published
+    // post itself as an empty group. Both are lookups of this one post, not a
+    // scan of every empty post.
+    if (postId && input.includeEmpty && !status && summaries.length === 0) {
+      const unranged: InboxPostGroupFilter = { ...scope, postId };
+      const anyTime = await this.repository.listInboxPostGroups(
+        unranged,
+        "numbered",
+        { sort, limit: 1 },
+        userId,
+      );
+      if (anyTime.items.length > 0) {
+        summaries.push(...anyTime.items);
+      } else {
+        const refs = await this.listPublishedPostRefs(scope, userId);
+        const ref = refs.find((candidate) => candidate.postId === postId);
+        if (ref) {
+          summaries.push({
+            postId: ref.postId,
+            connectedAccountId: ref.connectedAccountId,
+            platform: ref.platform,
+            connectedAccountIds: [ref.connectedAccountId],
+            totalCount: 0,
+            unrepliedCount: 0,
+            handledCount: 0,
+            repliedCount: 0,
+            latestReceivedAt: null,
+            oldestReceivedAt: null,
+            statuses: [],
+          });
+        }
+      }
     }
 
     let counts: InboxPostGroupCounts | null = null;

@@ -10,11 +10,13 @@ import {
 import {
   capRangePostRows,
   RANGE_POST_ROWS_LIMIT,
+  type DailyFollowerCountRecord,
   type IAnalyticsRepository,
   type PostMetricsRecord,
   type WorkspaceSnapshotRecord,
 } from "@/domains/analytics";
 import type {
+  AnalyticsDailyFollowerCount,
   AnalyticsPostMetric,
   AnalyticsWorkspaceSnapshot,
 } from "@/generated/prisma/client";
@@ -38,6 +40,18 @@ function mapPostMetric(row: AnalyticsPostMetric): PostMetricsRecord {
     clicks: row.clicks,
     engagementRate: Number(row.engagementRate),
     fetchedAt: row.fetchedAt,
+  };
+}
+
+function mapDailyFollowerCount(
+  row: AnalyticsDailyFollowerCount,
+): DailyFollowerCountRecord {
+  return {
+    workspaceId: asWorkspaceId(row.workspaceId),
+    connectedAccountId: asConnectedAccountId(row.connectedAccountId),
+    day: row.day,
+    followersCount: row.followersCount,
+    capturedAt: row.capturedAt,
   };
 }
 
@@ -335,5 +349,54 @@ export const analyticsRepository: IAnalyticsRepository = {
     );
 
     return mapWorkspaceSnapshot(row);
+  },
+
+  async upsertDailyFollowerCount(input, actingUserId: UserId) {
+    // Unique `[connectedAccountId, day]`: a second capture on the same UTC day
+    // overwrites the row (idempotent), never adds one (T-330).
+    const row = await withCurrentUser(actingUserId, (tx) =>
+      tx.analyticsDailyFollowerCount.upsert({
+        where: {
+          connectedAccountId_day: {
+            connectedAccountId: input.connectedAccountId,
+            day: input.day,
+          },
+        },
+        create: {
+          workspaceId: input.workspaceId,
+          connectedAccountId: input.connectedAccountId,
+          day: input.day,
+          followersCount: input.followersCount,
+          capturedAt: input.capturedAt,
+        },
+        update: {
+          followersCount: input.followersCount,
+          capturedAt: input.capturedAt,
+        },
+      }),
+    );
+
+    return mapDailyFollowerCount(row);
+  },
+
+  async findDailyFollowerCounts(
+    workspaceId,
+    connectedAccountIds,
+    range,
+    actingUserId: UserId,
+  ) {
+    if (connectedAccountIds.length === 0) return [];
+    const rows = await withCurrentUser(actingUserId, (tx) =>
+      tx.analyticsDailyFollowerCount.findMany({
+        where: {
+          workspaceId,
+          connectedAccountId: { in: connectedAccountIds },
+          day: { gte: range.sinceDay, lte: range.untilDay },
+        },
+        orderBy: [{ day: "asc" }, { connectedAccountId: "asc" }],
+      }),
+    );
+
+    return rows.map(mapDailyFollowerCount);
   },
 };

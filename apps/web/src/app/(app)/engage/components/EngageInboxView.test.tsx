@@ -1188,3 +1188,46 @@ describe("infinite scroll Engage (T-303)", () => {
     expect(screen.getAllByText("Kopi susu gula aren")).toHaveLength(2); // kartu + pratinjau
   });
 });
+
+describe("EngageInboxView: satu posting dari /engage?postId= (T-334)", () => {
+  it("shows only that post's comments under the bar, without the post list", async () => {
+    renderView({ focusedPost: GROUPS[1] });
+    expect(screen.getByText("Showing comments on one post")).toBeTruthy();
+    expect(await screen.findByText("@raras")).toBeTruthy();
+    expect(screen.queryByText("@maya")).toBeNull();
+    expect(mocks.fetchCommentsPage).toHaveBeenCalledWith(
+      expect.objectContaining({ postId: "p2" }),
+      null,
+    );
+    expect(screen.queryByText("Posting")).toBeNull();
+  });
+
+  it("Show all comments returns to the plain inbox", async () => {
+    renderView({ focusedPost: GROUPS[1] });
+    await screen.findByText("@raras");
+    fireEvent.click(screen.getByRole("button", { name: "Show all comments" }));
+    expect(screen.queryByText("Showing comments on one post")).toBeNull();
+    expect(await screen.findByText("@maya")).toBeTruthy();
+  });
+
+  it("a post without comments shows the empty state and a way back, and loads no comments", async () => {
+    renderView({
+      focusedPost: group("p9", "Baru terbit", { unread: 0, handled: 0 }),
+    });
+    expect(screen.getByText("No comments on this post yet")).toBeTruthy();
+    expect(
+      screen.getByText("New comments appear here after the next sync."),
+    ).toBeTruthy();
+    expect(mocks.fetchCommentsPage).not.toHaveBeenCalled();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Back to all comments" }),
+    );
+    expect(await screen.findByText("@maya")).toBeTruthy();
+  });
+
+  it("without a focused post it is the plain inbox", async () => {
+    renderView();
+    expect(screen.queryByText("Showing comments on one post")).toBeNull();
+    expect(await screen.findByText("@maya")).toBeTruthy();
+  });
+});
