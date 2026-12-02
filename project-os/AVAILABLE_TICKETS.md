@@ -25,7 +25,7 @@ Phase and blockers are in [`PROJECT_STATE.md`](PROJECT_STATE.md). An open Known 
 
 ✅ tickets are at Done (code); staging items move to the wave verification ticket, with no intermediate status (ADR-161, amending ADR-153). Old 🟡 rows with that wording are evaluated in T-247.5.
 
-Global ticket ID, never recycled. Next: **T-334**. Next spec: **S-011**.
+Global ticket ID, never recycled. Next: **T-335**. Next spec: **S-011**.
 
 ---
 
@@ -115,11 +115,8 @@ Global ticket ID, never recycled. Next: **T-334**. Next spec: **S-011**.
 | T-317 | ⏳ | E2E: Publish History infinite-scroll test cannot reach the end of a very long list (likely loop limit, not proven). Fails the same before T-315. AFK | [v0.1](tickets/v01-foundation.md) |
 | T-318 | ⏳ | E2E: Engage T-230 thumbnail test finds three images in the card, expects one (loose selector, not proven). Fails the same before T-315. AFK | [v0.1](tickets/v01-foundation.md) |
 | T-319 | ⏳ | E2E: Engage "filter Status" test is flaky (failed 3 of 4 after T-315, passed 2 of 2 before; not settled). AFK | [v0.1](tickets/v01-foundation.md) |
-| T-323 | ⏳ | Analyze Top 5 posts with Reactions or Comments toggle, View comments, Duplicate post (S-010, AFK). Depends T-322 | [v0.3](tickets/v03-analytics-mvp.md) |
-| T-324 | ⏳ | Analyze channel table with change per metric; Post Performance table moved last (S-010, AFK). Depends T-322 | [v0.3](tickets/v03-analytics-mvp.md) |
-| T-325 | ⏳ | Analyze Posts per channel stacked bar chart, not scrollable, brand colours (S-010, AFK). Depends T-322 | [v0.3](tickets/v03-analytics-mvp.md) |
-| T-326 | ⏳ | Analyze Weekly Takeaways, rule-based, follow the channel filter (S-010, AFK). Depends T-322 | [v0.3](tickets/v03-analytics-mvp.md) |
 | T-327 | ⏳ | Analyze CSV export of the current view (S-010, AFK). Depends T-322, T-323, T-324 | [v0.3](tickets/v03-analytics-mvp.md) |
+| T-334 | ⏳ | Engage deep link: open one post's comments from `/engage?postId=` (S-010 follow-up, AFK, design check for the empty state). Depends T-323 | [v0.3](tickets/v03-analytics-mvp.md) |
 | T-329 | ⏳ | Analyze redesign: E2E and staging verification of the wave (S-010, HITL). Depends T-322 to T-327 | [v0.3](tickets/v03-analytics-mvp.md) |
 | T-330 | ⏳ | Analyze Phase B: daily follower capture, table, adapter and sync (S-010, HITL migration review) | [v0.3](tickets/v03-analytics-mvp.md) |
 | T-331 | ⏳ | Analyze Followers tile and section, Growth for Instagram only (S-010, HITL design check). Depends T-322, T-330 | [v0.3](tickets/v03-analytics-mvp.md) |
