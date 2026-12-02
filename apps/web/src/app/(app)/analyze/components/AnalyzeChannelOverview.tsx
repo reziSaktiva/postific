@@ -19,7 +19,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { AnalyzeChannelRow } from "@/domains/publishing";
 
 import { formatCount } from "../analyze-format";
-import type { AnalyzeStatus } from "../hooks/useAnalyzeRange";
+import type { AnalyzeSectionProps } from "../analyze-section-props";
 import { AnalyzeChangeBadge } from "./AnalyzeChangeBadge";
 import { AnalyzeChannelName } from "./AnalyzeChannelName";
 import { NoChannelActions } from "./AnalyzeEmptyActions";
@@ -34,17 +34,12 @@ import { AnalyzePartAlert } from "./AnalyzePartAlert";
  * yet", never a 0 bar.
  */
 export function AnalyzeChannelOverview({
-  channels,
+  answer,
   hasChannels,
   status,
   onRetry,
-}: {
-  channels: AnalyzeChannelRow[];
-  /** The workspace has at least one active connected channel. */
-  hasChannels: boolean;
-  status: AnalyzeStatus;
-  onRetry: () => void;
-}) {
+}: AnalyzeSectionProps) {
+  const channels: AnalyzeChannelRow[] = answer?.channels ?? [];
   const maxReach = channels.reduce(
     (max, row) => Math.max(max, row.reach.current ?? 0),
     0,

@@ -38,7 +38,7 @@ import { cn } from "@/lib/utils";
 
 import { PLATFORM_ICON } from "../../components/platform-icons";
 import { formatCount, formatRate } from "../analyze-format";
-import type { AnalyzeStatus } from "../hooks/useAnalyzeRange";
+import type { AnalyzeSectionProps } from "../analyze-section-props";
 import { AnalyzeChannelName } from "./AnalyzeChannelName";
 import { CreateFirstPostButton } from "./AnalyzeEmptyActions";
 import { AnalyzePartAlert } from "./AnalyzePartAlert";
@@ -129,6 +129,9 @@ function SortableHead({
   );
 }
 
+/** Stable empty list, so the sorted-rows memo does not rerun every render. */
+const NO_POSTS: AnalyzePostRow[] = [];
+
 /**
  * Every post and channel of the selected range (T-322): today's sortable Post
  * Performance table, now reading the range read model so it follows the
@@ -136,17 +139,12 @@ function SortableHead({
  * design. A post whose metrics are not in yet says "No data yet", never 0.
  */
 export function AnalyzePostPerformance({
-  posts,
+  answer,
   hasChannels,
   status,
   onRetry,
-}: {
-  posts: AnalyzePostRow[];
-  /** The workspace has at least one active connected channel. */
-  hasChannels: boolean;
-  status: AnalyzeStatus;
-  onRetry: () => void;
-}) {
+}: AnalyzeSectionProps) {
+  const posts = answer?.posts ?? NO_POSTS;
   const [sort, setSort] = useState<SortState>({
     column: "reach",
     direction: "desc",
