@@ -1085,7 +1085,7 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ Not started |
+| **Status** | ✅ Done (code) 2026-12-02, E2E fixes wave (Verified: `local`; staging not run) |
 | **Mode** | AFK |
 | **Verification** | `local` |
 | **Domain** | QA (E2E), Engage |
@@ -1095,11 +1095,13 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 
 **What to build:** `T-230: thumbnail tersimpan (signed URL Storage) tampil, mengalahkan URL eksternal` fails at `expect(img).toHaveCount(1)` with "Received: 3". It fails the same way on `5d37e59b` (before T-315) and in every full run. The locator is the post card plus `.locator("img")`, so it also matches other images inside the card (for example the platform and account avatars), not only the thumbnail. This is most likely a selector that became too loose when the Engage cards gained more images; it is not proven that the thumbnail itself is right.
 
-- [ ] Open the card in the browser or the failure screenshot and list the three `img` elements (thumbnail, platform icon, avatar).
-- [ ] Narrow the selector to the thumbnail (a role, a `data-slot` or a `data-testid` on the thumbnail), then keep the `src` check for the Storage signed URL. Adding a `data-testid` in `apps/web/src` counts as a code change in this ticket (AGENTS.md rule 13).
-- [ ] The test passes on `local`. This ticket may be done together with T-226.
+- [x] Open the card in the browser or the failure screenshot and list the three `img` elements (thumbnail, platform icon, avatar).
+- [x] Narrow the selector to the thumbnail (a role, a `data-slot` or a `data-testid` on the thumbnail), then keep the `src` check for the Storage signed URL. Adding a `data-testid` in `apps/web/src` counts as a code change in this ticket (AGENTS.md rule 13).
+- [x] The test passes on `local` (1 run, 2026-12-02, port 3103). T-226 is not closed by this ticket. This ticket may be done together with T-226.
 
-**Not yet proven:** that the stored thumbnail is what the card shows first.
+**Done:** the locator `card.locator("img")` also matched the platform logos (`/brand/` images, T-209.3). The thumbnail span in `PostThumb.tsx` now has `data-testid="post-thumb"` (attribute only) and the test scopes to it, keeping the `src` check for the signed URL and the `naturalWidth` poll. The three images were not listed one by one in the browser; the cause is inferred from the existing `THUMBNAIL_IMG` helper and confirmed by the test passing.
+
+**Not yet proven:** nothing open beyond the single `local` run.
 
 **Blocked by:** none
 
@@ -1109,7 +1111,7 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ Not started |
+| **Status** | ✅ Done (code) 2026-12-02, E2E fixes wave (Verified: `local`; staging not run) |
 | **Mode** | AFK |
 | **Verification** | `local` |
 | **Domain** | QA (E2E), Engage |
@@ -1119,12 +1121,14 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 
 **What to build:** after `chooseStatus(page, "Selesai")` the row for comment `c1` is not visible within 5 seconds (line 261). Results on 2026-12-01: it failed 3 of 4 runs on `6aebca93` (T-315) and passed 2 of 2 on `5d37e59b` (before T-315). Nothing T-315 changed touches Engage, and the dev-server log shows the same hydration warning on both commits, so it is probably a flaky test. **That is not proven.** Do not close this ticket as "flaky" without the repeat runs below.
 
-- [ ] Run the test at least 5 times on each of `5d37e59b` and `6aebca93` (the whole file, because the tests share seeded data) and record the pass counts here.
-- [ ] If both commits fail at a similar rate, find the race (the status filter applies before the list refetch finishes, or the seed is not yet visible) and make the test wait for the filtered list, not a fixed 5 seconds.
-- [ ] If only `6aebca93` fails, find which change causes it and write a bug ticket (AGENTS.md rule 13).
-- [ ] The test passes 5 of 5 runs on `local`.
+- [x] Run the test at least 5 times on each of `5d37e59b` and `6aebca93` (the whole file, because the tests share seeded data) and record the pass counts here. Result (2026-12-02, `local`, port 3104): `5d37e59b` 1 of 5 for "filter Status" (run 1 passed it; in that run T-230 failed, the T-318 problem; runs 2 to 5 failed at line 261). `6aebca93` the same: 1 of 5 (runs 2 to 5 failed at line 261). The lane tip before the fix also failed 5 of 5 on this test. So the failure rate is the same on both commits and T-315 is not the cause. It is not random: it fails almost every time.
+- [x] If both commits fail at a similar rate, find the race (the status filter applies before the list refetch finishes, or the seed is not yet visible) and make the test wait for the filtered list, not a fixed 5 seconds.
+- [x] If only `6aebca93` fails, find which change causes it and write a bug ticket (AGENTS.md rule 13). Not applicable: both commits fail alike, no app bug found.
+- [x] The test passes 5 of 5 runs on `local` (5 whole-file runs, 13 of 13 tests each, 2026-12-02).
 
-**Not yet proven:** whether T-315 changed this test's pass rate.
+**Cause and fix:** `changeStatus` in `useEngageInbox.ts` patches the row optimistically and shows the toast only after the server action succeeds. The test saw the optimistic "Selesai" row, then chose the Status filter, which refetches from the server before the write is committed, so the list came back empty ("Tidak ada interaksi untuk filter ini"). The test now waits for the toast "Komentar ditandai Selesai" before it opens the filter. The app behaves correctly; this was a test race, shown by the repeat runs.
+
+**Not yet proven:** nothing open beyond `local` runs.
 
 **Blocked by:** none
 

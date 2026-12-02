@@ -253,6 +253,11 @@ test("filter Status menyaring komentar posting terpilih", async ({ page }) => {
   await openEngage(page);
   await selectPost(page, seed.captions.p1);
   await commentAction(page, "c1", "Resolve");
+  // Baris "Selesai" muncul optimistis; toast baru muncul setelah server
+  // menyimpan. Filter memuat ulang dari server, jadi tunggu toast dulu.
+  await expect(
+    page.getByText("Komentar ditandai Selesai").first(),
+  ).toBeVisible();
   await expect(
     row(page, "c1").getByText("Selesai", { exact: true }),
   ).toBeVisible();
@@ -507,7 +512,9 @@ test("T-230: thumbnail tersimpan (signed URL Storage) tampil, mengalahkan URL ek
   await openEngage(page);
 
   // P1 punya thumbnail_storage_path (webp sungguhan di bucket `media`).
-  const img = card(page, seed.captions.p1).locator("img");
+  const img = card(page, seed.captions.p1)
+    .getByTestId("post-thumb")
+    .locator("img");
   await expect(img).toHaveCount(1);
   await expect(img).toHaveAttribute(
     "src",
