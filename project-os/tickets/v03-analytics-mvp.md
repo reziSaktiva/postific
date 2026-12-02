@@ -645,7 +645,7 @@ Not yet proven: the live response key and a real Facebook page total after a syn
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ Not Started |
+| **Status** | ✅ Done (code) 2026-12-02, S-010 wave 4 (lane T-334) |
 | **Mode** | AFK (HITL if the empty "no comments for this post" state needs a design) |
 | **Verification** | `local` |
 | **Domain** | engagement, UI |
@@ -655,9 +655,11 @@ Not yet proven: the live response key and a real Facebook page total after a syn
 
 **What to build:** the "View comments" button in Analyze Top 5 links to `/engage?postId=…` (`engagePostHref`), but `engage/page.tsx` ignores search params, so it lands on the plain inbox.
 
-- [ ] `/engage` reads `postId` and opens the inbox filtered to that post (`engage-queries.ts` already filters by `postId`); a bad or foreign id falls back to the plain inbox without an error.
-- [ ] A post with no comments is not in Engage's list: decide the state with King Rezi against the design (a short "No comments on this post yet" with a way back to the full inbox) before code, and confirm it in the Postific design (hard rule 10).
-- [ ] Entry point only parses the param and calls the service (hard rule 3); unit tests for the parse and the filter.
+- [x] `/engage` reads `postId` and opens the inbox filtered to that post (`engage-queries.ts` already filters by `postId`); a bad or foreign id falls back to the plain inbox without an error.
+- [x] A post with no comments is not in Engage's list: decide the state with King Rezi against the design (a short "No comments on this post yet" with a way back to the full inbox) before code, and confirm it in the Postific design (hard rule 10).
+- [x] Entry point only parses the param and calls the service (hard rule 3); unit tests for the parse and the filter.
+
+Lane notes: design confirmed by King Rezi 2026-12-02 (Postific Design Review, "Engage: per posting (T-216)", scenarios 20-22). `page.tsx` parses `postId` (`parseEngagePostId`, UUID only) and asks `loadPostGroupsPage` for that one post with `includeEmpty`; `EngagementService.listInboxPostGroupsPage` now also returns a published post with no comments when `postId` and `includeEmpty` are both set. A bad, foreign or failing lookup opens the plain inbox without an error. The view shows the "Showing comments on one post" bar and "Show all comments", or the "No comments on this post yet" empty state with "Back to all comments". Known limits: the bar shows the account only (the design also shows the post date; the group has no publish date); a post is found only if it is among the 50 newest published posts per account (same source as the sync) and "no comments" counts the default 12-month range. Not yet proven: browser check (no `.env.local` in the lane worktree), see T-329.
 
 **Blocked by:** T-323
 
