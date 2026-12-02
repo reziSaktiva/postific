@@ -466,6 +466,18 @@ export interface FetchWorkspaceMetricsResult {
 }
 
 /**
+ * Instagram numbers for an arbitrary range, read live for Analyze (T-332,
+ * ADR-169 addendum, IL-D06). Each field is `null` when the account does not
+ * report it (for example a personal account): 0 is data, absent is not.
+ */
+export interface FetchInstagramRangeMetricsResult {
+  shares: number | null;
+  saves: number | null;
+  /** Views of Instagram Stories in the range (`stories.views`). */
+  storyViews: number | null;
+}
+
+/**
  * Satu komentar external Outstand (Engagement MVP, T-051, redesain KI-068
  * ADR-113) — dipetakan ke `EngagementInboxItem` oleh `EngagementService`
  * saat upsert (external comment ID = `outstandCommentId`, dedup key
@@ -865,6 +877,16 @@ export interface IOutstandAdapter {
     outstandAccountId: string,
     period: OutstandMetricsPeriod,
   ): Promise<FetchWorkspaceMetricsResult>;
+
+  /**
+   * Analyze Instagram extras (T-332) — shares, saves and story views of one
+   * Instagram account for `[since, until]` (Unix seconds), read live from
+   * `GET /v1/social-accounts/{id}/metrics`. Nothing is stored.
+   */
+  fetchInstagramRangeMetrics(
+    outstandAccountId: string,
+    range: { since: number; until: number },
+  ): Promise<FetchInstagramRangeMetricsResult>;
 
   /**
    * Engagement Sync (JOB-03, T-051, redesain KI-068/ADR-113) — ambil

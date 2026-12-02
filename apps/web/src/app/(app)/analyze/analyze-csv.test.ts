@@ -60,6 +60,9 @@ function answer(patch: Partial<AnalyzeRangeAnswer> = {}): AnalyzeRangeAnswer {
       },
       reach: metric(9860, 7400, change(33)),
       impressions: metric(null),
+      impressionsLabel: "Impressions",
+      instagram: null,
+      followers: metric(null),
       reactions: metric(10, 20, change(-50)),
       comments: metric(4),
       engagementRate: metric(0.065, 0.059, change(0.6, "points")),
@@ -145,7 +148,7 @@ describe("buildAnalyzeCsv", () => {
 
   it("writes the Summary with the range, values, changes and empty cells for 'No data yet'", () => {
     const out = lines(buildAnalyzeCsv(answer()));
-    expect(out.slice(0, 9)).toEqual([
+    expect(out.slice(0, 10)).toEqual([
       "Summary,2026-11-02 to 2026-12-01,Compared to 2026-10-03 to 2026-11-01",
       "Metric,Current,Previous,Change",
       "Posts,3,2,up 50%",
@@ -156,8 +159,51 @@ describe("buildAnalyzeCsv", () => {
       // Previous side has no data: only that cell is empty.
       "Comments,4,,",
       "Engagement rate,6.5%,5.9%,up 0.6 pt",
+      "Followers,,,",
       "Accounts,2,,",
     ]);
+  });
+
+  it("names Impressions Views and adds Shares, Saves, Stories and Followers for a single Instagram channel", () => {
+    const instagram = answer({
+      summary: {
+        ...answer().summary,
+        impressions: metric(7897, 7000, change(13)),
+        impressionsLabel: "Views",
+        instagram: {
+          status: "ok",
+          shares: metric(64, 51, change(25)),
+          saves: metric(118, 131, change(-10)),
+          stories: metric(3240),
+        },
+        followers: metric(3972, 3840, change(3)),
+      },
+    });
+    const out = lines(buildAnalyzeCsv(instagram));
+    expect(out).toContain("Views,7897,7000,up 13%");
+    expect(out).not.toContain("Impressions,7897,7000,up 13%");
+    expect(out).toContain("Shares,64,51,up 25%");
+    expect(out).toContain("Saves,118,131,down 10%");
+    expect(out).toContain("Stories,3240,,");
+    expect(out).toContain("Followers,3972,3840,up 3%");
+  });
+
+  it("writes unavailable, not an empty cell, when the live Instagram read failed", () => {
+    const failed = answer({
+      summary: {
+        ...answer().summary,
+        instagram: {
+          status: "unavailable",
+          shares: metric(null),
+          saves: metric(null),
+          stories: metric(null),
+        },
+      },
+    });
+    const out = lines(buildAnalyzeCsv(failed));
+    expect(out).toContain("Shares,unavailable,unavailable,unavailable");
+    expect(out).toContain("Saves,unavailable,unavailable,unavailable");
+    expect(out).toContain("Stories,unavailable,unavailable,unavailable");
   });
 
   it("writes changes as words and never starts a cell with + or -, which a spreadsheet reads as a formula", () => {

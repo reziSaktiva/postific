@@ -214,11 +214,16 @@ export const analyticsRepository: IAnalyticsRepository = {
           likes: number | null;
           comments: number | null;
           engagement_rate: unknown;
+          content_format: string | null;
         }[]
       >`
         SELECT p.id AS post_id, t.connected_account_id, t.platform, p.caption,
                p.published_at, m.reach, m.impressions, m.likes, m.comments,
-               m.engagement_rate
+               m.engagement_rate,
+               -- An imported post keeps the schema default "post" until the
+               -- classifier runs, so for it "post" is not a known answer.
+               CASE WHEN p.status = 'imported' AND t.content_format = 'post'
+                    THEN NULL ELSE t.content_format END AS content_format
         FROM publishing_post_targets t
         JOIN publishing_posts p ON p.id = t.post_id
         LEFT JOIN analytics_post_metrics m
@@ -249,6 +254,7 @@ export const analyticsRepository: IAnalyticsRepository = {
         impressions: row.impressions,
         likes: row.likes,
         comments: row.comments,
+        contentFormat: row.content_format,
         // The metric row is absent (all metric columns null) when the post has
         // not been ingested yet; the rate then stays null, not 0.
         engagementRate:
@@ -369,10 +375,10 @@ export const analyticsRepository: IAnalyticsRepository = {
           followersCount: input.followersCount,
           capturedAt: input.capturedAt,
         },
-        update: {
-          followersCount: input.followersCount,
-          capturedAt: input.capturedAt,
-        },
+        // `capturedAt` is kept from the first capture of the UTC day: Analyze
+        // places the row on the user's calendar day by it, so a later re-sync
+        // must not move the row onto the next user day.
+        update: { followersCount: input.followersCount },
       }),
     );
 

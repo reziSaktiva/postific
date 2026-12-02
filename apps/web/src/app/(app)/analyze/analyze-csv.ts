@@ -59,6 +59,9 @@ function csvRow(row: CsvRow): string {
   return row.map(csvCell).join(",");
 }
 
+/** Marker for a number that could not be read, distinct from an empty cell. */
+const UNAVAILABLE = "unavailable";
+
 const trusted = (text: string): CsvCell => ({ trusted: text });
 
 /**
@@ -190,10 +193,28 @@ export function buildAnalyzeCsv(answer: AnalyzeRangeAnswer): string {
     ["Metric", "Current", "Previous", "Change"],
     postsRow(summary.posts),
     metricRow("Reach", summary.reach),
-    metricRow("Impressions", summary.impressions),
+    // Instagram calls it Views (T-332): the same number, named as on the page.
+    metricRow(summary.impressionsLabel, summary.impressions),
     metricRow("Reactions", summary.reactions),
     metricRow("Comments", summary.comments),
     metricRow("Engagement rate", summary.engagementRate, formatRate),
+    // Only with exactly Instagram selected. A failed live read is written as
+    // "unavailable" so it is not mistaken for "No data yet" (an empty cell).
+    ...(summary.instagram
+      ? summary.instagram.status === "unavailable"
+        ? ["Shares", "Saves", "Stories"].map((label): CsvRow => [
+            label,
+            UNAVAILABLE,
+            UNAVAILABLE,
+            UNAVAILABLE,
+          ])
+        : [
+            metricRow("Shares", summary.instagram.shares),
+            metricRow("Saves", summary.instagram.saves),
+            metricRow("Stories", summary.instagram.stories),
+          ]
+      : []),
+    metricRow("Followers", summary.followers),
     // A count of active channels now: no previous value and no change.
     ["Accounts", summary.accounts, null, null],
   ]);

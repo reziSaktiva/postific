@@ -95,6 +95,11 @@ function createFakeOutstandAdapter(
       clicks: null,
       engagementRate: 0.0929,
     }),
+    fetchInstagramRangeMetrics: async () => ({
+      shares: null,
+      saves: null,
+      storyViews: null,
+    }),
     fetchWorkspaceMetrics: async () => ({
       totalPosts: 5,
       totalReach: 2000,

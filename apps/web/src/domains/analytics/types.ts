@@ -161,6 +161,8 @@ export interface RangePostMetricRow {
   likes: number | null;
   comments: number | null;
   engagementRate: number | null;
+  /** Stored format of the post target ("post", "reel", "story", "pin"); `null` when unknown. */
+  contentFormat: string | null;
 }
 
 /** The capped per post and channel rows of a range (T-321, S-010). */
@@ -176,4 +178,87 @@ export function toUtcDay(date: Date): Date {
   return new Date(
     Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()),
   );
+}
+
+/** Instagram numbers of one range, summed over the accounts that report them (T-332). */
+export interface InstagramExtrasTotals {
+  /** `null` when no account reports the number (0 is data, absent is not). */
+  shares: number | null;
+  saves: number | null;
+  /** Views of Instagram Stories. */
+  storyViews: number | null;
+}
+
+/**
+ * Shares, saves and story views of the current and the previous range, read
+ * live from Outstand (T-332, IL-D06). `unavailable` means a read failed, so no
+ * number is shown instead of a partial sum.
+ */
+export interface InstagramRangeExtras {
+  status: "ok" | "unavailable";
+  current: InstagramExtrasTotals;
+  previous: InstagramExtrasTotals;
+}
+
+/**
+ * Inclusive range of calendar days, as "YYYY-MM-DD" keys, for the Followers
+ * read model (T-331). Daily follower rows are keyed by UTC day (T-330), so the
+ * caller passes the day keys it resolved in the user's time zone and analytics
+ * compares them as plain calendar days.
+ */
+export interface AnalyticsDayRange {
+  startDate: string;
+  endDate: string;
+}
+
+/**
+ * Followers of one channel over the current range (T-331). `atStart` and `now`
+ * are the first and the last stored count of the range, and are `null` while
+ * the channel has fewer than two days of data in it ("No data yet", never 0).
+ */
+export interface RangeFollowerChannel {
+  connectedAccountId: ConnectedAccountId;
+  /** Distinct days with a stored count in the range. */
+  days: number;
+  atStart: number | null;
+  now: number | null;
+}
+
+/** One stored daily count inside the current range. */
+export interface RangeFollowerPoint {
+  connectedAccountId: ConnectedAccountId;
+  /** "YYYY-MM-DD". */
+  day: string;
+  followers: number;
+}
+
+/** Net change of the growth channels' followers on `day` against the day before. */
+export interface RangeFollowerGrowthDay {
+  day: string;
+  net: number;
+}
+
+export interface RangeFollowersResult {
+  /** One entry per requested channel, in the requested order. */
+  channels: RangeFollowerChannel[];
+  /**
+   * Sum over the channels that have two days of data in the range; `null`
+   * when none has ("No data yet"). `previousNow` is the sum of the last count
+   * of the previous range for the same channels, `null` unless every one of
+   * them has a count there.
+   */
+  total: {
+    now: number;
+    previousNow: number | null;
+    includedChannelIds: ConnectedAccountId[];
+  } | null;
+  /** Stored counts of the current range, oldest day first. */
+  series: RangeFollowerPoint[];
+  /**
+   * Net change per day over the growth channels (Instagram), only for days
+   * on which every one of them has a count that day and the day before.
+   */
+  growth: RangeFollowerGrowthDay[];
+  /** The growth channels that count (two days of data in the range). */
+  growthChannelIds: ConnectedAccountId[];
 }
