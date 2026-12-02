@@ -68,7 +68,7 @@ function readText(blob: Blob): Promise<string> {
 describe("AnalyzeExport", () => {
   it("downloads the CSV of the view, named after the range", async () => {
     const user = userEvent.setup();
-    render(<AnalyzeExport answer={answer} />);
+    render(<AnalyzeExport answer={answer} status="ready" hasChannels />);
 
     await user.click(screen.getByRole("button", { name: "Export" }));
     await user.click(screen.getByRole("menuitem", { name: "Export as CSV" }));
@@ -85,7 +85,7 @@ describe("AnalyzeExport", () => {
 
   it("shows PDF disabled as Later and does nothing when it is clicked", async () => {
     const user = userEvent.setup();
-    render(<AnalyzeExport answer={answer} />);
+    render(<AnalyzeExport answer={answer} status="ready" hasChannels />);
 
     await user.click(screen.getByRole("button", { name: "Export" }));
     const pdf = screen.getByRole("menuitem", { name: /Export as PDF/ });
@@ -99,13 +99,70 @@ describe("AnalyzeExport", () => {
     await user.keyboard("{Escape}");
   });
 
-  it("has nothing to export while there is no answer", async () => {
-    const user = userEvent.setup();
-    render(<AnalyzeExport answer={null} />);
+  it("releases the object URL a few seconds after the click, not during it", async () => {
+    const revoke = vi.fn();
+    URL.revokeObjectURL = revoke;
+    // Capture only the long timers: user-event schedules short ones itself.
+    const later: (() => void)[] = [];
+    const realSetTimeout = globalThis.setTimeout;
+    const spy = vi.spyOn(globalThis, "setTimeout").mockImplementation(((
+      fn: () => void,
+      ms?: number,
+    ) => {
+      if (typeof ms === "number" && ms >= 1000) {
+        later.push(fn);
+        return 0 as unknown as ReturnType<typeof setTimeout>;
+      }
+      return realSetTimeout(fn, ms);
+    }) as typeof setTimeout);
+    try {
+      const user = userEvent.setup();
+      render(<AnalyzeExport answer={answer} status="ready" hasChannels />);
+      await user.click(screen.getByRole("button", { name: "Export" }));
+      await user.click(screen.getByRole("menuitem", { name: "Export as CSV" }));
 
-    const trigger = screen.getByRole("button", { name: "Export" });
-    expect((trigger as HTMLButtonElement).disabled).toBe(true);
-    await user.click(trigger);
-    expect(screen.queryByRole("menuitem")).toBeNull();
+      expect(downloads).toHaveLength(1);
+      expect(revoke).not.toHaveBeenCalled();
+      expect(later).toHaveLength(1);
+      later[0]();
+      expect(revoke).toHaveBeenCalledWith("blob:analyze");
+    } finally {
+      spy.mockRestore();
+    }
   });
+
+  it("is enabled when the view is ready", () => {
+    render(<AnalyzeExport answer={answer} status="ready" hasChannels />);
+    expect(
+      (screen.getByRole("button", { name: "Export" }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(false);
+  });
+
+  it.each([
+    ["no answer", null, "ready", true],
+    // A new view is loading: `answer` is still the previous view.
+    ["loading", answer, "loading", true],
+    // A reload failed: `answer` is still the previous view.
+    ["error", answer, "error", true],
+    ["no connected channel", answer, "ready", false],
+  ] as const)(
+    "has nothing to export with %s",
+    async (_name, current, status, hasChannels) => {
+      const user = userEvent.setup();
+      render(
+        <AnalyzeExport
+          answer={current}
+          status={status}
+          hasChannels={hasChannels}
+        />,
+      );
+
+      const trigger = screen.getByRole("button", { name: "Export" });
+      expect((trigger as HTMLButtonElement).disabled).toBe(true);
+      await user.click(trigger);
+      expect(screen.queryByRole("menuitem")).toBeNull();
+      expect(downloads).toEqual([]);
+    },
+  );
 });

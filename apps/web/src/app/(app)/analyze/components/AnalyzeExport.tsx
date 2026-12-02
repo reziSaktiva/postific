@@ -15,7 +15,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { AnalyzeRangeAnswer } from "@/domains/publishing";
 
+import type { AnalyzeStatus } from "../hooks/useAnalyzeRange";
 import { analyzeCsvFileName, buildAnalyzeCsv } from "../analyze-csv";
+
+const REVOKE_DELAY_MS = 5000;
 
 /** Hands `content` to the browser as a file download. */
 function downloadCsv(fileName: string, content: string) {
@@ -28,18 +31,29 @@ function downloadCsv(fileName: string, content: string) {
   document.body.appendChild(link);
   link.click();
   link.remove();
-  URL.revokeObjectURL(url);
+  // Some Safari and Firefox versions cancel the download when the object URL
+  // is revoked right after the click, so it is released a little later.
+  setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS);
 }
 
 export function AnalyzeExport({
   answer,
+  status,
+  hasChannels,
 }: {
-  /** `null` while there is nothing to export (the first load failed). */
+  /** `null` while the first load failed. */
   answer: AnalyzeRangeAnswer | null;
+  status: AnalyzeStatus;
+  /** The workspace has at least one active connected channel. */
+  hasChannels: boolean;
 }) {
+  // Only a loaded answer for the view on screen is exported: while a new view
+  // loads, or after a failed load, `answer` is the previous view. With no
+  // channel there is nothing to export.
+  const exportable = status === "ready" && answer !== null && hasChannels;
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild disabled={!answer}>
+      <DropdownMenuTrigger asChild disabled={!exportable}>
         <Button type="button" variant="outline" aria-label="Export">
           <HugeiconsIcon icon={Download01Icon} strokeWidth={2} />
           <span className="hidden sm:inline">Export</span>
@@ -49,7 +63,7 @@ export function AnalyzeExport({
       <DropdownMenuContent align="end" className="min-w-56">
         <DropdownMenuItem
           onSelect={() => {
-            if (answer) {
+            if (exportable) {
               downloadCsv(analyzeCsvFileName(answer), buildAnalyzeCsv(answer));
             }
           }}
