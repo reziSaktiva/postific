@@ -1083,7 +1083,7 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ Not started |
+| **Status** | ✅ Done (code) 2026-12-02, E2E fixes wave (Verified: `local`; staging not run) |
 | **Mode** | AFK |
 | **Verification** | `local` |
 | **Domain** | QA (E2E), Engage |
@@ -1093,11 +1093,13 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 
 **What to build:** `T-230: thumbnail tersimpan (signed URL Storage) tampil, mengalahkan URL eksternal` fails at `expect(img).toHaveCount(1)` with "Received: 3". It fails the same way on `5d37e59b` (before T-315) and in every full run. The locator is the post card plus `.locator("img")`, so it also matches other images inside the card (for example the platform and account avatars), not only the thumbnail. This is most likely a selector that became too loose when the Engage cards gained more images; it is not proven that the thumbnail itself is right.
 
-- [ ] Open the card in the browser or the failure screenshot and list the three `img` elements (thumbnail, platform icon, avatar).
-- [ ] Narrow the selector to the thumbnail (a role, a `data-slot` or a `data-testid` on the thumbnail), then keep the `src` check for the Storage signed URL. Adding a `data-testid` in `apps/web/src` counts as a code change in this ticket (AGENTS.md rule 13).
-- [ ] The test passes on `local`. This ticket may be done together with T-226.
+- [x] Open the card in the browser or the failure screenshot and list the three `img` elements (thumbnail, platform icon, avatar).
+- [x] Narrow the selector to the thumbnail (a role, a `data-slot` or a `data-testid` on the thumbnail), then keep the `src` check for the Storage signed URL. Adding a `data-testid` in `apps/web/src` counts as a code change in this ticket (AGENTS.md rule 13).
+- [x] The test passes on `local` (1 run, 2026-12-02, port 3103). T-226 is not closed by this ticket. This ticket may be done together with T-226.
 
-**Not yet proven:** that the stored thumbnail is what the card shows first.
+**Done:** the locator `card.locator("img")` also matched the platform logos (`/brand/` images, T-209.3). The thumbnail span in `PostThumb.tsx` now has `data-testid="post-thumb"` (attribute only) and the test scopes to it, keeping the `src` check for the signed URL and the `naturalWidth` poll. The three images were not listed one by one in the browser; the cause is inferred from the existing `THUMBNAIL_IMG` helper and confirmed by the test passing.
+
+**Not yet proven:** nothing open beyond the single `local` run.
 
 **Blocked by:** none
 

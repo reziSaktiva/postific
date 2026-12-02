@@ -507,7 +507,9 @@ test("T-230: thumbnail tersimpan (signed URL Storage) tampil, mengalahkan URL ek
   await openEngage(page);
 
   // P1 punya thumbnail_storage_path (webp sungguhan di bucket `media`).
-  const img = card(page, seed.captions.p1).locator("img");
+  const img = card(page, seed.captions.p1)
+    .getByTestId("post-thumb")
+    .locator("img");
   await expect(img).toHaveCount(1);
   await expect(img).toHaveAttribute(
     "src",

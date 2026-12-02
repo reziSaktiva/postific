@@ -42,6 +42,7 @@ export function PostThumb({
   return (
     <span
       ref={boxRef}
+      data-testid="post-thumb"
       className={cn(
         "relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted text-muted-foreground",
         className,
