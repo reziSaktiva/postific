@@ -111,10 +111,10 @@ Global ticket ID, never recycled. Next: **T-335**. Next spec: **S-011**.
 | T-313 | ✅ | Real `post.published` webhooks fail to parse: parser reads `data.id`, Outstand sends `data.postId` (KI-111). Done (code), Verified (staging) 2026-11-27. AFK | [KI](tickets/known-issues.md) |
 | T-314 | 🟡 | Instagram and Facebook Stories never reach Postific, old or new (KI-112). Postific still holds 0 Stories for Cook It Real Good. Instagram imports resumed 2026-11-28 (T-310), but the probe (T-314.3) cannot tell "no Story posted" from "Outstand did not return it". Open: Outstand's answer (T-314.2) and a native Story posted by King Rezi, then the decision T-314.4. HITL | [KI](tickets/known-issues.md) |
 | T-315 | ✅ | Make Publish the default page and remove the Home screen (ADR-168). Done (code) 2026-11-30, Verified (staging) 2026-12-01: `/` lands on `/publish`, nav without Home at three widths. E2E problems found on the way are T-316 to T-319. HITL | [v0.3](tickets/v03-analytics-mvp.md) |
-| T-316 | ⏳ | E2E: Draft Editor S11 golden path times out after 120 seconds and S12 to S18 never run. Fails the same before T-315. AFK | [v0.1](tickets/v01-foundation.md) |
-| T-317 | ⏳ | E2E: Publish History infinite-scroll test cannot reach the end of a very long list (likely loop limit, not proven). Fails the same before T-315. AFK | [v0.1](tickets/v01-foundation.md) |
-| T-318 | ⏳ | E2E: Engage T-230 thumbnail test finds three images in the card, expects one (loose selector, not proven). Fails the same before T-315. AFK | [v0.1](tickets/v01-foundation.md) |
-| T-319 | ⏳ | E2E: Engage "filter Status" test is flaky (failed 3 of 4 after T-315, passed 2 of 2 before; not settled). AFK | [v0.1](tickets/v01-foundation.md) |
+| T-316 | ✅ | E2E: Draft Editor S11 golden path times out after 120 seconds and S12 to S18 never run. Fails the same before T-315. AFK | [v0.1](tickets/v01-foundation.md) |
+| T-317 | 🟡 | E2E: Publish History infinite-scroll test cannot reach the end of a very long list (likely loop limit, not proven). Fails the same before T-315. AFK | [v0.1](tickets/v01-foundation.md) |
+| T-318 | ✅ | E2E: Engage T-230 thumbnail test finds three images in the card, expects one (loose selector, not proven). Fails the same before T-315. AFK | [v0.1](tickets/v01-foundation.md) |
+| T-319 | ✅ | E2E: Engage "filter Status" test is flaky (failed 3 of 4 after T-315, passed 2 of 2 before; not settled). AFK | [v0.1](tickets/v01-foundation.md) |
 | T-334 | ⏳ | Engage deep link: open one post's comments from `/engage?postId=` (S-010 follow-up, AFK, design check for the empty state). Depends T-323 | [v0.3](tickets/v03-analytics-mvp.md) |
 | T-329 | ⏳ | Analyze redesign: E2E and staging verification of the wave (S-010, HITL). Depends T-322 to T-327 | [v0.3](tickets/v03-analytics-mvp.md) |
 | T-330 | ⏳ | Analyze Phase B: daily follower capture, table, adapter and sync (S-010, HITL migration review) | [v0.3](tickets/v03-analytics-mvp.md) |
