@@ -29,6 +29,8 @@ function createFakeRepository(
     findRangeChannelAggregates: async () => [],
     findRangePostRows: async () => ({ rows: [], truncated: false }),
     findLatestWorkspaceSnapshot: async () => null,
+    upsertDailyFollowerCount: async (input) => input,
+    findDailyFollowerCounts: async () => [],
     upsertPostMetrics: async (input) => ({
       id: asPostMetricsId("metric-stub"),
       ...input,

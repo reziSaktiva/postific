@@ -241,6 +241,7 @@ model Workspace {
   mcpRateLimits      McpRateLimitWindow[]
   inboxItems         EngagementInboxItem[]
   analyticsSnapshots AnalyticsWorkspaceSnapshot[]
+  dailyFollowerCounts AnalyticsDailyFollowerCount[]
   startPages         StartPagePage[]
   mediaItems         MediaItem[]
   notifications      Notification[]
@@ -354,6 +355,7 @@ model WorkspaceConnectedAccount {
   postTargets   PublishingPostTarget[]
   inboxItems    EngagementInboxItem[]
   channelOrders WorkspaceChannelOrder[]
+  dailyFollowerCounts AnalyticsDailyFollowerCount[]
 
   @@unique([workspaceId, outstandAccountId])
   @@index([workspaceId])
@@ -750,6 +752,30 @@ model AnalyticsWorkspaceSnapshot {
   @@unique([workspaceId, period, periodStart])
   @@index([workspaceId])
   @@map("analytics_workspace_snapshots")
+}
+
+/**
+ * One stored follower count per connected account per UTC day (T-330, S-010,
+ * ADR-169 addendum). Filled by the analytics sync from `followers_count`;
+ * there is no backfill, a null count is never written as 0, and rows of a
+ * disconnected account stay (the sync simply stops writing for it).
+ * `workspaceId` is stored for the workspace-isolation RLS policy.
+ */
+model AnalyticsDailyFollowerCount {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId        String   @map("workspace_id") @db.Uuid
+  connectedAccountId String   @map("connected_account_id") @db.Uuid
+  day                DateTime @db.Date
+  followersCount     Int      @map("followers_count")
+  capturedAt         DateTime @map("captured_at") @db.Timestamptz(6)
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  workspace        Workspace                 @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  connectedAccount WorkspaceConnectedAccount @relation(fields: [connectedAccountId], references: [id], onDelete: Cascade)
+
+  @@unique([connectedAccountId, day])
+  @@index([workspaceId])
+  @@map("analytics_daily_follower_counts")
 }
 
 // ─────────────────────────────────────────────

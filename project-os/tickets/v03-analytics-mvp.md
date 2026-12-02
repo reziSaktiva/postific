@@ -549,7 +549,7 @@ Not yet proven: the real browser download and the file opened in Excel and Googl
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ Not Started |
+| **Status** | ✅ Done (code) 2026-12-02, S-010 followers and engage wave |
 | **Mode** | HITL (migration review, ADR-141 and ADR-167) |
 | **Verification** | `staging` |
 | **Domain** | analytics, Outstand adapter, database |
@@ -559,11 +559,15 @@ Not yet proven: the real browser download and the file opened in Excel and Googl
 
 **What to build:** one stored follower count per connected account per day, filled by the existing analytics sync.
 
-- [ ] A table with one row per connected account per day (account, day in UTC, `followers_count`), unique on account and day, with RLS through the migration review path; shared types in `packages/shared`.
-- [ ] The adapter returns `followers_count` from the metrics call (nullable; the real response key is confirmed against the app's own call, as noted in T-320); no fake adapter on the production path.
-- [ ] The analytics sync writes today's row through the analytics repository only, idempotent for the same day, and skips a null count without writing 0.
-- [ ] Capture starts the day this ships; there is no backfill. Disconnected accounts stop being captured and keep their rows.
-- [ ] Repository integration tests, including the same-day rewrite and a null count; unit tests with a local double for the sync (hard rule 11).
+- [x] A table with one row per connected account per day (account, day in UTC, `followers_count`), unique on account and day, with RLS through the migration review path; shared types in `packages/shared`.
+- [x] The adapter returns `followers_count` from the metrics call (nullable; the real response key is confirmed against the app's own call, as noted in T-320); no fake adapter on the production path.
+- [x] The analytics sync writes today's row through the analytics repository only, idempotent for the same day, and skips a null count without writing 0.
+- [x] Capture starts the day this ships; there is no backfill. Disconnected accounts stop being captured and keep their rows.
+- [x] Repository integration tests, including the same-day rewrite and a null count; unit tests with a local double for the sync (hard rule 11).
+
+**Result (2026-12-02):** table `analytics_daily_follower_counts` (Prisma model `AnalyticsDailyFollowerCount`: workspace, connected account, `day` as `DATE` in UTC, `followers_count`, `captured_at`; unique on account and day; FKs cascade) with the workspace-isolation RLS policy of T-017 in migration `20261202100000_t330_daily_follower_capture` (written, not applied; applied after merge in the migration review). The adapter returns `followersCount?: number | null` from `fetchWorkspaceMetrics` (`FetchWorkspaceMetricsResult` in `packages/shared`); it reads `followers_count` from `data` and falls back to `metrics` (both keys, as T-320 left it open); a non-integer or negative value is `null`. `AnalyticsIngestionUseCase.syncWorkspaceSnapshot` takes an optional `followerCapture: { at }` and writes through `analyticsRepository.upsertDailyFollowerCount` (upsert on account and day, latest capture of the day wins), skipping a null or absent count and keeping a real 0. `AnalyticsSyncJobHandler` passes the capture for the first period only, so the day is written once per sync. Only active accounts are synced, so a disconnected account stops and keeps its rows. Read path for T-331: `findDailyFollowerCounts`. Tests: use case, handler and adapter unit tests with local doubles; repository integration test `daily-follower-counts.integration.test.ts` (opt-in, `ANALYTICS_DB_TEST=1`).
+
+Not yet proven: the repository integration tests did not run in this session (no database; they need the migration applied), the live `followers_count` response key from the app's own call, and a real row after a staging sync (moved to T-329).
 
 **Blocked by:** none
 

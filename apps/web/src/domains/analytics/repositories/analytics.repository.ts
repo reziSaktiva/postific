@@ -72,6 +72,24 @@ export interface UpsertWorkspaceSnapshotInput {
   topPostId: PostId | null;
 }
 
+/** Input upsert satu hitungan follower harian per akun (T-330). */
+export interface UpsertDailyFollowerCountInput {
+  workspaceId: WorkspaceId;
+  connectedAccountId: ConnectedAccountId;
+  /** UTC calendar day (midnight UTC). */
+  day: Date;
+  followersCount: number;
+  capturedAt: Date;
+}
+
+export interface DailyFollowerCountRecord {
+  workspaceId: WorkspaceId;
+  connectedAccountId: ConnectedAccountId;
+  day: Date;
+  followersCount: number;
+  capturedAt: Date;
+}
+
 /**
  * Repository interface — implementation (Prisma) lives in
  * src/lib/repositories/analytics.
@@ -189,4 +207,26 @@ export interface IAnalyticsRepository {
     input: UpsertWorkspaceSnapshotInput,
     actingUserId: UserId,
   ): Promise<WorkspaceSnapshotRecord>;
+
+  /**
+   * T-330 (S-010) — write the follower count of one account for one UTC day.
+   * Unique on (account, day): the same day again overwrites the row (the
+   * latest capture of the day wins), it never adds one. Rows are never
+   * deleted here: a disconnected account just stops being written.
+   */
+  upsertDailyFollowerCount(
+    input: UpsertDailyFollowerCountInput,
+    actingUserId: UserId,
+  ): Promise<DailyFollowerCountRecord>;
+
+  /**
+   * T-330 (S-010) — stored counts of the given accounts with `day` in
+   * `[sinceDay, untilDay]` (inclusive), oldest first. Read path for T-331.
+   */
+  findDailyFollowerCounts(
+    workspaceId: WorkspaceId,
+    connectedAccountIds: ConnectedAccountId[],
+    range: { sinceDay: Date; untilDay: Date },
+    actingUserId: UserId,
+  ): Promise<DailyFollowerCountRecord[]>;
 }

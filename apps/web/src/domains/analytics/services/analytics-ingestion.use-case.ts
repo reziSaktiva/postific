@@ -13,7 +13,7 @@ import type {
   PostMetricsRecord,
   WorkspaceSnapshotRecord,
 } from "../repositories/analytics.repository";
-import type { SnapshotPeriod } from "../types";
+import { toUtcDay, type SnapshotPeriod } from "../types";
 
 /**
  * `SnapshotPeriod` domain (`weekly` | `monthly`) → `OutstandMetricsPeriod`
@@ -259,6 +259,12 @@ export class AnalyticsIngestionUseCase {
       periodEnd: Date;
       accounts: SyncWorkspaceSnapshotAccountInput[];
       topPostId?: PostId | null;
+      /**
+       * T-330: when set, also store each account's `followers_count` as that
+       * UTC day's row. Callers that run this once per period pass it for one
+       * period only, so a day is written once per sync.
+       */
+      followerCapture?: { at: Date };
     },
     actingUserId: UserId,
   ): Promise<WorkspaceSnapshotRecord> {
@@ -285,6 +291,26 @@ export class AnalyticsIngestionUseCase {
 
     let totalReach = 0;
     let totalEngagements = 0;
+
+    const capture = input.followerCapture;
+    if (capture) {
+      const day = toUtcDay(capture.at);
+      for (const [index, metrics] of metricsByAccount.entries()) {
+        const followersCount = metrics.followersCount;
+        // A null/absent count is "not reported", never 0 (T-330).
+        if (followersCount === null || followersCount === undefined) continue;
+        await this.repository.upsertDailyFollowerCount(
+          {
+            workspaceId: input.workspaceId,
+            connectedAccountId: input.accounts[index].connectedAccountId,
+            day,
+            followersCount,
+            capturedAt: capture.at,
+          },
+          actingUserId,
+        );
+      }
+    }
 
     for (const metrics of metricsByAccount) {
       totalReach += metrics.totalReach;
