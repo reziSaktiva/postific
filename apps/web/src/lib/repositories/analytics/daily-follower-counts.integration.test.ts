@@ -80,14 +80,18 @@ describe.skipIf(!enabled)("daily follower counts (Postgres, T-330)", () => {
       },
     });
     ws = asWorkspaceId(workspace.id);
-    await prisma.workspaceMember.create({
-      data: {
-        workspaceId: workspace.id,
-        userId: owner,
-        role: MemberRole.Owner,
-        status: MemberStatus.Active,
-        joinedAt: new Date(),
-      },
+    // `createMany`, not `create`: `create` RETURNs the row, which the members'
+    // SELECT policy hides from a connection with no current user.
+    await prisma.workspaceMember.createMany({
+      data: [
+        {
+          workspaceId: workspace.id,
+          userId: owner,
+          role: MemberRole.Owner,
+          status: MemberStatus.Active,
+          joinedAt: new Date(),
+        },
+      ],
     });
 
     const account = (platform: SocialPlatform, key: string) =>

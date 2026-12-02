@@ -299,16 +299,25 @@ export class AnalyticsIngestionUseCase {
         const followersCount = metrics.followersCount;
         // A null/absent count is "not reported", never 0 (T-330).
         if (followersCount === null || followersCount === undefined) continue;
-        await this.repository.upsertDailyFollowerCount(
-          {
-            workspaceId: input.workspaceId,
-            connectedAccountId: input.accounts[index].connectedAccountId,
-            day,
-            followersCount,
-            capturedAt: capture.at,
-          },
-          actingUserId,
-        );
+        // Isolated: a failed follower write must not fail the weekly snapshot
+        // below; that day's row is simply missing and the next sync writes it.
+        try {
+          await this.repository.upsertDailyFollowerCount(
+            {
+              workspaceId: input.workspaceId,
+              connectedAccountId: input.accounts[index].connectedAccountId,
+              day,
+              followersCount,
+              capturedAt: capture.at,
+            },
+            actingUserId,
+          );
+        } catch (error) {
+          console.error(
+            "analytics: follower capture failed for one account",
+            error,
+          );
+        }
       }
     }
 

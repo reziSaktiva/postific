@@ -613,6 +613,10 @@ export function useEngageInbox({
   /** Keluar dari tampilan satu posting (T-334) ke inbox biasa. */
   const showAllComments = useCallback(() => {
     setFocus(null);
+    // Drop `?postId=` so a reload opens the plain inbox, not the one post again.
+    if (typeof window !== "undefined" && window.location.search) {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
     setMobileView("list");
     setReplyTargetId(null);
     setDraft("");

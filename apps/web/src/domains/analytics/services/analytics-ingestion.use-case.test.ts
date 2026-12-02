@@ -10,7 +10,7 @@ import {
   type WorkspaceId,
   SocialPlatform,
 } from "@postific/shared";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { noopFetchAllPostIdMappings } from "@/lib/testing/outstand-post-id-backfill-stubs";
 import type {
   IAnalyticsRepository,
@@ -663,6 +663,47 @@ describe("AnalyticsIngestionUseCase.syncWorkspaceSnapshot follower capture (T-33
       ACTING_USER_ID,
     );
     expect(absentWrites).toEqual([]);
+  });
+
+  it("a failed follower write does not fail the weekly snapshot, and the other account is still written", async () => {
+    const written: string[] = [];
+    const snapshots: unknown[] = [];
+    const useCase = new AnalyticsIngestionUseCase(
+      createFakeRepository({
+        upsertDailyFollowerCount: async (input) => {
+          if (input.connectedAccountId === CONNECTED_ACCOUNT_1) {
+            throw new Error("db down");
+          }
+          written.push(input.connectedAccountId);
+          return input;
+        },
+        upsertWorkspaceSnapshot: async (input) => {
+          snapshots.push(input);
+          return input as never;
+        },
+      }),
+      createFakeOutstandAdapter({
+        fetchWorkspaceMetrics: async () => ({
+          totalPosts: 0,
+          totalReach: 0,
+          totalEngagements: 0,
+          avgEngagementRate: 0,
+          followersCount: 10,
+        }),
+      }),
+      createFakeTerminalPostsPort(),
+    );
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    await useCase.syncWorkspaceSnapshot(
+      { ...baseInput, followerCapture: { at: CAPTURE_AT } },
+      ACTING_USER_ID,
+    );
+
+    expect(written).toEqual([CONNECTED_ACCOUNT_2]);
+    expect(snapshots).toHaveLength(1);
+    expect(error).toHaveBeenCalledTimes(1);
+    error.mockRestore();
   });
 
   it("stores nothing when the caller does not ask for a capture", async () => {

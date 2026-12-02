@@ -168,9 +168,17 @@ function toNumber(value: unknown, fallback = 0): number {
 
 /** A reported count as an integer, or `null` when absent (never 0 by default). */
 function toNullableCount(value: unknown): number | null {
-  return typeof value === "number" && Number.isInteger(value) && value >= 0
-    ? value
-    : null;
+  // A numeric string ("1234") is coerced; a float is rounded; anything else is
+  // "not reported" and logged when a value was present, so it is not silent.
+  const parsed =
+    typeof value === "string" && value.trim() !== "" ? Number(value) : value;
+  if (typeof parsed === "number" && Number.isFinite(parsed) && parsed >= 0) {
+    return Math.round(parsed);
+  }
+  if (value !== undefined && value !== null) {
+    console.warn("outstand: followers_count present but not a count", value);
+  }
+  return null;
 }
 
 /**

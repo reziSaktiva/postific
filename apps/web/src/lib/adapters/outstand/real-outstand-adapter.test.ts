@@ -1121,9 +1121,23 @@ describe("RealOutstandAdapter analytics (fetchPostMetrics/fetchWorkspaceMetrics,
       expect(
         (await engagementsFor({ followers_count: null })).followersCount,
       ).toBeNull();
+      // A numeric string or a float is a count (coerced), not silently dropped.
       expect(
         (await engagementsFor({ followers_count: "169" })).followersCount,
+      ).toBe(169);
+      expect(
+        (await engagementsFor({ followers_count: 169.4 })).followersCount,
+      ).toBe(169);
+      // Present but not a count: null (and a warning), never 0.
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      expect(
+        (await engagementsFor({ followers_count: "n/a" })).followersCount,
       ).toBeNull();
+      expect(
+        (await engagementsFor({ followers_count: -5 })).followersCount,
+      ).toBeNull();
+      expect(warn).toHaveBeenCalledTimes(2);
+      warn.mockRestore();
 
       const fetchImpl = vi.fn().mockResolvedValue(
         jsonResponse(200, {

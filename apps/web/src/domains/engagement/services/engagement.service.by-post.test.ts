@@ -64,6 +64,8 @@ interface RepoState {
   numbered: InboxPostGroupSummary[];
   noPost: InboxPostGroupSummary | null;
   commented: PostId[];
+  /** Posts whose comments are all older than the requested range. */
+  outOfRange: PostId[];
   groupCalls: {
     filter: InboxPostGroupFilter;
     scope: string;
@@ -81,6 +83,7 @@ function makeRepo(state: Partial<RepoState> = {}) {
     numbered: [],
     noPost: null,
     commented: [],
+    outOfRange: [],
     groupCalls: [],
     countCalls: [],
     itemCalls: [],
@@ -98,9 +101,18 @@ function makeRepo(state: Partial<RepoState> = {}) {
       if (scope === "none") {
         return { items: s.noPost ? [s.noPost] : [], nextCursor: null };
       }
-      const all = filter.postId
-        ? s.numbered.filter((group) => group.postId === filter.postId)
-        : s.numbered;
+      const all = (
+        filter.postId
+          ? s.numbered.filter((group) => group.postId === filter.postId)
+          : s.numbered
+      ).filter(
+        (group) =>
+          !(
+            filter.receivedSince &&
+            group.postId &&
+            s.outOfRange.includes(group.postId)
+          ),
+      );
       const start = request.cursor ? Number(request.cursor) : 0;
       const end = start + request.limit;
       return {
@@ -382,6 +394,27 @@ describe("EngagementService.listInboxPostGroupsPage", () => {
       );
       expect(page.groups.map((g) => g.postId)).toEqual([commented]);
       expect(page.groups[0]?.totalCount).toBe(2);
+    });
+
+    it("returns the commented group for a post whose comments are all older than the range, not an empty one", async () => {
+      const { service, state } = makeService(
+        { numbered: [summary(commented)], outOfRange: [commented] },
+        { syncable: { [ACC_IG]: [commented] } },
+      );
+      const page = await service.listInboxPostGroupsPage(
+        { workspaceId: WS, postId: commented, includeEmpty: true },
+        USER,
+        NOW,
+      );
+      expect(page.groups.map((g) => g.postId)).toEqual([commented]);
+      expect(page.groups[0]?.totalCount).toBe(2);
+      // The comment lookup for the one post has no date range.
+      expect(
+        state.groupCalls.some(
+          (call) =>
+            call.filter.postId === commented && !call.filter.receivedSince,
+        ),
+      ).toBe(true);
     });
 
     it("returns nothing for a post the workspace does not publish", async () => {

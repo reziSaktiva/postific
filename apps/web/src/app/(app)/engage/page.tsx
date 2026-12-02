@@ -77,6 +77,7 @@ export default async function Page({
 
   return (
     <EngageInboxView
+      key={focusPostId ?? "inbox"}
       initialGroups={groupsResult.page?.groups ?? []}
       initialNextCursor={groupsResult.page?.nextCursor ?? null}
       initialCounts={groupsResult.page?.counts ?? null}

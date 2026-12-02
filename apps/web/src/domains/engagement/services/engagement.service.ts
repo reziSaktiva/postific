@@ -432,11 +432,40 @@ export class EngagementService {
       else summaries.push(...none.items);
     }
 
-    // Deep link to one post (T-334): a published post with no comments in
-    // range has no group above, so look for it among the empty posts.
+    // Deep link to one post (T-334): the post has no group in range. First
+    // look for comments outside the range (a post whose comments are all
+    // older than the range is not empty), then fall back to the published
+    // post itself as an empty group. Both are lookups of this one post, not a
+    // scan of every empty post.
     if (postId && input.includeEmpty && !status && summaries.length === 0) {
-      const all = await loadEmpties();
-      summaries.push(...all.filter((group) => group.postId === postId));
+      const unranged: InboxPostGroupFilter = { ...scope, postId };
+      const anyTime = await this.repository.listInboxPostGroups(
+        unranged,
+        "numbered",
+        { sort, limit: 1 },
+        userId,
+      );
+      if (anyTime.items.length > 0) {
+        summaries.push(...anyTime.items);
+      } else {
+        const refs = await this.listPublishedPostRefs(scope, userId);
+        const ref = refs.find((candidate) => candidate.postId === postId);
+        if (ref) {
+          summaries.push({
+            postId: ref.postId,
+            connectedAccountId: ref.connectedAccountId,
+            platform: ref.platform,
+            connectedAccountIds: [ref.connectedAccountId],
+            totalCount: 0,
+            unrepliedCount: 0,
+            handledCount: 0,
+            repliedCount: 0,
+            latestReceivedAt: null,
+            oldestReceivedAt: null,
+            statuses: [],
+          });
+        }
+      }
     }
 
     let counts: InboxPostGroupCounts | null = null;
