@@ -702,6 +702,16 @@ Lane notes: design confirmed by King Rezi 2026-12-02 (Postific Design Review, "E
 - [ ] Carried over from the S-010 followers and engage wave (T-330, T-334): run `daily-follower-counts.integration.test.ts` (`ANALYTICS_DB_TEST=1`) against the migrated database and check after an `analytics.sync` that one follower row per active account per day exists (none for a null count, none duplicated on a second sync); on staging open `/engage?postId=` for a post with comments, for one without, and for a bad id, at 390 px; confirm or reverse the T-334 gaps (the bar shows the account but not the post date; a post older than an account's 50 newest falls back to the plain inbox, so "View comments" from Analyze Top 5 can land on the inbox).
 - [ ] Verified (staging) once for the wave (ADR-161); record what was and was not seen. Failures that existed before the wave get their own tickets.
 
+**Run order (planned 2026-12-02; the items above stay the scope):**
+
+1. Setup: the latest `staging` deploy shows SUCCESS in Railway; trigger an `analytics.sync` on Cook It Real Good (a follower row only exists after a sync).
+2. Database checks (read-only): one follower row per active account per day, none for a null count, none duplicated on a second sync; a connected Facebook page shows non-zero engagements and the response key the app's own call sees. State on 2026-12-02: migration `20261202100000_t330_daily_follower_capture` applied, `analytics_daily_follower_counts` has 0 rows, last done `analytics.sync` 2026-12-02 08:56 UTC, 5 active accounts.
+3. Playwright pass (spec `apps/web/e2e/analyze-redesign.e2e.ts` written 2026-12-02; 6 tests plus login setup passed 7 of 7 on `local`; not yet run on staging, so the Playwright item above stays open): preset and channel filter (numbers and URL), refreshed URL, Duplicate post to the Draft Editor, CSV download, light and dark, 768 and 390 px; opt-in `ANALYTICS_DB_TEST=1` tests (`daily-follower-counts.integration.test.ts`, range-edge incl. `LIMIT + 1`).
+4. King Rezi's staging pass, in the order of the items above: page frame (wave 2), wave 2 decisions, Top 5, channel table, chart, Takeaways, wave 3 decisions, row cap, CSV (Excel and Google Sheets), Engage deep link at 390 px, then Followers and Instagram extras.
+5. Record the result here and mark Verified (staging) once for the wave.
+
+**Not coverable on the first pass:** Growth, the Bar and Line charts with several points and the change badge against a previous range need at least 2 days of captured data; mark them not yet proven and re-check on the second day.
+
 **Blocked by:** T-322 to T-327
 
 ---
