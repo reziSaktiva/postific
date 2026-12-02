@@ -5,8 +5,9 @@
 -- analytics tables (T-017), so `withCurrentUser` reads and writes only the
 -- workspaces the acting user is an active member of. `anon` and
 -- `authenticated` get no other policy and are denied by default. The app
--- connects as `postgres` (owner, bypasses RLS) and writes through the
--- analytics repository inside `withCurrentUser`.
+-- writes through the analytics repository inside `withCurrentUser`, which
+-- sets the acting user id; the policy holds whether the app role bypasses RLS
+-- or not (ADR-167).
 --
 -- Rollback:
 --   DROP TABLE "analytics_daily_follower_counts";
