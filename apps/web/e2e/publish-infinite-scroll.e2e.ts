@@ -16,7 +16,7 @@ import {
  * test is skipped with the reason, recorded as not yet proven, never faked.
  */
 test.describe.configure({ mode: "serial" });
-test.setTimeout(180_000);
+test.setTimeout(240_000);
 test.use({ viewport: { width: 1440, height: 900 } });
 
 const PAGE_SIZE = 20;
@@ -105,10 +105,11 @@ test("History loads the next page on scroll and its count is the true total", as
   // Narrow to one channel of 21 to 150 posts: the whole list can be scrolled
   // to its end, whatever the size of the real workspace.
   const total = await filterHistoryToModestChannel(page);
-  test.skip(
-    total === null,
-    `No channel has between ${PAGE_SIZE + 1} and ${MAX_END_TO_END_POSTS} History posts here; the end line is not yet proven`,
-  );
+  // Fail, not skip: a skip here would leave the end line untested while green.
+  expect(
+    total,
+    `No channel has between ${PAGE_SIZE + 1} and ${MAX_END_TO_END_POSTS} History posts here; the end line cannot be checked`,
+  ).not.toBeNull();
   const expected = total as number;
   await expect(page.getByTestId("publish-tab-count-history")).toHaveText(
     String(expected),

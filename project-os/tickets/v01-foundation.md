@@ -1046,7 +1046,7 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 - [x] Find the slow or stuck step: run S11 alone with `--trace on` and read the trace (account select, caption, `uploadPng`, Pratinjau, `pickScheduleDay`, Save as Draft, Edit Draft).
 - [x] Decide whether it is the test (outdated after the Draft Editor redesign, ADR-155) or the app, and fix the cause. If the app is wrong, write a separate ticket first (AGENTS.md rule 13).
 - [x] Make S12 to S18 run even when S11 fails, or note why they must stay serial.
-- [x] `draft-editor.e2e.ts` passes in full on `local` (S1 to S18), with the test account's `e2e-qa` drafts cleaned up afterwards (S10).
+- [x] `draft-editor.e2e.ts` passes on `local` (24 of 26; S17 and S17b skip by design, they need 4 connected accounts), with the test account's `e2e-qa` drafts cleaned up afterwards (S10).
 
 **Result (2026-12-02, `local`, own dev server on port 3101):** no test or app defect found. S11 alone passed (1.1m with `--trace on`, no step failed) and the full file then passed 24 of 26 (S1 to S16, S10, S18, S17c, S17d); the `e2e-qa` drafts were cleaned up by S10 and the `afterAll`. The slowness was most likely environmental (inferred from the log, not isolated by a run on a disk with free space): the volume had about 1.5 GiB free and the dev server logged `ENOSPC` while persisting its Turbopack cache, so each route compile took 30 s or more, and S11 (many navigations) ran close to its 120 s limit. A first full run in that state failed at S4b (accounts still loading after 15 s), which skipped the rest; with the disk pressure unchanged but the server warm, every test took 5 to 17 s. S12 to S18 stay serial on purpose: they share one test account, one DB and the S10 cleanup order, and the `afterAll` already deletes `e2e-qa` drafts when a test fails. S17 and S17b skip by design (they need 4 connected accounts; the workspace has fewer).
 
@@ -1071,7 +1071,7 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 **What to build:** `History loads the next page on scroll and its count is the true total` fails with `getByText('Sudah sampai posting terlama.')` not found, after 2.4 to 5.4 minutes. It fails the same way on `5d37e59b` (before T-315). The test switches to the Cook It Real Good workspace (`MULTI_ACCOUNT_WORKSPACE_NAME`), whose History holds well over a thousand posts after the Instagram and Facebook imports, and its scroll loop stops after 60 pages of 20 rows (1,200 rows). **Likely cause, not proven:** the loop ends before the last page, so the end line never shows. The two tests after it in the same file (a filter change, a Board column) show as "did not run" when this one fails.
 
 - [ ] Confirm the cause: print the History total and the loaded row count when the loop ends.
-- [x] Fix the test so it does not depend on the size of a real workspace: for example check the end line on a tab or filter with fewer than about 100 posts, or raise the loop limit to the total divided by the page size plus a margin. The paging claim in ADR-166 (20 per page, true total, one line at the end) must still be tested. Done 2026-12-02 ("E2E fixes wave"): the test now narrows History to the one channel with 21 to 150 posts and scrolls that list to its end; it skips with the reason when no channel fits.
+- [x] Fix the test so it does not depend on the size of a real workspace: for example check the end line on a tab or filter with fewer than about 100 posts, or raise the loop limit to the total divided by the page size plus a margin. The paging claim in ADR-166 (20 per page, true total, one line at the end) must still be tested. Done 2026-12-02 ("E2E fixes wave"): the test now narrows History to the one channel with 21 to 150 posts and scrolls that list to its end; it fails with the reason when no channel fits (a skip would leave the end line untested while green).
 - [x] If the end line really never shows in the app, write a bug ticket instead (AGENTS.md rule 13). Not needed: on a channel with 80 History posts the end line showed and the row count equalled the tab count.
 - [x] The whole file passes on `local` in a reasonable time, and the other two tests in it run. 2026-12-02: 4 passed in 4.0m (setup 47s, History 2.0m, filter 20s, Board 27s).
 
@@ -1085,7 +1085,7 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 
 | Field | Value |
 | --- | --- |
-| **Status** | 🟡 Done (code) 2026-12-02, E2E fixes wave, one item open (image listing); `local` only |
+| **Status** | 🟡 In progress 2026-12-02, E2E fixes wave (code done, one item open: image listing); `local` only |
 | **Mode** | AFK |
 | **Verification** | `local` |
 | **Domain** | QA (E2E), Engage |
@@ -1126,7 +1126,7 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 - [x] If only `6aebca93` fails, find which change causes it and write a bug ticket (AGENTS.md rule 13). Not applicable: both commits fail alike, no app bug found.
 - [x] The test passes 5 of 5 runs on `local` (5 whole-file runs, 13 of 13 tests each, 2026-12-02).
 
-**Cause and fix:** `changeStatus` in `useEngageInbox.ts` patches the row optimistically and shows the toast only after the server action succeeds. The test saw the optimistic "Selesai" row, then chose the Status filter, which refetches from the server before the write is committed, so the list came back empty ("Tidak ada interaksi untuk filter ini"). The test now waits for the toast "Komentar ditandai Selesai" before it opens the filter. This is a test race, shown by the repeat runs. A user who sets the Status filter immediately after resolving a comment can see the same empty list until the save lands; whether that needs an app fix is a decision for King Rezi (no bug ticket written).
+**Cause and fix:** `changeStatus` in `useEngageInbox.ts` patches the row optimistically and shows the toast only after the server action succeeds. The test saw the optimistic "Selesai" row, then chose the Status filter, which refetches from the server before the write is committed, so the list came back empty ("Tidak ada interaksi untuk filter ini"). The test now waits for the server action's POST response before it opens the filter (a toast wait was dropped: it auto-dismisses and could match a stale toast). Not re-run after this change; re-run the file 5 times before relying on it. This is a test race, shown by the repeat runs. A user who sets the Status filter immediately after resolving a comment can see the same empty list until the save lands; whether that needs an app fix is a decision for King Rezi (no bug ticket written).
 
 **Not yet proven:** nothing open beyond `local` runs.
 

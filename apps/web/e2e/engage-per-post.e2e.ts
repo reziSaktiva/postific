@@ -252,12 +252,13 @@ test("Reply membuka komposer tanpa mengirim, dan nonaktif untuk komentar tanpa p
 test("filter Status menyaring komentar posting terpilih", async ({ page }) => {
   await openEngage(page);
   await selectPost(page, seed.captions.p1);
+  // Baris "Selesai" muncul optimistis. Filter memuat ulang dari server, jadi
+  // tunggu respons simpan dari server action (POST) sebelum memfilter.
+  const saved = page.waitForResponse(
+    (response) => response.request().method() === "POST" && response.ok(),
+  );
   await commentAction(page, "c1", "Resolve");
-  // Baris "Selesai" muncul optimistis; toast baru muncul setelah server
-  // menyimpan. Filter memuat ulang dari server, jadi tunggu toast dulu.
-  await expect(
-    page.getByText("Komentar ditandai Selesai").first(),
-  ).toBeVisible();
+  await saved;
   await expect(
     row(page, "c1").getByText("Selesai", { exact: true }),
   ).toBeVisible();
