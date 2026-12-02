@@ -15,6 +15,7 @@ import type {
 import { resolveConnectionDisplayStatus } from "@/domains/workspace";
 
 import type { IPublishingRepository } from "../repositories/publishing.repository";
+import { toDateKey } from "../wib-time";
 import {
   computeEngagementRateChange,
   computeRelativeChange,
@@ -119,6 +120,13 @@ export interface AnalyzePostRow {
   engagementRate: number | null;
 }
 
+/** An active connected channel the filter can offer (T-322). */
+export interface AnalyzeChannelOption {
+  connectedAccountId: ConnectedAccountId;
+  platform: SocialPlatform;
+  accountHandle: string;
+}
+
 /** The whole Analyze answer for one validated selection (T-321). */
 export interface AnalyzeRangeAnswer {
   /** The validated URL state, after fallbacks. */
@@ -128,6 +136,16 @@ export interface AnalyzeRangeAnswer {
     previous: DateKeyRange;
     channelIds: ConnectedAccountId[];
   };
+  /**
+   * Today as a day key in the user's time zone (ADR-146), so the custom range
+   * picker can stop at today without guessing the zone in the browser.
+   */
+  today: string;
+  /**
+   * Every active channel of the workspace, selected or not: the channel
+   * filter lists these (T-322). Same set the Accounts tile counts.
+   */
+  channelOptions: AnalyzeChannelOption[];
   summary: AnalyzeRangeSummary;
   /** One row per selected channel, highest current reach first. */
   channels: AnalyzeChannelRow[];
@@ -311,6 +329,12 @@ export class AnalyzeRangeService {
         previous: view.previous,
         channelIds,
       },
+      today: toDateKey(context.now, context.timeZone),
+      channelOptions: activeAccounts.map((account) => ({
+        connectedAccountId: account.id,
+        platform: account.platform,
+        accountHandle: account.handle,
+      })),
       summary,
       channels,
       posts,
