@@ -68,14 +68,16 @@ function weekAnswer(
 
 function setup(channelIds: (typeof IG)[] = [IG, FB], postsTruncated = false) {
   const rangeCalls: AnalyzeSearchParams[] = [];
+  const rangeContexts: object[] = [];
   const unrepliedCalls: { ids: string[]; since: Date }[] = [];
   const scheduleCalls: Parameters<
     IPublishingRepository["listCalendarPosts"]
   >[0][] = [];
   const service = new AnalyzeTakeawaysService(
     {
-      getAnalyzeRange: async (_ws, _user, params) => {
+      getAnalyzeRange: async (_ws, _user, params, context) => {
         rangeCalls.push(params);
+        rangeContexts.push(context);
         return weekAnswer(channelIds, postsTruncated);
       },
     },
@@ -101,7 +103,7 @@ function setup(channelIds: (typeof IG)[] = [IG, FB], postsTruncated = false) {
       },
     },
   );
-  return { service, rangeCalls, unrepliedCalls, scheduleCalls };
+  return { service, rangeCalls, rangeContexts, unrepliedCalls, scheduleCalls };
 }
 
 describe("AnalyzeTakeawaysService.getTakeawaysInput", () => {
@@ -113,6 +115,17 @@ describe("AnalyzeTakeawaysService.getTakeawaysInput", () => {
     expect(rangeCalls).toEqual([
       { dateRange: "7d", "channels[]": ["ig", "fb"] },
     ]);
+  });
+
+  it("asks the range read model to skip the live Instagram read and the follower read", async () => {
+    const { service, rangeContexts } = setup();
+
+    await service.getTakeawaysInput(WS, USER, [], CONTEXT);
+
+    expect(rangeContexts[0]).toMatchObject({
+      withInstagramExtras: false,
+      withFollowers: false,
+    });
   });
 
   it("leaves the channel list out when no channel is chosen, so every channel is read", async () => {

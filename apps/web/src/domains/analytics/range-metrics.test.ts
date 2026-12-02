@@ -334,3 +334,113 @@ describe("buildRangeFollowers (T-331)", () => {
     ]);
   });
 });
+
+describe("buildRangeFollowers: user day and stopped capture (T-331)", () => {
+  const at = (id: typeof IG, iso: string, followersCount: number) => ({
+    connectedAccountId: id,
+    day: new Date(`${iso.slice(0, 10)}T00:00:00.000Z`),
+    followersCount,
+    capturedAt: new Date(iso),
+  });
+  const current = { startDate: "2026-12-01", endDate: "2026-12-07" };
+  const previous = { startDate: "2026-11-24", endDate: "2026-11-30" };
+  const run = (
+    rows: ReturnType<typeof at>[],
+    timeZone: string,
+    todayKey: string,
+  ) =>
+    buildRangeFollowers({
+      rows,
+      current,
+      previous,
+      channelIds: [IG],
+      growthChannelIds: [IG],
+      timeZone,
+      todayKey,
+    });
+
+  it("New York: a row of the next UTC day captured in the user's evening is Now of the user's last day", () => {
+    // 2026-12-08T02:00Z is 2026-12-07 21:00 in New York.
+    const result = run(
+      [
+        at(IG, "2026-12-06T15:00:00.000Z", 100),
+        at(IG, "2026-12-08T02:00:00.000Z", 110),
+      ],
+      "America/New_York",
+      "2026-12-07",
+    );
+    expect(result.channels[0]).toMatchObject({ atStart: 100, now: 110 });
+    expect(result.total?.now).toBe(110);
+  });
+
+  it("Asia/Jakarta: a row captured late on the UTC day belongs to the user's next day", () => {
+    // 2026-12-06T20:00Z is 2026-12-07 03:00 in Jakarta.
+    const result = run(
+      [
+        at(IG, "2026-12-05T03:00:00.000Z", 100),
+        at(IG, "2026-12-06T20:00:00.000Z", 120),
+      ],
+      "Asia/Jakarta",
+      "2026-12-07",
+    );
+    expect(result.series.map((p) => p.day)).toEqual([
+      "2026-12-05",
+      "2026-12-07",
+    ]);
+    expect(result.channels[0].now).toBe(120);
+  });
+
+  it("keeps the latest capture when two rows land on one user day", () => {
+    const result = run(
+      [
+        at(IG, "2026-12-02T15:00:00.000Z", 100),
+        at(IG, "2026-12-03T02:00:00.000Z", 105),
+        at(IG, "2026-12-03T14:00:00.000Z", 107),
+      ],
+      "America/New_York",
+      "2026-12-07",
+    );
+    expect(result.series.find((p) => p.day === "2026-12-02")?.followers).toBe(
+      105,
+    );
+  });
+
+  it("treats a channel whose capture stopped as No data yet and leaves it out of the total", () => {
+    const result = buildRangeFollowers({
+      rows: [
+        row(IG, "2026-12-01", 100),
+        row(IG, "2026-12-06", 110),
+        row(FB, "2026-12-01", 50),
+        row(FB, "2026-12-03", 60),
+      ],
+      current,
+      previous,
+      channelIds: [IG, FB],
+      growthChannelIds: [IG],
+      todayKey: "2026-12-07",
+    });
+    expect(result.channels[0].now).toBe(110);
+    expect(result.channels[1]).toMatchObject({ atStart: null, now: null });
+    expect(result.total).toMatchObject({ now: 110, includedChannelIds: [IG] });
+  });
+
+  it("judges a range that ends in the future by today, not by its last day", () => {
+    const result = buildRangeFollowers({
+      rows: [row(IG, "2026-12-01", 100), row(IG, "2026-12-03", 110)],
+      current: { startDate: "2026-12-01", endDate: "2026-12-31" },
+      previous,
+      channelIds: [IG],
+      growthChannelIds: [],
+      todayKey: "2026-12-03",
+    });
+    expect(result.total?.now).toBe(110);
+  });
+
+  function row(id: typeof IG, day: string, followersCount: number) {
+    return {
+      connectedAccountId: id,
+      day: new Date(`${day}T00:00:00.000Z`),
+      followersCount,
+    };
+  }
+});

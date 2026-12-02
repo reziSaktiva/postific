@@ -542,7 +542,22 @@ describe("AnalyzeRangeService.getAnalyzeRange", () => {
         previous: { startDate: "2026-11-19", endDate: "2026-11-25" },
         channelIds: [IG, FB],
         growthChannelIds: [IG],
+        context: { timeZone: JAKARTA, now: NOW },
       });
+    });
+
+    it("skips the follower read for callers that never use followers", async () => {
+      const h = createHarness({ counts: () => [], metrics: empty });
+
+      const answer = await h.service.getAnalyzeRange(
+        WORKSPACE,
+        USER,
+        { dateRange: "7d" },
+        { now: NOW, timeZone: JAKARTA, withFollowers: false },
+      );
+
+      expect(h.asked.followerAsks).toEqual([]);
+      expect(answer.summary.followers.current).toBeNull();
     });
 
     it("maps the Followers tile, table rows and Growth for an Instagram selection", async () => {

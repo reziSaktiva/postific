@@ -52,7 +52,7 @@ const DEFINITIONS = {
   comments: "Comments on your posts.",
   engagementRate: "Average engagement rate across the posts in the range.",
   followers:
-    "Followers across the selected channels at the end of the range. Counted once a day; the change is against the end of the previous range. A channel with fewer than two days of data in the range is left out.",
+    "Followers across the selected channels at the end of the range. Counted once a day; the change is against the end of the previous range. A channel with fewer than two days of data in the range, or whose daily count stopped before the last day, shows No data yet and is left out.",
   accounts:
     "Active connected channels right now. Not affected by the date range or the channel filter: it always counts every active channel in the workspace.",
 };

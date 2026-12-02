@@ -13,7 +13,9 @@ import type {
 import {
   buildRangeFollowers,
   buildRangeMetricsResult,
+  dayKeyInZone,
   dayKeyToUtcDate,
+  nextDayKey,
   previousDayKey,
 } from "../range-metrics";
 import type {
@@ -115,12 +117,19 @@ export class AnalyticsService {
         Math.min(range.end.getTime(), input.now.getTime()) / 1000,
       ),
     });
-    const read = (range: AnalyticsInstantRange) =>
-      Promise.all(
+    // A range that starts after now holds no past day: nothing to read, which
+    // is "No data yet", not a failed read.
+    const read = (range: AnalyticsInstantRange) => {
+      const window = toUnix(range);
+      if (window.since >= window.until) {
+        return Promise.resolve<FetchInstagramRangeMetricsResult[]>([]);
+      }
+      return Promise.all(
         input.outstandAccountIds.map((id) =>
-          port.fetchInstagramRangeMetrics(id, toUnix(range)),
+          port.fetchInstagramRangeMetrics(id, window),
         ),
       );
+    };
     try {
       const [current, previous] = await Promise.all([
         read(input.current),
@@ -278,11 +287,25 @@ export class AnalyticsService {
       previous: AnalyticsDayRange;
       channelIds: ConnectedAccountId[];
       growthChannelIds: ConnectedAccountId[];
+      /**
+       * The user's time zone and now. Rows are keyed by UTC day and the range
+       * by the user's day, so the query is one UTC day wider on each side and
+       * each row is placed on the user's day of its capture. Also decides
+       * whether a channel's capture has stopped.
+       */
+      context?: { timeZone: string; now: Date };
     },
     actingUserId: UserId,
   ): Promise<RangeFollowersResult> {
+    const { context, ...rest } = input;
+    const zone = context
+      ? {
+          timeZone: context.timeZone,
+          todayKey: dayKeyInZone(context.now, context.timeZone),
+        }
+      : {};
     if (input.channelIds.length === 0) {
-      return buildRangeFollowers({ ...input, rows: [] });
+      return buildRangeFollowers({ ...rest, ...zone, rows: [] });
     }
     const dayBefore = previousDayKey(input.current.startDate);
     const sinceKey =
@@ -293,12 +316,16 @@ export class AnalyticsService {
       workspaceId,
       input.channelIds,
       {
-        sinceDay: dayKeyToUtcDate(sinceKey),
-        untilDay: dayKeyToUtcDate(input.current.endDate),
+        sinceDay: dayKeyToUtcDate(
+          context ? previousDayKey(sinceKey) : sinceKey,
+        ),
+        untilDay: dayKeyToUtcDate(
+          context ? nextDayKey(input.current.endDate) : input.current.endDate,
+        ),
       },
       actingUserId,
     );
-    return buildRangeFollowers({ ...input, rows });
+    return buildRangeFollowers({ ...rest, ...zone, rows });
   }
 
   /**

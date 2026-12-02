@@ -348,6 +348,35 @@ describe("AnalyticsService.getRangeMetrics", () => {
       });
     });
 
+    it("returns No data yet, not unavailable, and reads only the past range when the current one starts after now", async () => {
+      let calls = 0;
+      const service = new AnalyticsService(createFakeRepository(), undefined, {
+        fetchInstagramRangeMetrics: async () => {
+          calls += 1;
+          return { shares: 1, saves: 1, storyViews: 1 };
+        },
+      });
+
+      const result = await service.getInstagramRangeExtras({
+        outstandAccountIds: ["a"],
+        current: {
+          start: new Date("2026-12-10T00:00:00Z"),
+          end: new Date("2026-12-17T00:00:00Z"),
+        },
+        previous,
+        now,
+      });
+
+      expect(result.status).toBe("ok");
+      expect(result.current).toEqual({
+        shares: null,
+        saves: null,
+        storyViews: null,
+      });
+      // Only the previous range holds a past day.
+      expect(calls).toBe(1);
+    });
+
     it("gives unavailable with no numbers when one read fails, not a partial sum", async () => {
       const service = new AnalyticsService(createFakeRepository(), undefined, {
         fetchInstagramRangeMetrics: async (id) => {
@@ -417,6 +446,47 @@ describe("AnalyticsService.getRangeMetrics", () => {
       expect(asked[0].untilDay.toISOString()).toBe("2026-12-07T00:00:00.000Z");
       expect(result.total?.now).toBe(12);
       expect(result.growth).toEqual([{ day: "2026-12-02", net: 2 }]);
+    });
+
+    it("with the user's time zone, widens the window by one UTC day and puts a New York evening row on the user's last day", async () => {
+      const asked: { sinceDay: Date; untilDay: Date }[] = [];
+      const row = (iso: string, followersCount: number) => ({
+        workspaceId: ws,
+        connectedAccountId: ig,
+        day: new Date(`${iso.slice(0, 10)}T00:00:00.000Z`),
+        followersCount,
+        capturedAt: new Date(iso),
+      });
+      const service = new AnalyticsService(
+        createFakeRepository({
+          findDailyFollowerCounts: async (_ws, _ids, range) => {
+            asked.push(range);
+            return [
+              row("2026-12-06T15:00:00.000Z", 100),
+              row("2026-12-08T02:00:00.000Z", 110),
+            ];
+          },
+        }),
+      );
+
+      const result = await service.getRangeFollowers(
+        ws,
+        {
+          current: { startDate: "2026-12-01", endDate: "2026-12-07" },
+          previous: { startDate: "2026-11-24", endDate: "2026-11-30" },
+          channelIds: [ig],
+          growthChannelIds: [],
+          context: {
+            timeZone: "America/New_York",
+            now: new Date("2026-12-08T02:30:00.000Z"),
+          },
+        },
+        user,
+      );
+
+      expect(asked[0].sinceDay.toISOString()).toBe("2026-11-23T00:00:00.000Z");
+      expect(asked[0].untilDay.toISOString()).toBe("2026-12-08T00:00:00.000Z");
+      expect(result.total?.now).toBe(110);
     });
 
     it("runs no query when no channel is selected", async () => {

@@ -188,6 +188,24 @@ describe("buildAnalyzeCsv", () => {
     expect(out).toContain("Followers,3972,3840,up 3%");
   });
 
+  it("writes unavailable, not an empty cell, when the live Instagram read failed", () => {
+    const failed = answer({
+      summary: {
+        ...answer().summary,
+        instagram: {
+          status: "unavailable",
+          shares: metric(null),
+          saves: metric(null),
+          stories: metric(null),
+        },
+      },
+    });
+    const out = lines(buildAnalyzeCsv(failed));
+    expect(out).toContain("Shares,unavailable,unavailable,unavailable");
+    expect(out).toContain("Saves,unavailable,unavailable,unavailable");
+    expect(out).toContain("Stories,unavailable,unavailable,unavailable");
+  });
+
   it("writes changes as words and never starts a cell with + or -, which a spreadsheet reads as a formula", () => {
     const withPoints = answer({
       summary: {

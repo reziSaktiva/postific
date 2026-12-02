@@ -58,6 +58,7 @@ interface AnalyzeRangeMetricsPort {
       previous: AnalyticsDayRange;
       channelIds: ConnectedAccountId[];
       growthChannelIds: ConnectedAccountId[];
+      context?: { timeZone: string; now: Date };
     },
     actingUserId: UserId,
   ): Promise<RangeFollowersResult>;
@@ -340,6 +341,11 @@ export class AnalyzeRangeService {
        * show those tiles (Weekly Takeaways). Defaults to `true`.
        */
       withInstagramExtras?: boolean;
+      /**
+       * `false` skips the follower read (T-331) for callers that never use
+       * followers (Weekly Takeaways). Defaults to `true`.
+       */
+      withFollowers?: boolean;
     },
   ): Promise<AnalyzeRangeAnswer> {
     // Only active channels can be selected: they are what the channel table
@@ -392,16 +398,30 @@ export class AnalyzeRangeService {
       ),
       this.countPosts(workspaceId, currentRange, channelIds, userId),
       this.countPosts(workspaceId, previousRange, channelIds, userId),
-      this.metrics.getRangeFollowers(
-        workspaceId,
-        {
-          current: view.current,
-          previous: view.previous,
-          channelIds,
-          growthChannelIds: instagramIds,
-        },
-        userId,
-      ),
+      context.withFollowers === false
+        ? Promise.resolve<RangeFollowersResult>({
+            channels: channelIds.map((id) => ({
+              connectedAccountId: id,
+              days: 0,
+              atStart: null,
+              now: null,
+            })),
+            total: null,
+            series: [],
+            growth: [],
+            growthChannelIds: [],
+          })
+        : this.metrics.getRangeFollowers(
+            workspaceId,
+            {
+              current: view.current,
+              previous: view.previous,
+              channelIds,
+              growthChannelIds: instagramIds,
+              context: { timeZone: context.timeZone, now: context.now },
+            },
+            userId,
+          ),
       instagramOnly
         ? this.metrics.getInstagramRangeExtras({
             outstandAccountIds: [instagramOnly.outstandAccountId],

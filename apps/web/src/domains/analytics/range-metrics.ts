@@ -127,15 +127,35 @@ export function previousDayKey(key: string): string {
   return date.toISOString().slice(0, 10);
 }
 
+/** The calendar day after a "YYYY-MM-DD" key. */
+export function nextDayKey(key: string): string {
+  const date = new Date(`${key}T00:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() + 1);
+  return date.toISOString().slice(0, 10);
+}
+
 /** Midnight UTC of a "YYYY-MM-DD" key, the form the repository filters on. */
 export function dayKeyToUtcDate(key: string): Date {
   return new Date(`${key}T00:00:00.000Z`);
+}
+
+/** "YYYY-MM-DD" of an instant on the calendar of a time zone. */
+export function dayKeyInZone(instant: Date, timeZone: string): string {
+  // en-CA formats as YYYY-MM-DD.
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(instant);
 }
 
 export interface FollowerRowInput {
   connectedAccountId: ConnectedAccountId;
   day: Date;
   followersCount: number;
+  /** Needed to place the row on the user's calendar when `timeZone` is given. */
+  capturedAt?: Date;
 }
 
 /**
@@ -154,15 +174,43 @@ export function buildRangeFollowers(input: {
   previous: AnalyticsDayRange;
   channelIds: ConnectedAccountId[];
   growthChannelIds: ConnectedAccountId[];
+  /**
+   * The user's time zone. Stored rows are keyed by UTC day, the range by the
+   * user's calendar day, so with it each row is placed on the user's day of
+   * its `capturedAt` (the latest capture of a user day wins); the stored keys
+   * are not changed. Without it the UTC day is used.
+   */
+  timeZone?: string;
+  /** "YYYY-MM-DD" of today in the user's time zone, to judge a stopped capture. */
+  todayKey?: string;
 }): RangeFollowersResult {
   const { current, previous } = input;
   const byChannel = new Map<ConnectedAccountId, Map<string, number>>();
+  const capturedAtOf = new Map<string, number>();
   for (const row of input.rows) {
     const days =
       byChannel.get(row.connectedAccountId) ?? new Map<string, number>();
-    days.set(dayKeyOf(row.day), row.followersCount);
+    const key =
+      input.timeZone && row.capturedAt
+        ? dayKeyInZone(row.capturedAt, input.timeZone)
+        : dayKeyOf(row.day);
+    const slot = `${row.connectedAccountId}|${key}`;
+    const at = row.capturedAt?.getTime() ?? 0;
+    if (at >= (capturedAtOf.get(slot) ?? -1)) {
+      capturedAtOf.set(slot, at);
+      days.set(key, row.followersCount);
+    }
     byChannel.set(row.connectedAccountId, days);
   }
+  // A channel whose capture stopped keeps its last stored count; it counts as
+  // current only when that day is the range's final day or the day before.
+  // The final day of a range that ends in the future is today.
+  // Without `todayKey` the check is off.
+  const finalDay =
+    input.todayKey && input.todayKey < current.endDate
+      ? input.todayKey
+      : current.endDate;
+  const freshFrom = input.todayKey ? previousDayKey(finalDay) : null;
   const inRange = (key: string, range: AnalyticsDayRange) =>
     key >= range.startDate && key <= range.endDate;
   const sortedDays = (id: ConnectedAccountId, range: AnalyticsDayRange) =>
@@ -172,7 +220,10 @@ export function buildRangeFollowers(input: {
 
   const channels: RangeFollowerChannel[] = input.channelIds.map((id) => {
     const days = sortedDays(id, current);
-    if (days.length < 2) {
+    if (
+      days.length < 2 ||
+      (freshFrom !== null && days[days.length - 1] < freshFrom)
+    ) {
       return {
         connectedAccountId: id,
         days: days.length,

@@ -32,6 +32,7 @@ interface TakeawaysRangePort {
       now: Date;
       timeZone: string;
       withInstagramExtras?: boolean;
+      withFollowers?: boolean;
     },
   ): Promise<AnalyzeRangeAnswer>;
 }
@@ -96,8 +97,9 @@ export class AnalyzeTakeawaysService {
       workspaceId,
       userId,
       searchParams,
-      // The Takeaways band shows none of the Instagram-only tiles (T-332).
-      { ...context, withInstagramExtras: false },
+      // The Takeaways band shows none of the Instagram-only tiles (T-332) and
+      // never uses followers (T-331), so neither read runs.
+      { ...context, withInstagramExtras: false, withFollowers: false },
     );
 
     const selectedIds = week.channels.map((row) => row.connectedAccountId);
