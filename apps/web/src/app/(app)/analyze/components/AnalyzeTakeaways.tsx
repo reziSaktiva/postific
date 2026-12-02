@@ -37,19 +37,28 @@ import {
 const ITEM = "weekly-takeaways";
 
 /** A card's button: it goes to the place to act. */
-function TakeawayButton({ card }: { card: TakeawayCard }) {
+function TakeawayButton({
+  card,
+  className,
+}: {
+  card: TakeawayCard;
+  className?: string;
+}) {
   const { action } = card;
-  if (action.type === "engage") return <ViewCommentsButton label="Engage" />;
+  if (action.type === "engage") {
+    return <ViewCommentsButton label="Engage" className={className} />;
+  }
   if (action.type === "duplicate") {
     return (
       <DuplicatePostButton
         connectedAccountId={action.connectedAccountId}
         caption={action.caption}
+        className={className}
       />
     );
   }
   return (
-    <Button asChild variant="outline" size="sm">
+    <Button asChild variant="outline" size="sm" className={className}>
       <Link href="/publish">
         <HugeiconsIcon icon={Clock01Icon} size={14} aria-hidden />
         Publish schedule
@@ -61,9 +70,9 @@ function TakeawayButton({ card }: { card: TakeawayCard }) {
 function TakeawayCardView({ card }: { card: TakeawayCard }) {
   const entry = PLATFORM_ICON[card.platform];
   return (
-    <li>
-      <Card>
-        <CardContent className="flex flex-col items-start gap-1.5">
+    <li className="h-full">
+      <Card className="h-full">
+        <CardContent className="flex flex-1 flex-col items-start gap-1.5">
           <span className="flex max-w-full min-w-0 items-center gap-2 text-xs text-muted-foreground">
             <span
               aria-hidden
@@ -77,7 +86,7 @@ function TakeawayCardView({ card }: { card: TakeawayCard }) {
             {card.headline}
           </h3>
           <p className="mb-1.5 text-muted-foreground">{card.text}</p>
-          <TakeawayButton card={card} />
+          <TakeawayButton card={card} className="mt-auto" />
         </CardContent>
       </Card>
     </li>

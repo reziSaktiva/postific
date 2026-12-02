@@ -19,7 +19,7 @@ import { rankTopPosts, type TopPostMetric } from "./analyze-top-posts";
 // no DOM, so the values and the escaping are covered by unit tests.
 
 /** Byte order mark so Excel opens the file as UTF-8 instead of guessing. */
-export const CSV_BOM = "﻿";
+export const CSV_BOM = "\uFEFF";
 
 /** RFC 4180 line break. */
 const CRLF = "\r\n";
@@ -106,13 +106,30 @@ function postsRow(posts: AnalyzePostsMetric): CsvRow {
 }
 
 /**
- * A channel handle. A plain handle such as "@brand" starts with `@` by
- * design and cannot run as a formula (a formula needs a call with brackets),
- * so it is written as is; any other text goes through the formula guard.
+ * A channel handle. A cell starting with `@` is a formula start for Excel
+ * (Lotus-style `@SUM`), so "@brand" could show as #NAME?. A plain handle is
+ * therefore written without the `@` ("brand"; the Platform column says which
+ * network it is on); it then starts with a letter, digit, `_` or `.` and
+ * needs no guard. Any other text goes through the formula guard.
  */
 const PLAIN_HANDLE = /^@[\w.]+$/;
-const handleCell = (handle: string): CsvCell =>
-  PLAIN_HANDLE.test(handle) ? trusted(handle) : handle;
+
+/**
+ * A handle without the `@` that a spreadsheet would still turn into a number
+ * ("0123", "2024.10", "1e5"), a boolean ("true") or a date ("mar1", "1mar").
+ * It gets the same leading quote as the formula guard, so it stays text.
+ */
+const MONTH = "(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)";
+const SHEET_COERCED = new RegExp(
+  `^(?:\\.?\\d[\\d.]*(?:e\\d+)?|true|false|${MONTH}\\d{1,2}|\\d{1,2}${MONTH})$`,
+  "i",
+);
+
+const handleCell = (handle: string): CsvCell => {
+  if (!PLAIN_HANDLE.test(handle)) return handle;
+  const name = handle.slice(1);
+  return trusted(SHEET_COERCED.test(name) ? `'${name}` : name);
+};
 
 function platformLabel(platform: SocialPlatform): string {
   return PLATFORM_ICON[platform]?.label ?? platform;

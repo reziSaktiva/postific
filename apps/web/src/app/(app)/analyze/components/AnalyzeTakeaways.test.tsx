@@ -215,6 +215,25 @@ describe("AnalyzeTakeaways", () => {
     ).toBe("false");
   });
 
+  it("does not fix the height of the cards' wrapper, so loaded cards are never clipped", async () => {
+    getAnalyzeTakeawaysAction.mockResolvedValue(
+      input([channel({ unrepliedComments: 2 })]),
+    );
+    const { container } = render(<AnalyzeTakeaways {...props()} />);
+    await screen.findByText("Your audience is waiting");
+
+    const wrapper = container.querySelector(
+      '[data-slot="accordion-content"]',
+    )?.firstElementChild;
+    expect(wrapper).toBeTruthy();
+    // A height measured on the skeletons would clip the taller loaded cards.
+    expect(wrapper?.className).not.toMatch(/(^|\s)h-/);
+    // Equal-height cards: the list item and the card fill their grid cell.
+    const card = container.querySelector('[data-slot="card"]');
+    expect(card?.className).toContain("h-full");
+    expect(card?.parentElement?.className).toContain("h-full");
+  });
+
   it("shows an alert with Retry when the data fails, and loads again on Retry", async () => {
     const user = userEvent.setup();
     getAnalyzeTakeawaysAction.mockRejectedValueOnce(new Error("down"));

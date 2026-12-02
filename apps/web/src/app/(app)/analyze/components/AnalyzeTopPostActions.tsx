@@ -22,12 +22,14 @@ import { useDraftEditor } from "../../components/draft-editor/Context";
 export function ViewCommentsButton({
   postId,
   label = "Open Engage",
+  className,
 }: {
   postId?: PostId;
   label?: string;
+  className?: string;
 }) {
   return (
-    <Button asChild variant="outline" size="sm">
+    <Button asChild variant="outline" size="sm" className={className}>
       <Link href={engagePostHref(postId)}>
         <HugeiconsIcon icon={Message01Icon} size={14} aria-hidden />
         {label}
@@ -44,9 +46,11 @@ export function ViewCommentsButton({
 export function DuplicatePostButton({
   connectedAccountId,
   caption,
+  className,
 }: {
   connectedAccountId: ConnectedAccountId;
   caption: string;
+  className?: string;
 }) {
   const { openNewPost } = useDraftEditor();
   return (
@@ -54,6 +58,7 @@ export function DuplicatePostButton({
       type="button"
       variant="outline"
       size="sm"
+      className={className}
       title="Copies the caption and the channel. Media is not copied."
       onClick={() => openNewPost({ connectedAccountId, caption })}
     >

@@ -62,6 +62,7 @@ export function AnalyzeExport({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-56">
         <DropdownMenuItem
+          disabled={!exportable}
           onSelect={() => {
             if (exportable) {
               downloadCsv(analyzeCsvFileName(answer), buildAnalyzeCsv(answer));
