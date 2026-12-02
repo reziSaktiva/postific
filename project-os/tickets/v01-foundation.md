@@ -1033,7 +1033,7 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ Not started |
+| **Status** | ✅ Done (code) 2026-12-02, E2E fixes wave |
 | **Mode** | AFK |
 | **Verification** | `local` |
 | **Domain** | QA (E2E) |
@@ -1043,12 +1043,14 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 
 **What to build:** found on 2026-11-30 and 2026-12-01 while running the full E2E suite for T-315. `S11 golden path: akun, caption, media, Pratinjau, jadwal dalam batas, Save as Draft, Edit Draft` fails with "Test timeout of 120000ms exceeded". It fails the same way on `5d37e59b` (the commit before T-315), so it is not caused by the navigation change. The last line in the error is its own cleanup (`dialog(page).count()` at line 844, "Target page, context or browser has been closed"), so the step that is really slow is earlier and is not yet known. The tests after S11 in the same serial file (S12 to S18, about 21 tests in the full run) are reported as "did not run", so they have had no coverage in those runs.
 
-- [ ] Find the slow or stuck step: run S11 alone with `--trace on` and read the trace (account select, caption, `uploadPng`, Pratinjau, `pickScheduleDay`, Save as Draft, Edit Draft).
-- [ ] Decide whether it is the test (outdated after the Draft Editor redesign, ADR-155) or the app, and fix the cause. If the app is wrong, write a separate ticket first (AGENTS.md rule 13).
-- [ ] Make S12 to S18 run even when S11 fails, or note why they must stay serial.
-- [ ] `draft-editor.e2e.ts` passes in full on `local` (S1 to S18), with the test account's `e2e-qa` drafts cleaned up afterwards (S10).
+- [x] Find the slow or stuck step: run S11 alone with `--trace on` and read the trace (account select, caption, `uploadPng`, Pratinjau, `pickScheduleDay`, Save as Draft, Edit Draft).
+- [x] Decide whether it is the test (outdated after the Draft Editor redesign, ADR-155) or the app, and fix the cause. If the app is wrong, write a separate ticket first (AGENTS.md rule 13).
+- [x] Make S12 to S18 run even when S11 fails, or note why they must stay serial.
+- [x] `draft-editor.e2e.ts` passes in full on `local` (S1 to S18), with the test account's `e2e-qa` drafts cleaned up afterwards (S10).
 
-**Not yet proven:** which step hangs, and whether S12 to S18 pass at all today.
+**Result (2026-12-02, `local`, own dev server on port 3101):** no test or app defect found. S11 alone passed (1.1m with `--trace on`, no step failed) and the full file then passed 24 of 26 (S1 to S16, S10, S18, S17c, S17d); the `e2e-qa` drafts were cleaned up by S10 and the `afterAll`. The slowness was environmental: the volume had about 1.5 GiB free and the dev server logged `ENOSPC` while persisting its Turbopack cache, so each route compile took 30 s or more, and S11 (many navigations) ran close to its 120 s limit. A first full run in that state failed at S4b (accounts still loading after 15 s), which skipped the rest; with the disk pressure unchanged but the server warm, every test took 5 to 17 s. S12 to S18 stay serial on purpose: they share one test account, one DB and the S10 cleanup order, and the `afterAll` already deletes `e2e-qa` drafts when a test fails. S17 and S17b skip by design (they need 4 connected accounts; the workspace has fewer).
+
+**Not yet proven:** a run on a machine with free disk space and a cold dev server; S17 and S17b (need 4 connected accounts).
 
 **Blocked by:** none
 
