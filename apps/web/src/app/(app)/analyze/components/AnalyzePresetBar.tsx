@@ -55,7 +55,13 @@ export function AnalyzePresetBar({
   const shown = customOpen ? "custom" : selection.preset;
 
   function choose(value: string) {
-    if (!value) return;
+    // The toggle group sends "" when the active item is clicked again. For
+    // Custom that means "edit the range": reopen the calendar, which starts
+    // from the range in use.
+    if (!value) {
+      if (shown === "custom") setCustomOpen(true);
+      return;
+    }
     if (value === "custom") {
       setCustomOpen(true);
       return;
@@ -71,10 +77,18 @@ export function AnalyzePresetBar({
   }
 
   const picker = isMobile ? (
-    <Select value={shown} onValueChange={choose}>
+    // An applied Custom range uses a value no item has, so choosing Custom
+    // again still fires `onValueChange` (Radix ignores the same value) and
+    // reopens the calendar; the trigger text is set by hand.
+    <Select
+      value={shown === "custom" ? "custom-applied" : shown}
+      onValueChange={choose}
+    >
       <SelectTrigger aria-label="Date range" className="w-full">
         <HugeiconsIcon icon={Calendar03Icon} size={16} aria-hidden />
-        <SelectValue />
+        <SelectValue>
+          {PRESET_LABELS.find((item) => item.value === shown)?.label}
+        </SelectValue>
       </SelectTrigger>
       <SelectContent>
         {PRESET_LABELS.map((item) => (

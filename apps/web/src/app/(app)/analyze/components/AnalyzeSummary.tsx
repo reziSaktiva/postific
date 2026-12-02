@@ -33,14 +33,13 @@ export interface SummaryTileData {
   value: string | null;
   change: MetricChange | null;
   definition: string;
-  /** Accounts is a count right now, not a range value. */
-  isRangeValue: boolean;
 }
 
 const DEFINITIONS = {
   posts:
     "Posts published in the selected range. One post sent to three channels counts 3.",
-  reach: "People who saw your posts at least once.",
+  reach:
+    "Reach added up across your posts in the range. The same person can be counted once for each post they saw.",
   impressions: "Total times your posts were shown, including repeat views.",
   reactions: "Likes on your posts.",
   comments: "Comments on your posts.",
@@ -61,7 +60,6 @@ function metricTile(
     value: metric.current === null ? null : format(metric.current),
     change: metric.change,
     definition: DEFINITIONS[key],
-    isRangeValue: true,
   };
 }
 
@@ -80,7 +78,6 @@ export function buildSummaryTiles(
       value: noPosts ? null : formatCount(posts.current),
       change: posts.change,
       definition: DEFINITIONS.posts,
-      isRangeValue: true,
     },
     metricTile("reach", "Reach", summary.reach, formatCount),
     metricTile("impressions", "Impressions", summary.impressions, formatCount),
@@ -98,7 +95,6 @@ export function buildSummaryTiles(
       value: formatCount(summary.accounts),
       change: null,
       definition: DEFINITIONS.accounts,
-      isRangeValue: false,
     },
   ];
 }
@@ -132,11 +128,6 @@ function SummaryTile({ tile }: { tile: SummaryTileData }) {
                 <PopoverTitle>{tile.label}</PopoverTitle>
                 <PopoverDescription>{tile.definition}</PopoverDescription>
               </PopoverHeader>
-              {tile.isRangeValue ? (
-                <p className="mt-1.5 text-xs text-muted-foreground">
-                  Refreshed daily from your channels&apos; analytics.
-                </p>
-              ) : null}
             </PopoverContent>
           </Popover>
         </span>

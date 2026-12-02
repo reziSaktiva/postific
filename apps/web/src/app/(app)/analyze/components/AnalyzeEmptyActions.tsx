@@ -10,12 +10,18 @@ import { Button } from "@/components/ui/button";
 import { useDraftEditor } from "../../components/draft-editor/Context";
 
 /** "Create your first post": opens the Draft Editor (ADR-169 addendum 2, point 4). */
-export function CreateFirstPostButton({ variant }: { variant?: "outline" }) {
+export function CreateFirstPostButton({
+  variant,
+  label = "Create your first post",
+}: {
+  variant?: "outline";
+  label?: string;
+}) {
   const { openNewPost } = useDraftEditor();
   return (
     <Button type="button" variant={variant} onClick={() => openNewPost()}>
       <HugeiconsIcon icon={PlusSignIcon} size={16} aria-hidden />
-      Create your first post
+      {label}
     </Button>
   );
 }
