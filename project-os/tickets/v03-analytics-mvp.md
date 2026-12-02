@@ -408,6 +408,7 @@ Not yet proven: the page on real data, preset and channel changes against the sh
 - [ ] A toggle ranks posts by Reactions or by Comments; each row shows rank, count, publish date, post type tag when known, caption and channel.
 - [ ] "View comments" opens Engage for that post through the Engagement public API; "Duplicate post" opens the Draft Editor with the content copied, through the Draft Editor's existing open function.
 - [ ] Ranking is a pure function with unit tests (ties, fewer than 5 posts, none); no data shows an empty state, not a blank card.
+- [ ] Move the "Create your first post" button into the Top 5 block: with channels connected and no published posts it shows there once and opens the Draft Editor (ADR-169 addendum 2, item 4). T-322 left a "Create a post" button in the Post Performance empty state as a stopgap; remove it there so the button shows once, and keep the text-only empty state in the other blocks.
 - [ ] Phone layout as in the design.
 
 **Blocked by:** T-322
