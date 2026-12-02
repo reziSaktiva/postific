@@ -1058,7 +1058,7 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ In progress (test rewritten, not yet run) |
+| **Status** | ⏳ In progress (file passes on `local`; cause not printed) |
 | **Mode** | AFK |
 | **Verification** | `local` |
 | **Domain** | QA (E2E), Publish |
@@ -1069,11 +1069,11 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 **What to build:** `History loads the next page on scroll and its count is the true total` fails with `getByText('Sudah sampai posting terlama.')` not found, after 2.4 to 5.4 minutes. It fails the same way on `5d37e59b` (before T-315). The test switches to the Cook It Real Good workspace (`MULTI_ACCOUNT_WORKSPACE_NAME`), whose History holds well over a thousand posts after the Instagram and Facebook imports, and its scroll loop stops after 60 pages of 20 rows (1,200 rows). **Likely cause, not proven:** the loop ends before the last page, so the end line never shows. The two tests after it in the same file (a filter change, a Board column) show as "did not run" when this one fails.
 
 - [ ] Confirm the cause: print the History total and the loaded row count when the loop ends.
-- [x] Fix the test so it does not depend on the size of a real workspace: for example check the end line on a tab or filter with fewer than about 100 posts, or raise the loop limit to the total divided by the page size plus a margin. The paging claim in ADR-166 (20 per page, true total, one line at the end) must still be tested. Done 2026-12-02 ("E2E fixes wave", code only): the test now narrows History to the one channel with 21 to 150 posts and scrolls that list to its end; it skips with the reason when no channel fits.
-- [ ] If the end line really never shows in the app, write a bug ticket instead (AGENTS.md rule 13).
-- [ ] The whole file passes on `local` in a reasonable time, and the other two tests in it run.
+- [x] Fix the test so it does not depend on the size of a real workspace: for example check the end line on a tab or filter with fewer than about 100 posts, or raise the loop limit to the total divided by the page size plus a margin. The paging claim in ADR-166 (20 per page, true total, one line at the end) must still be tested. Done 2026-12-02 ("E2E fixes wave"): the test now narrows History to the one channel with 21 to 150 posts and scrolls that list to its end; it skips with the reason when no channel fits.
+- [x] If the end line really never shows in the app, write a bug ticket instead (AGENTS.md rule 13). Not needed: on a channel with 80 History posts the end line showed and the row count equalled the tab count.
+- [x] The whole file passes on `local` in a reasonable time, and the other two tests in it run. 2026-12-02: 4 passed in 4.0m (setup 47s, History 2.0m, filter 20s, Board 27s).
 
-**Not yet proven:** the rewritten test has not been run (the lane worktree had no `.env.local`, so no dev server and no E2E run); that the loop limit was the cause; and that the end line works for a very long list in the app itself (the test no longer reaches such a list).
+**Not yet proven:** that the 60-page loop limit was the cause (the full-workspace History total was not printed), and that the end line works for a very long list (1,000+ posts) in the app itself; the test no longer reaches such a list. The day-heading check now compares neighbouring headings only, because headings carry no year (the first run found two equal headings among 80 posts, not proven to be a split day).
 
 **Blocked by:** none
 

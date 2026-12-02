@@ -16,7 +16,7 @@ import {
  * test is skipped with the reason, recorded as not yet proven, never faked.
  */
 test.describe.configure({ mode: "serial" });
-test.setTimeout(120_000);
+test.setTimeout(180_000);
 test.use({ viewport: { width: 1440, height: 900 } });
 
 const PAGE_SIZE = 20;
