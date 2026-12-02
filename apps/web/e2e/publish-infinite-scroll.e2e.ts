@@ -137,9 +137,14 @@ test("History loads the next page on scroll and its count is the true total", as
   ).toBeVisible();
   await expect(rows).toHaveCount(expected);
 
-  // A day split across two pages keeps one heading.
+  // A day split across two pages keeps one heading: no two neighbouring
+  // headings are equal. (Headings carry no year, so the same day and month in
+  // two different years may legitimately repeat further apart.)
   const headings = await page.locator("section > h3").allTextContents();
-  expect(new Set(headings).size).toBe(headings.length);
+  headings.forEach((heading, index) => {
+    if (index > 0)
+      expect(heading, `heading ${index}`).not.toBe(headings[index - 1]);
+  });
 });
 
 test("a filter change clears the list and shows the first page and count for the new filter", async ({
