@@ -40,6 +40,7 @@ import { formatCount, formatRate } from "../analyze-format";
 import type { AnalyzeSectionProps } from "../analyze-section-props";
 import { AnalyzeChannelName } from "./AnalyzeChannelName";
 import { AnalyzePartAlert } from "./AnalyzePartAlert";
+import { AnalyzePostsTruncatedNotice } from "./AnalyzePostsTruncatedNotice";
 
 type SortColumn = "caption" | "accountHandle" | "reach" | "engagementRate";
 type SortDirection = "asc" | "desc";
@@ -280,7 +281,12 @@ export function AnalyzePostPerformance({
         <CardTitle>Post Performance</CardTitle>
         <CardDescription>Every post in the range.</CardDescription>
       </CardHeader>
-      <CardContent>{body}</CardContent>
+      <CardContent className="flex flex-col gap-3">
+        {status === "ready" && answer?.postsTruncated ? (
+          <AnalyzePostsTruncatedNotice />
+        ) : null}
+        {body}
+      </CardContent>
     </Card>
   );
 }

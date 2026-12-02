@@ -73,6 +73,7 @@ function props(
     summary: { posts: { ...postsCount, change: null } },
     channels: [],
     posts,
+    postsTruncated: false,
   } as unknown as AnalyzeRangeAnswer;
   return {
     answer,
@@ -118,6 +119,24 @@ describe("AnalyzeTopPosts", () => {
     expect(first.getByText("Nov 29")).toBeTruthy();
     expect(first.getByText("@kopi")).toBeTruthy();
     expect(screen.getByText(/Ranked by Reactions/)).toBeTruthy();
+  });
+
+  it("says the newest posts only are ranked when the range holds more than were loaded", () => {
+    const capped = props(posts);
+    renderTop({
+      ...capped,
+      answer: { ...capped.answer!, postsTruncated: true },
+    });
+
+    expect(screen.getByRole("note").textContent).toBe(
+      "Showing the newest 500 posts only. Pick a shorter range or fewer channels for exact numbers.",
+    );
+  });
+
+  it("shows no notice when every post of the range was loaded", () => {
+    renderTop(props(posts));
+
+    expect(screen.queryByRole("note")).toBeNull();
   });
 
   it("re-ranks by Comments when the toggle changes", async () => {

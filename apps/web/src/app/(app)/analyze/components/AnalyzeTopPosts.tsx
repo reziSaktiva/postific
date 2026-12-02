@@ -33,6 +33,7 @@ import {
 import { AnalyzeChannelName } from "./AnalyzeChannelName";
 import { CreateFirstPostButton } from "./AnalyzeEmptyActions";
 import { AnalyzePartAlert } from "./AnalyzePartAlert";
+import { AnalyzePostsTruncatedNotice } from "./AnalyzePostsTruncatedNotice";
 import {
   DuplicatePostButton,
   ViewCommentsButton,
@@ -209,7 +210,12 @@ export function AnalyzeTopPosts({
           </ToggleGroup>
         </CardAction>
       </CardHeader>
-      <CardContent>{body}</CardContent>
+      <CardContent className="flex flex-col gap-3">
+        {status === "ready" && answer?.postsTruncated ? (
+          <AnalyzePostsTruncatedNotice />
+        ) : null}
+        {body}
+      </CardContent>
     </Card>
   );
 }

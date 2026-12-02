@@ -11,7 +11,7 @@ import type {
   AnalyticsInstantRange,
   BestTimeSample,
   RangeChannelMetricAggregate,
-  RangePostMetricRow,
+  RangePostRows,
   SnapshotPeriod,
 } from "../types";
 
@@ -152,14 +152,16 @@ export interface IAnalyticsRepository {
   /**
    * One row per published post target in `[range.start, range.end)` (post and
    * channel, ADR-136), newest first, left-joined to stored metrics so a post
-   * not yet ingested still appears with `null` metrics (T-321, S-010).
+   * not yet ingested still appears with `null` metrics (T-321, S-010). At
+   * most `RANGE_POST_ROWS_LIMIT` rows; `truncated` says when the range holds
+   * more (the caller must tell the user, never drop rows silently).
    */
   findRangePostRows(
     workspaceId: WorkspaceId,
     range: AnalyticsInstantRange,
     channelIds: ConnectedAccountId[],
     actingUserId: UserId,
-  ): Promise<RangePostMetricRow[]>;
+  ): Promise<RangePostRows>;
 
   /**
    * Upsert satu baris metrik post per (postId, connectedAccountId) —
