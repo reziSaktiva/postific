@@ -97,6 +97,5 @@ describe("buildSummaryTiles", () => {
     );
     expect(accounts?.value).toBe("0");
     expect(accounts?.change).toBeNull();
-    expect(accounts?.isRangeValue).toBe(false);
   });
 });

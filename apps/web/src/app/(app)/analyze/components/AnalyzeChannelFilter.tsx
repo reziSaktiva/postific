@@ -74,7 +74,7 @@ export function AnalyzeChannelFilter({
         >
           <HugeiconsIcon icon={FilterHorizontalIcon} size={16} aria-hidden />
           <span className="max-w-28 truncate sm:max-w-48">
-            {options.length === 0 ? "No channels" : label}
+            {options.length === 0 ? "Channels" : label}
           </span>
           <HugeiconsIcon icon={ArrowDown01Icon} size={14} aria-hidden />
         </Button>

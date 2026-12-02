@@ -201,7 +201,7 @@ describe("AnalyzeDashboard", () => {
     ).toHaveLength(1);
   });
 
-  it("with channels but no posts, offers Create your first post once and it opens the Draft Editor", async () => {
+  it("with channels but no posts in the range, offers one Create a post button that opens the Draft Editor", async () => {
     const user = userEvent.setup();
     render(
       <AnalyzeDashboard
@@ -211,11 +211,67 @@ describe("AnalyzeDashboard", () => {
     );
 
     const buttons = screen.getAllByRole("button", {
-      name: "Create your first post",
+      name: "Create a post",
     });
     expect(buttons).toHaveLength(1);
     await user.click(buttons[0]);
     expect(openNewPost).toHaveBeenCalledTimes(1);
+  });
+
+  it("Custom can be reopened after it is applied, starting from the range in use", async () => {
+    getAnalyzeRangeAction.mockResolvedValue(answer({ preset: "custom" }));
+    const user = userEvent.setup();
+    render(
+      <AnalyzeDashboard
+        initialAnswer={answer()}
+        initialSelection={DEFAULT_SELECTION}
+      />,
+    );
+
+    await user.click(screen.getByRole("radio", { name: "Custom" }));
+    const dialog = await screen.findByRole("region", { name: "Custom range" });
+    // First open starts from the range on screen.
+    expect(
+      (within(dialog).getByLabelText("Start date") as HTMLInputElement).value,
+    ).toBe("Nov 2, 2026");
+    await user.click(within(dialog).getByRole("button", { name: "Apply" }));
+
+    expect(getAnalyzeRangeAction).toHaveBeenCalledWith({
+      dateRange: "custom",
+      start: "2026-11-02",
+      end: "2026-12-01",
+    });
+    await waitFor(() =>
+      expect(screen.queryByRole("region", { name: "Custom range" })).toBeNull(),
+    );
+
+    // Clicking the active Custom item again reopens the calendar.
+    await user.click(screen.getByRole("radio", { name: "Custom" }));
+    const reopened = await screen.findByRole("region", {
+      name: "Custom range",
+    });
+    expect(
+      (within(reopened).getByLabelText("End date") as HTMLInputElement).value,
+    ).toBe("Dec 1, 2026");
+
+    // Cancel keeps the applied range.
+    await user.click(within(reopened).getByRole("button", { name: "Cancel" }));
+    expect(
+      screen.getByRole("radio", { name: "Custom" }).getAttribute("data-state"),
+    ).toBe("on");
+  });
+
+  it("first load failed, the channel filter is neutral and disabled instead of saying there are no channels", () => {
+    render(
+      <AnalyzeDashboard
+        initialAnswer={null}
+        initialSelection={DEFAULT_SELECTION}
+      />,
+    );
+
+    const filter = screen.getByRole("button", { name: "Channels: 0 channels" });
+    expect(filter.textContent).toBe("Channels");
+    expect((filter as HTMLButtonElement).disabled).toBe(true);
   });
 
   it("first load failed: every part has an alert and Retry loads the view from the URL", async () => {

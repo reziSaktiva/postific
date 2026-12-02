@@ -189,13 +189,17 @@ export function AnalyzePostPerformance({
         <EmptyHeader>
           <EmptyTitle>No data yet</EmptyTitle>
           <EmptyDescription>
-            No posts with metrics for this range yet. Data appears after the
-            metrics sync runs.
+            No posts in this range. Try another range or channel, or write a new
+            post.
           </EmptyDescription>
         </EmptyHeader>
         {hasChannels ? (
+          // Interim (T-322): the confirmed design puts "Create your first
+          // post" once, in the Top 5 block, and T-323 moves it there. This
+          // range can be empty while the workspace has older posts, so the
+          // label here is the plain "Create a post".
           <EmptyContent>
-            <CreateFirstPostButton />
+            <CreateFirstPostButton label="Create a post" />
           </EmptyContent>
         ) : null}
       </Empty>
