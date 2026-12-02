@@ -48,6 +48,46 @@ test.beforeEach(async ({ page }) => {
   await switchToWorkspaceNamed(page, MULTI_ACCOUNT_WORKSPACE_NAME);
 });
 
+/** Biggest History slice that still reaches its end in a reasonable time. */
+const MAX_END_TO_END_POSTS = 150;
+
+/**
+ * Narrows History to one channel whose total fits one end-to-end scroll
+ * (more than one page, at most MAX_END_TO_END_POSTS), so the test does not
+ * depend on how large the real workspace is. Returns that channel's total,
+ * or null when no channel qualifies.
+ */
+async function filterHistoryToModestChannel(
+  page: Page,
+): Promise<number | null> {
+  const filterButton = page.getByRole("button", { name: "Filter" });
+  await waitUntilHydrated(filterButton, "Publish List");
+  await filterButton.click();
+  const ids = (
+    await page
+      .locator('[id^="list-acc-"]')
+      .evaluateAll((nodes) => nodes.map((node) => node.id))
+  ).map((id) => id.replace("list-acc-", ""));
+  let pick: { id: string; total: number } | null = null;
+  for (const id of ids) {
+    const total = await apiTotal(page, `?tab=history&channels=${id}&count=1`);
+    if (
+      total > PAGE_SIZE &&
+      total <= MAX_END_TO_END_POSTS &&
+      (!pick || total > pick.total)
+    ) {
+      pick = { id, total };
+    }
+  }
+  if (!pick) {
+    await page.keyboard.press("Escape");
+    return null;
+  }
+  await page.locator(`[id="list-acc-${pick.id}"]`).click();
+  await page.keyboard.press("Escape");
+  return pick.total;
+}
+
 test("History loads the next page on scroll and its count is the true total", async ({
   page,
 }) => {
@@ -55,11 +95,25 @@ test("History loads the next page on scroll and its count is the true total", as
   const rows = page.getByTestId("publish-list-row");
   await expect(rows.first()).toBeVisible({ timeout: 30_000 });
 
-  const total = await apiTotal(page, "?tab=history&count=1");
-  expect(await tabCount(page, "history")).toBe(total);
+  const workspaceTotal = await apiTotal(page, "?tab=history&count=1");
+  expect(await tabCount(page, "history")).toBe(workspaceTotal);
   test.skip(
-    total <= PAGE_SIZE,
-    `History has ${total} posts here; a second page is not yet proven`,
+    workspaceTotal <= PAGE_SIZE,
+    `History has ${workspaceTotal} posts here; a second page is not yet proven`,
+  );
+
+  // Narrow to one channel of 21 to 150 posts: the whole list can be scrolled
+  // to its end, whatever the size of the real workspace.
+  const total = await filterHistoryToModestChannel(page);
+  // Fail, not skip: a skip here would leave the end line untested while green.
+  expect(
+    total,
+    `No channel has between ${PAGE_SIZE + 1} and ${MAX_END_TO_END_POSTS} History posts here; the end line cannot be checked`,
+  ).not.toBeNull();
+  const expected = total as number;
+  await expect(page.getByTestId("publish-tab-count-history")).toHaveText(
+    String(expected),
+    { timeout: 30_000 },
   );
 
   // First page only, then the second page on scroll.
@@ -70,15 +124,28 @@ test("History loads the next page on scroll and its count is the true total", as
   // Scroll to the end: every post loads once, no repeats, and the end line
   // shows; the loaded number is the count on the tab.
   const end = page.getByText("Sudah sampai posting terlama.");
-  for (let guard = 0; guard < 60 && !(await end.isVisible()); guard += 1) {
+  const guardLimit = Math.ceil(expected / PAGE_SIZE) + 3;
+  for (
+    let guard = 0;
+    guard < guardLimit && !(await end.isVisible());
+    guard += 1
+  ) {
     await loadNextPage(page, rows, await rows.count()).catch(() => undefined);
   }
-  await expect(end).toBeVisible();
-  await expect(rows).toHaveCount(total);
+  await expect(
+    end,
+    `end line missing with ${await rows.count()} of ${expected} rows loaded`,
+  ).toBeVisible();
+  await expect(rows).toHaveCount(expected);
 
-  // A day split across two pages keeps one heading.
+  // A day split across two pages keeps one heading: no two neighbouring
+  // headings are equal. (Headings carry no year, so the same day and month in
+  // two different years may legitimately repeat further apart.)
   const headings = await page.locator("section > h3").allTextContents();
-  expect(new Set(headings).size).toBe(headings.length);
+  headings.forEach((heading, index) => {
+    if (index > 0)
+      expect(heading, `heading ${index}`).not.toBe(headings[index - 1]);
+  });
 });
 
 test("a filter change clears the list and shows the first page and count for the new filter", async ({

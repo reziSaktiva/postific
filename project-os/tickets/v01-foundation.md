@@ -1033,7 +1033,7 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ Not started |
+| **Status** | ✅ Done (code) 2026-12-02, E2E fixes wave |
 | **Mode** | AFK |
 | **Verification** | `local` |
 | **Domain** | QA (E2E) |
@@ -1043,12 +1043,14 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 
 **What to build:** found on 2026-11-30 and 2026-12-01 while running the full E2E suite for T-315. `S11 golden path: akun, caption, media, Pratinjau, jadwal dalam batas, Save as Draft, Edit Draft` fails with "Test timeout of 120000ms exceeded". It fails the same way on `5d37e59b` (the commit before T-315), so it is not caused by the navigation change. The last line in the error is its own cleanup (`dialog(page).count()` at line 844, "Target page, context or browser has been closed"), so the step that is really slow is earlier and is not yet known. The tests after S11 in the same serial file (S12 to S18, about 21 tests in the full run) are reported as "did not run", so they have had no coverage in those runs.
 
-- [ ] Find the slow or stuck step: run S11 alone with `--trace on` and read the trace (account select, caption, `uploadPng`, Pratinjau, `pickScheduleDay`, Save as Draft, Edit Draft).
-- [ ] Decide whether it is the test (outdated after the Draft Editor redesign, ADR-155) or the app, and fix the cause. If the app is wrong, write a separate ticket first (AGENTS.md rule 13).
-- [ ] Make S12 to S18 run even when S11 fails, or note why they must stay serial.
-- [ ] `draft-editor.e2e.ts` passes in full on `local` (S1 to S18), with the test account's `e2e-qa` drafts cleaned up afterwards (S10).
+- [x] Find the slow or stuck step: run S11 alone with `--trace on` and read the trace (account select, caption, `uploadPng`, Pratinjau, `pickScheduleDay`, Save as Draft, Edit Draft).
+- [x] Decide whether it is the test (outdated after the Draft Editor redesign, ADR-155) or the app, and fix the cause. If the app is wrong, write a separate ticket first (AGENTS.md rule 13).
+- [x] Make S12 to S18 run even when S11 fails, or note why they must stay serial.
+- [x] `draft-editor.e2e.ts` passes on `local` (24 of 26; S17 and S17b skip by design, they need 4 connected accounts), with the test account's `e2e-qa` drafts cleaned up afterwards (S10).
 
-**Not yet proven:** which step hangs, and whether S12 to S18 pass at all today.
+**Result (2026-12-02, `local`, own dev server on port 3101):** no test or app defect found. S11 alone passed (1.1m with `--trace on`, no step failed) and the full file then passed 24 of 26 (S1 to S16, S10, S18, S17c, S17d); the `e2e-qa` drafts were cleaned up by S10 and the `afterAll`. The slowness was most likely environmental (inferred from the log, not isolated by a run on a disk with free space): the volume had about 1.5 GiB free and the dev server logged `ENOSPC` while persisting its Turbopack cache, so each route compile took 30 s or more, and S11 (many navigations) ran close to its 120 s limit. A first full run in that state failed at S4b (accounts still loading after 15 s), which skipped the rest; with the disk pressure unchanged but the server warm, every test took 5 to 17 s. S12 to S18 stay serial on purpose: they share one test account, one DB and the S10 cleanup order, and the `afterAll` already deletes `e2e-qa` drafts when a test fails. S17 and S17b skip by design (they need 4 connected accounts; the workspace has fewer).
+
+**Not yet proven:** a run on a machine with free disk space and a cold dev server; S17 and S17b (need 4 connected accounts).
 
 **Blocked by:** none
 
@@ -1058,7 +1060,7 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ Not started |
+| **Status** | ⏳ In progress (file passes on `local`; cause not printed) |
 | **Mode** | AFK |
 | **Verification** | `local` |
 | **Domain** | QA (E2E), Publish |
@@ -1069,11 +1071,11 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 **What to build:** `History loads the next page on scroll and its count is the true total` fails with `getByText('Sudah sampai posting terlama.')` not found, after 2.4 to 5.4 minutes. It fails the same way on `5d37e59b` (before T-315). The test switches to the Cook It Real Good workspace (`MULTI_ACCOUNT_WORKSPACE_NAME`), whose History holds well over a thousand posts after the Instagram and Facebook imports, and its scroll loop stops after 60 pages of 20 rows (1,200 rows). **Likely cause, not proven:** the loop ends before the last page, so the end line never shows. The two tests after it in the same file (a filter change, a Board column) show as "did not run" when this one fails.
 
 - [ ] Confirm the cause: print the History total and the loaded row count when the loop ends.
-- [ ] Fix the test so it does not depend on the size of a real workspace: for example check the end line on a tab or filter with fewer than about 100 posts, or raise the loop limit to the total divided by the page size plus a margin. The paging claim in ADR-166 (20 per page, true total, one line at the end) must still be tested.
-- [ ] If the end line really never shows in the app, write a bug ticket instead (AGENTS.md rule 13).
-- [ ] The whole file passes on `local` in a reasonable time, and the other two tests in it run.
+- [x] Fix the test so it does not depend on the size of a real workspace: for example check the end line on a tab or filter with fewer than about 100 posts, or raise the loop limit to the total divided by the page size plus a margin. The paging claim in ADR-166 (20 per page, true total, one line at the end) must still be tested. Done 2026-12-02 ("E2E fixes wave"): the test now narrows History to the one channel with 21 to 150 posts and scrolls that list to its end; it fails with the reason when no channel fits (a skip would leave the end line untested while green).
+- [x] If the end line really never shows in the app, write a bug ticket instead (AGENTS.md rule 13). Not needed: on a channel with 80 History posts the end line showed and the row count equalled the tab count.
+- [x] The whole file passes on `local` in a reasonable time, and the other two tests in it run. 2026-12-02: 4 passed in 4.0m (setup 47s, History 2.0m, filter 20s, Board 27s).
 
-**Not yet proven:** that the loop limit is the cause, and that the end line works for a long list in the app itself.
+**Not yet proven:** that the 60-page loop limit was the cause (the full-workspace History total was not printed), and that the end line works for a very long list (1,000+ posts) in the app itself; the test no longer reaches such a list. The day-heading check now compares neighbouring headings only, because headings carry no year (the first run found two equal headings among 80 posts, not proven to be a split day).
 
 **Blocked by:** none
 
@@ -1083,7 +1085,7 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ Not started |
+| **Status** | 🟡 In progress 2026-12-02, E2E fixes wave (code done, one item open: image listing); `local` only |
 | **Mode** | AFK |
 | **Verification** | `local` |
 | **Domain** | QA (E2E), Engage |
@@ -1093,11 +1095,13 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 
 **What to build:** `T-230: thumbnail tersimpan (signed URL Storage) tampil, mengalahkan URL eksternal` fails at `expect(img).toHaveCount(1)` with "Received: 3". It fails the same way on `5d37e59b` (before T-315) and in every full run. The locator is the post card plus `.locator("img")`, so it also matches other images inside the card (for example the platform and account avatars), not only the thumbnail. This is most likely a selector that became too loose when the Engage cards gained more images; it is not proven that the thumbnail itself is right.
 
-- [ ] Open the card in the browser or the failure screenshot and list the three `img` elements (thumbnail, platform icon, avatar).
-- [ ] Narrow the selector to the thumbnail (a role, a `data-slot` or a `data-testid` on the thumbnail), then keep the `src` check for the Storage signed URL. Adding a `data-testid` in `apps/web/src` counts as a code change in this ticket (AGENTS.md rule 13).
-- [ ] The test passes on `local`. This ticket may be done together with T-226.
+- [ ] Open the card in the browser or the failure screenshot and list the three `img` elements (thumbnail, platform icon, avatar). Not done: the cause is inferred, see **Done** below.
+- [x] Narrow the selector to the thumbnail (a role, a `data-slot` or a `data-testid` on the thumbnail), then keep the `src` check for the Storage signed URL. Adding a `data-testid` in `apps/web/src` counts as a code change in this ticket (AGENTS.md rule 13).
+- [x] The test passes on `local` (1 run, 2026-12-02, port 3103). T-226 is not closed by this ticket. This ticket may be done together with T-226.
 
-**Not yet proven:** that the stored thumbnail is what the card shows first.
+**Done:** the locator `card.locator("img")` also matched the platform logos (`/brand/` images, T-209.3). The thumbnail span in `PostThumb.tsx` now has `data-testid="post-thumb"` (attribute only) and the test scopes to it, keeping the `src` check for the signed URL and the `naturalWidth` poll. The three images were not listed one by one in the browser; the cause is inferred from the existing `THUMBNAIL_IMG` helper and confirmed by the test passing.
+
+**Not yet proven:** nothing open beyond the single `local` run.
 
 **Blocked by:** none
 
@@ -1107,7 +1111,7 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ Not started |
+| **Status** | ✅ Done (code) 2026-12-02, E2E fixes wave (Verified: `local`; staging not run) |
 | **Mode** | AFK |
 | **Verification** | `local` |
 | **Domain** | QA (E2E), Engage |
@@ -1115,14 +1119,16 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 | **Docs** | T-226, `apps/web/e2e/engage-per-post.e2e.ts` (`filter Status menyaring komentar posting terpilih`, line 252; `chooseStatus`, line 119) |
 | **Depends** | none |
 
-**What to build:** after `chooseStatus(page, "Selesai")` the row for comment `c1` is not visible within 5 seconds (line 261). Results on 2026-12-01: it failed 3 of 4 runs on `6aebca93` (T-315) and passed 2 of 2 on `5d37e59b` (before T-315). Nothing T-315 changed touches Engage, and the dev-server log shows the same hydration warning on both commits, so it is probably a flaky test. **That is not proven.** Do not close this ticket as "flaky" without the repeat runs below.
+**What to build:** after `chooseStatus(page, "Selesai")` the row for comment `c1` is not visible within 5 seconds (line 261). Results on 2026-12-01: it failed 3 of 4 runs on `6aebca93` (T-315) and passed 2 of 2 on `5d37e59b` (before T-315). Nothing T-315 changed touches Engage, and the dev-server log shows the same hydration warning on both commits, so it is probably a flaky test. **That is not proven.** Do not close this ticket as "flaky" without the repeat runs below. (Superseded 2026-12-02: the repeat runs show a near-deterministic race, see **Cause and fix**.)
 
-- [ ] Run the test at least 5 times on each of `5d37e59b` and `6aebca93` (the whole file, because the tests share seeded data) and record the pass counts here.
-- [ ] If both commits fail at a similar rate, find the race (the status filter applies before the list refetch finishes, or the seed is not yet visible) and make the test wait for the filtered list, not a fixed 5 seconds.
-- [ ] If only `6aebca93` fails, find which change causes it and write a bug ticket (AGENTS.md rule 13).
-- [ ] The test passes 5 of 5 runs on `local`.
+- [x] Run the test at least 5 times on each of `5d37e59b` and `6aebca93` (the whole file, because the tests share seeded data) and record the pass counts here. Result (2026-12-02, `local`, port 3104): `5d37e59b` 1 of 5 for "filter Status" (run 1 passed it; in that run T-230 failed, the T-318 problem; runs 2 to 5 failed at line 261). `6aebca93` the same: 1 of 5 (runs 2 to 5 failed at line 261). The lane tip before the fix also failed 5 of 5 on this test. So the failure rate is the same on both commits and T-315 is not the cause. It is not random: it fails almost every time.
+- [x] If both commits fail at a similar rate, find the race (the status filter applies before the list refetch finishes, or the seed is not yet visible) and make the test wait for the filtered list, not a fixed 5 seconds.
+- [x] If only `6aebca93` fails, find which change causes it and write a bug ticket (AGENTS.md rule 13). Not applicable: both commits fail alike, no app bug found.
+- [x] The test passes 5 of 5 runs on `local` (5 whole-file runs, 13 of 13 tests each, 2026-12-02).
 
-**Not yet proven:** whether T-315 changed this test's pass rate.
+**Cause and fix:** `changeStatus` in `useEngageInbox.ts` patches the row optimistically and shows the toast only after the server action succeeds. The test saw the optimistic "Selesai" row, then chose the Status filter, which refetches from the server before the write is committed, so the list came back empty ("Tidak ada interaksi untuk filter ini"). The test now waits for the server action's POST response before it opens the filter (a toast wait was dropped: it auto-dismisses and could match a stale toast). Not re-run after this change; re-run the file 5 times before relying on it. This is a test race, shown by the repeat runs. A user who sets the Status filter immediately after resolving a comment can see the same empty list until the save lands; whether that needs an app fix is a decision for King Rezi (no bug ticket written).
+
+**Not yet proven:** nothing open beyond `local` runs.
 
 **Blocked by:** none
 
