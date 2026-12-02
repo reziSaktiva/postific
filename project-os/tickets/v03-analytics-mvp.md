@@ -361,7 +361,7 @@ Not yet proven: the range-edge integration test (Asia/Jakarta and a New York DST
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ Not Started |
+| **Status** | ✅ Done (code) 2026-12-02, S-010 wave 2 |
 | **Mode** | AFK |
 | **Verification** | `local` |
 | **Domain** | analytics, UI |
@@ -371,15 +371,23 @@ Not yet proven: the range-edge integration test (Asia/Jakarta and a New York DST
 
 **What to build:** `/analyze` becomes one page in the confirmed design, with the Overview and Reports tabs merged.
 
-- [ ] Date preset bar (toggle group on desktop, Select on phone): 7 days, 30 days, Month to date, Last month, Custom with a calendar. Default 30 days. The range shows its dates and a "Compared to" range.
-- [ ] Channel filter: multi-select, searchable, Select all; the only filter. Preset, custom range and channels live in the URL and survive a refresh; a change updates the page without a full reload.
-- [ ] Summary tiles (Posts, Reach, Impressions, Reactions, Comments, Eng. Rate) with change badges and a definition button per tile, and an Accounts tile (active connected channels now, no badge); "No data yet", never 0.
-- [ ] The Overview and Reports tabs and the Weekly/Monthly select are removed from the UI; the period and account comparison now live on the main page. Today's Engagement Summary numbers appear in the tiles.
-- [ ] Loading skeletons per part, an inline alert with Retry per failed part, and a guard that ignores a late answer for an older selection. Today's empty states stay, with all text replaced by English (the design is already English); with no connected channel the empty state has "Connect a channel" and "Create your first post" buttons, and with channels but no published posts it has "Create your first post" once, in the Top 5 block (it opens the Draft Editor).
-- [ ] shadcn/ui and hugeicons; components are looked up with the MCP workflow in `apps/web/.claude/CLAUDE.md`, not guessed. All copy is English.
-- [ ] Docs, in this order (hard rule 14): in `product-discovery/04-ux/`, rewrite KSP-07 in `key-screen-patterns.md` to match the confirmed design and remove the amendment note; update `navigation-patterns.md` (§ Analyze, which says there are no tabs), `information-architecture.md` (§ Analyze and its feature table) and `user-flows.md` (UF-06, Summary Row); then `context/` only if a pointer changes.
+- [x] Date preset bar (toggle group on desktop, Select on phone): 7 days, 30 days, Month to date, Last month, Custom with a calendar. Default 30 days. The range shows its dates and a "Compared to" range.
+- [x] Channel filter: multi-select, searchable, Select all; the only filter. Preset, custom range and channels live in the URL and survive a refresh; a change updates the page without a full reload.
+- [x] Summary tiles (Posts, Reach, Impressions, Reactions, Comments, Eng. Rate) with change badges and a definition button per tile, and an Accounts tile (active connected channels now, no badge); "No data yet", never 0.
+- [x] The Overview and Reports tabs and the Weekly/Monthly select are removed from the UI; the period and account comparison now live on the main page. Today's Engagement Summary numbers appear in the tiles.
+- [x] Loading skeletons per part, an inline alert with Retry per failed part, and a guard that ignores a late answer for an older selection. Today's empty states stay, with all text replaced by English (the design is already English); with no connected channel the empty state has "Connect a channel" and "Create your first post" buttons, and with channels but no published posts it has "Create your first post" once, in the Top 5 block (it opens the Draft Editor).
+- [x] shadcn/ui and hugeicons; components are looked up with the MCP workflow in `apps/web/.claude/CLAUDE.md`, not guessed. All copy is English.
+- [x] Docs, in this order (hard rule 14): in `product-discovery/04-ux/`, rewrite KSP-07 in `key-screen-patterns.md` to match the confirmed design and remove the amendment note; update `navigation-patterns.md` (§ Analyze, which says there are no tabs), `information-architecture.md` (§ Analyze and its feature table) and `user-flows.md` (UF-06, Summary Row); then `context/` only if a pointer changes.
 
-**Blocked by:** T-321
+Result (2026-12-02): `/analyze` is one page. The preset bar (toggle group on desktop, Select below 768 px, Custom with a shadcn Calendar that stops at today and shows the "Compared to" range), the channel filter (searchable, Select all) and the Summary tiles read `getAnalyzeRangeAction` (T-321); the preset, custom range and channels are in the URL (`dateRange`, `start`, `end`, `channels[]`) and a change calls `history.replaceState` and reloads the parts without navigating. The old per-card Server Actions are removed (their services stay for MCP). T-321's defaults are confirmed unchanged. Two small additions to the T-321 answer: `today` (user's time zone, so the calendar stops at today) and `channelOptions` (every active channel, so the filter can list channels that are not selected).
+
+Interim, until later S-010 tickets: the channel-level content is today's Account Overview, now on the range answer with the change badge per channel (T-324 replaces it with the channel table); Post Performance reads the range posts (T-324 moves it last, it already is). Export (T-327), Top 5 (T-323), Posts per channel (T-325) and Weekly Takeaways (T-326) are not built and have no placeholder. The old Export CSV button went with the Reports tab; T-327 brings export back.
+
+Decisions made in the lane, for King Rezi to confirm or change: (1) the channel filter never lets the last channel go and Select all is disabled while every channel is on, because an empty selection means "every channel" on the server; the design lets the filter go to zero. **Confirmed by King Rezi 2026-12-02 (keep at least one channel); S-010 and KSP-07 say so, and the design artifact `ScreenAnalyzeRedesign` still needs Neymar to match it, for King Rezi's confirmation in the gallery (rule 10).** (2) A Posts tile with 0 posts now and 0 before shows "No data yet"; a real drop to 0 shows 0 with its badge. (3) "Create your first post" with channels but no posts sits in the Post Performance empty state for now (the Top 5 block does not exist yet), and appears when the selected range has no posts, not only when the workspace has never posted; T-323 moves it into Top 5. (4) The preset bar switches to the Select below 768 px (the app's phone breakpoint), not at the design card's 560 px container width.
+
+Not yet proven: the page on real data, preset and channel changes against the shared database, a refreshed URL restoring the view, the phone layout at 768 and 390 px, light and dark mode, and a visual comparison with `ScreenAnalyzeRedesign` in the browser. No dev server was run in the lane worktree (it has no `apps/web/.env.local`). All move to T-329. Unit and component tests are green (URL state, formatting, the late-answer guard, the page with the action mocked).
+
+**Blocked by:** T-321 (Done (code) 2026-12-01, no longer blocking)
 
 ---
 
@@ -400,6 +408,7 @@ Not yet proven: the range-edge integration test (Asia/Jakarta and a New York DST
 - [ ] A toggle ranks posts by Reactions or by Comments; each row shows rank, count, publish date, post type tag when known, caption and channel.
 - [ ] "View comments" opens Engage for that post through the Engagement public API; "Duplicate post" opens the Draft Editor with the content copied, through the Draft Editor's existing open function.
 - [ ] Ranking is a pure function with unit tests (ties, fewer than 5 posts, none); no data shows an empty state, not a blank card.
+- [ ] Move the "Create your first post" button into the Top 5 block: with channels connected and no published posts it shows there once and opens the Draft Editor (ADR-169 addendum 2, item 4). T-322 left a "Create a post" button in the Post Performance empty state as a stopgap; remove it there so the button shows once, and keep the text-only empty state in the other blocks.
 - [ ] Phone layout as in the design.
 
 **Blocked by:** T-322
@@ -625,6 +634,8 @@ Not yet proven: the live response key and a real Facebook page total after a syn
 
 - [ ] Playwright E2E: a preset and a channel filter change the numbers and the URL; a refreshed URL restores the view; Top 5 "Duplicate post" opens the Draft Editor; CSV downloads; light, dark, 768 and 390 px.
 - [ ] Carried over from the first wave (T-321, T-333): run the opt-in range-edge integration test against the shared database (`ANALYTICS_DB_TEST=1`), and check on staging that a connected Facebook page shows non-zero engagements after an `analytics.sync`, and which response key the app's own call sees.
+- [ ] Carried over from wave 2 (T-322, no browser or `.env.local` in the lane): on staging with real data, check the preset bar and channel filter, a refreshed URL restoring the view, the late-answer guard, 768 and 390 px in light and dark, and a visual comparison with `ScreenAnalyzeRedesign`. Also check the 768 to about 830 px band (the preset bar stays a toggle group above 768 px, narrower than the design's 560 px card), the toggle-group flash before the phone Select on first paint, and that clicking the sidebar "Analyze" link from a filtered URL (`?dateRange=7d`) shows a page that matches the URL.
+- [ ] Wave 2 decisions to confirm or reverse (the lane took defaults; the design differs in the first two): the channel filter never lets the last channel go, and Select all is disabled while every channel is on (the design lets the filter reach zero; King Rezi confirmed keeping at least one on 2026-12-02, design artifact still to be matched); "Create a post" sits in the Post Performance empty state until T-323 moves "Create your first post" into Top 5; Posts shows "No data yet" when 0 now and 0 before; the preset bar becomes a Select below 768 px.
 - [ ] Verified (staging) once for the wave (ADR-161); record what was and was not seen. Failures that existed before the wave get their own tickets.
 
 **Blocked by:** T-322 to T-327

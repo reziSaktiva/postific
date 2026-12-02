@@ -4,9 +4,9 @@
 
 - **Phase / Milestone:** Phase 6 — Implementation · M8 — Development (Sprint 5) · Overall: M7 100%, M8 in progress
 - **Active Mode:** Ready for Development — implement product features according to the Architecture & Engineering Baseline
-- **Top Next Tasks:** S-009 infinite scroll is Verified (staging) (T-305, 2026-11-26; S-009 closed). T-307 (token economy) PR to `staging`. Follow-up T-308 Verified (staging) 2026-11-26: deleted posts leave Publish List tabs, and the staging E2E run is fully green (88 passed). Then T-299. Older open work: T-037, T-115, T-013, T-171.
+- **Top Next Tasks:** S-009 infinite scroll is Verified (staging) (T-305, 2026-11-26; S-009 closed). T-307 (token economy) PR to `staging`. Follow-up T-308 Verified (staging) 2026-11-26: deleted posts leave Publish List tabs, and the staging E2E run is fully green (88 passed). S-010 Analyze redesign: wave 2 (T-322 page frame, PR to `staging`) is Done (code) 2026-12-02; next T-323 to T-326 as parallel lanes, then T-327, then T-329 verification. Then T-299. Older open work: T-037, T-115, T-013, T-171.
 - **Blocker:** 1 active blocker — KI-015 (Google OAuth). The T-051 migration and the remaining KI-025 follow-ups are verified closed on staging (2026-10-13). Details in the **Blockers** section.
-- **Active specs:** S-008 Publish redesign (ADR-165). S-009 infinite scroll (ADR-166) closed 2026-11-26. S-010 Analyze redesign following Buffer Insights (ADR-169; design confirmed 2026-12-01, [`specs/S-010.md`](specs/S-010.md); T-320 data check and the first wave, T-321 range read model and T-333 Facebook engagement, are Done (code) 2026-12-01; T-322 is next; Phase B scope is set by the ADR-169 addendum). Earlier context per spec is in "Snapshot history" at the end of this file (not read at session start).
+- **Active specs:** S-008 Publish redesign (ADR-165). S-009 infinite scroll (ADR-166) closed 2026-11-26. S-010 Analyze redesign following Buffer Insights (ADR-169; design confirmed 2026-12-01, [`specs/S-010.md`](specs/S-010.md); T-320 data check and the first wave, T-321 range read model and T-333 Facebook engagement, are Done (code) 2026-12-01; T-322 page frame is Done (code) 2026-12-02 (wave 2); T-323 to T-326 are next as parallel lanes; Phase B scope is set by the ADR-169 addendum). Earlier context per spec is in "Snapshot history" at the end of this file (not read at session start).
 - **Task queue:** [`AVAILABLE_TICKETS.md`](AVAILABLE_TICKETS.md). Tickets, including finished ones, are in `tickets/`. Do not look for task details in this file.
 - Phase/mode/issue details are in the sections below. Finished tickets are in `tickets/`. Decisions are in `DECISIONS.md`.
 
@@ -16,9 +16,9 @@
 
 | Field | Value |
 | --- | --- |
-| Version | 1.1.10 |
+| Version | 1.1.11 |
 | Status | Active |
-| Last Updated | 2026-11-06 |
+| Last Updated | 2026-12-02 |
 
 ---
 

@@ -224,11 +224,11 @@ Engage
 
 ## Analyze — Single Screen
 
-Analyze has only one screen: Dashboard. There is no tab navigation; internal navigation uses inline filters (per account, per period).
+Analyze has only one screen: Dashboard, one page with no tabs (ADR-169; the former Overview and Reports tabs and the Weekly/Monthly select are gone). Internal navigation uses inline filters, a date preset bar and a channel filter. Both live in the URL (`dateRange`, `start`, `end`, `channels[]`), so a view survives a refresh and can be bookmarked or shared; changing them updates the page without a full reload.
 
 ```
 Analyze
-└── Dashboard  ← shown directly; filters are accessed inline inside the dashboard
+└── Dashboard  ← shown directly; presets and the channel filter sit under the title
 ```
 
 ---
@@ -313,7 +313,7 @@ Happens when users hover over a channel in the sidebar "Channels" list (NP-D14) 
 
 ## Pattern: Redirect after a Draft Editor Terminal Action
 
-Happens when users finish one of the three terminal actions in the Draft Editor (Save as Draft, Schedule, Publish Now). The sidebar CTA "+ New Post" (NP-D12) means the Draft Editor can now be opened from any section — Home, Engage, Analyze, Settings — not only from inside Publish. These three actions do **not** follow the "Back to the source sub-screen" pattern of the Close button (KSP-05-F10) — each one directs the user to the **destination** sub-screen, where the content that was just processed now lives:
+Happens when users finish one of the three terminal actions in the Draft Editor (Save as Draft, Schedule, Publish Now). The sidebar CTA "+ New Post" (NP-D12) means the Draft Editor can now be opened from any section — Publish, Engage, Analyze, Settings — not only from inside Publish. These three actions do **not** follow the "Back to the source sub-screen" pattern of the Close button (KSP-05-F10) — each one directs the user to the **destination** sub-screen, where the content that was just processed now lives:
 
 ```
 [Any section] → Draft Editor → [Save as Draft]  → Publish → Drafts

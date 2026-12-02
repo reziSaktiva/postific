@@ -63,7 +63,7 @@ Maya's weekly review (KSP-07) needs to answer "what changed and what should I do
 
 ### Consequences
 
-- KSP-07 in `product-discovery/04-ux/key-screen-patterns.md` is amended (marked in that file); its period and account filters become the preset bar and the channel filter. The first ticket rewrites the section to match the confirmed design.
+- KSP-07 in `product-discovery/04-ux/key-screen-patterns.md` is amended; its period and account filters become the preset bar and the channel filter. The first ticket rewrites the section to match the confirmed design (done in T-322, 2026-12-02, which also removed the amendment marker).
 - The Reports tab (T-045) and the Weekly/Monthly select disappear from the UI; the weekly and monthly snapshots keep serving MCP `get_analytics` and other readers.
 - Analytics and publishing read queries gain a `{ start, end, channelIds }` shape with integration tests, and the Analyze entry points validate URL state.
 - Any new table (Phase B) needs the migration review path of ADR-141 and ADR-167 for RLS, and its own addendum here.
@@ -86,4 +86,9 @@ Found by the docs consistency audit; decided by King Rezi.
 
 1. **An Accounts tile stays in Summary** (amends decision 4). Today's Analyze shows "Akun" (active connected accounts), and ADR-168 relied on Analyze keeping every number Home showed. The tile shows the count of active connected channels now; it has no change badge, because it is a count and not a range value. It is a design addition; King Rezi confirmed it in Postific Design Review on 2026-12-01.
 2. **The Posts tile counts one per post and channel**, as Analyze does today (ADR-136): one post sent to three channels counts 3, so the channel table adds up to the tile.
-3. **Empty states and every other Analyze string are English** (decision 10 applies without exception). The confirmed design is already fully English; the Bahasa text ("Belum ada data analytics." and others) is in today's product code, so the page-frame ticket replaces it. 4. **The empty states get a "Create your first post" button** (King Rezi, 2026-12-01), as today's empty state has. With no connected channel: "Connect a channel" (primary) and "Create your first post" (secondary). With channels but no published posts: "Create your first post" only, shown once, in the Top 5 posts block (the other empty blocks have text only). It opens the Draft Editor. King Rezi re-confirmed the updated design (Accounts tile and this button) in Postific Design Review on 2026-12-01.
+3. **Empty states and every other Analyze string are English** (decision 10 applies without exception). The confirmed design is already fully English; the Bahasa text ("Belum ada data analytics." and others) is in today's product code, so the page-frame ticket replaces it.
+4. **The empty states get a "Create your first post" button** (King Rezi, 2026-12-01), as today's empty state has. With no connected channel: "Connect a channel" (primary) and "Create your first post" (secondary). With channels but no published posts: "Create your first post" only, shown once, in the Top 5 posts block (the other empty blocks have text only). It opens the Draft Editor. King Rezi re-confirmed the updated design (Accounts tile and this button) in Postific Design Review on 2026-12-01.
+
+### Addendum 2026-12-02: channel filter keeps at least one channel
+
+Found by the docs consistency audit; decided by King Rezi. The channel filter (decision 3) never lets the last selected channel go, and Select all is disabled while every channel is on, because an empty selection means every channel on the server. This differs from the confirmed `ScreenAnalyzeRedesign`, which lets the filter reach zero; the design artifact is matched to this by Neymar and confirmed by King Rezi in Postific Design Review (rule 10). Tile info buttons carry the definition only; no refresh cadence is stated (decision 9: ranges are computed live).
