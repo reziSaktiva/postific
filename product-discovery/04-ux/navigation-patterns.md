@@ -313,7 +313,7 @@ Happens when users hover over a channel in the sidebar "Channels" list (NP-D14) 
 
 ## Pattern: Redirect after a Draft Editor Terminal Action
 
-Happens when users finish one of the three terminal actions in the Draft Editor (Save as Draft, Schedule, Publish Now). The sidebar CTA "+ New Post" (NP-D12) means the Draft Editor can now be opened from any section — Home, Engage, Analyze, Settings — not only from inside Publish. These three actions do **not** follow the "Back to the source sub-screen" pattern of the Close button (KSP-05-F10) — each one directs the user to the **destination** sub-screen, where the content that was just processed now lives:
+Happens when users finish one of the three terminal actions in the Draft Editor (Save as Draft, Schedule, Publish Now). The sidebar CTA "+ New Post" (NP-D12) means the Draft Editor can now be opened from any section — Publish, Engage, Analyze, Settings — not only from inside Publish. These three actions do **not** follow the "Back to the source sub-screen" pattern of the Close button (KSP-05-F10) — each one directs the user to the **destination** sub-screen, where the content that was just processed now lives:
 
 ```
 [Any section] → Draft Editor → [Save as Draft]  → Publish → Drafts
