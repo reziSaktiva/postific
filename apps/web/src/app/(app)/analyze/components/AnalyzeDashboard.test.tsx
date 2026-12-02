@@ -14,12 +14,18 @@ import type { AnalyzeRangeAnswer } from "@/domains/publishing";
 import { DEFAULT_SELECTION } from "../analyze-url-state";
 import { AnalyzeDashboard } from "./AnalyzeDashboard";
 
-const { getAnalyzeRangeAction, openNewPost } = vi.hoisted(() => ({
-  getAnalyzeRangeAction: vi.fn(),
-  openNewPost: vi.fn(),
-}));
+const { getAnalyzeRangeAction, getAnalyzeTakeawaysAction, openNewPost } =
+  vi.hoisted(() => ({
+    getAnalyzeRangeAction: vi.fn(),
+    // Weekly Takeaways load on their own; here they stay loading.
+    getAnalyzeTakeawaysAction: vi.fn(() => new Promise(() => {})),
+    openNewPost: vi.fn(),
+  }));
 
-vi.mock("../analyze-actions", () => ({ getAnalyzeRangeAction }));
+vi.mock("../analyze-actions", () => ({
+  getAnalyzeRangeAction,
+  getAnalyzeTakeawaysAction,
+}));
 vi.mock("../../components/draft-editor/Context", () => ({
   useDraftEditor: () => ({ openNewPost }),
 }));
