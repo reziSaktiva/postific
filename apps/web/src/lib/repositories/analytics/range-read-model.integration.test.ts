@@ -304,10 +304,11 @@ describe.skipIf(!enabled)("Analyze range read model (Postgres, T-321)", () => {
         connectedAccountId: instagram,
         metricRows: 2,
         reach: 50,
-        impressions: 0,
+        impressions: null,
         likes: 5,
         comments: 0,
         engagementRateSum: 0,
+        engagementRateRows: 0,
       },
     ]);
     expect(rows.map((row) => row.publishedAt.toISOString())).toEqual([
@@ -402,6 +403,7 @@ describe.skipIf(!enabled)("Analyze range read model (Postgres, T-321)", () => {
       likes: 10,
       comments: 4,
       engagementRateSum: 0.05,
+      engagementRateRows: 1,
     });
     const notIngested = rows.find((row) => row.caption === "not ingested yet");
     expect(notIngested).toMatchObject({

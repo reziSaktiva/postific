@@ -60,6 +60,13 @@ function mapWorkspaceSnapshot(
   };
 }
 
+/**
+ * Most post rows `findRangePostRows` returns (newest first). The range can be
+ * a year, and the answer goes to the browser with full captions, so it is
+ * capped; the Posts tile counts every post, not only these rows.
+ */
+export const RANGE_POST_ROWS_LIMIT = 500;
+
 export const analyticsRepository: IAnalyticsRepository = {
   async findMetricsByPosts(postIds, actingUserId) {
     if (postIds.length === 0) {
@@ -134,19 +141,23 @@ export const analyticsRepository: IAnalyticsRepository = {
           connected_account_id: string;
           metric_rows: bigint;
           reach: bigint;
-          impressions: bigint;
+          impressions: bigint | null;
           likes: bigint;
           comments: bigint;
           engagement_rate_sum: unknown;
+          engagement_rate_rows: bigint;
         }[]
       >`
         SELECT m.connected_account_id,
                COUNT(*) AS metric_rows,
                SUM(m.reach) AS reach,
-               SUM(m.impressions) AS impressions,
+               SUM(m.impressions) FILTER (WHERE m.impressions > 0) AS impressions,
                SUM(m.likes) AS likes,
                SUM(m.comments) AS comments,
-               SUM(m.engagement_rate) AS engagement_rate_sum
+               SUM(m.engagement_rate) FILTER (WHERE m.engagement_rate > 0)
+                 AS engagement_rate_sum,
+               COUNT(*) FILTER (WHERE m.engagement_rate > 0)
+                 AS engagement_rate_rows
         FROM analytics_post_metrics m
         JOIN publishing_posts p ON p.id = m.post_id
         WHERE p.workspace_id = ${workspaceId}::uuid
@@ -169,10 +180,11 @@ export const analyticsRepository: IAnalyticsRepository = {
       connectedAccountId: asConnectedAccountId(row.connected_account_id),
       metricRows: Number(row.metric_rows),
       reach: Number(row.reach),
-      impressions: Number(row.impressions),
+      impressions: row.impressions === null ? null : Number(row.impressions),
       likes: Number(row.likes),
       comments: Number(row.comments),
-      engagementRateSum: Number(row.engagement_rate_sum),
+      engagementRateSum: Number(row.engagement_rate_sum ?? 0),
+      engagementRateRows: Number(row.engagement_rate_rows),
     }));
   },
 
@@ -211,6 +223,7 @@ export const analyticsRepository: IAnalyticsRepository = {
           AND p.published_at < ${range.end}
           AND t.connected_account_id = ANY(${channelIds}::uuid[])
         ORDER BY p.published_at DESC, p.id ASC, t.connected_account_id ASC
+        LIMIT ${RANGE_POST_ROWS_LIMIT}
       `;
     const rows = await withCurrentUser(actingUserId, load);
 

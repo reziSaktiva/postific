@@ -298,6 +298,21 @@ describe("resolveAnalyzeViewState (URL state)", () => {
   const context = { now: NOW, timeZone: JAKARTA, ownedChannelIds: owned };
   const last30 = { startDate: "2026-11-03", endDate: "2026-12-02" };
 
+  it("ignores values that are not strings (Server Action input is not typed at runtime)", () => {
+    const state = resolveAnalyzeViewState(
+      {
+        dateRange: "custom",
+        start: [["2026-11-03"]],
+        end: [["2026-11-10"]],
+        "channels[]": [["ig"]],
+      } as unknown as Record<string, string | string[] | undefined>,
+      context,
+    );
+    expect(state.preset).toBe("30d");
+    expect(state.current).toEqual(last30);
+    expect(state.channelIds).toEqual(owned);
+  });
+
   it("an empty URL is 30 days over every owned channel", () => {
     const state = resolveAnalyzeViewState({}, context);
     expect(state.preset).toBe("30d");

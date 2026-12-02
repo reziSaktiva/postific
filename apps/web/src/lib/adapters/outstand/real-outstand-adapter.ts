@@ -1416,9 +1416,13 @@ export function createRealOutstandAdapter(
         },
       );
 
+      // The OpenAPI spec nests the numbers under `data`; the Outstand
+      // connector showed `metrics` in the T-320 live check. Read both until
+      // the app's own call is confirmed on staging (T-329).
+      const rawData = response.data ?? response.metrics;
       const data =
-        typeof response.data === "object" && response.data !== null
-          ? (response.data as Record<string, unknown>)
+        typeof rawData === "object" && rawData !== null
+          ? (rawData as Record<string, unknown>)
           : {};
       const engagement =
         typeof data.engagement === "object" && data.engagement !== null

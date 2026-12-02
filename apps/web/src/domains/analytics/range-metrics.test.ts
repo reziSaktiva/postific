@@ -98,3 +98,51 @@ describe("buildRangeMetricsResult", () => {
     expect(result.channels.map((c) => c.connectedAccountId)).toEqual([IG]);
   });
 });
+
+describe("buildRangeMetricsResult: stored 0 is not data", () => {
+  it("a channel that reports no impressions and no rate adds nothing to those totals", () => {
+    const result = buildRangeMetricsResult([
+      aggregate({
+        connectedAccountId: IG,
+        metricRows: 2,
+        reach: 80,
+        impressions: null,
+        engagementRateSum: 0,
+        engagementRateRows: 0,
+      }),
+      aggregate({
+        connectedAccountId: FB,
+        metricRows: 1,
+        reach: 100,
+        impressions: 120,
+        engagementRateSum: 0.04,
+        engagementRateRows: 1,
+      }),
+    ]);
+
+    expect(result.totals.impressions).toBe(120);
+    // Mean over the one row that reports a rate, not over all three rows.
+    expect(result.totals.engagementRate).toBeCloseTo(0.04, 10);
+    expect(result.channels[0]).toMatchObject({
+      connectedAccountId: IG,
+      impressions: null,
+      engagementRate: null,
+    });
+  });
+
+  it("no impressions and no rate anywhere is no data, not 0", () => {
+    const result = buildRangeMetricsResult([
+      aggregate({
+        connectedAccountId: IG,
+        metricRows: 2,
+        reach: 80,
+        impressions: null,
+        engagementRateRows: 0,
+      }),
+    ]);
+
+    expect(result.totals.reach).toBe(80);
+    expect(result.totals.impressions).toBeNull();
+    expect(result.totals.engagementRate).toBeNull();
+  });
+});

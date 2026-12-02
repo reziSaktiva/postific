@@ -16,10 +16,11 @@ export function toMetricTotals(
   metricRows: number,
   sums: {
     reach: number;
-    impressions: number;
+    impressions: number | null;
     likes: number;
     comments: number;
     engagementRateSum: number;
+    engagementRateRows?: number;
   },
 ): RangeMetricTotals {
   if (metricRows === 0) {
@@ -32,13 +33,14 @@ export function toMetricTotals(
       engagementRate: null,
     };
   }
+  const rateRows = sums.engagementRateRows ?? metricRows;
   return {
     metricRows,
     reach: sums.reach,
     impressions: sums.impressions,
     likes: sums.likes,
     comments: sums.comments,
-    engagementRate: sums.engagementRateSum / metricRows,
+    engagementRate: rateRows === 0 ? null : sums.engagementRateSum / rateRows,
   };
 }
 
@@ -56,18 +58,25 @@ export function buildRangeMetricsResult(
     (acc, aggregate) => ({
       metricRows: acc.metricRows + aggregate.metricRows,
       reach: acc.reach + aggregate.reach,
-      impressions: acc.impressions + aggregate.impressions,
+      impressions:
+        acc.impressions === null && aggregate.impressions === null
+          ? null
+          : (acc.impressions ?? 0) + (aggregate.impressions ?? 0),
       likes: acc.likes + aggregate.likes,
       comments: acc.comments + aggregate.comments,
       engagementRateSum: acc.engagementRateSum + aggregate.engagementRateSum,
+      engagementRateRows:
+        acc.engagementRateRows +
+        (aggregate.engagementRateRows ?? aggregate.metricRows),
     }),
     {
       metricRows: 0,
       reach: 0,
-      impressions: 0,
+      impressions: null as number | null,
       likes: 0,
       comments: 0,
       engagementRateSum: 0,
+      engagementRateRows: 0,
     },
   );
 

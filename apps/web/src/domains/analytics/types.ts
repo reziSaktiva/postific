@@ -104,10 +104,14 @@ export interface RangeChannelMetricAggregate {
   connectedAccountId: ConnectedAccountId;
   metricRows: number;
   reach: number;
-  impressions: number;
+  /** `null` when no row of the range reports impressions (0 is not data). */
+  impressions: number | null;
   likes: number;
   comments: number;
+  /** Sum of the stored rates above 0 (a stored 0 is "not reported"). */
   engagementRateSum: number;
+  /** Rows counted in `engagementRateSum`; defaults to `metricRows` when absent. */
+  engagementRateRows?: number;
 }
 
 /**

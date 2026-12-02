@@ -314,7 +314,8 @@ function readList(searchParams: AnalyzeSearchParams, keys: string[]): string[] {
     const raw = searchParams[key];
     if (raw === undefined) continue;
     for (const item of Array.isArray(raw) ? raw : [raw]) {
-      values.push(item);
+      // Server Action input is not guaranteed to be strings.
+      if (typeof item === "string") values.push(item);
     }
   }
   return values;
@@ -325,7 +326,8 @@ function readFirst(
   key: string,
 ): string | undefined {
   const raw = searchParams[key];
-  return Array.isArray(raw) ? raw[0] : raw;
+  const first = Array.isArray(raw) ? raw[0] : raw;
+  return typeof first === "string" ? first : undefined;
 }
 
 /**

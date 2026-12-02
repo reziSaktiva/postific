@@ -1087,6 +1087,26 @@ describe("RealOutstandAdapter analytics (fetchPostMetrics/fetchWorkspaceMetrics,
       expect(result.totalReach).toBe(2906);
     });
 
+    it("reads the numbers under `metrics` when the response has no `data` (connector shape)", async () => {
+      const fetchImpl = vi.fn().mockResolvedValue(
+        jsonResponse(200, {
+          success: true,
+          metrics: {
+            network: "facebook",
+            posts_count: 2,
+            engagement: { reach: 2906, post_engagements: 30 },
+          },
+        }),
+      );
+      const result = await buildAdapter(fetchImpl).fetchWorkspaceMetrics(
+        "acc-1",
+        "last_30_days",
+      );
+      expect(result.totalEngagements).toBe(30);
+      expect(result.totalReach).toBe(2906);
+      expect(result.totalPosts).toBe(2);
+    });
+
     it("Facebook without network field: post_engagements shape still counts (shape-based fallback)", async () => {
       const result = await engagementsFor({
         engagement: { reach: 100, post_engagements: 7 },
