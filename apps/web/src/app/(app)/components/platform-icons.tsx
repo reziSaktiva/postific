@@ -97,3 +97,16 @@ export const PLATFORM_ICON: Record<
     label: "Pinterest",
   },
 };
+
+/**
+ * Brand colour of a platform for charts (T-325): the same values as
+ * `PLATFORM_ICON`, one per colour scheme. TikTok, X, and Threads are black in
+ * light mode and white in dark mode, like their glyphs.
+ */
+export function platformBrandColors(platform: SocialPlatform): {
+  light: string;
+  dark: string;
+} {
+  const entry = PLATFORM_ICON[platform];
+  return { light: entry.color, dark: entry.colorDark ?? entry.color };
+}

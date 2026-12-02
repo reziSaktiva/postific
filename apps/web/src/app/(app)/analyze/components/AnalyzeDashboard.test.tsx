@@ -284,7 +284,7 @@ describe("AnalyzeDashboard", () => {
       />,
     );
 
-    expect(screen.getAllByRole("button", { name: "Retry" })).toHaveLength(3);
+    expect(screen.getAllByRole("button", { name: "Retry" })).toHaveLength(4);
     await user.click(screen.getAllByRole("button", { name: "Retry" })[0]);
     await screen.findByText(/Compared to/);
   });
