@@ -1109,7 +1109,7 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ Not started |
+| **Status** | ✅ Done (code) 2026-12-02, E2E fixes wave (Verified: `local`; staging not run) |
 | **Mode** | AFK |
 | **Verification** | `local` |
 | **Domain** | QA (E2E), Engage |
@@ -1119,12 +1119,14 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 
 **What to build:** after `chooseStatus(page, "Selesai")` the row for comment `c1` is not visible within 5 seconds (line 261). Results on 2026-12-01: it failed 3 of 4 runs on `6aebca93` (T-315) and passed 2 of 2 on `5d37e59b` (before T-315). Nothing T-315 changed touches Engage, and the dev-server log shows the same hydration warning on both commits, so it is probably a flaky test. **That is not proven.** Do not close this ticket as "flaky" without the repeat runs below.
 
-- [ ] Run the test at least 5 times on each of `5d37e59b` and `6aebca93` (the whole file, because the tests share seeded data) and record the pass counts here.
-- [ ] If both commits fail at a similar rate, find the race (the status filter applies before the list refetch finishes, or the seed is not yet visible) and make the test wait for the filtered list, not a fixed 5 seconds.
-- [ ] If only `6aebca93` fails, find which change causes it and write a bug ticket (AGENTS.md rule 13).
-- [ ] The test passes 5 of 5 runs on `local`.
+- [x] Run the test at least 5 times on each of `5d37e59b` and `6aebca93` (the whole file, because the tests share seeded data) and record the pass counts here. Result (2026-12-02, `local`, port 3104): `5d37e59b` 1 of 5 for "filter Status" (run 1 passed it; in that run T-230 failed, the T-318 problem; runs 2 to 5 failed at line 261). `6aebca93` the same: 1 of 5 (runs 2 to 5 failed at line 261). The lane tip before the fix also failed 5 of 5 on this test. So the failure rate is the same on both commits and T-315 is not the cause. It is not random: it fails almost every time.
+- [x] If both commits fail at a similar rate, find the race (the status filter applies before the list refetch finishes, or the seed is not yet visible) and make the test wait for the filtered list, not a fixed 5 seconds.
+- [x] If only `6aebca93` fails, find which change causes it and write a bug ticket (AGENTS.md rule 13). Not applicable: both commits fail alike, no app bug found.
+- [x] The test passes 5 of 5 runs on `local` (5 whole-file runs, 13 of 13 tests each, 2026-12-02).
 
-**Not yet proven:** whether T-315 changed this test's pass rate.
+**Cause and fix:** `changeStatus` in `useEngageInbox.ts` patches the row optimistically and shows the toast only after the server action succeeds. The test saw the optimistic "Selesai" row, then chose the Status filter, which refetches from the server before the write is committed, so the list came back empty ("Tidak ada interaksi untuk filter ini"). The test now waits for the toast "Komentar ditandai Selesai" before it opens the filter. The app behaves correctly; this was a test race, shown by the repeat runs.
+
+**Not yet proven:** nothing open beyond `local` runs.
 
 **Blocked by:** none
 
