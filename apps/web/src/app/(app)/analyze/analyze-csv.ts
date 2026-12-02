@@ -10,7 +10,7 @@ import type {
 import { ANALYZE_POSTS_TRUNCATED_NOTICE } from "@/domains/publishing";
 
 import { PLATFORM_ICON } from "../components/platform-icons";
-import { formatChangeLabel, formatRate } from "./analyze-format";
+import { formatRate } from "./analyze-format";
 import { rankTopPosts, type TopPostMetric } from "./analyze-top-posts";
 
 // CSV of the current Analyze view (T-327, S-010, ADR-169 decision 8). Built
@@ -61,8 +61,18 @@ function csvRow(row: CsvRow): string {
 
 const trusted = (text: string): CsvCell => ({ trusted: text });
 
+/**
+ * "up 8%", "down 0.6 pt". Words, never a leading + or -, which a spreadsheet
+ * reads as a formula. No change stays empty.
+ */
 function changeCell(change: MetricChange | null): CsvCell {
-  return change ? trusted(formatChangeLabel(change)) : null;
+  if (!change) return null;
+  const size = Math.abs(change.value);
+  return trusted(
+    change.unit === "points"
+      ? `${change.direction} ${size.toFixed(1)} pt`
+      : `${change.direction} ${size}%`,
+  );
 }
 
 function metricRow(

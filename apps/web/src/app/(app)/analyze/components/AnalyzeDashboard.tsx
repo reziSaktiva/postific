@@ -74,7 +74,11 @@ export function AnalyzeDashboard({
           Analyze
         </h1>
         <span className="ml-auto">
-          <AnalyzeExport answer={answer} />
+          <AnalyzeExport
+            answer={answer}
+            status={status}
+            hasChannels={hasChannels}
+          />
         </span>
       </header>
 

@@ -121,9 +121,9 @@ describe("csvCell", () => {
     expect(csvCell("Reach - Nov")).toBe("Reach - Nov");
   });
 
-  it("writes generated change labels as they are, with their sign", () => {
-    expect(csvCell({ trusted: "-8%" })).toBe("-8%");
-    expect(csvCell({ trusted: "+33%" })).toBe("+33%");
+  it("writes generated text as it is, only escaped", () => {
+    expect(csvCell({ trusted: "up 8%" })).toBe("up 8%");
+    expect(csvCell({ trusted: "a,b" })).toBe('"a,b"');
   });
 });
 
@@ -148,16 +148,29 @@ describe("buildAnalyzeCsv", () => {
     expect(out.slice(0, 9)).toEqual([
       "Summary,2026-11-02 to 2026-12-01,Compared to 2026-10-03 to 2026-11-01",
       "Metric,Current,Previous,Change",
-      "Posts,3,2,+50%",
-      "Reach,9860,7400,+33%",
+      "Posts,3,2,up 50%",
+      "Reach,9860,7400,up 33%",
       // No stored metric: empty, never 0.
       "Impressions,,,",
-      "Reactions,10,20,-50%",
+      "Reactions,10,20,down 50%",
       // Previous side has no data: only that cell is empty.
       "Comments,4,,",
-      "Engagement rate,6.5%,5.9%,+0.6pt",
+      "Engagement rate,6.5%,5.9%,up 0.6 pt",
       "Accounts,2,,",
     ]);
+  });
+
+  it("writes changes as words and never starts a cell with + or -, which a spreadsheet reads as a formula", () => {
+    const withPoints = answer({
+      summary: {
+        ...answer().summary,
+        engagementRate: metric(0.05, 0.056, change(-0.6, "points")),
+      },
+    });
+    const csv = buildAnalyzeCsv(withPoints);
+    expect(csv).toContain("Engagement rate,5.0%,5.6%,down 0.6 pt");
+    // A plain @handle is the one allowed start; formula characters are not.
+    expect(csv).not.toMatch(/(^|,)[=+\-]/m);
   });
 
   it("leaves Posts empty when neither range has a post, but keeps a real 0", () => {
@@ -179,7 +192,7 @@ describe("buildAnalyzeCsv", () => {
         },
       },
     });
-    expect(lines(buildAnalyzeCsv(dropped))).toContain("Posts,0,4,-100%");
+    expect(lines(buildAnalyzeCsv(dropped))).toContain("Posts,0,4,down 100%");
   });
 
   it("separates the sections with exactly one blank row, in order", () => {
@@ -301,6 +314,25 @@ describe("buildAnalyzeCsv", () => {
     );
     expect(csv).toContain(",@brand.official_1,");
     expect(csv).toContain(",'@SUM(A1:A9),");
+  });
+
+  it.each([
+    ["@A1", ",@A1,"],
+    ["@ig\n", null],
+    ["@a|b!c", null],
+    ["@ig handle", null],
+    ["@señor", null],
+  ])("plain-handle boundary: %j", (handle, written) => {
+    const csv = buildAnalyzeCsv(
+      answer({ posts: [post({ accountHandle: handle })] }),
+    );
+    if (written) {
+      expect(csv).toContain(written);
+    } else {
+      // Guarded: a single quote in front, whatever quoting the text needs.
+      expect(csv).toMatch(new RegExp(`,"?'${handle[0]}`));
+      expect(csv).not.toMatch(new RegExp(`,"?${handle[0]}${handle[1]}`));
+    }
   });
 
   it("adds the truncation note under both Top 5 sections only when the answer is truncated", () => {
