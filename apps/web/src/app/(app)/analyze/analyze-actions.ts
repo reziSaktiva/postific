@@ -50,7 +50,15 @@ export async function getAnalyzeRangeAction(
 
   const service = new AnalyzeRangeService(
     publishingRepository,
-    new AnalyticsService(analyticsRepository),
+    new AnalyticsService(analyticsRepository, undefined, {
+      // Resolved only when a single Instagram channel is shown, so a missing
+      // `OUTSTAND_API_KEY` does not break the other views (ADR-119).
+      fetchInstagramRangeMetrics: (outstandAccountId, range) =>
+        getOutstandAdapter().fetchInstagramRangeMetrics(
+          outstandAccountId,
+          range,
+        ),
+    }),
     new WorkspaceService(workspaceRepository),
   );
 

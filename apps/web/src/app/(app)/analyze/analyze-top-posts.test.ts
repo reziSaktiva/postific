@@ -20,6 +20,7 @@ function row(
     connectedAccountId: asConnectedAccountId("ig"),
     platform: SocialPlatform.Instagram,
     accountHandle: "@ig",
+    postType: "Post",
     caption: id,
     publishedAt: new Date(Date.UTC(2026, 10, day)),
     reach: null,

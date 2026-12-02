@@ -1065,6 +1065,69 @@ describe("RealOutstandAdapter analytics (fetchPostMetrics/fetchWorkspaceMetrics,
     expect(Number(parsed.searchParams.get("since"))).not.toBeNaN();
   });
 
+  describe("fetchInstagramRangeMetrics (T-332)", () => {
+    it("asks for the given range as Unix seconds and maps shares, saves and story views", async () => {
+      const fetchImpl = vi.fn().mockResolvedValue(
+        jsonResponse(200, {
+          success: true,
+          data: {
+            network: "instagram",
+            engagement: { views: 7897, shares: 23, saves: 73, likes: 87 },
+            stories: { views: 2510, reach: 217 },
+          },
+        }),
+      );
+      const adapter = buildAdapter(fetchImpl);
+
+      const result = await adapter.fetchInstagramRangeMetrics("acc-1", {
+        since: 1793577600,
+        until: 1796126400,
+      });
+
+      expect(result).toEqual({ shares: 23, saves: 73, storyViews: 2510 });
+      const parsed = new URL(fetchImpl.mock.calls[0][0]);
+      expect(parsed.pathname).toBe("/v1/social-accounts/acc-1/metrics");
+      expect(parsed.searchParams.get("since")).toBe("1793577600");
+      expect(parsed.searchParams.get("until")).toBe("1796126400");
+    });
+
+    it("reads the connector's `metrics` key too, and keeps a real 0", async () => {
+      const fetchImpl = vi.fn().mockResolvedValue(
+        jsonResponse(200, {
+          success: true,
+          metrics: {
+            engagement: { shares: 0, saves: 4 },
+            stories: { views: 0 },
+          },
+        }),
+      );
+      const adapter = buildAdapter(fetchImpl);
+
+      const result = await adapter.fetchInstagramRangeMetrics("acc-1", {
+        since: 1,
+        until: 2,
+      });
+
+      expect(result).toEqual({ shares: 0, saves: 4, storyViews: 0 });
+    });
+
+    it("gives null, never 0, for what the account does not report", async () => {
+      const fetchImpl = vi
+        .fn()
+        .mockResolvedValue(
+          jsonResponse(200, { success: true, data: { engagement: {} } }),
+        );
+      const adapter = buildAdapter(fetchImpl);
+
+      const result = await adapter.fetchInstagramRangeMetrics("acc-1", {
+        since: 1,
+        until: 2,
+      });
+
+      expect(result).toEqual({ shares: null, saves: null, storyViews: null });
+    });
+  });
+
   describe("fetchWorkspaceMetrics totalEngagements per network shape (T-333)", () => {
     async function engagementsFor(data: Record<string, unknown>) {
       const fetchImpl = vi

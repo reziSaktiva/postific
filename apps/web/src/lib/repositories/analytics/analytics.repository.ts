@@ -214,11 +214,12 @@ export const analyticsRepository: IAnalyticsRepository = {
           likes: number | null;
           comments: number | null;
           engagement_rate: unknown;
+          content_format: string | null;
         }[]
       >`
         SELECT p.id AS post_id, t.connected_account_id, t.platform, p.caption,
                p.published_at, m.reach, m.impressions, m.likes, m.comments,
-               m.engagement_rate
+               m.engagement_rate, t.content_format
         FROM publishing_post_targets t
         JOIN publishing_posts p ON p.id = t.post_id
         LEFT JOIN analytics_post_metrics m
@@ -249,6 +250,7 @@ export const analyticsRepository: IAnalyticsRepository = {
         impressions: row.impressions,
         likes: row.likes,
         comments: row.comments,
+        contentFormat: row.content_format,
         // The metric row is absent (all metric columns null) when the post has
         // not been ingested yet; the rate then stays null, not 0.
         engagementRate:

@@ -1,5 +1,12 @@
+import type { ConnectedAccountId } from "@postific/shared";
+
 import type {
+  AnalyticsDayRange,
   RangeChannelMetricAggregate,
+  RangeFollowerChannel,
+  RangeFollowerGrowthDay,
+  RangeFollowerPoint,
+  RangeFollowersResult,
   RangeMetricsResult,
   RangeMetricTotals,
   RangePostMetricRow,
@@ -106,4 +113,146 @@ export function buildRangeMetricsResult(
   );
 
   return { totals: toMetricTotals(sums.metricRows, sums), channels };
+}
+
+/** "YYYY-MM-DD" of the UTC day a stored follower row belongs to. */
+export function dayKeyOf(day: Date): string {
+  return day.toISOString().slice(0, 10);
+}
+
+/** The calendar day before a "YYYY-MM-DD" key. */
+export function previousDayKey(key: string): string {
+  const date = new Date(`${key}T00:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() - 1);
+  return date.toISOString().slice(0, 10);
+}
+
+/** Midnight UTC of a "YYYY-MM-DD" key, the form the repository filters on. */
+export function dayKeyToUtcDate(key: string): Date {
+  return new Date(`${key}T00:00:00.000Z`);
+}
+
+export interface FollowerRowInput {
+  connectedAccountId: ConnectedAccountId;
+  day: Date;
+  followersCount: number;
+}
+
+/**
+ * Followers read model of a range (T-331, S-010 Phase B), from our own daily
+ * captured counts. A channel needs two days of data in the range to show a
+ * start and a change; a range with fewer says "No data yet", never 0. The
+ * total adds up only the channels that have it, so a channel that reports no
+ * count never drags the total down. Growth is the net day-to-day change of
+ * the stored count (today minus yesterday) over `growthChannelIds`: a day is
+ * left out, not guessed, when one of those channels lacks a count that day or
+ * the day before.
+ */
+export function buildRangeFollowers(input: {
+  rows: FollowerRowInput[];
+  current: AnalyticsDayRange;
+  previous: AnalyticsDayRange;
+  channelIds: ConnectedAccountId[];
+  growthChannelIds: ConnectedAccountId[];
+}): RangeFollowersResult {
+  const { current, previous } = input;
+  const byChannel = new Map<ConnectedAccountId, Map<string, number>>();
+  for (const row of input.rows) {
+    const days =
+      byChannel.get(row.connectedAccountId) ?? new Map<string, number>();
+    days.set(dayKeyOf(row.day), row.followersCount);
+    byChannel.set(row.connectedAccountId, days);
+  }
+  const inRange = (key: string, range: AnalyticsDayRange) =>
+    key >= range.startDate && key <= range.endDate;
+  const sortedDays = (id: ConnectedAccountId, range: AnalyticsDayRange) =>
+    [...(byChannel.get(id)?.keys() ?? [])]
+      .filter((key) => inRange(key, range))
+      .sort();
+
+  const channels: RangeFollowerChannel[] = input.channelIds.map((id) => {
+    const days = sortedDays(id, current);
+    if (days.length < 2) {
+      return {
+        connectedAccountId: id,
+        days: days.length,
+        atStart: null,
+        now: null,
+      };
+    }
+    const counts = byChannel.get(id)!;
+    return {
+      connectedAccountId: id,
+      days: days.length,
+      atStart: counts.get(days[0])!,
+      now: counts.get(days[days.length - 1])!,
+    };
+  });
+
+  const included = channels.filter((channel) => channel.now !== null);
+  let total: RangeFollowersResult["total"] = null;
+  if (included.length > 0) {
+    const previousEnds = included.map((channel) => {
+      const days = sortedDays(channel.connectedAccountId, previous);
+      return days.length === 0
+        ? null
+        : byChannel
+            .get(channel.connectedAccountId)!
+            .get(days[days.length - 1])!;
+    });
+    total = {
+      now: included.reduce((sum, channel) => sum + (channel.now ?? 0), 0),
+      previousNow: previousEnds.some((value) => value === null)
+        ? null
+        : previousEnds.reduce<number>((sum, value) => sum + (value ?? 0), 0),
+      includedChannelIds: included.map((channel) => channel.connectedAccountId),
+    };
+  }
+
+  const series: RangeFollowerPoint[] = [];
+  for (const id of input.channelIds) {
+    for (const day of sortedDays(id, current)) {
+      series.push({
+        connectedAccountId: id,
+        day,
+        followers: byChannel.get(id)!.get(day)!,
+      });
+    }
+  }
+  series.sort(
+    (a, b) =>
+      a.day.localeCompare(b.day) ||
+      a.connectedAccountId.localeCompare(b.connectedAccountId),
+  );
+
+  const growthChannelIds = included
+    .filter((channel) =>
+      input.growthChannelIds.includes(channel.connectedAccountId),
+    )
+    .map((channel) => channel.connectedAccountId);
+  const growth: RangeFollowerGrowthDay[] = [];
+  if (growthChannelIds.length > 0) {
+    const allDays = new Set<string>();
+    for (const id of growthChannelIds) {
+      for (const day of sortedDays(id, current)) allDays.add(day);
+    }
+    for (const day of [...allDays].sort()) {
+      const before = previousDayKey(day);
+      let net = 0;
+      let complete = true;
+      for (const id of growthChannelIds) {
+        const counts = byChannel.get(id)!;
+        const today = counts.get(day);
+        const yesterday = counts.get(before);
+        if (today === undefined || yesterday === undefined) {
+          complete = false;
+          break;
+        }
+        net += today - yesterday;
+      }
+      if (complete) growth.push({ day, net });
+    }
+  }
+
+  return { channels, total, series, growth, growthChannelIds };
 }

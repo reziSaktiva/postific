@@ -36,6 +36,7 @@ function post(
     connectedAccountId: IG,
     platform: SocialPlatform.Instagram,
     accountHandle: "@kopi",
+    postType: "Post",
     caption,
     publishedAt: new Date(Date.UTC(2026, 10, day)),
     reach: null,

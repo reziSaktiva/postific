@@ -33,6 +33,8 @@ export interface SummaryTileData {
   value: string | null;
   change: MetricChange | null;
   definition: string;
+  /** The live Instagram read failed: the tile says so instead of "No data yet". */
+  unavailable?: boolean;
 }
 
 const DEFINITIONS = {
@@ -41,9 +43,16 @@ const DEFINITIONS = {
   reach:
     "Reach added up across your posts in the range. The same person can be counted once for each post they saw.",
   impressions: "Total times your posts were shown, including repeat views.",
+  views:
+    "Total times your Instagram posts, Reels and Stories were viewed, including repeat views.",
+  shares: "Times your Instagram posts and Reels were shared.",
+  saves: "Times your Instagram posts and Reels were saved.",
+  stories: "Views of your Instagram Stories in the range.",
   reactions: "Likes on your posts.",
   comments: "Comments on your posts.",
   engagementRate: "Average engagement rate across the posts in the range.",
+  followers:
+    "Followers across the selected channels at the end of the range. Counted once a day; the change is against the end of the previous range. A channel with fewer than two days of data in the range is left out.",
   accounts:
     "Active connected channels right now. Not affected by the date range or the channel filter: it always counts every active channel in the workspace.",
 };
@@ -63,9 +72,33 @@ function metricTile(
   };
 }
 
-/** The seven tiles, in the order of the confirmed design (T-322). */
+/**
+ * Shares, Saves and Stories, only when exactly Instagram is selected (T-332).
+ * They come live from Outstand; a failed read says so on the tile.
+ */
+function instagramTiles(summary: AnalyzeRangeSummary): SummaryTileData[] {
+  const extras = summary.instagram;
+  if (!extras) return [];
+  const unavailable = extras.status === "unavailable";
+  const tile = (
+    key: "shares" | "saves" | "stories",
+    label: string,
+    metric: AnalyzeMetric,
+  ): SummaryTileData => ({
+    ...metricTile(key, label, metric, formatCount),
+    unavailable,
+  });
+  return [
+    tile("shares", "Shares", extras.shares),
+    tile("saves", "Saves", extras.saves),
+    tile("stories", "Stories", extras.stories),
+  ];
+}
+
+/** The tiles in the order of the confirmed design (T-322, T-331, T-332). */
 export function buildSummaryTiles(
   summary: AnalyzeRangeSummary,
+  selectedChannels = 0,
 ): SummaryTileData[] {
   const { posts } = summary;
   // A range and its previous range with no post at all has nothing to show;
@@ -80,7 +113,22 @@ export function buildSummaryTiles(
       definition: DEFINITIONS.posts,
     },
     metricTile("reach", "Reach", summary.reach, formatCount),
-    metricTile("impressions", "Impressions", summary.impressions, formatCount),
+    summary.impressionsLabel === "Views"
+      ? {
+          ...metricTile(
+            "impressions",
+            "Views",
+            summary.impressions,
+            formatCount,
+          ),
+          definition: DEFINITIONS.views,
+        }
+      : metricTile(
+          "impressions",
+          "Impressions",
+          summary.impressions,
+          formatCount,
+        ),
     metricTile("reactions", "Reactions", summary.reactions, formatCount),
     metricTile("comments", "Comments", summary.comments, formatCount),
     metricTile(
@@ -88,6 +136,13 @@ export function buildSummaryTiles(
       "Eng. Rate",
       summary.engagementRate,
       formatRate,
+    ),
+    ...instagramTiles(summary),
+    metricTile(
+      "followers",
+      selectedChannels === 1 ? "Followers" : "Total Followers",
+      summary.followers,
+      formatCount,
     ),
     {
       key: "accounts",
@@ -134,7 +189,7 @@ function SummaryTile({ tile }: { tile: SummaryTileData }) {
         <span className="flex min-h-8 flex-wrap items-center gap-2">
           {tile.value === null ? (
             <Text variant="muted" as="span">
-              No data yet
+              {tile.unavailable ? "Couldn't load" : "No data yet"}
             </Text>
           ) : (
             <>
@@ -160,18 +215,21 @@ const TILES_GRID = "mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3";
  * Summary tiles for the selected range and channels (T-322, ADR-169
  * decision 4 and addendum 2): Posts, Reach, Impressions, Reactions,
  * Comments, Eng. Rate with a change badge and a definition button each, and
- * an Accounts tile (active channels now, no badge). Today's Engagement
+ * Followers (T-331) and an Accounts tile (active channels now, no badge). Today's Engagement
  * Summary numbers (comments, likes) live in the Comments and Reactions
  * tiles. Skeletons while loading, an inline alert with Retry when the
  * request failed.
  */
 export function AnalyzeSummary({
   summary,
+  selectedChannels = 0,
   status,
   description,
   onRetry,
 }: {
   summary: AnalyzeRangeSummary | null;
+  /** Channels in the filter: one channel says "Followers", more say "Total Followers". */
+  selectedChannels?: number;
   status: AnalyzeStatus;
   /** "Nov 2 - Dec 1, 2026 · Compared to ..." for the answer on screen. */
   description: string | null;
@@ -181,8 +239,8 @@ export function AnalyzeSummary({
   if (status === "loading") {
     body = (
       <ul className={TILES_GRID} role="status" aria-label="Loading summary">
-        {Array.from({ length: 7 }, (_, index) => (
-          <li key={index} className={index === 6 ? "col-span-full" : undefined}>
+        {Array.from({ length: 8 }, (_, index) => (
+          <li key={index} className={index === 7 ? "col-span-full" : undefined}>
             <Card>
               <CardContent className="flex flex-col gap-2">
                 <Skeleton className="h-4 w-18" />
@@ -204,7 +262,7 @@ export function AnalyzeSummary({
   } else {
     body = (
       <ul className={TILES_GRID} aria-label="Summary tiles">
-        {buildSummaryTiles(summary).map((tile) => (
+        {buildSummaryTiles(summary, selectedChannels).map((tile) => (
           <li
             key={tile.key}
             className={tile.key === "accounts" ? "col-span-full" : undefined}

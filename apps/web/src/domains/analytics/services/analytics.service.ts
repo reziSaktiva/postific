@@ -1,5 +1,6 @@
 import type {
   ConnectedAccountId,
+  FetchInstagramRangeMetricsResult,
   PostId,
   UserId,
   WorkspaceId,
@@ -9,10 +10,19 @@ import type {
   PostMetricsRecord,
   WorkspaceSnapshotRecord,
 } from "../repositories/analytics.repository";
-import { buildRangeMetricsResult } from "../range-metrics";
+import {
+  buildRangeFollowers,
+  buildRangeMetricsResult,
+  dayKeyToUtcDate,
+  previousDayKey,
+} from "../range-metrics";
 import type {
+  AnalyticsDayRange,
   AnalyticsInstantRange,
   DashboardSummary,
+  InstagramExtrasTotals,
+  InstagramRangeExtras,
+  RangeFollowersResult,
   RangeMetricsAnswer,
   RangePostRows,
   SnapshotPeriod,
@@ -35,11 +45,96 @@ interface ActiveAccountsPort {
   ): Promise<number>;
 }
 
+/**
+ * Local port for the live Instagram read (T-332): the Outstand adapter
+ * satisfies it structurally and the composition root supplies it. Domain code
+ * never imports the HTTP client.
+ */
+interface InstagramRangeMetricsPort {
+  fetchInstagramRangeMetrics(
+    outstandAccountId: string,
+    range: { since: number; until: number },
+  ): Promise<FetchInstagramRangeMetricsResult>;
+}
+
+const NO_EXTRAS: InstagramExtrasTotals = {
+  shares: null,
+  saves: null,
+  storyViews: null,
+};
+
+function sumReported(values: (number | null)[]): number | null {
+  const reported = values.filter((value): value is number => value !== null);
+  return reported.length === 0
+    ? null
+    : reported.reduce((sum, value) => sum + value, 0);
+}
+
+function sumExtras(
+  results: FetchInstagramRangeMetricsResult[],
+): InstagramExtrasTotals {
+  return {
+    shares: sumReported(results.map((r) => r.shares)),
+    saves: sumReported(results.map((r) => r.saves)),
+    storyViews: sumReported(results.map((r) => r.storyViews)),
+  };
+}
+
 export class AnalyticsService {
   constructor(
     private readonly repository: IAnalyticsRepository,
     private readonly activeAccounts?: ActiveAccountsPort,
+    private readonly instagram?: InstagramRangeMetricsPort,
   ) {}
+
+  /**
+   * Shares, saves and story views of Instagram accounts for the current and
+   * the previous range, read live from Outstand (T-332; analytics is pull
+   * based, IL-D06, and nothing is stored). Ranges are the instants resolved
+   * by the caller; an end in the future is cut at `now`. One failed read gives
+   * `unavailable` with no numbers, never a sum over some of the accounts.
+   */
+  async getInstagramRangeExtras(input: {
+    outstandAccountIds: string[];
+    current: AnalyticsInstantRange;
+    previous: AnalyticsInstantRange;
+    now: Date;
+  }): Promise<InstagramRangeExtras> {
+    if (input.outstandAccountIds.length === 0) {
+      return { status: "ok", current: NO_EXTRAS, previous: NO_EXTRAS };
+    }
+    if (!this.instagram) {
+      throw new Error(
+        "AnalyticsService.getInstagramRangeExtras requires an InstagramRangeMetricsPort — none was provided to the constructor.",
+      );
+    }
+    const port = this.instagram;
+    const toUnix = (range: AnalyticsInstantRange) => ({
+      since: Math.floor(range.start.getTime() / 1000),
+      until: Math.floor(
+        Math.min(range.end.getTime(), input.now.getTime()) / 1000,
+      ),
+    });
+    const read = (range: AnalyticsInstantRange) =>
+      Promise.all(
+        input.outstandAccountIds.map((id) =>
+          port.fetchInstagramRangeMetrics(id, toUnix(range)),
+        ),
+      );
+    try {
+      const [current, previous] = await Promise.all([
+        read(input.current),
+        read(input.previous),
+      ]);
+      return {
+        status: "ok",
+        current: sumExtras(current),
+        previous: sumExtras(previous),
+      };
+    } catch {
+      return { status: "unavailable", current: NO_EXTRAS, previous: NO_EXTRAS };
+    }
+  }
 
   /**
    * Batch varian `getPostMetrics` (T-033.1, Calendar view — popover metrik
@@ -166,6 +261,44 @@ export class AnalyticsService {
       current: buildRangeMetricsResult(current),
       previous: buildRangeMetricsResult(previous),
     };
+  }
+
+  /**
+   * Followers of the current range with the previous range for the change
+   * (T-331, S-010 Phase B), from the stored daily counts. Both ranges are
+   * inclusive day keys resolved by the caller in the user's time zone.
+   * `growthChannelIds` are the channels whose day-to-day net change is wanted
+   * (Instagram). One query covers both ranges plus the day before the current
+   * one, which growth needs for its first day.
+   */
+  async getRangeFollowers(
+    workspaceId: WorkspaceId,
+    input: {
+      current: AnalyticsDayRange;
+      previous: AnalyticsDayRange;
+      channelIds: ConnectedAccountId[];
+      growthChannelIds: ConnectedAccountId[];
+    },
+    actingUserId: UserId,
+  ): Promise<RangeFollowersResult> {
+    if (input.channelIds.length === 0) {
+      return buildRangeFollowers({ ...input, rows: [] });
+    }
+    const dayBefore = previousDayKey(input.current.startDate);
+    const sinceKey =
+      input.previous.startDate < dayBefore
+        ? input.previous.startDate
+        : dayBefore;
+    const rows = await this.repository.findDailyFollowerCounts(
+      workspaceId,
+      input.channelIds,
+      {
+        sinceDay: dayKeyToUtcDate(sinceKey),
+        untilDay: dayKeyToUtcDate(input.current.endDate),
+      },
+      actingUserId,
+    );
+    return buildRangeFollowers({ ...input, rows });
   }
 
   /**

@@ -33,6 +33,7 @@ const post = (
   connectedAccountId: account,
   platform: SocialPlatform.Instagram,
   accountHandle: "@x",
+  postType: "Post",
   caption: id,
   publishedAt: NOW,
   reach: null,

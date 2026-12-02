@@ -45,6 +45,7 @@ function row(
     connectedAccountId: IG,
     platform: SocialPlatform.Instagram,
     accountHandle: "@kopi",
+    postType: "Post",
     caption,
     // 18:00 UTC on Nov 28 is already Nov 29 in Jakarta.
     publishedAt: new Date("2026-11-28T18:00:00Z"),
@@ -131,6 +132,20 @@ describe("AnalyzeTopPosts", () => {
     expect(screen.getByRole("note").textContent).toBe(
       "Showing the newest 500 posts only. Pick a shorter range or fewer channels for exact numbers.",
     );
+  });
+
+  it("shows the post type (Reel, Story, Post) on a row when it is known, and nothing when it is not", () => {
+    renderTop(
+      props([
+        { ...row("a", 9, 1), postType: "Reel" },
+        { ...row("b", 8, 1), postType: "Story" },
+        { ...row("c", 7, 1), postType: null },
+      ]),
+    );
+
+    expect(within(items()[0]).getByText("Reel")).toBeTruthy();
+    expect(within(items()[1]).getByText("Story")).toBeTruthy();
+    expect(within(items()[2]).queryByText(/^(Reel|Story|Post)$/)).toBeNull();
   });
 
   it("shows no notice when every post of the range was loaded", () => {

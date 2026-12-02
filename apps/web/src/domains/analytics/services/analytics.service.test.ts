@@ -278,4 +278,171 @@ describe("AnalyticsService.getRangeMetrics", () => {
     expect(calls).toBe(0);
     expect(answer.current.totals.reach).toBeNull();
   });
+
+  describe("getInstagramRangeExtras (T-332)", () => {
+    const current = {
+      start: new Date("2026-11-02T00:00:00Z"),
+      end: new Date("2026-12-02T00:00:00Z"),
+    };
+    const previous = {
+      start: new Date("2026-10-02T00:00:00Z"),
+      end: new Date("2026-11-02T00:00:00Z"),
+    };
+    const now = new Date("2026-12-01T12:00:00Z");
+
+    it("reads both ranges live with Unix seconds, cutting an end in the future at now", async () => {
+      const asked: { id: string; since: number; until: number }[] = [];
+      const service = new AnalyticsService(createFakeRepository(), undefined, {
+        fetchInstagramRangeMetrics: async (id, range) => {
+          asked.push({ id, ...range });
+          return range.since === 1793577600
+            ? { shares: 64, saves: 118, storyViews: 3240 }
+            : { shares: 51, saves: null, storyViews: null };
+        },
+      });
+
+      const result = await service.getInstagramRangeExtras({
+        outstandAccountIds: ["out-ig"],
+        current,
+        previous,
+        now,
+      });
+
+      expect(asked).toContainEqual({
+        id: "out-ig",
+        since: 1793577600,
+        until: 1796126400,
+      });
+      expect(asked).toContainEqual({
+        id: "out-ig",
+        since: 1790899200,
+        until: 1793577600,
+      });
+      expect(result).toEqual({
+        status: "ok",
+        current: { shares: 64, saves: 118, storyViews: 3240 },
+        // Not reported stays null: never 0.
+        previous: { shares: 51, saves: null, storyViews: null },
+      });
+    });
+
+    it("sums what several accounts report and keeps a real 0", async () => {
+      const service = new AnalyticsService(createFakeRepository(), undefined, {
+        fetchInstagramRangeMetrics: async (id) =>
+          id === "a"
+            ? { shares: 0, saves: 5, storyViews: null }
+            : { shares: 0, saves: null, storyViews: null },
+      });
+
+      const result = await service.getInstagramRangeExtras({
+        outstandAccountIds: ["a", "b"],
+        current,
+        previous,
+        now,
+      });
+
+      expect(result.current).toEqual({
+        shares: 0,
+        saves: 5,
+        storyViews: null,
+      });
+    });
+
+    it("gives unavailable with no numbers when one read fails, not a partial sum", async () => {
+      const service = new AnalyticsService(createFakeRepository(), undefined, {
+        fetchInstagramRangeMetrics: async (id) => {
+          if (id === "b") throw new Error("outstand down");
+          return { shares: 5, saves: 5, storyViews: 5 };
+        },
+      });
+
+      const result = await service.getInstagramRangeExtras({
+        outstandAccountIds: ["a", "b"],
+        current,
+        previous,
+        now,
+      });
+
+      expect(result).toEqual({
+        status: "unavailable",
+        current: { shares: null, saves: null, storyViews: null },
+        previous: { shares: null, saves: null, storyViews: null },
+      });
+    });
+  });
+
+  describe("getRangeFollowers (T-331)", () => {
+    const ws = asWorkspaceId("ws-1");
+    const user = asUserId("user-1");
+    const ig = asConnectedAccountId("ig");
+
+    it("reads one window covering the previous range and the day before the current one", async () => {
+      const asked: { sinceDay: Date; untilDay: Date }[] = [];
+      const service = new AnalyticsService(
+        createFakeRepository({
+          findDailyFollowerCounts: async (_ws, _ids, range) => {
+            asked.push(range);
+            return [
+              {
+                workspaceId: ws,
+                connectedAccountId: ig,
+                day: new Date("2026-12-01T00:00:00.000Z"),
+                followersCount: 10,
+                capturedAt: new Date("2026-12-01T05:00:00.000Z"),
+              },
+              {
+                workspaceId: ws,
+                connectedAccountId: ig,
+                day: new Date("2026-12-02T00:00:00.000Z"),
+                followersCount: 12,
+                capturedAt: new Date("2026-12-02T05:00:00.000Z"),
+              },
+            ];
+          },
+        }),
+      );
+
+      const result = await service.getRangeFollowers(
+        ws,
+        {
+          current: { startDate: "2026-12-01", endDate: "2026-12-07" },
+          previous: { startDate: "2026-11-24", endDate: "2026-11-30" },
+          channelIds: [ig],
+          growthChannelIds: [ig],
+        },
+        user,
+      );
+
+      expect(asked[0].sinceDay.toISOString()).toBe("2026-11-24T00:00:00.000Z");
+      expect(asked[0].untilDay.toISOString()).toBe("2026-12-07T00:00:00.000Z");
+      expect(result.total?.now).toBe(12);
+      expect(result.growth).toEqual([{ day: "2026-12-02", net: 2 }]);
+    });
+
+    it("runs no query when no channel is selected", async () => {
+      let called = false;
+      const service = new AnalyticsService(
+        createFakeRepository({
+          findDailyFollowerCounts: async () => {
+            called = true;
+            return [];
+          },
+        }),
+      );
+
+      const result = await service.getRangeFollowers(
+        ws,
+        {
+          current: { startDate: "2026-12-01", endDate: "2026-12-07" },
+          previous: { startDate: "2026-11-24", endDate: "2026-11-30" },
+          channelIds: [],
+          growthChannelIds: [],
+        },
+        user,
+      );
+
+      expect(called).toBe(false);
+      expect(result.total).toBeNull();
+    });
+  });
 });
