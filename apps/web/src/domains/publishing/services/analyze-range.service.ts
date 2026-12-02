@@ -1,14 +1,16 @@
-import type {
-  ConnectedAccountId,
-  PostId,
+import {
   SocialPlatform,
-  UserId,
-  WorkspaceId,
+  type ConnectedAccountId,
+  type PostId,
+  type UserId,
+  type WorkspaceId,
 } from "@postific/shared";
 
 import {
   RANGE_POST_ROWS_LIMIT,
+  type AnalyticsDayRange,
   type AnalyticsInstantRange,
+  type RangeFollowersResult,
   type RangeMetricsAnswer,
   type RangeMetricTotals,
   type RangePostRows,
@@ -48,6 +50,16 @@ interface AnalyzeRangeMetricsPort {
     input: { range: AnalyticsInstantRange; channelIds: ConnectedAccountId[] },
     actingUserId: UserId,
   ): Promise<RangePostRows>;
+  getRangeFollowers(
+    workspaceId: WorkspaceId,
+    input: {
+      current: AnalyticsDayRange;
+      previous: AnalyticsDayRange;
+      channelIds: ConnectedAccountId[];
+      growthChannelIds: ConnectedAccountId[];
+    },
+    actingUserId: UserId,
+  ): Promise<RangeFollowersResult>;
 }
 
 /** Local port `publishing` -> `workspace` (same shape as `ConnectedAccountsPort`). */
@@ -91,6 +103,12 @@ export interface AnalyzeRangeSummary {
   comments: AnalyzeMetric;
   /** Decimal mean of the stored per-post rates (`0.065` = 6.5%). */
   engagementRate: AnalyzeMetric;
+  /**
+   * Followers at the end of the range against the end of the previous range
+   * (T-331), summed over the channels with two days of data. `current` is
+   * `null` = "No data yet".
+   */
+  followers: AnalyzeMetric;
   /** Active connected channels now; a count, so no previous value or badge. */
   accounts: number;
 }
@@ -119,6 +137,41 @@ export interface AnalyzePostRow {
   reactions: number | null;
   comments: number | null;
   engagementRate: number | null;
+}
+
+/** One channel of the Followers table (T-331). Numbers are `null` = "No data yet". */
+export interface AnalyzeFollowerChannelRow {
+  connectedAccountId: ConnectedAccountId;
+  platform: SocialPlatform;
+  accountHandle: string;
+  atStart: number | null;
+  now: number | null;
+  /** `now - atStart`, signed. */
+  change: number | null;
+  /** Percent change from the start, one decimal (`1.5` = +1.5%); `null` when the start is 0. */
+  changePercent: number | null;
+}
+
+/** The Followers section (T-331, S-010 Phase B). */
+export interface AnalyzeFollowers {
+  /** One row per selected channel, highest current count first, rows without data last. */
+  channels: AnalyzeFollowerChannelRow[];
+  /** Stored daily counts of the current range, oldest first (the Bar and Line charts bucket these). */
+  series: {
+    connectedAccountId: ConnectedAccountId;
+    day: string;
+    followers: number;
+  }[];
+  /**
+   * The Growth view. `null` unless Instagram is among the selected channels.
+   * `days` is the net change per day of the Instagram channels only (stored
+   * count today minus yesterday); `otherChannelsSelected` drives the "other
+   * channels are not included" note.
+   */
+  growth: {
+    days: { day: string; net: number }[];
+    otherChannelsSelected: boolean;
+  } | null;
 }
 
 /** An active connected channel the filter can offer (T-322). */
@@ -155,6 +208,7 @@ export interface AnalyzeRangeAnswer {
    */
   channelOptions: AnalyzeChannelOption[];
   summary: AnalyzeRangeSummary;
+  followers: AnalyzeFollowers;
   /** One row per selected channel, highest current reach first. */
   channels: AnalyzeChannelRow[];
   /** The post and channel rows of the current range, newest first. */
@@ -237,7 +291,15 @@ export class AnalyzeRangeService {
     const previousRange = toInstantRange(view.previous, context.timeZone);
     const channelIds = view.channelIds;
 
-    const [metrics, postRows, currentCounts, previousCounts] =
+    const accountById = new Map(activeAccounts.map((a) => [a.id, a]));
+    const selectedAccounts = channelIds
+      .map((id) => accountById.get(id))
+      .filter((account) => account !== undefined);
+    const instagramIds = selectedAccounts
+      .filter((account) => account.platform === SocialPlatform.Instagram)
+      .map((account) => account.id);
+
+    const [metrics, postRows, currentCounts, previousCounts, followerData] =
       await Promise.all([
         this.metrics.getRangeMetrics(
           workspaceId,
@@ -251,12 +313,17 @@ export class AnalyzeRangeService {
         ),
         this.countPosts(workspaceId, currentRange, channelIds, userId),
         this.countPosts(workspaceId, previousRange, channelIds, userId),
+        this.metrics.getRangeFollowers(
+          workspaceId,
+          {
+            current: view.current,
+            previous: view.previous,
+            channelIds,
+            growthChannelIds: instagramIds,
+          },
+          userId,
+        ),
       ]);
-
-    const accountById = new Map(activeAccounts.map((a) => [a.id, a]));
-    const selectedAccounts = channelIds
-      .map((id) => accountById.get(id))
-      .filter((account) => account !== undefined);
 
     const sumCounts = (counts: Map<ConnectedAccountId, number>) =>
       [...counts.values()].reduce((sum, n) => sum + n, 0);
@@ -284,7 +351,51 @@ export class AnalyzeRangeService {
         metrics.previous.totals.engagementRate,
         computeEngagementRateChange,
       ),
+      followers: relativeMetric(
+        followerData.total?.now ?? null,
+        followerData.total?.previousNow ?? null,
+      ),
       accounts: activeAccounts.length,
+    };
+
+    const followerRows: AnalyzeFollowerChannelRow[] = followerData.channels
+      .flatMap((channel) => {
+        const account = accountById.get(channel.connectedAccountId);
+        if (!account) return [];
+        const { atStart, now } = channel;
+        const change = atStart === null || now === null ? null : now - atStart;
+        return [
+          {
+            connectedAccountId: channel.connectedAccountId,
+            platform: account.platform,
+            accountHandle: account.handle,
+            atStart,
+            now,
+            change,
+            changePercent:
+              change === null || atStart === null || atStart === 0
+                ? null
+                : Math.round((change / atStart) * 1000) / 10,
+          },
+        ];
+      })
+      .sort((a, b) => {
+        if (a.now === null && b.now === null) return 0;
+        if (a.now === null) return 1;
+        if (b.now === null) return -1;
+        return b.now - a.now;
+      });
+    const followers: AnalyzeFollowers = {
+      channels: followerRows,
+      series: followerData.series,
+      growth:
+        instagramIds.length === 0
+          ? null
+          : {
+              days: followerData.growth,
+              otherChannelsSelected:
+                selectedAccounts.length > instagramIds.length,
+            },
     };
 
     const channelTotals = (
@@ -349,6 +460,7 @@ export class AnalyzeRangeService {
         accountHandle: account.handle,
       })),
       summary,
+      followers,
       channels,
       posts,
       postsTruncated: postRows.truncated,

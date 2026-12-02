@@ -9,10 +9,17 @@ import type {
   PostMetricsRecord,
   WorkspaceSnapshotRecord,
 } from "../repositories/analytics.repository";
-import { buildRangeMetricsResult } from "../range-metrics";
+import {
+  buildRangeFollowers,
+  buildRangeMetricsResult,
+  dayKeyToUtcDate,
+  previousDayKey,
+} from "../range-metrics";
 import type {
+  AnalyticsDayRange,
   AnalyticsInstantRange,
   DashboardSummary,
+  RangeFollowersResult,
   RangeMetricsAnswer,
   RangePostRows,
   SnapshotPeriod,
@@ -166,6 +173,44 @@ export class AnalyticsService {
       current: buildRangeMetricsResult(current),
       previous: buildRangeMetricsResult(previous),
     };
+  }
+
+  /**
+   * Followers of the current range with the previous range for the change
+   * (T-331, S-010 Phase B), from the stored daily counts. Both ranges are
+   * inclusive day keys resolved by the caller in the user's time zone.
+   * `growthChannelIds` are the channels whose day-to-day net change is wanted
+   * (Instagram). One query covers both ranges plus the day before the current
+   * one, which growth needs for its first day.
+   */
+  async getRangeFollowers(
+    workspaceId: WorkspaceId,
+    input: {
+      current: AnalyticsDayRange;
+      previous: AnalyticsDayRange;
+      channelIds: ConnectedAccountId[];
+      growthChannelIds: ConnectedAccountId[];
+    },
+    actingUserId: UserId,
+  ): Promise<RangeFollowersResult> {
+    if (input.channelIds.length === 0) {
+      return buildRangeFollowers({ ...input, rows: [] });
+    }
+    const dayBefore = previousDayKey(input.current.startDate);
+    const sinceKey =
+      input.previous.startDate < dayBefore
+        ? input.previous.startDate
+        : dayBefore;
+    const rows = await this.repository.findDailyFollowerCounts(
+      workspaceId,
+      input.channelIds,
+      {
+        sinceDay: dayKeyToUtcDate(sinceKey),
+        untilDay: dayKeyToUtcDate(input.current.endDate),
+      },
+      actingUserId,
+    );
+    return buildRangeFollowers({ ...input, rows });
   }
 
   /**

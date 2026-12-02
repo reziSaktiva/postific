@@ -36,13 +36,14 @@ function summary(
       previous: 0.057,
       change: { direction: "up", value: 0.5, unit: "points" },
     },
+    followers: noData,
     accounts: 4,
     ...patch,
   };
 }
 
 describe("buildSummaryTiles", () => {
-  it("lists the seven tiles in the design order", () => {
+  it("lists the eight tiles in the design order", () => {
     expect(buildSummaryTiles(summary()).map((t) => t.label)).toEqual([
       "Posts",
       "Reach",
@@ -50,8 +51,33 @@ describe("buildSummaryTiles", () => {
       "Reactions",
       "Comments",
       "Eng. Rate",
+      "Total Followers",
       "Accounts",
     ]);
+  });
+
+  it("calls the Followers tile Followers for one channel, and says No data yet without data", () => {
+    const tiles = buildSummaryTiles(summary(), 1);
+    const followers = tiles.find((t) => t.key === "followers");
+    expect(followers?.label).toBe("Followers");
+    expect(followers?.value).toBeNull();
+    expect(followers?.change).toBeNull();
+  });
+
+  it("formats Followers with its change against the previous range", () => {
+    const followers = buildSummaryTiles(
+      summary({
+        followers: {
+          current: 3972,
+          previous: 3840,
+          change: { direction: "up", value: 3, unit: "percent" },
+        },
+      }),
+      4,
+    ).find((t) => t.key === "followers");
+    expect(followers?.label).toBe("Total Followers");
+    expect(followers?.value).toBe("3,972");
+    expect(followers?.change?.value).toBe(3);
   });
 
   it("formats values and keeps each change", () => {

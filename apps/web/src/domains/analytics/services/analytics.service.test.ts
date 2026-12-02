@@ -278,4 +278,79 @@ describe("AnalyticsService.getRangeMetrics", () => {
     expect(calls).toBe(0);
     expect(answer.current.totals.reach).toBeNull();
   });
+
+  describe("getRangeFollowers (T-331)", () => {
+    const ws = asWorkspaceId("ws-1");
+    const user = asUserId("user-1");
+    const ig = asConnectedAccountId("ig");
+
+    it("reads one window covering the previous range and the day before the current one", async () => {
+      const asked: { sinceDay: Date; untilDay: Date }[] = [];
+      const service = new AnalyticsService(
+        createFakeRepository({
+          findDailyFollowerCounts: async (_ws, _ids, range) => {
+            asked.push(range);
+            return [
+              {
+                workspaceId: ws,
+                connectedAccountId: ig,
+                day: new Date("2026-12-01T00:00:00.000Z"),
+                followersCount: 10,
+                capturedAt: new Date("2026-12-01T05:00:00.000Z"),
+              },
+              {
+                workspaceId: ws,
+                connectedAccountId: ig,
+                day: new Date("2026-12-02T00:00:00.000Z"),
+                followersCount: 12,
+                capturedAt: new Date("2026-12-02T05:00:00.000Z"),
+              },
+            ];
+          },
+        }),
+      );
+
+      const result = await service.getRangeFollowers(
+        ws,
+        {
+          current: { startDate: "2026-12-01", endDate: "2026-12-07" },
+          previous: { startDate: "2026-11-24", endDate: "2026-11-30" },
+          channelIds: [ig],
+          growthChannelIds: [ig],
+        },
+        user,
+      );
+
+      expect(asked[0].sinceDay.toISOString()).toBe("2026-11-24T00:00:00.000Z");
+      expect(asked[0].untilDay.toISOString()).toBe("2026-12-07T00:00:00.000Z");
+      expect(result.total?.now).toBe(12);
+      expect(result.growth).toEqual([{ day: "2026-12-02", net: 2 }]);
+    });
+
+    it("runs no query when no channel is selected", async () => {
+      let called = false;
+      const service = new AnalyticsService(
+        createFakeRepository({
+          findDailyFollowerCounts: async () => {
+            called = true;
+            return [];
+          },
+        }),
+      );
+
+      const result = await service.getRangeFollowers(
+        ws,
+        {
+          current: { startDate: "2026-12-01", endDate: "2026-12-07" },
+          previous: { startDate: "2026-11-24", endDate: "2026-11-30" },
+          channelIds: [],
+          growthChannelIds: [],
+        },
+        user,
+      );
+
+      expect(called).toBe(false);
+      expect(result.total).toBeNull();
+    });
+  });
 });

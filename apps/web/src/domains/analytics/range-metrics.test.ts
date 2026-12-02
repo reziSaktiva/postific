@@ -6,6 +6,7 @@ import {
 import { describe, expect, it } from "vitest";
 
 import {
+  buildRangeFollowers,
   buildRangeMetricsResult,
   capRangePostRows,
   RANGE_POST_ROWS_LIMIT,
@@ -193,5 +194,142 @@ describe("capRangePostRows", () => {
     const result = capRangePostRows(rowsOf(RANGE_POST_ROWS_LIMIT + 1));
     expect(result.rows).toHaveLength(RANGE_POST_ROWS_LIMIT);
     expect(result.truncated).toBe(true);
+  });
+});
+
+describe("buildRangeFollowers (T-331)", () => {
+  const current = { startDate: "2026-12-01", endDate: "2026-12-07" };
+  const previous = { startDate: "2026-11-24", endDate: "2026-11-30" };
+  const row = (id: typeof IG, day: string, followersCount: number) => ({
+    connectedAccountId: id,
+    day: new Date(`${day}T00:00:00.000Z`),
+    followersCount,
+  });
+  const build = (
+    rows: ReturnType<typeof row>[],
+    channelIds = [IG, FB],
+    growthChannelIds = [IG],
+  ) =>
+    buildRangeFollowers({
+      rows,
+      current,
+      previous,
+      channelIds,
+      growthChannelIds,
+    });
+
+  it("says No data yet, never 0, for a range with fewer than two days of data", () => {
+    const result = build([row(IG, "2026-12-03", 100)]);
+
+    expect(result.total).toBeNull();
+    expect(result.channels[0]).toMatchObject({
+      days: 1,
+      atStart: null,
+      now: null,
+    });
+    expect(result.growth).toEqual([]);
+  });
+
+  it("gives start, now and a total over the channels that have two days, and drops the others from it", () => {
+    const result = build([
+      row(IG, "2026-12-01", 100),
+      row(IG, "2026-12-05", 110),
+      row(FB, "2026-12-05", 999),
+      row(IG, "2026-11-30", 90),
+    ]);
+
+    expect(result.channels[0]).toMatchObject({
+      atStart: 100,
+      now: 110,
+      days: 2,
+    });
+    expect(result.channels[1]).toMatchObject({ atStart: null, now: null });
+    expect(result.total).toEqual({
+      now: 110,
+      previousNow: 90,
+      includedChannelIds: [IG],
+    });
+  });
+
+  it("has no previous total unless every included channel has a count in the previous range", () => {
+    const result = build([
+      row(IG, "2026-12-01", 100),
+      row(IG, "2026-12-02", 101),
+      row(FB, "2026-12-01", 50),
+      row(FB, "2026-12-02", 52),
+      row(IG, "2026-11-30", 90),
+    ]);
+
+    expect(result.total).toEqual({
+      now: 153,
+      previousNow: null,
+      includedChannelIds: [IG, FB],
+    });
+  });
+
+  it("keeps a real count of 0 as data", () => {
+    const result = build(
+      [row(IG, "2026-12-01", 0), row(IG, "2026-12-02", 0)],
+      [IG],
+    );
+
+    expect(result.total?.now).toBe(0);
+    expect(result.channels[0]).toMatchObject({ atStart: 0, now: 0 });
+  });
+
+  it("computes Growth as today minus yesterday, with a down day negative, using the day before the range", () => {
+    const result = build(
+      [
+        row(IG, "2026-11-30", 98),
+        row(IG, "2026-12-01", 100),
+        row(IG, "2026-12-02", 99),
+        row(IG, "2026-12-03", 104),
+      ],
+      [IG],
+    );
+
+    expect(result.growth).toEqual([
+      { day: "2026-12-01", net: 2 },
+      { day: "2026-12-02", net: -1 },
+      { day: "2026-12-03", net: 5 },
+    ]);
+  });
+
+  it("leaves out a day after a gap instead of guessing", () => {
+    const result = build(
+      [
+        row(IG, "2026-12-01", 100),
+        row(IG, "2026-12-02", 101),
+        row(IG, "2026-12-05", 110),
+      ],
+      [IG],
+    );
+
+    expect(result.growth).toEqual([{ day: "2026-12-02", net: 1 }]);
+  });
+
+  it("counts only the growth channels in Growth, not the other selected channels", () => {
+    const result = build([
+      row(IG, "2026-12-01", 100),
+      row(IG, "2026-12-02", 103),
+      row(FB, "2026-12-01", 500),
+      row(FB, "2026-12-02", 900),
+    ]);
+
+    expect(result.growth).toEqual([{ day: "2026-12-02", net: 3 }]);
+    expect(result.growthChannelIds).toEqual([IG]);
+  });
+
+  it("returns the stored counts of the current range only, oldest first", () => {
+    const result = build([
+      row(IG, "2026-12-02", 101),
+      row(IG, "2026-11-30", 90),
+      row(IG, "2026-12-01", 100),
+    ]);
+
+    expect(result.series.map((p) => p.day)).toEqual([
+      "2026-12-01",
+      "2026-12-02",
+    ]);
   });
 });

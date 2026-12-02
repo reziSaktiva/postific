@@ -44,6 +44,8 @@ const DEFINITIONS = {
   reactions: "Likes on your posts.",
   comments: "Comments on your posts.",
   engagementRate: "Average engagement rate across the posts in the range.",
+  followers:
+    "Followers across the selected channels at the end of the range. Counted once a day; the change is against the end of the previous range. A channel with fewer than two days of data in the range is left out.",
   accounts:
     "Active connected channels right now. Not affected by the date range or the channel filter: it always counts every active channel in the workspace.",
 };
@@ -66,6 +68,7 @@ function metricTile(
 /** The seven tiles, in the order of the confirmed design (T-322). */
 export function buildSummaryTiles(
   summary: AnalyzeRangeSummary,
+  selectedChannels = 0,
 ): SummaryTileData[] {
   const { posts } = summary;
   // A range and its previous range with no post at all has nothing to show;
@@ -88,6 +91,12 @@ export function buildSummaryTiles(
       "Eng. Rate",
       summary.engagementRate,
       formatRate,
+    ),
+    metricTile(
+      "followers",
+      selectedChannels === 1 ? "Followers" : "Total Followers",
+      summary.followers,
+      formatCount,
     ),
     {
       key: "accounts",
@@ -160,18 +169,21 @@ const TILES_GRID = "mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3";
  * Summary tiles for the selected range and channels (T-322, ADR-169
  * decision 4 and addendum 2): Posts, Reach, Impressions, Reactions,
  * Comments, Eng. Rate with a change badge and a definition button each, and
- * an Accounts tile (active channels now, no badge). Today's Engagement
+ * Followers (T-331) and an Accounts tile (active channels now, no badge). Today's Engagement
  * Summary numbers (comments, likes) live in the Comments and Reactions
  * tiles. Skeletons while loading, an inline alert with Retry when the
  * request failed.
  */
 export function AnalyzeSummary({
   summary,
+  selectedChannels = 0,
   status,
   description,
   onRetry,
 }: {
   summary: AnalyzeRangeSummary | null;
+  /** Channels in the filter: one channel says "Followers", more say "Total Followers". */
+  selectedChannels?: number;
   status: AnalyzeStatus;
   /** "Nov 2 - Dec 1, 2026 · Compared to ..." for the answer on screen. */
   description: string | null;
@@ -181,8 +193,8 @@ export function AnalyzeSummary({
   if (status === "loading") {
     body = (
       <ul className={TILES_GRID} role="status" aria-label="Loading summary">
-        {Array.from({ length: 7 }, (_, index) => (
-          <li key={index} className={index === 6 ? "col-span-full" : undefined}>
+        {Array.from({ length: 8 }, (_, index) => (
+          <li key={index} className={index === 7 ? "col-span-full" : undefined}>
             <Card>
               <CardContent className="flex flex-col gap-2">
                 <Skeleton className="h-4 w-18" />
@@ -204,7 +216,7 @@ export function AnalyzeSummary({
   } else {
     body = (
       <ul className={TILES_GRID} aria-label="Summary tiles">
-        {buildSummaryTiles(summary).map((tile) => (
+        {buildSummaryTiles(summary, selectedChannels).map((tile) => (
           <li
             key={tile.key}
             className={tile.key === "accounts" ? "col-span-full" : undefined}

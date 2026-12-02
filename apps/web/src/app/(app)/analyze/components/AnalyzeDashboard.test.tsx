@@ -87,8 +87,10 @@ function answer(
       reactions: metric(10, 20),
       comments: metric(4),
       engagementRate: metric(0.05),
+      followers: metric(null),
       accounts: channels,
     },
+    followers: { channels: [], series: [], growth: null },
     channels: [],
     posts: [],
     postsTruncated: false,
@@ -291,8 +293,8 @@ describe("AnalyzeDashboard", () => {
       />,
     );
 
-    // Summary, Top 5, Performance by channel, Posts per channel, Post Performance.
-    expect(screen.getAllByRole("button", { name: "Retry" })).toHaveLength(5);
+    // Summary, Top 5, Performance by channel, Followers, Posts per channel, Post Performance.
+    expect(screen.getAllByRole("button", { name: "Retry" })).toHaveLength(6);
     await user.click(screen.getAllByRole("button", { name: "Retry" })[0]);
     await screen.findByText(/Compared to/);
   });

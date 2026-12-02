@@ -577,7 +577,7 @@ Not yet proven: the repository integration tests did not run in this session (no
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ Not Started |
+| **Status** | ✅ Done (code) 2026-12-02, S-010 Phase B |
 | **Mode** | HITL (design check for the Instagram-only Growth state) |
 | **Verification** | `staging` |
 | **Domain** | analytics, UI |
@@ -587,10 +587,14 @@ Not yet proven: the repository integration tests did not run in this session (no
 
 **What to build:** the Followers part of the confirmed design, on real captured data.
 
-- [ ] Before code, check with Neymar that the design shows the Growth view only for Instagram and the "No data yet" state before two days exist; King Rezi confirms any change in the gallery (hard rule 10).
-- [ ] Followers tile with change against the previous range; Followers section with Bar and Line toggle and a per-channel table (At start, Change, Now, % change). Growth view shows only for Instagram, from its gained, lost and daily new followers.
-- [ ] Follower numbers for a range come from the daily rows; a range with fewer than two days of data says so instead of showing 0.
-- [ ] Anything Cook It Real Good cannot show yet (a long history) is recorded as not yet proven.
+- [x] Before code, check with Neymar that the design shows the Growth view only for Instagram and the "No data yet" state before two days exist; King Rezi confirms any change in the gallery (hard rule 10). (Done: King Rezi approved the design on 2026-12-02, scenarios 14, 26, 27, 30 to 32, 34. The approved Growth is the net day-to-day change of our stored count, not gained and lost.)
+- [x] Followers tile with change against the previous range; Followers section with Bar and Line toggle and a per-channel table (At start, Change, Now, % change). Growth view shows only for Instagram, from the net day-to-day change of our stored count (decision 2026-12-02; no gained and lost split, no new table, no new Outstand call).
+- [x] Follower numbers for a range come from the daily rows; a range with fewer than two days of data says so instead of showing 0.
+- [x] Anything Cook It Real Good cannot show yet (a long history) is recorded as not yet proven.
+
+**Result (2026-12-02):** `AnalyticsService.getRangeFollowers` reads `findDailyFollowerCounts` once for the previous range, the day before the current one and the current range, and `buildRangeFollowers` (pure, `range-metrics.ts`) gives per channel the first and last count of the range (both `null` under two days of data), a total over the channels that have them, the stored series and Growth. A channel without two days is left out of the total and shows "No data yet" in the table, so a channel that reports no count never lowers the total. The tile change is the last count of the range against the last count of the previous range, and has no badge unless every included channel has a count in the previous range. Growth is today minus yesterday over the selected Instagram channels; a day is left out, not guessed, when a count is missing that day or the day before. `AnalyzeRangeService` wires it through a new `getRangeFollowers` method on its analytics port and returns `summary.followers` and `followers` (table rows, series, Growth with `otherChannelsSelected`). UI: `AnalyzeFollowers` (Bar stacked per channel, Line of the total, Growth, table) between "Performance by channel" and "Posts per channel", and a "Total Followers" (one channel: "Followers") tile before Accounts. Bar and Line draw one point per stored day, or per 7-day block above 31 days (the count of the block's last stored day), and only from the first day every included channel has a count. Day keys are UTC days (T-330); the range's day keys in the user's time zone are compared as plain calendar days, so a capture near midnight can fall one day from the user's calendar day. Not changed: the CSV export (T-327) has no Followers row yet.
+
+**Not yet proven (T-329):** the page was not opened in a browser in this lane (no dev server with `.env.local` in the worktree). Cook It Real Good has under two days of follower data, so real Growth, the Bar and Line charts with several points, and the change badge against a previous range are covered by unit tests only, not shown on real data.
 
 **Blocked by:** T-322, T-330
 
