@@ -224,11 +224,11 @@ Engage
 
 ## Analyze — Single Screen
 
-Analyze has only one screen: Dashboard. There is no tab navigation; internal navigation uses inline filters (per account, per period).
+Analyze has only one screen: Dashboard, one page with no tabs (ADR-169; the former Overview and Reports tabs and the Weekly/Monthly select are gone). Internal navigation uses inline filters, a date preset bar and a channel filter. Both live in the URL (`dateRange`, `start`, `end`, `channels[]`), so a view survives a refresh and can be bookmarked or shared; changing them updates the page without a full reload.
 
 ```
 Analyze
-└── Dashboard  ← shown directly; filters are accessed inline inside the dashboard
+└── Dashboard  ← shown directly; presets and the channel filter sit under the title
 ```
 
 ---

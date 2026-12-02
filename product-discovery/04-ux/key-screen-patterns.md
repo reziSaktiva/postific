@@ -643,7 +643,7 @@ The badge does not force Raka to interrupt the flow in progress. The badge count
 
 ## KSP-07 — Analyze — Dashboard
 
-> **Amended by ADR-169 (spec S-010, 2026-12-01):** Analyze becomes one page with date presets, a channel filter kept in the URL, summary tiles with change against the previous range, Top 5 posts, a channel table, a posts chart, rule-based Weekly Takeaways and CSV export. The text below describes the screen as built until the redesign ships; the first S-010 ticket rewrites this section to match the confirmed design.
+Follows ADR-169 (spec S-010), design `ScreenAnalyzeRedesign` in the Postific artifact, confirmed by King Rezi on 2026-12-01.
 
 ### Identity
 
@@ -652,12 +652,12 @@ The badge does not force Raka to interrupt the flow in progress. The badge count
 | IA Path | `Analyze → Dashboard` |
 | Primary User | Maya (weekly review) |
 | Secondary User | Raka (understanding content performance) |
-| Entry Points | Sidebar → Analyze |
+| Entry Points | Sidebar → Analyze; the "Analyze" link in a published post's preview |
 | UX Principles | UXP-02, UXP-03, UXP-07 |
 
 ### Goal
 
-The Dashboard gives Maya a picture of content performance that is enough for weekly decisions — without layered navigation and without manual export. Numbers must be readable at a glance.
+The Dashboard answers "what changed, and what should I do next" for Maya on one page, without layered navigation and without a manual report. Every number shows how it moved against the previous range, and the page stays readable at a glance.
 
 ---
 
@@ -665,12 +665,15 @@ The Dashboard gives Maya a picture of content performance that is enough for wee
 
 | ID | Function | Description | Principle |
 | -- | -------- | ----------- | --------- |
-| KSP-07-F01 | Summary Row | Highlights of the main metrics for the active period: total posts, total reach, total engagement | UXP-02, UXP-03 |
-| KSP-07-F02 | Account Overview | Performance per connected social account — makes comparison between accounts easy | UXP-02 |
-| KSP-07-F03 | Post Performance | A list of posts with individual metrics: reach, engagement, clicks | UXP-02 |
-| KSP-07-F04 | Engagement Summary | Total interactions (comments, likes) in the selected period | UXP-02 |
-| KSP-07-F05 | Period Filter | Filter by time range: this week, this month | UXP-03 |
-| KSP-07-F06 | Account Filter | Filter the view to one specific account | UXP-03 |
+| KSP-07-F01 | Date presets | 7 days, 30 days, Month to date, Last month, Custom with a calendar (default 30 days). The range is shown as dates with a "Compared to" range of equal length that ends the day before it starts. Days follow the user's time zone (ADR-146) | UXP-03 |
+| KSP-07-F02 | Channel filter | Multi-select, searchable, with Select all. It is the only filter. The preset, the custom range and the channels live in the URL, so a view survives a refresh and can be shared | UXP-03 |
+| KSP-07-F03 | Summary | Tiles for Posts, Reach, Impressions, Reactions, Comments and Eng. Rate, each with a change badge and a definition button, plus an Accounts tile (active connected channels now, no badge). The Engagement Summary numbers (comments, likes) are the Comments and Reactions tiles | UXP-02, UXP-03 |
+| KSP-07-F04 | Top 5 posts | The range's best posts ranked by Reactions or Comments, with "View comments" (to Engage) and "Duplicate post" (to the Draft Editor) | UXP-02 |
+| KSP-07-F05 | Performance by channel | One row per selected channel with each metric and its change; columns sort; "View More" applies that channel as the filter. Replaces Account Overview and the account comparison of the old Reports tab | UXP-02 |
+| KSP-07-F06 | Posts per channel | A stacked bar chart of posts sent by day (by week for ranges over 31 days), split by channel | UXP-02 |
+| KSP-07-F07 | Post Performance | The sortable list of every post in the range (caption, channel, reach, eng. rate). Unchanged, last on the page | UXP-02 |
+| KSP-07-F08 | Weekly Takeaways | Up to 3 rule-based cards about the last 7 days with a button to the place to act. They follow the channel filter and ignore the date range. Collapsible | UXP-07 |
+| KSP-07-F09 | Export | Export as CSV of the current view; PDF is shown disabled as "Later" | UXP-03 |
 
 ---
 
@@ -678,31 +681,34 @@ The Dashboard gives Maya a picture of content performance that is enough for wee
 
 ```
 ┌────────────────────────────────────────────────────────┐
-│  Filter: [Minggu Ini ▼]  [Semua Akun ▼]               │
+│  Analyze                                    [Export ▼] │
 ├────────────────────────────────────────────────────────┤
-│  SUMMARY ROW                                           │
-│  12 Posts    4,320 Reach    6.5% Engagement            │
+│  WEEKLY TAKEAWAYS (collapsible, up to 3 cards)         │
 ├────────────────────────────────────────────────────────┤
-│  ACCOUNT OVERVIEW                                      │
-│  Instagram @brand: 5 posts, 2,100 reach                │
-│  X @brand: 4 posts, 1,400 reach                        │
-│  LinkedIn @brand: 3 posts, 820 reach                   │
+│  [7 days][30 days][Month to date][Last month][Custom]  │
+│                                       [Channels ▼]     │
 ├────────────────────────────────────────────────────────┤
-│  POST PERFORMANCE                        ENGAGEMENT    │
-│  [Post 1] caption...  1,200 reach        SUMMARY       │
-│  [Post 2] caption...    900 reach        48 komentar   │
-│  [Post 3] caption...    750 reach        128 likes     │
-│  ...                                                   │
+│  SUMMARY   Nov 2 – Dec 1, 2026 · Compared to ...       │
+│  Posts  Reach  Impressions  Reactions  Comments  Rate  │
+│  Accounts                                              │
+├────────────────────────────────────────────────────────┤
+│  TOP 5 POSTS                    [Reactions|Comments]   │
+├────────────────────────────────────────────────────────┤
+│  PERFORMANCE BY CHANNEL                                │
+├────────────────────────────────────────────────────────┤
+│  POSTS PER CHANNEL (chart)                             │
+├────────────────────────────────────────────────────────┤
+│  POST PERFORMANCE                                      │
 └────────────────────────────────────────────────────────┘
 ```
 
-**Summary Row:** Aggregate numbers on top — Maya reads these first. Made large and clear.
+**No tabs.** The Overview and Reports tabs and the Weekly/Monthly select are gone; the period comparison and the account comparison are the change badges and the channel table on the one page.
 
-**Account Overview:** A breakdown per account. Maya sees which account performs best.
+**Toolbar:** a toggle group of presets on desktop, a Select on a phone. Choosing Custom opens a calendar popover; the range changes only when Apply is pressed. The channel filter keeps at least one channel selected.
 
-**Post Performance:** A list of individual posts with metrics. Can be sorted by reach or engagement.
+**Summary:** Read first. A tile with no data says "No data yet", never 0. A change badge is left out when either range has no data, when the previous value is 0, or when the change rounds to 0.
 
-**Engagement Summary:** A summary of total interactions — complements Post Performance.
+**Phone (390 px):** tiles stack two across, tables scroll sideways, the Takeaways become a swipe row.
 
 ---
 
@@ -710,24 +716,29 @@ The Dashboard gives Maya a picture of content performance that is enough for wee
 
 | State | Display |
 | ----- | ------- |
-| Has data | The dashboard is fully filled with actual numbers |
-| No data yet (new workspace) | Empty state: _"Belum ada data analytics."_ + Connect Account CTA + Create First Post CTA |
-| Filter produces empty data | _"Tidak ada data untuk filter ini"_ — no empty numbers or charts without data |
-| New account with no data yet | Account Overview: the account shows without numbers, with the message _"Belum ada data untuk akun ini"_ |
+| Has data | Every part filled with actual numbers and change badges |
+| Range or filter changed | The page stays; skeletons replace only the parts that reload. An answer that arrives late for an older selection is ignored |
+| A part fails to load | An inline alert with Retry in that part |
+| No connected channel | Empty state _"No data yet"_ with **Connect a channel** (primary) and **Create your first post** (secondary) |
+| Channels connected, no published posts | **Create your first post** once, in the Top 5 block; the other empty blocks have text only |
+| Metric not stored yet (for example Impressions) | The tile or cell says _"No data yet"_ |
+| Bad custom range or unknown channel in the URL | Falls back to 30 days and every channel, with no error |
+
+All copy is English (ADR-169 decision 10).
 
 ---
 
 ### Pattern: Analytics Empty State
 
 ```
-Analyze → Dashboard (no data yet)
+Analyze → Dashboard (no connected channel)
   ↓
 Show:
-  "Belum ada data analytics."
-  "Hubungkan akun sosial untuk mulai melacak performa konten."
+  "No data yet"
+  "No channels connected to show for this range."
 
-  [Connect Account]    →  Settings → Organization → Connected Accounts
-  [Create First Post]  →  Publish → Drafts → New Post
+  [Connect a channel]        →  Settings → Connected Accounts
+  [Create your first post]   →  Draft Editor (new post)
 ```
 
 No zero numbers or empty charts are shown — a communicative empty state is better than misleading data. (UXD-03)
@@ -1098,7 +1109,7 @@ Design decisions made in this document.
 | KSP-04 Drafts | Draft list + New Post CTA | Empty Drafts |
 | KSP-05 Draft Editor | Two zones (Channel Row + Editor + Per-Network Blocks / Preview) + action footer + Confirmation Summary | Disconnected account, Failed status |
 | KSP-06 Inbox | Two panels per post (By post / List) + main filters + Filter & Sort panel + sync status + Manual Refresh | Badge after sync, refresh failed, empty Inbox, filter with no results |
-| KSP-07 Dashboard | Summary Row + Account Overview + Post Performance | Empty state (no data yet) |
+| KSP-07 Dashboard | Date presets + channel filter + Summary tiles with change + Top 5 + channel table + chart + Post Performance + Weekly Takeaways | Loading skeletons, inline error with Retry, empty states (no channel, no posts), no data yet |
 | KSP-08 Connected Accounts | Account list + status + contextual actions | Disconnected → Reconnect |
 | KSP-09 OAuth Consent | Two steps (workspace, scope) outside the app shell | No workspace, nameless client, error, saving |
 | KSP-10 Klien AI | List of own grants + Revoke (Tier 2) | No connections (steps + MCP URL) |

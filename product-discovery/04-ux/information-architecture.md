@@ -181,10 +181,13 @@ The area for reviewing content performance.
 
 ```
 Analyze
-└── Dashboard
-    ├── Account Overview      — performance per social account
-    ├── Post Performance      — metrics per post
-    └── Engagement Summary    — summary of interactions in the period
+└── Dashboard                 — one page, no tabs (ADR-169); date presets and channel filter in the URL
+    ├── Summary               — tiles with change against the previous range, plus Accounts
+    ├── Top 5 posts           — by Reactions or Comments
+    ├── Performance by channel — one row per channel with changes
+    ├── Posts per channel     — stacked bars by day or week
+    ├── Post Performance      — metrics per post, last on the page
+    └── Weekly Takeaways      — rule-based cards for the last 7 days
 ```
 
 **Primary user:** Maya (weekly review).
@@ -262,7 +265,8 @@ The table below maps MVP (Must Have) features to specific screens in the IA.
 | Inbox | Engage → Inbox |
 | Analytics Dashboard | Analyze → Dashboard |
 | Basic Performance Metrics | Analyze → Dashboard → Post Performance |
-| Engagement Summary | Analyze → Dashboard → Engagement Summary |
+| Engagement Summary (comments, likes) | Analyze → Dashboard → Summary (Comments and Reactions tiles) |
+| Account comparison | Analyze → Dashboard → Performance by channel |
 | Link Management | Start Page → Page Editor → Link List |
 | Public Page | Start Page → Preview + Share |
 | Public page unavailable (slug missing / draft) | Public 404 outside the app shell (IA-D12, T-166) |

@@ -339,6 +339,12 @@ describe("AnalyzeRangeService.getAnalyzeRange", () => {
     expect(answer.channels.map((row) => row.connectedAccountId)).toEqual([FB]);
     expect(h.asked.metricChannelIds[0]).toEqual([FB]);
     expect(answer.summary.posts.current).toBe(1);
+    expect(answer.today).toBe("2026-12-02");
+    // The filter lists every active channel, whatever is selected.
+    expect(answer.channelOptions.map((o) => o.connectedAccountId)).toEqual([
+      IG,
+      FB,
+    ]);
   });
 
   it("falls back to 30 days for a bad range instead of failing", async () => {

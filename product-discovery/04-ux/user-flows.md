@@ -330,13 +330,13 @@ Each flow has this structure:
 
 ### Happy Path
 
-1. Maya opens **Analyze → Dashboard** (Home was removed by ADR-168) — the Summary Row shows this period's performance highlights: total posts, total reach, overall engagement rate.
-2. Maya decides she wants to see more detail — scrolls to Post Performance or Account Overview.
+1. Maya opens **Analyze → Dashboard** (Home was removed by ADR-168) — the Summary tiles show the last 30 days against the 30 days before: posts, reach, impressions, reactions, comments, engagement rate, each with its change, plus the number of connected channels.
+2. Maya decides she wants to see more detail — scrolls to the Top 5 posts, the channel table or Post Performance.
 3. The Dashboard shows:
-   - **Account Overview** — performance per connected social account.
-   - **Post Performance** — metrics per post (reach, engagement, clicks if available).
-   - **Engagement Summary** — total interactions in the selected period.
-4. Maya filters per account or changes the time range (this week, this month).
+   - **Performance by channel** — each connected channel's numbers and change.
+   - **Post Performance** — metrics per post (reach, engagement rate).
+   - Comments and likes are the Comments and Reactions tiles.
+4. Maya picks a date preset (7 days, 30 days, Month to date, Last month, Custom) or filters to some channels. The choice is kept in the URL, so she can refresh or share the view.
 5. Maya sees which posts produced the best engagement — shaping the decision on the next content direction.
 6. Maya discusses these insights with Raka in the weekly sync — no formal report export is needed in the MVP.
 
@@ -349,10 +349,11 @@ Each flow has this structure:
 **Condition:** A new workspace or no content has ever been published through the product.
 
 1. Maya or Raka opens **Analyze → Dashboard**.
-2. The Dashboard shows an **empty state** with the message: _"Belum ada data. Hubungkan akun sosial dan mulai publish konten untuk melihat performa."_
-3. The empty state includes direct links to two actions:
-   - **Connect Account** → leads to Organization Settings → Connected Accounts (UF-05).
-   - **Create First Post** → leads to Publish → Drafts → New Post (UF-01).
+2. The Dashboard shows an **empty state** with the message _"No data yet"_ and _"No channels connected to show for this range."_ (all Analyze copy is English, ADR-169).
+3. With no connected channel, the empty state includes two actions:
+   - **Connect a channel** → leads to Settings → Connected Accounts (UF-05).
+   - **Create your first post** → opens the Draft Editor (UF-01).
+   With channels connected but no published posts, only **Create your first post** is shown, once, in the Top 5 block.
 4. No empty numbers or charts without data are shown.
 
 **Outcome:** The empty state is communicative — users know what to do next, there is no dead end.
@@ -362,7 +363,7 @@ Each flow has this structure:
 ### UX Principles
 
 * **UXP-02** — Analyze is Maya's main work screen in visibility mode; she must be able to read a meaningful summary without layered navigation.
-* **UXP-03** — The Summary Row is the first thing on Analyze — Maya gets a quick picture without scrolling.
+* **UXP-03** — The Summary tiles are the first thing on Analyze — Maya gets a quick picture without scrolling.
 * **I-05** — Analytics is a retention layer; its value appears after Raka builds a consistent publishing rhythm.
 
 ---

@@ -115,7 +115,6 @@ Global ticket ID, never recycled. Next: **T-334**. Next spec: **S-011**.
 | T-317 | ⏳ | E2E: Publish History infinite-scroll test cannot reach the end of a very long list (likely loop limit, not proven). Fails the same before T-315. AFK | [v0.1](tickets/v01-foundation.md) |
 | T-318 | ⏳ | E2E: Engage T-230 thumbnail test finds three images in the card, expects one (loose selector, not proven). Fails the same before T-315. AFK | [v0.1](tickets/v01-foundation.md) |
 | T-319 | ⏳ | E2E: Engage "filter Status" test is flaky (failed 3 of 4 after T-315, passed 2 of 2 before; not settled). AFK | [v0.1](tickets/v01-foundation.md) |
-| T-322 | ⏳ | Analyze page frame: presets, channel filter, Summary tiles with change, Reports merged (S-010, AFK). Depends T-321 | [v0.3](tickets/v03-analytics-mvp.md) |
 | T-323 | ⏳ | Analyze Top 5 posts with Reactions or Comments toggle, View comments, Duplicate post (S-010, AFK). Depends T-322 | [v0.3](tickets/v03-analytics-mvp.md) |
 | T-324 | ⏳ | Analyze channel table with change per metric; Post Performance table moved last (S-010, AFK). Depends T-322 | [v0.3](tickets/v03-analytics-mvp.md) |
 | T-325 | ⏳ | Analyze Posts per channel stacked bar chart, not scrollable, brand colours (S-010, AFK). Depends T-322 | [v0.3](tickets/v03-analytics-mvp.md) |
