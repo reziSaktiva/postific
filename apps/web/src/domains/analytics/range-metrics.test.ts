@@ -231,6 +231,22 @@ describe("buildRangeFollowers (T-331)", () => {
     expect(result.growth).toEqual([]);
   });
 
+  it("shows no Growth when one wanted channel lacks data, rather than the other channel's net as the total", () => {
+    const IG2 = "ig-2" as typeof IG;
+    const result = build(
+      [
+        row(IG, "2026-12-01", 100),
+        row(IG, "2026-12-02", 103),
+        row(IG2, "2026-12-02", 50),
+      ],
+      [IG, IG2],
+      [IG, IG2],
+    );
+
+    expect(result.channels[0]).toMatchObject({ now: 103 });
+    expect(result.growth).toEqual([]);
+  });
+
   it("gives start, now and a total over the channels that have two days, and drops the others from it", () => {
     const result = build([
       row(IG, "2026-12-01", 100),

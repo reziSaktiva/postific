@@ -210,8 +210,9 @@ export interface IAnalyticsRepository {
 
   /**
    * T-330 (S-010) — write the follower count of one account for one UTC day.
-   * Unique on (account, day): the same day again overwrites the row (the
-   * latest capture of the day wins), it never adds one. Rows are never
+   * Unique on (account, day): the same day again overwrites the count (the
+   * latest count of the day wins) and keeps the first `capturedAt`, it never
+   * adds a row. Rows are never
    * deleted here: a disconnected account just stops being written.
    */
   upsertDailyFollowerCount(

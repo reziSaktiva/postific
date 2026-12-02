@@ -144,17 +144,48 @@ describe.skipIf(!enabled)("daily follower counts (Postgres, T-330)", () => {
 
     const rows = await read([instagram, facebook]);
 
-    expect(
-      rows.map((r) => [
+    // Same-day rows come back ordered by the random account uuid, so compare
+    // them in a fixed order of our own.
+    const flat = rows
+      .map((r) => [
         r.connectedAccountId,
         r.day.toISOString().slice(0, 10),
         r.followersCount,
-      ]),
-    ).toEqual([
+      ])
+      .sort(
+        (a, b) =>
+          String(a[1]).localeCompare(String(b[1])) ||
+          (a[2] as number) - (b[2] as number),
+      );
+    expect(flat).toEqual([
       [instagram, "2026-12-02", 3760],
       [facebook, "2026-12-02", 3920],
       [instagram, "2026-12-03", 3790],
     ]);
+  });
+
+  it("keeps the first capturedAt of the day on a re-sync, so the row does not move to the next user day", async () => {
+    const first = new Date(Date.UTC(2026, 11, 9, 2, 0, 0));
+    const later = new Date(Date.UTC(2026, 11, 9, 5, 30, 0));
+    const input = {
+      workspaceId: ws,
+      connectedAccountId: instagram,
+      day: day(9),
+    };
+    await analyticsRepository.upsertDailyFollowerCount(
+      { ...input, followersCount: 10, capturedAt: first },
+      owner,
+    );
+    await analyticsRepository.upsertDailyFollowerCount(
+      { ...input, followersCount: 12, capturedAt: later },
+      owner,
+    );
+
+    const [row] = (await read([instagram])).filter(
+      (r) => r.day.getTime() === day(9).getTime(),
+    );
+    expect(row.followersCount).toBe(12);
+    expect(row.capturedAt.toISOString()).toBe(first.toISOString());
   });
 
   it("filters by account and by day range", async () => {

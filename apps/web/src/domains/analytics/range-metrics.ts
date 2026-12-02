@@ -282,7 +282,12 @@ export function buildRangeFollowers(input: {
     )
     .map((channel) => channel.connectedAccountId);
   const growth: RangeFollowerGrowthDay[] = [];
-  if (growthChannelIds.length > 0) {
+  // Growth is the net of ALL the wanted channels or nothing: with one of them
+  // lacking data it would pass off a part as the Instagram total.
+  if (
+    growthChannelIds.length > 0 &&
+    growthChannelIds.length === input.growthChannelIds.length
+  ) {
     const allDays = new Set<string>();
     for (const id of growthChannelIds) {
       for (const day of sortedDays(id, current)) allDays.add(day);

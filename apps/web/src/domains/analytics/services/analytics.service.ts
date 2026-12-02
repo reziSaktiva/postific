@@ -140,7 +140,14 @@ export class AnalyticsService {
         current: sumExtras(current),
         previous: sumExtras(previous),
       };
-    } catch {
+    } catch (error) {
+      // Config, outage and a changed response shape all look the same on the
+      // page ("Couldn't load"), so the cause goes to the server log.
+      console.error(
+        "analytics: live Instagram read failed",
+        input.outstandAccountIds,
+        error,
+      );
       return { status: "unavailable", current: NO_EXTRAS, previous: NO_EXTRAS };
     }
   }

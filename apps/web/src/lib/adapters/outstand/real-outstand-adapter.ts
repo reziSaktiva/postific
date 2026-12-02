@@ -1484,11 +1484,26 @@ export function createRealOutstandAdapter(
       const data = asRecord(rawData);
       const engagement = asRecord(data.engagement);
       const stories = asRecord(data.stories);
-      return {
+      const result = {
         shares: toNullableCount(engagement.shares, "engagement.shares"),
         saves: toNullableCount(engagement.saves, "engagement.saves"),
         storyViews: toNullableCount(stories.views, "stories.views"),
       };
+      // All three absent: the account may report them under other keys, or the
+      // network capped the window. Log it so a silent "No data yet" is
+      // traceable (confirm the keys on staging, T-329).
+      if (
+        result.shares === null &&
+        result.saves === null &&
+        result.storyViews === null
+      ) {
+        console.warn(
+          "outstand: Instagram range metrics returned no shares, saves or story views",
+          outstandAccountId,
+          Object.keys(data),
+        );
+      }
+      return result;
     },
 
     /**
