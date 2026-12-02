@@ -52,4 +52,6 @@ export * from "./services/parse-calendar-view-state";
 export * from "./services/parse-publish-view-state";
 export * from "./services/calendar-range";
 export * from "./services/post-performance-period-range";
+export * from "./services/analyze-range";
+export * from "./services/analyze-range.service";
 export * from "./wib-time";

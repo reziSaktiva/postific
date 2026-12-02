@@ -60,6 +60,13 @@ function mapWorkspaceSnapshot(
   };
 }
 
+/**
+ * Most post rows `findRangePostRows` returns (newest first). The range can be
+ * a year, and the answer goes to the browser with full captions, so it is
+ * capped; the Posts tile counts every post, not only these rows.
+ */
+export const RANGE_POST_ROWS_LIMIT = 500;
+
 export const analyticsRepository: IAnalyticsRepository = {
   async findMetricsByPosts(postIds, actingUserId) {
     if (postIds.length === 0) {
@@ -114,6 +121,126 @@ export const analyticsRepository: IAnalyticsRepository = {
       publishedAt: row.published_at,
       engagementRate: Number(row.engagement_rate),
       reach: row.reach,
+    }));
+  },
+
+  async findRangeChannelAggregates(
+    workspaceId,
+    range,
+    channelIds,
+    actingUserId,
+  ) {
+    if (channelIds.length === 0) {
+      return [];
+    }
+    // Metric rows joined to the workspace's published targets (T-321). The
+    // range is half-open `[start, end)`; sums of ints come back as bigint.
+    const load = (tx: PrismaTransactionClient) =>
+      tx.$queryRaw<
+        {
+          connected_account_id: string;
+          metric_rows: bigint;
+          reach: bigint;
+          impressions: bigint | null;
+          likes: bigint;
+          comments: bigint;
+          engagement_rate_sum: unknown;
+          engagement_rate_rows: bigint;
+        }[]
+      >`
+        SELECT m.connected_account_id,
+               COUNT(*) AS metric_rows,
+               SUM(m.reach) AS reach,
+               SUM(m.impressions) FILTER (WHERE m.impressions > 0) AS impressions,
+               SUM(m.likes) AS likes,
+               SUM(m.comments) AS comments,
+               SUM(m.engagement_rate) FILTER (WHERE m.engagement_rate > 0)
+                 AS engagement_rate_sum,
+               COUNT(*) FILTER (WHERE m.engagement_rate > 0)
+                 AS engagement_rate_rows
+        FROM analytics_post_metrics m
+        JOIN publishing_posts p ON p.id = m.post_id
+        WHERE p.workspace_id = ${workspaceId}::uuid
+          AND p.status IN ('published', 'imported')
+          AND p.deleted_at IS NULL
+          AND p.published_at >= ${range.start}
+          AND p.published_at < ${range.end}
+          AND m.connected_account_id = ANY(${channelIds}::uuid[])
+          AND EXISTS (
+            SELECT 1 FROM publishing_post_targets t
+            WHERE t.post_id = m.post_id
+              AND t.connected_account_id = m.connected_account_id
+              AND t.status = 'published'
+          )
+        GROUP BY m.connected_account_id
+      `;
+    const rows = await withCurrentUser(actingUserId, load);
+
+    return rows.map((row) => ({
+      connectedAccountId: asConnectedAccountId(row.connected_account_id),
+      metricRows: Number(row.metric_rows),
+      reach: Number(row.reach),
+      impressions: row.impressions === null ? null : Number(row.impressions),
+      likes: Number(row.likes),
+      comments: Number(row.comments),
+      engagementRateSum: Number(row.engagement_rate_sum ?? 0),
+      engagementRateRows: Number(row.engagement_rate_rows),
+    }));
+  },
+
+  async findRangePostRows(workspaceId, range, channelIds, actingUserId) {
+    if (channelIds.length === 0) {
+      return [];
+    }
+    const load = (tx: PrismaTransactionClient) =>
+      tx.$queryRaw<
+        {
+          post_id: string;
+          connected_account_id: string;
+          platform: string;
+          caption: string;
+          published_at: Date;
+          reach: number | null;
+          impressions: number | null;
+          likes: number | null;
+          comments: number | null;
+          engagement_rate: unknown;
+        }[]
+      >`
+        SELECT p.id AS post_id, t.connected_account_id, t.platform, p.caption,
+               p.published_at, m.reach, m.impressions, m.likes, m.comments,
+               m.engagement_rate
+        FROM publishing_post_targets t
+        JOIN publishing_posts p ON p.id = t.post_id
+        LEFT JOIN analytics_post_metrics m
+          ON m.post_id = t.post_id
+         AND m.connected_account_id = t.connected_account_id
+        WHERE p.workspace_id = ${workspaceId}::uuid
+          AND p.status IN ('published', 'imported')
+          AND p.deleted_at IS NULL
+          AND t.status = 'published'
+          AND p.published_at >= ${range.start}
+          AND p.published_at < ${range.end}
+          AND t.connected_account_id = ANY(${channelIds}::uuid[])
+        ORDER BY p.published_at DESC, p.id ASC, t.connected_account_id ASC
+        LIMIT ${RANGE_POST_ROWS_LIMIT}
+      `;
+    const rows = await withCurrentUser(actingUserId, load);
+
+    return rows.map((row) => ({
+      postId: asPostId(row.post_id),
+      connectedAccountId: asConnectedAccountId(row.connected_account_id),
+      platform: row.platform as SocialPlatform,
+      caption: row.caption,
+      publishedAt: row.published_at,
+      reach: row.reach,
+      impressions: row.impressions,
+      likes: row.likes,
+      comments: row.comments,
+      // The metric row is absent (all metric columns null) when the post has
+      // not been ingested yet; the rate then stays null, not 0.
+      engagementRate:
+        row.engagement_rate === null ? null : Number(row.engagement_rate),
     }));
   },
 

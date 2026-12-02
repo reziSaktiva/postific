@@ -36,6 +36,8 @@ function createFakeRepository(
   return {
     findMetricsByPosts: async () => [],
     findBestTimeSamples: async () => [],
+    findRangeChannelAggregates: async () => [],
+    findRangePostRows: async () => [],
     findLatestWorkspaceSnapshot: async () => null,
     upsertPostMetrics: async (input) =>
       ({

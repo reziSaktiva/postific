@@ -7,14 +7,17 @@ import type { SnapshotPeriod } from "@/domains/analytics";
 import { AnalyticsService } from "@/domains/analytics";
 import type {
   AccountOverviewRow,
+  AnalyzeRangeAnswer,
+  AnalyzeSearchParams,
   AnalyzeSummary,
   ComparativeReport,
   EngagementSummary,
   PostPerformanceRow,
 } from "@/domains/publishing";
-import { PublishingService } from "@/domains/publishing";
+import { AnalyzeRangeService, PublishingService } from "@/domains/publishing";
 import { WorkspaceService } from "@/domains/workspace";
 import { getCachedSession } from "@/lib/better-auth/session";
+import { getCachedUserTimeZone } from "@/lib/better-auth/user-time-zone";
 import { analyticsRepository } from "@/lib/repositories/analytics";
 import { publishingRepository } from "@/lib/repositories/publishing";
 import { workspaceRepository } from "@/lib/repositories/workspace";
@@ -226,5 +229,37 @@ export async function getComparativeReportAction(
     period,
     asUserId(session.user.id),
     asOf,
+  );
+}
+
+/**
+ * Server Action for the range-based Analyze answer (T-321, S-010, ADR-169):
+ * `searchParams` is the raw URL state (`dateRange`, `start`, `end`,
+ * `channels[]`). The entry point only resolves the session, the user's time
+ * zone (ADR-146) and one shared `now`, wires the services and delegates;
+ * parsing, validation with safe fallbacks, both ranges and all numbers live
+ * in `AnalyzeRangeService`. No screen reads it yet (T-322).
+ */
+export async function getAnalyzeRangeAction(
+  searchParams: AnalyzeSearchParams,
+): Promise<AnalyzeRangeAnswer> {
+  const { workspaceId } = await getWorkspaceContext();
+  const session = await getCachedSession();
+  if (!session) {
+    redirect("/login");
+  }
+  const timeZone = await getCachedUserTimeZone();
+
+  const service = new AnalyzeRangeService(
+    publishingRepository,
+    new AnalyticsService(analyticsRepository),
+    new WorkspaceService(workspaceRepository),
+  );
+
+  return service.getAnalyzeRange(
+    workspaceId,
+    asUserId(session.user.id),
+    searchParams,
+    { now: new Date(), timeZone },
   );
 }

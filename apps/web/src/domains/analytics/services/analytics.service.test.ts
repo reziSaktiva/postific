@@ -26,6 +26,8 @@ function createFakeRepository(
   return {
     findMetricsByPosts: async () => [],
     findBestTimeSamples: async () => [],
+    findRangeChannelAggregates: async () => [],
+    findRangePostRows: async () => [],
     findLatestWorkspaceSnapshot: async () => null,
     upsertPostMetrics: async (input) => ({
       id: asPostMetricsId("metric-stub"),
@@ -206,5 +208,72 @@ describe("AnalyticsService.getDashboardSummary", () => {
     await expect(
       service.getDashboardSummary(WORKSPACE_ID, "weekly", USER_ID),
     ).rejects.toThrow(/ActiveAccountsPort/);
+  });
+});
+
+describe("AnalyticsService.getRangeMetrics", () => {
+  const range = (day: number) => ({
+    start: new Date(Date.UTC(2026, 10, day)),
+    end: new Date(Date.UTC(2026, 10, day + 1)),
+  });
+  const IG = asConnectedAccountId("ig");
+
+  it("answers the current and the previous range together, each totalled from its own channel rows", async () => {
+    const service = new AnalyticsService(
+      createFakeRepository({
+        findRangeChannelAggregates: async (_ws, r) =>
+          r.start.getTime() === range(2).start.getTime()
+            ? [
+                {
+                  connectedAccountId: IG,
+                  metricRows: 2,
+                  reach: 200,
+                  impressions: 300,
+                  likes: 20,
+                  comments: 4,
+                  engagementRateSum: 0.1,
+                },
+              ]
+            : [],
+      }),
+    );
+
+    const answer = await service.getRangeMetrics(
+      asWorkspaceId("ws-1"),
+      { current: range(2), previous: range(1), channelIds: [IG] },
+      USER_ID,
+    );
+
+    expect(answer.current.totals).toMatchObject({
+      reach: 200,
+      likes: 20,
+      engagementRate: 0.05,
+    });
+    expect(answer.current.channels.map((c) => c.connectedAccountId)).toEqual([
+      IG,
+    ]);
+    // Nothing in the previous range: no data, not zero.
+    expect(answer.previous.totals.reach).toBeNull();
+  });
+
+  it("reads nothing when no channel is selected", async () => {
+    let calls = 0;
+    const service = new AnalyticsService(
+      createFakeRepository({
+        findRangeChannelAggregates: async () => {
+          calls += 1;
+          return [];
+        },
+      }),
+    );
+
+    const answer = await service.getRangeMetrics(
+      asWorkspaceId("ws-1"),
+      { current: range(2), previous: range(1), channelIds: [] },
+      USER_ID,
+    );
+
+    expect(calls).toBe(0);
+    expect(answer.current.totals.reach).toBeNull();
   });
 });

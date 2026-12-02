@@ -167,6 +167,34 @@ function toNumber(value: unknown, fallback = 0): number {
 }
 
 /**
+ * Satu-satunya aturan total engagement per akun (T-333, ADR-169 addendum 7).
+ * Facebook (Meta) mengembalikan `post_engagements` dan TIDAK mengembalikan
+ * likes/comments/shares, jadi untuk Facebook hanya `post_engagements` yang
+ * dipakai — menjumlahkan field lain akan dobel-hitung. Network lain memakai
+ * penjumlahan likes/comments/shares/reposts/quotes seperti sebelumnya.
+ * Jika `network` tidak ada di response, bentuk `post_engagements` dianggap
+ * Facebook (shape-based fallback).
+ */
+function sumAccountEngagements(
+  engagement: Record<string, unknown>,
+  network: string | null,
+): number {
+  const isFacebookShape =
+    network === "facebook" ||
+    (network === null && typeof engagement.post_engagements === "number");
+  if (isFacebookShape) {
+    return toNumber(engagement.post_engagements);
+  }
+  return (
+    toNumber(engagement.likes) +
+    toNumber(engagement.comments) +
+    toNumber(engagement.shares) +
+    toNumber(engagement.reposts) +
+    toNumber(engagement.quotes)
+  );
+}
+
+/**
  * Kolom `AnalyticsPostMetric.engagementRate` adalah `Decimal(5,4)` — baseline
  * (`database-strategy.md` baris 421) mendefinisikannya sebagai **dihitung**
  * `(likes + comments + shares) / reach`, bukan dibaca mentah dari field API
@@ -1388,21 +1416,21 @@ export function createRealOutstandAdapter(
         },
       );
 
+      // The OpenAPI spec nests the numbers under `data`; the Outstand
+      // connector showed `metrics` in the T-320 live check. Read both until
+      // the app's own call is confirmed on staging (T-329).
+      const rawData = response.data ?? response.metrics;
       const data =
-        typeof response.data === "object" && response.data !== null
-          ? (response.data as Record<string, unknown>)
+        typeof rawData === "object" && rawData !== null
+          ? (rawData as Record<string, unknown>)
           : {};
       const engagement =
         typeof data.engagement === "object" && data.engagement !== null
           ? (data.engagement as Record<string, unknown>)
           : {};
 
-      const totalEngagements =
-        toNumber(engagement.likes) +
-        toNumber(engagement.comments) +
-        toNumber(engagement.shares) +
-        toNumber(engagement.reposts) +
-        toNumber(engagement.quotes);
+      const network = toStringOrNull(data.network);
+      const totalEngagements = sumAccountEngagements(engagement, network);
 
       return {
         totalPosts: toNumber(data.posts_count),
