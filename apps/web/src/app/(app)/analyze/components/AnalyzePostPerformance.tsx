@@ -19,7 +19,6 @@ import {
 } from "@/components/ui/card";
 import {
   Empty,
-  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
@@ -38,10 +37,10 @@ import { cn } from "@/lib/utils";
 
 import { PLATFORM_ICON } from "../../components/platform-icons";
 import { formatCount, formatRate } from "../analyze-format";
-import type { AnalyzeStatus } from "../hooks/useAnalyzeRange";
+import type { AnalyzeSectionProps } from "../analyze-section-props";
 import { AnalyzeChannelName } from "./AnalyzeChannelName";
-import { CreateFirstPostButton } from "./AnalyzeEmptyActions";
 import { AnalyzePartAlert } from "./AnalyzePartAlert";
+import { AnalyzePostsTruncatedNotice } from "./AnalyzePostsTruncatedNotice";
 
 type SortColumn = "caption" | "accountHandle" | "reach" | "engagementRate";
 type SortDirection = "asc" | "desc";
@@ -129,6 +128,9 @@ function SortableHead({
   );
 }
 
+/** Stable empty list, so the sorted-rows memo does not rerun every render. */
+const NO_POSTS: AnalyzePostRow[] = [];
+
 /**
  * Every post and channel of the selected range (T-322): today's sortable Post
  * Performance table, now reading the range read model so it follows the
@@ -136,17 +138,11 @@ function SortableHead({
  * design. A post whose metrics are not in yet says "No data yet", never 0.
  */
 export function AnalyzePostPerformance({
-  posts,
-  hasChannels,
+  answer,
   status,
   onRetry,
-}: {
-  posts: AnalyzePostRow[];
-  /** The workspace has at least one active connected channel. */
-  hasChannels: boolean;
-  status: AnalyzeStatus;
-  onRetry: () => void;
-}) {
+}: AnalyzeSectionProps) {
+  const posts = answer?.posts ?? NO_POSTS;
   const [sort, setSort] = useState<SortState>({
     column: "reach",
     direction: "desc",
@@ -189,19 +185,9 @@ export function AnalyzePostPerformance({
         <EmptyHeader>
           <EmptyTitle>No data yet</EmptyTitle>
           <EmptyDescription>
-            No posts in this range. Try another range or channel, or write a new
-            post.
+            No posts in this range. Try another range or channel.
           </EmptyDescription>
         </EmptyHeader>
-        {hasChannels ? (
-          // Interim (T-322): the confirmed design puts "Create your first
-          // post" once, in the Top 5 block, and T-323 moves it there. This
-          // range can be empty while the workspace has older posts, so the
-          // label here is the plain "Create a post".
-          <EmptyContent>
-            <CreateFirstPostButton label="Create a post" />
-          </EmptyContent>
-        ) : null}
       </Empty>
     );
   } else {
@@ -295,7 +281,12 @@ export function AnalyzePostPerformance({
         <CardTitle>Post Performance</CardTitle>
         <CardDescription>Every post in the range.</CardDescription>
       </CardHeader>
-      <CardContent>{body}</CardContent>
+      <CardContent className="flex flex-col gap-3">
+        {status === "ready" && answer?.postsTruncated ? (
+          <AnalyzePostsTruncatedNotice />
+        ) : null}
+        {body}
+      </CardContent>
     </Card>
   );
 }

@@ -136,7 +136,7 @@ describe.skipIf(!enabled)("Analyze range read model (Postgres, T-321)", () => {
     range: { start: Date; end: Date },
     channelIds: ConnectedAccountId[],
   ) => {
-    const [aggregates, rows, counts] = await Promise.all([
+    const [aggregates, postRows, counts] = await Promise.all([
       analyticsRepository.findRangeChannelAggregates(
         workspace,
         range,
@@ -159,7 +159,9 @@ describe.skipIf(!enabled)("Analyze range read model (Postgres, T-321)", () => {
         actor,
       ),
     ]);
-    return { aggregates, rows, counts };
+    // A handful of fixture posts never reaches the row cap.
+    expect(postRows.truncated).toBe(false);
+    return { aggregates, rows: postRows.rows, counts };
   };
 
   beforeAll(async () => {

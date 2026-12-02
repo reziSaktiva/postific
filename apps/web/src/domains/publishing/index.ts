@@ -55,3 +55,4 @@ export * from "./services/post-performance-period-range";
 export * from "./services/analyze-range";
 export * from "./services/analyze-range.service";
 export * from "./wib-time";
+export * from "./services/analyze-takeaways.service";

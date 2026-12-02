@@ -1,8 +1,16 @@
-import { asConnectedAccountId } from "@postific/shared";
+import {
+  asConnectedAccountId,
+  asPostId,
+  SocialPlatform,
+} from "@postific/shared";
 import { describe, expect, it } from "vitest";
 
-import { buildRangeMetricsResult } from "./range-metrics";
-import type { RangeChannelMetricAggregate } from "./types";
+import {
+  buildRangeMetricsResult,
+  capRangePostRows,
+  RANGE_POST_ROWS_LIMIT,
+} from "./range-metrics";
+import type { RangeChannelMetricAggregate, RangePostMetricRow } from "./types";
 
 const IG = asConnectedAccountId("ig");
 const FB = asConnectedAccountId("fb");
@@ -144,5 +152,46 @@ describe("buildRangeMetricsResult: stored 0 is not data", () => {
     expect(result.totals.reach).toBe(80);
     expect(result.totals.impressions).toBeNull();
     expect(result.totals.engagementRate).toBeNull();
+  });
+});
+
+describe("capRangePostRows", () => {
+  const rowsOf = (count: number): RangePostMetricRow[] =>
+    Array.from({ length: count }, (_, index) => ({
+      postId: asPostId(`p${index}`),
+      connectedAccountId: IG,
+      platform: SocialPlatform.Instagram,
+      caption: `post ${index}`,
+      publishedAt: new Date(Date.UTC(2026, 10, 1) - index * 1000),
+      reach: null,
+      impressions: null,
+      likes: null,
+      comments: null,
+      engagementRate: null,
+    }));
+
+  it("keeps every row and is not truncated below the limit", () => {
+    const result = capRangePostRows(rowsOf(3), 5);
+    expect(result.rows).toHaveLength(3);
+    expect(result.truncated).toBe(false);
+  });
+
+  it("is not truncated when the range holds exactly the limit", () => {
+    const result = capRangePostRows(rowsOf(5), 5);
+    expect(result.rows).toHaveLength(5);
+    expect(result.truncated).toBe(false);
+  });
+
+  it("drops the probe row and is truncated when one more than the limit was fetched", () => {
+    const fetched = rowsOf(6);
+    const result = capRangePostRows(fetched, 5);
+    expect(result.rows).toEqual(fetched.slice(0, 5));
+    expect(result.truncated).toBe(true);
+  });
+
+  it("defaults to the repository's row limit", () => {
+    const result = capRangePostRows(rowsOf(RANGE_POST_ROWS_LIMIT + 1));
+    expect(result.rows).toHaveLength(RANGE_POST_ROWS_LIMIT);
+    expect(result.truncated).toBe(true);
   });
 });

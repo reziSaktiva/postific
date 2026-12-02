@@ -14,7 +14,7 @@ import type {
   AnalyticsInstantRange,
   DashboardSummary,
   RangeMetricsAnswer,
-  RangePostMetricRow,
+  RangePostRows,
   SnapshotPeriod,
 } from "../types";
 
@@ -171,14 +171,15 @@ export class AnalyticsService {
   /**
    * Per post and channel rows of a range with their stored metrics (T-321,
    * S-010), newest first. A post without a metric row yet has `null` metrics.
+   * Capped; `truncated` is `true` when older rows were left out.
    */
   async getRangePostRows(
     workspaceId: WorkspaceId,
     input: { range: AnalyticsInstantRange; channelIds: ConnectedAccountId[] },
     actingUserId: UserId,
-  ): Promise<RangePostMetricRow[]> {
+  ): Promise<RangePostRows> {
     if (input.channelIds.length === 0) {
-      return [];
+      return { rows: [], truncated: false };
     }
     return this.repository.findRangePostRows(
       workspaceId,

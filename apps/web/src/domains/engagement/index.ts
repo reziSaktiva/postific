@@ -3,6 +3,7 @@ export * from "./types";
 export * from "./errors";
 export * from "./inbox-status";
 export * from "./inbox-post-groups";
+export * from "./engage-links";
 export * from "./adapters/job-scheduler";
 export * from "./repositories/engagement.repository";
 export * from "./services/engagement.service";

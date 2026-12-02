@@ -735,6 +735,28 @@ export class EngagementService {
   }
 
   /**
+   * Komentar `unread` per akun sejak `since` (Weekly Takeaways, T-326, S-010):
+   * satu hitungan per akun yang diminta, dari count query yang sama dengan
+   * Engage (bukan panjang halaman). Akun tanpa komentar tetap muncul dengan
+   * hitungan 0, jadi pemanggil tidak perlu menebak akun yang hilang.
+   */
+  async countUnrepliedByAccount(
+    workspaceId: WorkspaceId,
+    userId: UserId,
+    input: { connectedAccountIds: ConnectedAccountId[]; since: Date },
+  ): Promise<{ connectedAccountId: ConnectedAccountId; count: number }[]> {
+    return Promise.all(
+      input.connectedAccountIds.map(async (connectedAccountId) => {
+        const counts = await this.repository.countInboxItems(
+          { workspaceId, connectedAccountId, receivedSince: input.since },
+          userId,
+        );
+        return { connectedAccountId, count: counts.unread };
+      }),
+    );
+  }
+
+  /**
    * Balas komentar dari dalam aplikasi (T-054, `integration-layer.md`
    * § "Reply via Outstand API", ADR-019/ADR-040, redesain KI-068/ADR-113).
    * RBAC: seluruh role (Account Owner/Admin/Creator) boleh membalas —

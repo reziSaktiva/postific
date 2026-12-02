@@ -9,24 +9,29 @@
 // `getAnalyzeRangeAction`; `useAnalyzeRange` ignores an answer that arrives
 // late for an older selection.
 //
-// Later S-010 tickets add their blocks between Summary and Post Performance:
-// Top 5 posts (T-323), the channel table that replaces Account Overview
-// (T-324), Posts per channel (T-325), Weekly Takeaways above the toolbar
-// (T-326) and Export in the header (T-327).
+// Sections render in the final page order and all take `AnalyzeSectionProps`:
+// Weekly Takeaways (T-326, above the toolbar), Top 5 posts (T-323), the
+// channel table (T-324), Posts per channel (T-325), Post Performance last.
+// A section ticket fills its own component file; Export (T-327) is the only
+// later change to the header.
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Analytics01Icon } from "@hugeicons/core-free-icons";
 
 import type { AnalyzeRangeAnswer } from "@/domains/publishing";
 
 import { getAnalyzeRangeAction } from "../analyze-actions";
+import type { AnalyzeSectionProps } from "../analyze-section-props";
 import { dateToKey, formatRangeText } from "../analyze-format";
 import type { AnalyzeSelection } from "../analyze-url-state";
 import { useAnalyzeRange } from "../hooks/useAnalyzeRange";
 import { AnalyzeChannelFilter } from "./AnalyzeChannelFilter";
 import { AnalyzeChannelOverview } from "./AnalyzeChannelOverview";
 import { AnalyzePostPerformance } from "./AnalyzePostPerformance";
+import { AnalyzePostsChart } from "./AnalyzePostsChart";
 import { AnalyzePresetBar } from "./AnalyzePresetBar";
 import { AnalyzeSummary } from "./AnalyzeSummary";
+import { AnalyzeTakeaways } from "./AnalyzeTakeaways";
+import { AnalyzeTopPosts } from "./AnalyzeTopPosts";
 
 export function AnalyzeDashboard({
   initialAnswer,
@@ -43,6 +48,14 @@ export function AnalyzeDashboard({
   });
 
   const hasChannels = (answer?.summary.accounts ?? 0) > 0;
+  const sectionProps: AnalyzeSectionProps = {
+    answer,
+    selection,
+    status,
+    hasChannels,
+    onRetry: retry,
+    onApply: apply,
+  };
   const description = answer
     ? `${formatRangeText(answer.selection.current)} · Compared to ${formatRangeText(answer.selection.previous)}`
     : null;
@@ -60,6 +73,8 @@ export function AnalyzeDashboard({
           Analyze
         </h1>
       </header>
+
+      <AnalyzeTakeaways {...sectionProps} />
 
       <section
         aria-label="Filters"
@@ -84,18 +99,10 @@ export function AnalyzeDashboard({
         description={description}
         onRetry={retry}
       />
-      <AnalyzeChannelOverview
-        channels={answer?.channels ?? []}
-        hasChannels={hasChannels}
-        status={status}
-        onRetry={retry}
-      />
-      <AnalyzePostPerformance
-        posts={answer?.posts ?? []}
-        hasChannels={hasChannels}
-        status={status}
-        onRetry={retry}
-      />
+      <AnalyzeTopPosts {...sectionProps} />
+      <AnalyzeChannelOverview {...sectionProps} />
+      <AnalyzePostsChart {...sectionProps} />
+      <AnalyzePostPerformance {...sectionProps} />
     </section>
   );
 }

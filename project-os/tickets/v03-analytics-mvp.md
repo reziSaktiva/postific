@@ -395,7 +395,7 @@ Not yet proven: the page on real data, preset and channel changes against the sh
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ Not Started |
+| **Status** | ✅ Done (code) 2026-12-02, S-010 wave 3 |
 | **Mode** | AFK |
 | **Verification** | `local` |
 | **Domain** | analytics, publishing, engagement, UI |
@@ -405,11 +405,16 @@ Not yet proven: the page on real data, preset and channel changes against the sh
 
 **What to build:** the Top 5 section of the selected range and channels.
 
-- [ ] A toggle ranks posts by Reactions or by Comments; each row shows rank, count, publish date, post type tag when known, caption and channel.
-- [ ] "View comments" opens Engage for that post through the Engagement public API; "Duplicate post" opens the Draft Editor with the content copied, through the Draft Editor's existing open function.
-- [ ] Ranking is a pure function with unit tests (ties, fewer than 5 posts, none); no data shows an empty state, not a blank card.
-- [ ] Move the "Create your first post" button into the Top 5 block: with channels connected and no published posts it shows there once and opens the Draft Editor (ADR-169 addendum 2, item 4). T-322 left a "Create a post" button in the Post Performance empty state as a stopgap; remove it there so the button shows once, and keep the text-only empty state in the other blocks.
-- [ ] Phone layout as in the design.
+- [x] A toggle ranks posts by Reactions or by Comments; each row shows rank, count, publish date, post type tag when known, caption and channel.
+- [x] "Duplicate post" opens the Draft Editor with the caption and channel copied, through the Draft Editor's existing open function (media is not copied).
+- [x] "View comments" goes to Engage for that post through the Engagement public API (`engagePostHref`); Engage does not read `postId` yet, so it lands on the plain inbox until T-334.
+- [x] Ranking is a pure function with unit tests (ties, fewer than 5 posts, none); no data shows an empty state, not a blank card.
+- [x] Move the "Create your first post" button into the Top 5 block: with channels connected and no published posts it shows there once and opens the Draft Editor (ADR-169 addendum 2, item 4). T-322 left a "Create a post" button in the Post Performance empty state as a stopgap; remove it there so the button shows once, and keep the text-only empty state in the other blocks.
+- [x] Phone layout as in the design.
+
+Lane notes (wave 3): Top 5 ranks posts that have metrics (a real 0 stays in); ties go to the newer post. "Duplicate post" copies the caption and the channel only; media and schedule start empty (an optional `caption` was added to `NewPostPreset` in the Draft Editor). "View comments" links to `/engage?postId=…` through `engagePostHref` in the Engagement barrel, but Engage does not read `postId` yet, so it lands on the plain inbox; T-334 closes that. The create button reads "Create your first post" when neither the range nor the previous range has a post, otherwise "Create a post"; the stopgap in Post Performance is removed. Top 5 reads the range's post rows, which are capped at the newest 500 (see T-329).
+
+Not yet proven: the page on real data, the phone layout, light and dark, and Duplicate with a post that has media. Moved to T-329.
 
 **Blocked by:** T-322
 
@@ -419,7 +424,7 @@ Not yet proven: the page on real data, preset and channel changes against the sh
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ Not Started |
+| **Status** | ✅ Done (code) 2026-12-02, S-010 wave 3 |
 | **Mode** | AFK |
 | **Verification** | `local` |
 | **Domain** | analytics, UI |
@@ -429,9 +434,13 @@ Not yet proven: the page on real data, preset and channel changes against the sh
 
 **What to build:** "Performance by channel" replaces Account Overview and the account comparison; Post Performance stays, below the charts.
 
-- [ ] One row per selected channel with Posts, Reach, Reactions, Comments, Eng. Rate and each change against the previous range; columns sort; "View More" on a row applies that channel as the filter.
-- [ ] The sortable Post Performance table (caption, channel, reach, eng. rate) stays and sits last on the page, after the charts. Nothing it shows today is removed.
-- [ ] Tables scroll sideways on phone, as in the design. Empty states as in the design.
+- [x] One row per selected channel with Posts, Reach, Reactions, Comments, Eng. Rate and each change against the previous range; columns sort; "View More" on a row applies that channel as the filter.
+- [x] The sortable Post Performance table (caption, channel, reach, eng. rate) stays and sits last on the page, after the charts. Nothing it shows today is removed.
+- [x] Tables scroll sideways on phone, as in the design. Empty states as in the design.
+
+Lane notes (wave 3): "Performance by channel" starts sorted by Reach, high to low; columns sort and a channel with no data sorts last. "View More" narrows the filter to that channel and is disabled when one channel row shows, so the filter never empties. Post Performance stays last.
+
+Not yet proven: light and dark, and the sideways scroll at 390 px, on real data. Moved to T-329.
 
 **Blocked by:** T-322
 
@@ -441,7 +450,7 @@ Not yet proven: the page on real data, preset and channel changes against the sh
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ Not Started |
+| **Status** | ✅ Done (code) 2026-12-02, S-010 wave 3 |
 | **Mode** | AFK |
 | **Verification** | `local` |
 | **Domain** | publishing, UI |
@@ -451,11 +460,15 @@ Not yet proven: the page on real data, preset and channel changes against the sh
 
 **What to build:** posts sent by day, split by channel, built from published posts.
 
-- [ ] Bars by day, or by week for ranges over 31 days, one series per selected channel in the platform brand colours (TikTok black in light mode, white in dark), legend matching the bars.
-- [ ] The chart is not scrollable: it fits its card at every width, and x-axis labels thin out only when they would not fit, always showing the first and last.
-- [ ] Bucket-by-day and by-week are pure functions with unit tests, including a non-UTC zone.
-- [ ] The shadcn chart component is used if it exists in the registry (found with the MCP workflow in `apps/web/.claude/CLAUDE.md`); if it does not, the ticket records what was built instead.
-- [ ] Light and dark; a text summary for screen readers; empty state as in the design.
+- [x] Bars by day, or by week for ranges over 31 days, one series per selected channel in the platform brand colours (TikTok black in light mode, white in dark), legend matching the bars.
+- [x] The chart is not scrollable: it fits its card at every width, and x-axis labels thin out only when they would not fit, always showing the first and last.
+- [x] Bucket-by-day and by-week are pure functions with unit tests, including a non-UTC zone.
+- [x] The shadcn chart component is used if it exists in the registry (found with the MCP workflow in `apps/web/.claude/CLAUDE.md`); if it does not, the ticket records what was built instead.
+- [x] Light and dark; a text summary for screen readers; empty state as in the design.
+
+Lane notes (wave 3): built with the shadcn chart item (`components/ui/chart.tsx`) and `recharts` 3.8.0, approved by King Rezi 2026-12-02; the registry item imported a nonexistent `cn` package, which was replaced by `@/lib/utils`. Bars are by day up to 31 days and by 7-day block above, in the user's time zone from `useUserTimeZone()`; brand colours from `platformBrandColors()` in `platform-icons.tsx`. Two accounts on the same platform share the brand colour and are told apart by handle in the legend. The chart reads the range's post rows, capped at the newest 500 (see T-329).
+
+Not yet proven: x-axis label thinning at real widths (first and last labels may touch at 390 px), light and dark, and the chart on a long range. Moved to T-329.
 
 **Blocked by:** T-322
 
@@ -465,7 +478,7 @@ Not yet proven: the page on real data, preset and channel changes against the sh
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ Not Started |
+| **Status** | ✅ Done (code) 2026-12-02, S-010 wave 3 |
 | **Mode** | AFK |
 | **Verification** | `local` |
 | **Domain** | analytics, publishing, engagement, UI |
@@ -475,10 +488,14 @@ Not yet proven: the page on real data, preset and channel changes against the sh
 
 **What to build:** up to 3 cards about the last 7 days, in a collapsible band above the presets. No AI call and no rating in v1.
 
-- [ ] Rules as pure functions over service results, one unit test per rule: unanswered comments (from Engagement's public API), the top post of the last 7 days, posting cadence below the previous 7 days, empty or paused schedule days (from Publish).
-- [ ] The cards follow the channel filter and ignore the date range; the card says so. With no data there are no cards, with a quiet line.
-- [ ] Each card names its channel, has a headline, one sentence and a button that goes to the place to act (Engage, Create or Duplicate post, Publish schedule).
-- [ ] The band collapses with the shadcn Accordion; on phone the cards are a swipe row.
+- [x] Rules as pure functions over service results, one unit test per rule: unanswered comments (from Engagement's public API), the top post of the last 7 days, posting cadence below the previous 7 days, empty or paused schedule days (from Publish).
+- [x] The cards follow the channel filter and ignore the date range; the card says so. With no data there are no cards, with a quiet line.
+- [x] Each card names its channel, has a headline, one sentence and a button that goes to the place to act (Engage, Create or Duplicate post, Publish schedule).
+- [x] The band collapses with the shadcn Accordion; on phone the cards are a swipe row.
+
+Lane notes (wave 3): the four rules are pure functions in `analyze-takeaways.ts`, one test each. Rule 4 (empty or paused schedule days) is read as "nothing scheduled in the next 7 days on a channel that posted in the last 14 days", because Publish has no paused state; a channel already flagged as behind does not also get this card. Each kind gets one card before any kind gets a second; the order is unanswered comments, top post, posting behind, empty schedule. The band shows a quiet line on a workspace with channels but no posts (the ticket text); the design hides it in that state. Posts use 7 calendar days in the user's time zone, unread comments use a rolling 7 x 24 h window. The rules run in the browser, as `analyze-format.ts` does; if the MCP or `/api/v1` ever need them, move them into `publishing`.
+
+Not yet proven: the cards on real comments and schedule data, the phone swipe row, and the new Server Action against the database (unit tests use local doubles). Moved to T-329.
 
 **Blocked by:** T-322
 
@@ -618,6 +635,28 @@ Not yet proven: the live response key and a real Facebook page total after a syn
 
 ---
 
+### T-334 · Engage deep link: open one post's comments from `/engage?postId=`
+
+| Field | Value |
+| --- | --- |
+| **Status** | ⏳ Not Started |
+| **Mode** | AFK (HITL if the empty "no comments for this post" state needs a design) |
+| **Verification** | `local` |
+| **Domain** | engagement, UI |
+| **Spec** | S-010 (follow-up of T-323) |
+| **Docs** | ADR-169 (decision 5), T-323, KSP-06, ADR-097, ADR-140 |
+| **Depends** | T-323 |
+
+**What to build:** the "View comments" button in Analyze Top 5 links to `/engage?postId=…` (`engagePostHref`), but `engage/page.tsx` ignores search params, so it lands on the plain inbox.
+
+- [ ] `/engage` reads `postId` and opens the inbox filtered to that post (`engage-queries.ts` already filters by `postId`); a bad or foreign id falls back to the plain inbox without an error.
+- [ ] A post with no comments is not in Engage's list: decide the state with King Rezi against the design (a short "No comments on this post yet" with a way back to the full inbox) before code, and confirm it in the Postific design (hard rule 10).
+- [ ] Entry point only parses the param and calls the service (hard rule 3); unit tests for the parse and the filter.
+
+**Blocked by:** T-323
+
+---
+
 ### T-329 · Analyze redesign: E2E and staging verification of the wave
 
 | Field | Value |
@@ -628,7 +667,7 @@ Not yet proven: the live response key and a real Facebook page total after a syn
 | **Domain** | analytics, QA |
 | **Spec** | S-010 |
 | **Docs** | ADR-169, ADR-149, ADR-153, ADR-161, S-010 "Test seams" |
-| **Depends** | T-322 to T-327, and the integration PR of the wave merged |
+| **Depends** | T-322 to T-327, and the integration PR of the wave merged (T-334 does not block it) |
 
 **What to build:** one E2E pass and one staging pass for the whole wave, on Cook It Real Good.
 
@@ -636,6 +675,9 @@ Not yet proven: the live response key and a real Facebook page total after a syn
 - [ ] Carried over from the first wave (T-321, T-333): run the opt-in range-edge integration test against the shared database (`ANALYTICS_DB_TEST=1`), and check on staging that a connected Facebook page shows non-zero engagements after an `analytics.sync`, and which response key the app's own call sees.
 - [ ] Carried over from wave 2 (T-322, no browser or `.env.local` in the lane): on staging with real data, check the preset bar and channel filter, a refreshed URL restoring the view, the late-answer guard, 768 and 390 px in light and dark, and a visual comparison with `ScreenAnalyzeRedesign`. Also check the 768 to about 830 px band (the preset bar stays a toggle group above 768 px, narrower than the design's 560 px card), the toggle-group flash before the phone Select on first paint, and that clicking the sidebar "Analyze" link from a filtered URL (`?dateRange=7d`) shows a page that matches the URL.
 - [ ] Wave 2 decisions to confirm or reverse (the lane took defaults; the design differs in the first two): the channel filter never lets the last channel go, and Select all is disabled while every channel is on (the design lets the filter reach zero; King Rezi confirmed keeping at least one on 2026-12-02, design artifact still to be matched); "Create a post" sits in the Post Performance empty state until T-323 moves "Create your first post" into Top 5; Posts shows "No data yet" when 0 now and 0 before; the preset bar becomes a Select below 768 px.
+- [ ] Carried over from wave 3 (T-323 to T-326, no browser in the lanes): on staging with real data, check Top 5 (toggle, Duplicate with a media post, View comments landing), the channel table (sorting, View More, 390 px scroll), the chart (first and last labels at 390 px, week buckets on a range over 31 days, TikTok in light and dark, two accounts of one platform), and the Takeaways band on real comments and schedule data. Also run the new Takeaways Server Action against the shared database.
+- [ ] Wave 3 decisions to confirm or reverse (the lanes took defaults): the create button reads "Create your first post" only when the range and the previous range have no posts and "Create a post" otherwise; Duplicate copies the caption and channel only and skips the unsaved-draft prompt (ADR-058 addendum point 9); the Takeaways band shows a quiet line with channels but no posts (the design hides it); the empty-schedule rule reads as "nothing scheduled in the next 7 days on a channel that posted in the last 14"; the two 7-day windows in Takeaways differ (calendar days against rolling 7 x 24 h); two accounts of one platform share a chart colour; the rules run in the browser, not in a domain service.
+- [ ] Row cap: the range post rows are capped at the newest 500, so Top 5 and the chart miss older posts on a long or busy range (a notice now says so in Top 5, the chart and Post Performance). If a real workspace hits it, rank and bucket on the server; record the finding here. Also open: the Takeaways service reads the same capped weekly rows, so a busy channel could be capped there with no notice; and the opt-in range-edge test (`ANALYTICS_DB_TEST=1`) now covers the `LIMIT + 1` query, which has not run against a database.
 - [ ] Verified (staging) once for the wave (ADR-161); record what was and was not seen. Failures that existed before the wave get their own tickets.
 
 **Blocked by:** T-322 to T-327

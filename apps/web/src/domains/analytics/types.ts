@@ -162,3 +162,11 @@ export interface RangePostMetricRow {
   comments: number | null;
   engagementRate: number | null;
 }
+
+/** The capped per post and channel rows of a range (T-321, S-010). */
+export interface RangePostRows {
+  /** Newest first, at most `RANGE_POST_ROWS_LIMIT`. */
+  rows: RangePostMetricRow[];
+  /** `true` when the range holds more rows than were returned. */
+  truncated: boolean;
+}

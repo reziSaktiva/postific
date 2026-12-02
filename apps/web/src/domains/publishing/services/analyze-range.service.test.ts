@@ -13,9 +13,15 @@ import type {
   RangeMetricsAnswer,
   RangePostMetricRow,
 } from "@/domains/analytics";
-import { buildRangeMetricsResult } from "@/domains/analytics";
+import {
+  buildRangeMetricsResult,
+  RANGE_POST_ROWS_LIMIT,
+} from "@/domains/analytics";
 
-import { AnalyzeRangeService } from "./analyze-range.service";
+import {
+  ANALYZE_POSTS_TRUNCATED_NOTICE,
+  AnalyzeRangeService,
+} from "./analyze-range.service";
 
 const WORKSPACE = asWorkspaceId("ws-1");
 const USER = asUserId("user-1");
@@ -70,6 +76,7 @@ function createHarness(options: {
   ) => { connectedAccountId: ConnectedAccountId; count: number }[];
   metrics: RangeMetricsAnswer;
   postRows?: RangePostMetricRow[];
+  postRowsTruncated?: boolean;
   accounts?: typeof ACCOUNTS;
 }): Harness {
   const asked: Harness["asked"] = {
@@ -96,7 +103,10 @@ function createHarness(options: {
         asked.metricChannelIds.push(input.channelIds);
         return options.metrics;
       },
-      getRangePostRows: async () => options.postRows ?? [],
+      getRangePostRows: async () => ({
+        rows: options.postRows ?? [],
+        truncated: options.postRowsTruncated ?? false,
+      }),
     },
     { listConnectedAccounts: async () => options.accounts ?? ACCOUNTS },
   );
@@ -446,5 +456,25 @@ describe("AnalyzeRangeService.getAnalyzeRange", () => {
       reach: null,
       reactions: null,
     });
+  });
+
+  it("passes on whether the post rows were capped, and says so when they were", async () => {
+    const metrics = {
+      current: buildRangeMetricsResult([]),
+      previous: buildRangeMetricsResult([]),
+    };
+    const capped = await run(
+      createHarness({ counts: () => [], metrics, postRowsTruncated: true }),
+    );
+    const whole = await run(createHarness({ counts: () => [], metrics }));
+
+    expect(capped.postsTruncated).toBe(true);
+    expect(whole.postsTruncated).toBe(false);
+  });
+
+  it("names the row cap in the notice shown with the capped parts", () => {
+    expect(ANALYZE_POSTS_TRUNCATED_NOTICE).toBe(
+      `Showing the newest ${RANGE_POST_ROWS_LIMIT} posts only. Pick a shorter range or fewer channels for exact numbers.`,
+    );
   });
 });
