@@ -505,7 +505,7 @@ Not yet proven: the cards on real comments and schedule data, the phone swipe ro
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ Not Started |
+| **Status** | ✅ Done (code) 2026-12-02, S-010 wave 4 |
 | **Mode** | AFK |
 | **Verification** | `local` |
 | **Domain** | analytics, UI |
@@ -515,9 +515,13 @@ Not yet proven: the cards on real comments and schedule data, the phone swipe ro
 
 **What to build:** an Export menu with CSV.
 
-- [ ] One CSV with the summary, the channel table and the top posts for the current range and channels, built in the browser like the CSV in T-045.3, with the values and escaping covered by unit tests.
-- [ ] The PDF item is shown disabled as "Later"; it does nothing.
-- [ ] The file name carries the range.
+- [x] One CSV with the summary, the channel table and the top posts for the current range and channels, built in the browser like the CSV in T-045.3, with the values and escaping covered by unit tests.
+- [x] The PDF item is shown disabled as "Later"; it does nothing.
+- [x] The file name carries the range.
+
+Lane notes (wave 4): the CSV has Summary (Metric, Current, Previous, Change), Performance by channel (current values), and Top 5 by Reactions and by Comments, each with a title row and a blank row between; file `analyze-<start>_<end>.csv`, UTF-8 with a BOM, CRLF, RFC 4180 escaping. "No data yet" cells are empty, never 0; changes read as words (`up 8%`, `down 0.6 pt`) so a spreadsheet never reads them as a formula. User text starting with = + - @ tab or CR gets a leading quote; a plain `@handle` (letters, digits, `_`, `.`) is written as is, because it cannot form a call. The Export menu is disabled while a view loads, after a failed load, and with no connected channel. Accepted differences from the screen: channel rows keep the server order (highest reach first), not the column the user sorted; Top 5 publish times are UTC; the Posts "empty when 0 and 0" rule is a copy of the tile's rule; a caption starting with - or + shows a leading apostrophe in Excel.
+
+Not yet proven: the real browser download and the file opened in Excel and Google Sheets (BOM, CRLF, the quote guard), and the Export button layout at 390 px. Moved to T-329.
 
 **Blocked by:** T-322, T-323, T-324
 
@@ -678,6 +682,7 @@ Not yet proven: the live response key and a real Facebook page total after a syn
 - [ ] Carried over from wave 3 (T-323 to T-326, no browser in the lanes): on staging with real data, check Top 5 (toggle, Duplicate with a media post, View comments landing), the channel table (sorting, View More, 390 px scroll), the chart (first and last labels at 390 px, week buckets on a range over 31 days, TikTok in light and dark, two accounts of one platform), and the Takeaways band on real comments and schedule data. Also run the new Takeaways Server Action against the shared database.
 - [ ] Wave 3 decisions to confirm or reverse (the lanes took defaults): the create button reads "Create your first post" only when the range and the previous range have no posts and "Create a post" otherwise; Duplicate copies the caption and channel only and skips the unsaved-draft prompt (ADR-058 addendum point 9); the Takeaways band shows a quiet line with channels but no posts (the design hides it); the empty-schedule rule reads as "nothing scheduled in the next 7 days on a channel that posted in the last 14"; the two 7-day windows in Takeaways differ (calendar days against rolling 7 x 24 h); two accounts of one platform share a chart colour; the rules run in the browser, not in a domain service.
 - [ ] Row cap: the range post rows are capped at the newest 500, so Top 5 and the chart miss older posts on a long or busy range (a notice now says so in Top 5, the chart and Post Performance). If a real workspace hits it, rank and bucket on the server; record the finding here. Also open: the Takeaways service reads the same capped weekly rows, so a busy channel could be capped there with no notice; and the opt-in range-edge test (`ANALYTICS_DB_TEST=1`) now covers the `LIMIT + 1` query, which has not run against a database.
+- [ ] Carried over from wave 4 (T-327, no browser in the lane): on staging, click Export on a real range and channel selection, open the CSV in Excel and in Google Sheets (BOM, line breaks, `up`/`down` change words, a caption that starts with - or +), check the file name and that Export is disabled while a view loads, and check the button at 390 px.
 - [ ] Verified (staging) once for the wave (ADR-161); record what was and was not seen. Failures that existed before the wave get their own tickets.
 
 **Blocked by:** T-322 to T-327

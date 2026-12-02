@@ -12,8 +12,8 @@
 // Sections render in the final page order and all take `AnalyzeSectionProps`:
 // Weekly Takeaways (T-326, above the toolbar), Top 5 posts (T-323), the
 // channel table (T-324), Posts per channel (T-325), Post Performance last.
-// A section ticket fills its own component file; Export (T-327) is the only
-// later change to the header.
+// A section ticket fills its own component file. The header carries the
+// Export menu (T-327): a CSV of the current view, PDF disabled as "Later".
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Analytics01Icon } from "@hugeicons/core-free-icons";
 
@@ -26,6 +26,7 @@ import type { AnalyzeSelection } from "../analyze-url-state";
 import { useAnalyzeRange } from "../hooks/useAnalyzeRange";
 import { AnalyzeChannelFilter } from "./AnalyzeChannelFilter";
 import { AnalyzeChannelOverview } from "./AnalyzeChannelOverview";
+import { AnalyzeExport } from "./AnalyzeExport";
 import { AnalyzePostPerformance } from "./AnalyzePostPerformance";
 import { AnalyzePostsChart } from "./AnalyzePostsChart";
 import { AnalyzePresetBar } from "./AnalyzePresetBar";
@@ -72,6 +73,13 @@ export function AnalyzeDashboard({
         <h1 className="font-heading text-xl font-semibold tracking-tight sm:text-2xl">
           Analyze
         </h1>
+        <span className="ml-auto">
+          <AnalyzeExport
+            answer={answer}
+            status={status}
+            hasChannels={hasChannels}
+          />
+        </span>
       </header>
 
       <AnalyzeTakeaways {...sectionProps} />
