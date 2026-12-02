@@ -113,11 +113,12 @@ export function DraftEditorProvider({
         return;
       }
       if (arg && typeof arg === "object") {
-        const { connectedAccountId, date, time } = arg;
-        if (connectedAccountId || date || time) {
+        const { connectedAccountId, caption, date, time } = arg;
+        if (connectedAccountId || caption || date || time) {
           setState({
             mode: "create",
             preSelectedAccountId: connectedAccountId,
+            prefillCaption: caption,
             preset: arg,
           });
           return;

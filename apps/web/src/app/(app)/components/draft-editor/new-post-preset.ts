@@ -16,6 +16,11 @@ import { getZonedFormatter } from "@/lib/time/zoned-formatter";
 export interface NewPostPreset {
   /** Connected account to pre-select (same effect as the Channels "+"). */
   connectedAccountId?: string;
+  /**
+   * Caption the editor starts with ("Duplicate post" on Analyze, T-323). Only
+   * the caption is copied; media and schedule start empty.
+   */
+  caption?: string;
   date?: string;
   time?: string;
   timeZone?: string;

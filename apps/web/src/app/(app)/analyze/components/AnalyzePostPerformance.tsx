@@ -19,7 +19,6 @@ import {
 } from "@/components/ui/card";
 import {
   Empty,
-  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
@@ -40,7 +39,6 @@ import { PLATFORM_ICON } from "../../components/platform-icons";
 import { formatCount, formatRate } from "../analyze-format";
 import type { AnalyzeSectionProps } from "../analyze-section-props";
 import { AnalyzeChannelName } from "./AnalyzeChannelName";
-import { CreateFirstPostButton } from "./AnalyzeEmptyActions";
 import { AnalyzePartAlert } from "./AnalyzePartAlert";
 
 type SortColumn = "caption" | "accountHandle" | "reach" | "engagementRate";
@@ -140,7 +138,6 @@ const NO_POSTS: AnalyzePostRow[] = [];
  */
 export function AnalyzePostPerformance({
   answer,
-  hasChannels,
   status,
   onRetry,
 }: AnalyzeSectionProps) {
@@ -187,19 +184,9 @@ export function AnalyzePostPerformance({
         <EmptyHeader>
           <EmptyTitle>No data yet</EmptyTitle>
           <EmptyDescription>
-            No posts in this range. Try another range or channel, or write a new
-            post.
+            No posts in this range. Try another range or channel.
           </EmptyDescription>
         </EmptyHeader>
-        {hasChannels ? (
-          // Interim (T-322): the confirmed design puts "Create your first
-          // post" once, in the Top 5 block, and T-323 moves it there. This
-          // range can be empty while the workspace has older posts, so the
-          // label here is the plain "Create a post".
-          <EmptyContent>
-            <CreateFirstPostButton label="Create a post" />
-          </EmptyContent>
-        ) : null}
       </Empty>
     );
   } else {
