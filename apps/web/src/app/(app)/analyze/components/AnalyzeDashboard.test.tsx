@@ -290,7 +290,8 @@ describe("AnalyzeDashboard", () => {
       />,
     );
 
-    expect(screen.getAllByRole("button", { name: "Retry" })).toHaveLength(4);
+    // Summary, Top 5, Performance by channel, Posts per channel, Post Performance.
+    expect(screen.getAllByRole("button", { name: "Retry" })).toHaveLength(5);
     await user.click(screen.getAllByRole("button", { name: "Retry" })[0]);
     await screen.findByText(/Compared to/);
   });
