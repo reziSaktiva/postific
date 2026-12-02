@@ -1085,7 +1085,7 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 
 | Field | Value |
 | --- | --- |
-| **Status** | ✅ Done (code) 2026-12-02, E2E fixes wave (Verified: `local`; staging not run) |
+| **Status** | 🟡 Done (code) 2026-12-02, E2E fixes wave, one item open (image listing); `local` only |
 | **Mode** | AFK |
 | **Verification** | `local` |
 | **Domain** | QA (E2E), Engage |
