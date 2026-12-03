@@ -17,13 +17,14 @@ import {
   type PageCursor,
   type SocialPlatform,
 } from "@postific/shared";
-import type {
-  EngagementInboxItemRecord,
-  InboxDateRange,
-  InboxItemCounts,
-  InboxItemStatus,
-  InboxPostGroupCounts,
-  InboxPostSort,
+import {
+  inboxDateRangeStart,
+  type EngagementInboxItemRecord,
+  type InboxDateRange,
+  type InboxItemCounts,
+  type InboxItemStatus,
+  type InboxPostGroupCounts,
+  type InboxPostSort,
 } from "@/domains/engagement";
 
 import { useInfiniteList } from "../../components/infinite-list/useInfiniteList";
@@ -87,6 +88,20 @@ interface PendingSave {
 }
 
 const NO_PENDING: ReadonlyMap<string, PendingSave> = new Map();
+
+/** A pending row stays only while its comment is still inside the selected range. */
+function receivedInDateRange(
+  receivedAt: Date,
+  range: InboxDateRange,
+  now: Date,
+): boolean {
+  const time =
+    receivedAt instanceof Date
+      ? receivedAt.getTime()
+      : new Date(receivedAt).getTime();
+  if (Number.isNaN(time)) return true;
+  return time >= inboxDateRangeStart(range, now).getTime();
+}
 
 function toPage<T>(items: T[], nextCursor: string | null): CursorPage<T> {
   return {
@@ -192,7 +207,7 @@ export function useEngageInbox({
     useState<ReadonlyMap<string, PendingSave>>(NO_PENDING);
   const listFetchCountRef = useRef(0);
   const pendingGenerationRef = useRef(0);
-  const refetchListsRef = useRef<() => Promise<void>>(async () => {});
+  const refetchListsRef = useRef<() => Promise<boolean>>(async () => true);
   // Naik setiap filter yang memengaruhi daftar posting berubah: Refresh yang
   // dimulai dengan filter lama tidak boleh memuat ulang daftar dengan filter itu.
   const filterVersionRef = useRef(0);
@@ -285,11 +300,13 @@ export function useEngageInbox({
           });
     if (status === undefined || pending.size === 0) return loaded;
     // Kartu posting yang baru berpindah ke status filter, belum dibawa server.
+    const now = new Date();
     const missing = new Map<string, InboxPostGroupDto>();
     for (const entry of pending.values()) {
       if (
         entry.group &&
         entry.to === status &&
+        receivedInDateRange(entry.comment.receivedAt, dateRange, now) &&
         (!accountId || entry.comment.connectedAccountId === accountId) &&
         (!platform || entry.comment.platform === platform) &&
         !loaded.some((group) => groupKey(group) === groupKey(entry.group!))
@@ -305,6 +322,7 @@ export function useEngageInbox({
     groupDeltas,
     pending,
     status,
+    dateRange,
     accountId,
     platform,
     sort,
@@ -433,7 +451,7 @@ export function useEngageInbox({
 
   // Muat ulang semua daftar yang sedang aktif (setelah simpan T-335). Dibaca
   // lewat ref karena dipanggil dari `changeStatus` setelah `await`.
-  const refetchLists = async () => {
+  const refetchLists = async (): Promise<boolean> => {
     const tasks: Promise<unknown>[] = [];
     const groupsStarted = loadGroupsFirst();
     refreshGroupsList(() => groupsStarted);
@@ -448,7 +466,8 @@ export function useEngageInbox({
       refreshFlatList(() => started);
       tasks.push(started);
     }
-    await Promise.allSettled(tasks);
+    const settled = await Promise.allSettled(tasks);
+    return settled.every((result) => result.status === "fulfilled");
   };
   useEffect(() => {
     refetchListsRef.current = refetchLists;
@@ -472,6 +491,7 @@ export function useEngageInbox({
       if (statusValue === "all") return overridden;
       const filtered = overridden.filter((item) => item.status === statusValue);
       if (pending.size === 0) return filtered;
+      const now = new Date();
       const shown = new Set(filtered.map((item) => item.id));
       const missing: EngagementInboxItemRecord[] = [];
       for (const entry of pending.values()) {
@@ -479,6 +499,7 @@ export function useEngageInbox({
         if (
           entry.to === statusValue &&
           !shown.has(comment.id) &&
+          receivedInDateRange(comment.receivedAt, dateRange, now) &&
           (scopeKey === null || (comment.postId ?? NO_POST_KEY) === scopeKey) &&
           (!accountId || comment.connectedAccountId === accountId) &&
           (!platform || comment.platform === platform)
@@ -490,7 +511,15 @@ export function useEngageInbox({
         ? filtered
         : [...filtered, ...missing].sort(compareComments(sort));
     },
-    [statusOverrides, pending, statusValue, accountId, platform, sort],
+    [
+      statusOverrides,
+      pending,
+      statusValue,
+      dateRange,
+      accountId,
+      platform,
+      sort,
+    ],
   );
   const comments = useMemo(
     () => applyOverrides(commentsList.items, effectiveKey),
@@ -671,7 +700,10 @@ export function useEngageInbox({
       // membawa status lama; muat ulang setelah tersimpan, lalu lepas baris
       // sementara. Tanpa muat selama simpan, daftar sudah benar.
       if (listFetchCountRef.current !== fetchesAtPatch) {
-        await refetchListsRef.current();
+        const reloaded = await refetchListsRef.current();
+        // A failed reload must keep the temporary row. Clearing it would
+        // show the empty filtered page from before the save (T-335).
+        if (!reloaded) return;
       }
       clearPending();
     },
