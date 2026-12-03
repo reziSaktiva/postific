@@ -1138,9 +1138,9 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 
 | Field | Value |
 | --- | --- |
-| **Status** | 🟡 In progress 2026-12-03 (code and unit test done; browser repro open) |
+| **Status** | ✅ Done (code) 2026-12-03. Browser repro on the staging deploy of #337 |
 | **Mode** | AFK |
-| **Verification** | `local` |
+| **Verification** | `staging` |
 | **Domain** | engagement, UI |
 | **Spec** | none, fits one session |
 | **Docs** | T-319, `apps/web/src/app/(app)/engage/components/useEngageInbox.ts` (`changeStatus`), `apps/web/e2e/engage-per-post.e2e.ts` (`filter Status menyaring komentar posting terpilih`) |
@@ -1148,11 +1148,11 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 
 **What to build:** `changeStatus` patches the row optimistically and the toast shows only after the server action succeeds. If the user then sets the Status filter, the list refetches before the write is committed and can come back empty ("Tidak ada interaksi untuk filter ini") until the save lands. T-319 found this as a test race and fixed the test only.
 
-- [ ] Reproduce it in the browser: resolve a comment, set the Status filter to the new status at once, and note whether the list is empty and how long it stays so. Not proven for a real user; the evidence is the E2E race only.
+- [x] Reproduce it in the browser: resolve a comment, set the Status filter to the new status at once, and note whether the list is empty and how long it stays so. 2026-12-03, staging deploy of #337 (`cc00eaad`, https://web-staging-60d7.up.railway.app), workspace E2E Sandbox, one seeded comment. The save POST was held, then Status was set to Selesai. While the save was held: the comment row was visible (1) and "Tidak ada interaksi untuk filter ini" was absent (0). After the save completed: the row stayed (1) and the empty line stayed absent (0). The seeded rows were removed afterwards.
 - [x] If it reproduces, make the filtered list include the row while a save is pending (or refetch after the save), and keep the optimistic patch. 2026-12-03: the pending row stays in the filtered list, the lists refetch after the save, and that pending entry is dropped. A later save of the same comment is not cleared by the earlier one.
 - [x] A unit test or an E2E case for "filter set while a save is pending". `EngageInboxView.test.tsx`, T-335. The Engage E2E file was not run.
 
-**Not yet proven:** the real-user symptom in the browser. The unit test shows the empty list while the save is pending, then the server row, then an empty list once the server stops returning the row.
+**Not yet proven:** nothing. The browser proof above covers the filter set while the save is still in flight, and again after the save lands.
 
 **Blocked by:** none
 
