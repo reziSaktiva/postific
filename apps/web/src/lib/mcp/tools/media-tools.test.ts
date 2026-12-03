@@ -138,7 +138,7 @@ describe("upload_media tool", () => {
     const f = fakes({ bytes: HTML });
     await expect(
       upload.handler(context(f.services), { url: "https://a.example/x.png" }),
-    ).rejects.toThrow(/tipe yang didukung/);
+    ).rejects.toThrow(/not a supported type/);
     expect(f.execute).not.toHaveBeenCalled();
   });
 

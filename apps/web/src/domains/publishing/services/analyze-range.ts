@@ -96,20 +96,40 @@ export const MIN_CUSTOM_START_DATE = "2000-01-01";
 /** Longest custom range in days; also bounds `getRangePostRows` (no row limit). */
 export const MAX_CUSTOM_RANGE_DAYS = 366;
 
+/** Why a custom range is not usable; `null` from `checkCustomDateRange` = usable. */
+export type CustomDateRangeProblem =
+  "malformed" | "reversed" | "too_early" | "too_long";
+
 /**
  * A custom range is usable when both days are real dates, start <= end, the
- * start is not before 2000-01-01 and the span is at most 366 days.
+ * start is not before 2000-01-01 and the span is at most 366 days. Returns
+ * the first rule it breaks, so a caller that wants to explain (the MCP
+ * `get_analytics` tool, T-337) does not repeat the rules; the Analyze page
+ * keeps its silent fallback through `isValidDateKeyRange`.
  */
+export function checkCustomDateRange(
+  startDate: string | undefined,
+  endDate: string | undefined,
+): CustomDateRangeProblem | null {
+  if (startDate === undefined || endDate === undefined) return "malformed";
+  const start = dateKeyToUtcMs(startDate);
+  const end = dateKeyToUtcMs(endDate);
+  if (start === null || end === null) return "malformed";
+  if (start > end) return "reversed";
+  if (start < (dateKeyToUtcMs(MIN_CUSTOM_START_DATE) as number)) {
+    return "too_early";
+  }
+  if (Math.round((end - start) / MS_PER_DAY) + 1 > MAX_CUSTOM_RANGE_DAYS) {
+    return "too_long";
+  }
+  return null;
+}
+
 function isValidDateKeyRange(
   startDate: string | undefined,
   endDate: string | undefined,
 ): boolean {
-  if (startDate === undefined || endDate === undefined) return false;
-  const start = dateKeyToUtcMs(startDate);
-  const end = dateKeyToUtcMs(endDate);
-  if (start === null || end === null || start > end) return false;
-  if (start < (dateKeyToUtcMs(MIN_CUSTOM_START_DATE) as number)) return false;
-  return Math.round((end - start) / MS_PER_DAY) + 1 <= MAX_CUSTOM_RANGE_DAYS;
+  return checkCustomDateRange(startDate, endDate) === null;
 }
 
 /**

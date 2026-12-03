@@ -20,7 +20,10 @@ async function handle(request: Request): Promise<Response> {
   }
   if (!isMcpOriginAllowed(request.headers.get("origin"))) {
     console.warn("[mcp] Origin ditolak", request.headers.get("origin"));
-    return new Response("Origin tidak diizinkan", { status: 403 });
+    return new Response(
+      "Origin not allowed. Send the request from an allowed origin, or without an Origin header.",
+      { status: 403 },
+    );
   }
 
   const base = mcpBaseUrl();
@@ -28,7 +31,9 @@ async function handle(request: Request): Promise<Response> {
     console.error(
       "[mcp] BETTER_AUTH_URL kosong; endpoint MCP tidak dapat memverifikasi token",
     );
-    return new Response("MCP belum dikonfigurasi", { status: 503 });
+    return new Response("MCP is not configured on this server.", {
+      status: 503,
+    });
   }
   return mcpHandler(
     {

@@ -426,6 +426,43 @@ test.describe("MCP server di staging", () => {
     expect(Array.isArray((accounts.payload as { items?: unknown }).items)).toBe(
       true,
     );
+
+    // T-337 (S-011): get_analytics mirrors Analyze. Read-only, so safe on staging.
+    const analytics = await callTool(
+      api,
+      clientA.accessToken,
+      "get_analytics",
+      { range: "7d" },
+    );
+    expect(analytics.isError, JSON.stringify(analytics.payload)).toBe(false);
+    const report = analytics.payload as {
+      scope: string;
+      range: {
+        preset: string;
+        current: { from: string; to: string };
+        previous: { from: string; to: string };
+      };
+      summary: { posts: { current: number } };
+      channels: unknown[];
+      topPosts: { byReactions: unknown[]; byComments: unknown[] };
+    };
+    expect(report.scope).toBe("workspace");
+    expect(report.range.preset).toBe("7d");
+    expect(report.range.current.from).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(report.range.previous.to < report.range.current.from).toBe(true);
+    expect(typeof report.summary.posts.current).toBe("number");
+    expect(Array.isArray(report.channels)).toBe(true);
+    expect(Array.isArray(report.topPosts.byReactions)).toBe(true);
+
+    // An unusable custom range is an actionable English error, not a silent fallback.
+    const badRange = await callTool(api, clientA.accessToken, "get_analytics", {
+      range: "custom",
+      from: "2026-11-10",
+      to: "2026-11-01",
+    });
+    expect(badRange.isError).toBe(true);
+    expect(badRange.errorCode).toBe("invalid_input");
+    expect(JSON.stringify(badRange.payload)).toContain("must not be after");
   });
 
   test("(b) tanpa token 401, Origin asing 403, GET 405", async () => {

@@ -49,16 +49,16 @@ describe("parseScheduledAt", () => {
 
   it("rejects dates that do not exist instead of rolling them over", () => {
     expect(() => parse("2026-02-30T09:00:00")).toThrow(
-      /bukan tanggal atau jam yang valid/,
+      /is not a real date or time/,
     );
     expect(() => parse("2026-13-01T09:00:00")).toThrow(
-      /bukan tanggal atau jam yang valid/,
+      /is not a real date or time/,
     );
     expect(() => parse("2026-11-10T24:00:00")).toThrow(
-      /bukan tanggal atau jam yang valid/,
+      /is not a real date or time/,
     );
     expect(() => parse("2026-11-10T09:60:00")).toThrow(
-      /bukan tanggal atau jam yang valid/,
+      /is not a real date or time/,
     );
   });
 
@@ -69,10 +69,10 @@ describe("parseScheduledAt", () => {
 
   it("rejects a wall-clock hour that does not exist (DST spring-forward) in zones on both sides of UTC, and accepts the hour after the gap", () => {
     expect(() => parse("2026-03-08T02:30:00", "America/New_York")).toThrow(
-      /tidak ada di zona waktu America\/New_York/,
+      /does not exist in time zone America\/New_York/,
     );
     expect(() => parse("2026-03-29T02:30:00", "Europe/Berlin")).toThrow(
-      /tidak ada di zona waktu Europe\/Berlin/,
+      /does not exist in time zone Europe\/Berlin/,
     );
     expect(parse("2026-03-08T03:30:00", "America/New_York").toISOString()).toBe(
       "2026-03-08T07:30:00.000Z",
@@ -95,10 +95,10 @@ describe("parseScheduledAt", () => {
     const now = new Date("2026-11-02T00:00:00.000Z");
     expect(() =>
       parseScheduledAt("9999-12-31T00:00:00Z", "Asia/Jakarta", "posts[0]", now),
-    ).toThrow(/terlalu jauh di masa depan/);
+    ).toThrow(/too far in the future/);
     expect(() =>
       parseScheduledAt("2028-11-03T00:00:00Z", "Asia/Jakarta", "posts[0]", now),
-    ).toThrow(/terlalu jauh di masa depan/);
+    ).toThrow(/too far in the future/);
     expect(
       parseScheduledAt(
         "2028-11-01T00:00:00Z",

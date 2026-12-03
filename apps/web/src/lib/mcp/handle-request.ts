@@ -18,9 +18,12 @@ export async function handleMcpRequest(
 ): Promise<Response> {
   const claims = readMcpClaims(jwt);
   if (!claims) {
-    return new Response("Token tanpa workspace_id, sub, atau azp.", {
-      status: 403,
-    });
+    return new Response(
+      "The access token is missing workspace_id, sub, or azp. Disconnect and reconnect the client to get a new token.",
+      {
+        status: 403,
+      },
+    );
   }
 
   const server = createMcpServer(claims, {

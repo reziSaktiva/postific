@@ -7,6 +7,7 @@ import {
   UploadMediaUseCase,
 } from "@/domains/media";
 import {
+  AnalyzeRangeService,
   ComposeDraftUseCase,
   PublishingService,
   SchedulePostsUseCase,
@@ -55,11 +56,26 @@ export function getMcpToolServices(): McpToolServices {
 
   let scheduleContents: ScheduleContentsUseCase | undefined;
   let engagement: EngagementService | undefined;
+  // Same wiring as the Analyze Server Action: the live Instagram read resolves
+  // the Outstand adapter only when a single Instagram channel is asked for, so
+  // a missing `OUTSTAND_API_KEY` does not break the other ranges (ADR-119).
+  const analyzeRange = new AnalyzeRangeService(
+    publishingRepository,
+    new AnalyticsService(analyticsRepository, undefined, {
+      fetchInstagramRangeMetrics: (outstandAccountId, range) =>
+        getOutstandAdapter().fetchInstagramRangeMetrics(
+          outstandAccountId,
+          range,
+        ),
+    }),
+    workspace,
+  );
+
   return {
     workspace,
     media,
     publishing,
-    analytics,
+    analyzeRange,
     identity: new IdentityService(
       identityRepository,
       supabaseAvatarStorageAdapter,

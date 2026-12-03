@@ -6,7 +6,6 @@ import {
   minMediaCountForFormat,
   platformLabel,
   platformsWhosePostRequiresMedia,
-  REEL_REQUIRES_VIDEO_MESSAGE,
   SCHEDULE_MAX_DAYS_AHEAD,
   type ScheduleContentFailureKind,
   type ScheduleContentInput,
@@ -14,6 +13,7 @@ import {
 } from "@/domains/publishing";
 
 import { MCP_SCHEDULE_MAX_CONTENTS } from "../config";
+import { translateDomainMessage } from "../domain-messages";
 import { toZonedIso } from "../format";
 import { parseScheduledAt } from "../scheduled-at";
 import {
@@ -63,7 +63,7 @@ const MEDIA_RULE_TEXT = describeMediaRules();
 
 function joinNames(names: string[]): string {
   return names.length > 1
-    ? `${names.slice(0, -1).join(", ")}, dan ${names[names.length - 1]}`
+    ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`
     : (names[0] ?? "");
 }
 
@@ -78,15 +78,13 @@ function describeMediaRules(): string {
     const names = formats.map(
       (format) => format.charAt(0).toUpperCase() + format.slice(1),
     );
-    const list =
-      names.length > 1
-        ? `${names.slice(0, -1).join(", ")}, dan ${names[names.length - 1]}`
-        : (names[0] ?? "");
+    const list = joinNames(names);
+    const many = names.length > 1;
     return min === max
-      ? `${list} wajib tepat ${min} media`
-      : `${list} boleh ${min} sampai ${max}`;
+      ? `${list} ${many ? "require" : "requires"} exactly ${min} media`
+      : `${list} ${many ? "allow" : "allows"} ${min} to ${max} media`;
   });
-  return `${sentences.join("; ")}. Khusus Post (ADR-154), ${POST_REQUIRES_MEDIA_NAMES} wajib minimal 1 media; akun lain boleh tanpa media. Khusus Reel di Facebook dan Instagram, medianya wajib satu video (gambar, GIF, atau lebih dari satu media ditolak)`;
+  return `${sentences.join("; ")}. For Post (ADR-154), ${POST_REQUIRES_MEDIA_NAMES} require at least 1 media; other accounts may have none. For Reel on Facebook and Instagram the media must be one video (an image, a GIF, or more than one media item is rejected)`;
 }
 
 const SCHEDULE_POSTS_SCHEMA: McpJsonSchema = {
@@ -96,24 +94,27 @@ const SCHEDULE_POSTS_SCHEMA: McpJsonSchema = {
       type: "array",
       minItems: 1,
       maxItems: MCP_SCHEDULE_MAX_CONTENTS,
-      description: `Konten yang dijadwalkan; maksimum ${MCP_SCHEDULE_MAX_CONTENTS} per panggilan. Tiap konten menjadi satu post baru bertanda MCP.`,
+      description: `The contents to schedule; at most ${MCP_SCHEDULE_MAX_CONTENTS} per call. Each content becomes one new post marked as created through MCP.`,
       items: {
         type: "object",
         properties: {
           caption: {
             type: "string",
             maxLength: DRAFT_CAPTION_MAX_LENGTH,
-            description: `Caption. Wajib terisi kecuali semua target berformat story. Maksimum ${DRAFT_CAPTION_MAX_LENGTH} karakter.`,
+            description: `Caption. Must not be empty unless every target uses the story format. At most ${DRAFT_CAPTION_MAX_LENGTH} characters.`,
+            examples: ["New autumn menu is live. Come try it this weekend."],
           },
           mediaIds: {
             type: "array",
             items: { type: "string" },
             maxItems: MEDIA_MAX_ITEMS,
-            description: `ID media dari list_media, urutan = urutan tampil. ${MEDIA_RULE_TEXT}.`,
+            description: `Media ids from list_media (or upload_media), in display order. ${MEDIA_RULE_TEXT}.`,
+            examples: [["3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b"]],
           },
           scheduledAt: {
             type: "string",
-            description: `Waktu terbit, ISO 8601, harus di masa depan dan paling jauh ${SCHEDULE_MAX_DAYS_AHEAD} hari dari sekarang. Tanpa offset (mis. 2026-11-10T09:00:00) dibaca di zona waktu pengguna (lihat get_workspace); dengan offset (mis. 2026-11-10T09:00:00+07:00) dipakai apa adanya.`,
+            description: `Publish time, ISO 8601. Must be in the future and at most ${SCHEDULE_MAX_DAYS_AHEAD} days from now. Without an offset (e.g. 2026-11-10T09:00:00) it is read as wall-clock time in the user's time zone (see get_workspace); with an offset (e.g. 2026-11-10T09:00:00+07:00) it is used as given.`,
+            examples: ["2026-11-10T09:00:00", "2026-11-10T09:00:00+07:00"],
           },
           targets: {
             type: "array",
@@ -123,20 +124,28 @@ const SCHEDULE_POSTS_SCHEMA: McpJsonSchema = {
               properties: {
                 accountId: {
                   type: "string",
-                  description: "ID akun dari list_accounts.",
+                  description: "Account id from list_accounts.",
                 },
                 contentFormat: {
                   type: "string",
                   enum: Object.values(ContentFormat),
                   description:
-                    "Format konten; harus termasuk supportedContentFormats akun itu di list_accounts.",
+                    "Content format; must be one of the account's supportedContentFormats in list_accounts.",
                 },
               },
               required: ["accountId", "contentFormat"],
               additionalProperties: false,
             },
             description:
-              "Akun tujuan, satu akun paling banyak satu kali, paling banyak sejumlah akun terhubung di workspace.",
+              "Target accounts. Each account at most once; at most as many as there are connected accounts in the workspace.",
+            examples: [
+              [
+                {
+                  accountId: "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+                  contentFormat: "post",
+                },
+              ],
+            ],
           },
         },
         required: ["caption", "scheduledAt", "targets"],
@@ -146,6 +155,23 @@ const SCHEDULE_POSTS_SCHEMA: McpJsonSchema = {
   },
   required: ["posts"],
   additionalProperties: false,
+  examples: [
+    {
+      posts: [
+        {
+          caption: "New autumn menu is live.",
+          scheduledAt: "2026-11-10T09:00:00",
+          mediaIds: ["3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b"],
+          targets: [
+            {
+              accountId: "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+              contentFormat: "post",
+            },
+          ],
+        },
+      ],
+    },
+  ],
 };
 
 function parseContent(
@@ -155,7 +181,9 @@ function parseContent(
 ): ScheduleContentInput {
   const label = `posts[${index}]`;
   if (item === null || typeof item !== "object" || Array.isArray(item)) {
-    throw new McpToolInputError(`${label} harus berupa objek.`);
+    throw new McpToolInputError(
+      `${label} must be an object with caption, scheduledAt, targets and optional mediaIds.`,
+    );
   }
   const record = item as Record<string, unknown>;
   try {
@@ -164,7 +192,9 @@ function parseContent(
     const mediaIds = readOptionalUuidArray(record, "mediaIds");
     const targets = readOptionalDraftTargets(record, "targets");
     if (targets === undefined) {
-      throw new McpToolInputError('Argumen "targets" wajib diisi.');
+      throw new McpToolInputError(
+        'Argument "targets" is required: a list of { accountId, contentFormat } with at least 1 item.',
+      );
     }
     return {
       caption,
@@ -203,7 +233,10 @@ function formatOutcome(outcome: ScheduleContentOutcome, timeZone: string) {
   return {
     index: outcome.index,
     status: "failed" as const,
-    error: { code: FAILURE_CODE[outcome.kind], message: outcome.message },
+    error: {
+      code: FAILURE_CODE[outcome.kind],
+      message: translateDomainMessage(outcome.message),
+    },
     ...(outcome.postId !== undefined ? { postId: outcome.postId } : {}),
   };
 }
@@ -211,18 +244,19 @@ function formatOutcome(outcome: ScheduleContentOutcome, timeZone: string) {
 const schedulePosts: McpToolDefinition = {
   name: "schedule_posts",
   description:
-    `Jadwalkan sampai ${MCP_SCHEDULE_MAX_CONTENTS} konten sekaligus; tiap konten menjadi satu post baru (bertanda dibuat lewat MCP) ke satu atau beberapa akun terhubung. ` +
-    "Hasil dilaporkan per konten: sebagian bisa berhasil dan sebagian gagal, jadi periksa results[].status. " +
-    "Aturan yang sama dengan Draft Editor berlaku di server: akun harus aktif, format per akun, caption wajib (kecuali Story), Story tidak digabung dengan target lain bila caption terisi, jumlah media per format, dan waktu harus di masa depan dan paling jauh " +
-    `${SCHEDULE_MAX_DAYS_AHEAD} hari dari sekarang (Outstand menolak jadwal lebih jauh). ` +
-    `${POST_REQUIRES_MEDIA_NAMES} tidak bisa dijadwalkan tanpa media. ` +
-    `${REEL_REQUIRES_VIDEO_MESSAGE} (berlaku untuk Facebook dan Instagram). ` +
-    "Akun Pinterest belum bisa dijadwalkan lewat MCP karena board belum bisa diisi. " +
-    "Kuota: konten yang ditolak pemeriksaan di atas tidak dijadwalkan dan tidak memakai kuota. Konten yang gagal SETELAH draft dibuat (penyedia menolak, galat internal, konflik) tetap memakai kuota dan meninggalkan post yang tidak terjadwal: berstatus Failed bila penyedia menolak, atau masih Draft untuk galat lain (hasilnya memuat postId); kuota tidak dikembalikan. " +
-    "Satu scheduledAt yang salah bentuk atau mustahil (mis. 30 Februari) menggagalkan SELURUH panggilan sebagai invalid_input dengan indeks konten (mis. posts[2]); tidak ada konten yang diproses. " +
-    "PERINGATAN idempotensi: tidak ada kunci idempotensi. Bila panggilan terputus atau kehabisan waktu tanpa hasil, periksa list_scheduled_posts sebelum mengulang; mengulang tanpa memeriksa membuat post ganda. " +
-    "Pembatalan jadwal hanya bisa dilakukan manusia di aplikasi Postific. " +
-    "Tampilkan ringkasan hasil (caption, akun, format, waktu) kepada pengguna. Waktu tanpa offset dibaca di zona waktu pengguna; hasil memakai zona yang sama dengan offset. Pecahan detik pada scheduledAt dibuang (dibulatkan ke bawah ke detik); jam dinding yang tidak ada karena perpindahan DST ditolak (kirim offset eksplisit); waktu lebih dari 2 tahun ke depan ditolak.",
+    `Schedules up to ${MCP_SCHEDULE_MAX_CONTENTS} contents at once; each content becomes one new post (marked as created through MCP) for one or more connected accounts. ` +
+    "Needs the schedule scope. This really schedules posts for publishing: confirm content, accounts, formats and times with the user first, and show them a summary afterwards (caption, accounts, format, time). " +
+    "Results are reported per content: some may succeed and others fail, so check results[].status and summary. " +
+    "The same rules as the Draft Editor apply on the server: accounts must be active, formats must be supported per account, caption is required (except Story), a Story is not combined with other targets when a caption is set, media counts per format, and the time must be in the future and at most " +
+    `${SCHEDULE_MAX_DAYS_AHEAD} days from now (Outstand rejects later schedules). ` +
+    `${POST_REQUIRES_MEDIA_NAMES} posts cannot be scheduled without media. ` +
+    "A Reel on Facebook or Instagram needs exactly one video. " +
+    "Pinterest accounts cannot be scheduled through MCP because no board can be chosen; ask the user to schedule Pinterest in the Postific app. " +
+    "Quota: a content rejected by the checks above is not scheduled and does not use quota. A content that fails AFTER its draft was created (the provider rejects it, an internal error, a conflict) still uses quota and leaves an unscheduled post: status Failed when the provider rejects it, or still Draft for other errors (the result includes its postId); quota is not refunded. " +
+    "A single malformed or impossible scheduledAt (e.g. 30 February) fails the WHOLE call as invalid_input and names the content index (e.g. posts[2]); nothing is processed. " +
+    "WARNING, no idempotency key: if a call is cut off or times out without a result, check list_scheduled_posts before repeating it; repeating blindly creates duplicate posts. " +
+    "Scheduling cannot be cancelled or edited through MCP; only a person can cancel it in the Postific app. " +
+    "Times without an offset are read in the user's time zone and results use the same zone with an offset. Fractions of a second in scheduledAt are dropped (rounded down); a wall-clock time that does not exist because of a daylight saving change is rejected (send an explicit offset); times more than 2 years ahead are rejected.",
   scope: "schedule",
   inputSchema: SCHEDULE_POSTS_SCHEMA,
   async handler(context, args) {
@@ -230,15 +264,17 @@ const schedulePosts: McpToolDefinition = {
     const posts = args.posts;
     if (!Array.isArray(posts)) {
       throw new McpToolInputError(
-        'Argumen "posts" wajib berupa daftar konten.',
+        'Argument "posts" must be a list of contents, e.g. [{"caption":"...","scheduledAt":"2026-11-10T09:00:00","targets":[{"accountId":"<id>","contentFormat":"post"}]}].',
       );
     }
     if (posts.length === 0) {
-      throw new McpToolInputError('Argumen "posts" minimal berisi 1 konten.');
+      throw new McpToolInputError(
+        'Argument "posts" needs at least 1 content. Add one to schedule.',
+      );
     }
     if (posts.length > MCP_SCHEDULE_MAX_CONTENTS) {
       throw new McpToolInputError(
-        `Argumen "posts" maksimum ${MCP_SCHEDULE_MAX_CONTENTS} konten per panggilan (dapat ${posts.length}). Bagi menjadi beberapa panggilan.`,
+        `Argument "posts" allows at most ${MCP_SCHEDULE_MAX_CONTENTS} contents per call (got ${posts.length}). Split them over several calls.`,
       );
     }
     const contents = posts.map((item, index) =>
@@ -263,7 +299,7 @@ const schedulePosts: McpToolDefinition = {
           // bukan galat internal: klien perlu tahu harus mengecilkan batch.
           if (error instanceof McpInvalidRateLimitInputError) {
             throw new McpToolInputError(
-              `Batas kuota harian scheduled_contents lebih kecil dari ${count} konten dalam panggilan ini. Kurangi jumlah konten per panggilan.`,
+              `The daily scheduling quota is smaller than the ${count} contents in this call, so the call can never succeed. Send fewer contents per call.`,
             );
           }
           throw error;

@@ -119,7 +119,9 @@ describe("runMcpTool with rate limit (T-154)", () => {
       quota: "calls",
       limit: 60,
     });
-    expect(error.message).toContain("40 detik");
+    expect(error.message).toMatch(
+      /60 tool calls per minute.*Wait 40 seconds.*retry/,
+    );
     expect(t.handler).not.toHaveBeenCalled();
     expect(audits).toEqual([
       expect.objectContaining({
