@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+
 import { expect, test, type Page } from "@playwright/test";
 
 import {
@@ -11,10 +13,17 @@ import {
  * view, Top 5 "Duplicate post" opens the Draft Editor, CSV downloads, and the
  * page does not overflow at 768 and 390 px.
  *
- * Read-only on Cook It Real Good's real data: no seed, nothing written. The
- * only side effect is a Draft Editor opened by "Duplicate post" and closed
- * again without saving. Follower numbers are not asserted (they need at least
- * two captured days); light and dark are checked by hand in T-329.
+ * Nothing is seeded and nothing is saved to the server. The only side effect
+ * is a Draft Editor opened by "Duplicate post" and closed with Escape; the
+ * editor keeps a leftover caption only in the browser's localStorage, and
+ * each test has a fresh browser context. Whether opening it ever writes a
+ * draft to the real workspace is not proven: check once for a new draft after
+ * a staging run (T-329).
+ *
+ * Numbers: the preset and filter tests assert the URL and the selection, not
+ * the figures; that the numbers follow the range is checked by hand in T-329.
+ * Follower numbers need at least two captured days; light and dark are also
+ * checked by hand.
  */
 test.describe.configure({ mode: "serial" });
 test.setTimeout(120_000);
@@ -87,22 +96,41 @@ test("a channel filter changes the URL and the selection, and a refresh restores
   });
 });
 
-test("Top 5 Duplicate post opens the Draft Editor", async ({ page }) => {
-  const top = page.locator("section, div").filter({
+test("Top 5 Duplicate post opens the Draft Editor with the caption", async ({
+  page,
+}) => {
+  // The Top 5 card only: Weekly Takeaways above it has its own Duplicate post.
+  const top5 = page.locator('[data-slot="card"]').filter({
     has: page.getByText("Top 5 posts", { exact: true }),
   });
-  const duplicate = top.getByRole("button", { name: "Duplicate post" }).first();
-  test.skip(
-    (await duplicate.count()) === 0,
-    "No post in the last 30 days here; Duplicate post is not yet proven",
-  );
+  const duplicate = top5
+    .getByRole("button", { name: "Duplicate post" })
+    .first();
+  // Fail, not skip: a skip would leave Duplicate post unproven while green.
+  await expect(
+    duplicate,
+    "Top 5 has no post in the last 30 days here; Duplicate post cannot be checked",
+  ).toBeVisible({ timeout: 30_000 });
+  // The caption cell is the line-clamped span; other spans with a title (the
+  // channel handle) are not the caption.
+  const caption = await top5
+    .locator("span.line-clamp-2[title]")
+    .first()
+    .getAttribute("title");
   await duplicate.click();
-  await expect(page.getByRole("dialog").first()).toBeVisible({
-    timeout: 15_000,
+  const editor = page.getByRole("dialog").filter({
+    hasText: /New Post|Edit Draft/,
   });
+  await expect(editor).toBeVisible({ timeout: 15_000 });
+  if (caption) {
+    await expect(editor.getByLabel("Caption")).toHaveValue(caption);
+  }
+  await page.keyboard.press("Escape");
 });
 
-test("Export as CSV downloads a file", async ({ page }) => {
+test("Export as CSV downloads a file with a header and rows", async ({
+  page,
+}) => {
   const exportButton = page.getByRole("button", { name: "Export" });
   await expect(exportButton).toBeEnabled({ timeout: 30_000 });
   await exportButton.click();
@@ -111,6 +139,15 @@ test("Export as CSV downloads a file", async ({ page }) => {
     page.getByRole("menuitem", { name: "Export as CSV" }).click(),
   ]);
   expect(download.suggestedFilename()).toMatch(/\.csv$/i);
+  const text = await readFile(await download.path(), "utf8");
+  expect(text.startsWith("\uFEFF"), "UTF-8 byte order mark").toBe(true);
+  const lines = text
+    .replace(/^\uFEFF/, "")
+    .split("\r\n")
+    .filter(Boolean);
+  expect(lines[0]).toMatch(/^Summary,/);
+  expect(lines).toContain("Metric,Current,Previous,Change");
+  expect(lines.length, "header plus metric rows").toBeGreaterThan(3);
 });
 
 for (const width of [768, 390]) {
