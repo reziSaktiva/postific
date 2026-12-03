@@ -138,6 +138,17 @@ test("History loads the next page on scroll and its count is the true total", as
   ).toBeVisible();
   await expect(rows).toHaveCount(expected);
 
+  // T-317: record why the old full-workspace loop (60 pages of 20 = 1,200
+  // rows) missed the end line. Printed only; it asserts nothing new.
+  console.log(
+    `[T-317] History workspace total=${workspaceTotal}; ` +
+      `narrowed channel total=${expected}; loaded rows=${await rows.count()}; ` +
+      `end line visible=${await end.isVisible()}; ` +
+      `old loop limit=1200 rows (${
+        workspaceTotal > 1200 ? "below" : "not below"
+      } the workspace total)`,
+  );
+
   // A day split across two pages keeps one heading: no two neighbouring
   // headings are equal. (Headings carry no year, so the same day and month in
   // two different years may legitimately repeat further apart.)
