@@ -82,6 +82,8 @@ interface PendingSave {
   comment: EngagementInboxItemRecord;
   to: InboxItemStatus;
   group: InboxPostGroupDto | null;
+  /** Identifies this save. A later save of the same comment must not be cleared by this one. */
+  generation: number;
 }
 
 const NO_PENDING: ReadonlyMap<string, PendingSave> = new Map();
@@ -189,6 +191,7 @@ export function useEngageInbox({
   const [pending, setPending] =
     useState<ReadonlyMap<string, PendingSave>>(NO_PENDING);
   const listFetchCountRef = useRef(0);
+  const pendingGenerationRef = useRef(0);
   const refetchListsRef = useRef<() => Promise<void>>(async () => {});
   // Naik setiap filter yang memengaruhi daftar posting berubah: Refresh yang
   // dimulai dengan filter lama tidak boleh memuat ulang daftar dengan filter itu.
@@ -627,6 +630,7 @@ export function useEngageInbox({
       if (from === to) return;
       const epochAtPatch = groupsEpochRef.current;
       const fetchesAtPatch = listFetchCountRef.current;
+      const generation = ++pendingGenerationRef.current;
       const key = comment.postId ?? NO_POST_KEY;
       const snapshot = groups.find((group) => groupKey(group) === key);
       setPending((prev) =>
@@ -634,10 +638,13 @@ export function useEngageInbox({
           comment,
           to,
           group: snapshot ? applyStatusToGroup(snapshot, from, to) : null,
+          generation,
         }),
       );
       const clearPending = () =>
         setPending((prev) => {
+          const current = prev.get(comment.id);
+          if (!current || current.generation !== generation) return prev;
           const next = new Map(prev);
           next.delete(comment.id);
           return next;

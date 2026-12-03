@@ -274,7 +274,13 @@ describe("EngageInboxView per posting (T-219)", () => {
       request.status === "resolved"
         ? {
             items: committed
-              ? [{ ...COMMENTS.p1[0], status: "resolved" as const }]
+              ? [
+                  {
+                    ...COMMENTS.p1[0],
+                    status: "resolved" as const,
+                    authorHandle: "@server-row",
+                  },
+                ]
               : [],
             nextCursor: null,
             counts: null,
@@ -300,23 +306,33 @@ describe("EngageInboxView per posting (T-219)", () => {
       screen.queryByText("Tidak ada interaksi untuk filter ini"),
     ).toBeNull();
     expect(within(rowOf("@maya")).getByText("Selesai")).toBeTruthy();
-    const fetchesBeforeSave = mocks.fetchCommentsPage.mock.calls.length;
 
     committed = true;
     await act(async () => finish({}));
 
-    // Setelah tersimpan: dimuat ulang dari server dan baris tetap ada.
-    await waitFor(() =>
-      expect(mocks.fetchCommentsPage.mock.calls.length).toBeGreaterThan(
-        fetchesBeforeSave,
-      ),
+    // Muat ulang membawa salinan server, bukan hanya baris sementara.
+    expect(await screen.findByText("@server-row")).toBeTruthy();
+    expect(within(rowOf("@server-row")).getByText("Selesai")).toBeTruthy();
+
+    // Server berhenti membawa baris itu: baris sementara harus ikut hilang.
+    committed = false;
+    fireEvent.keyDown(screen.getByLabelText("Filter status komentar"), {
+      key: "ArrowDown",
+    });
+    await act(async () =>
+      fireEvent.click(screen.getByRole("option", { name: "Semua" })),
     );
-    expect(mocks.fetchCommentsPage).toHaveBeenLastCalledWith(
-      expect.objectContaining({ postId: "p1", status: "resolved" }),
-      null,
+    fireEvent.keyDown(screen.getByLabelText("Filter status komentar"), {
+      key: "ArrowDown",
+    });
+    await act(async () =>
+      fireEvent.click(screen.getByRole("option", { name: "Selesai" })),
     );
-    expect(await screen.findByText("@maya")).toBeTruthy();
-    expect(within(rowOf("@maya")).getByText("Selesai")).toBeTruthy();
+    expect(
+      await screen.findByText("Tidak ada interaksi untuk filter ini"),
+    ).toBeTruthy();
+    expect(screen.queryByText("@server-row")).toBeNull();
+    expect(screen.queryByText("@maya")).toBeNull();
   });
 
   it("mengembalikan status dan menampilkan error bila server menolak", async () => {
