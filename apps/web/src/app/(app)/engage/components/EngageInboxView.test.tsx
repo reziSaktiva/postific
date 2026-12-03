@@ -256,6 +256,69 @@ describe("EngageInboxView per posting (T-219)", () => {
     expect(mocks.toast).toHaveBeenCalledWith("Komentar ditandai Selesai");
   });
 
+  it("T-335: filter Status diatur saat simpan menunggu: baris tetap tampil, lalu daftar dimuat ulang", async () => {
+    let finish: (v: object) => void = () => {};
+    mocks.changeInboxItemStatusAction.mockReturnValue(
+      new Promise((resolve) => (finish = resolve)),
+    );
+    // Server meniru simpan yang belum tersimpan: filter "Selesai" kosong
+    // sampai `committed`, sesudahnya membawa c1.
+    let committed = false;
+    mocks.fetchPostGroupsPage.mockImplementation(async (request) => ({
+      groups:
+        request.status === "resolved" ? (committed ? [GROUPS[0]] : []) : GROUPS,
+      nextCursor: null,
+      counts: COUNTS,
+    }));
+    mocks.fetchCommentsPage.mockImplementation(async (request, cursor) =>
+      request.status === "resolved"
+        ? {
+            items: committed
+              ? [{ ...COMMENTS.p1[0], status: "resolved" as const }]
+              : [],
+            nextCursor: null,
+            counts: null,
+            postCaptions: CAPTIONS,
+          }
+        : commentsPage(request, cursor),
+    );
+    renderView();
+    await screen.findByText("@maya");
+
+    fireEvent.click(
+      within(rowOf("@maya")).getByRole("button", { name: "Resolve" }),
+    );
+    fireEvent.keyDown(screen.getByLabelText("Filter status komentar"), {
+      key: "ArrowDown",
+    });
+    await act(async () =>
+      fireEvent.click(screen.getByRole("option", { name: "Selesai" })),
+    );
+
+    // Simpan masih menunggu dan server belum membawa c1: barisnya tetap tampil.
+    expect(
+      screen.queryByText("Tidak ada interaksi untuk filter ini"),
+    ).toBeNull();
+    expect(within(rowOf("@maya")).getByText("Selesai")).toBeTruthy();
+    const fetchesBeforeSave = mocks.fetchCommentsPage.mock.calls.length;
+
+    committed = true;
+    await act(async () => finish({}));
+
+    // Setelah tersimpan: dimuat ulang dari server dan baris tetap ada.
+    await waitFor(() =>
+      expect(mocks.fetchCommentsPage.mock.calls.length).toBeGreaterThan(
+        fetchesBeforeSave,
+      ),
+    );
+    expect(mocks.fetchCommentsPage).toHaveBeenLastCalledWith(
+      expect.objectContaining({ postId: "p1", status: "resolved" }),
+      null,
+    );
+    expect(await screen.findByText("@maya")).toBeTruthy();
+    expect(within(rowOf("@maya")).getByText("Selesai")).toBeTruthy();
+  });
+
   it("mengembalikan status dan menampilkan error bila server menolak", async () => {
     mocks.changeInboxItemStatusAction.mockResolvedValue({ error: "Gagal." });
     renderView();

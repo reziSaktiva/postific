@@ -73,6 +73,19 @@ const NO_OVERRIDES: ReadonlyMap<string, InboxItemStatus> = new Map();
 
 const commentKey = (item: EngagementInboxItemRecord) => item.id;
 
+/**
+ * Perubahan status yang sudah ditampilkan tetapi belum tersimpan di server
+ * (T-335). `group` = kartu posting komentar itu setelah perubahan, bila
+ * kartunya termuat saat diubah (tampilan List tidak membutuhkannya).
+ */
+interface PendingSave {
+  comment: EngagementInboxItemRecord;
+  to: InboxItemStatus;
+  group: InboxPostGroupDto | null;
+}
+
+const NO_PENDING: ReadonlyMap<string, PendingSave> = new Map();
+
 function toPage<T>(items: T[], nextCursor: string | null): CursorPage<T> {
   return {
     items,
@@ -169,6 +182,14 @@ export function useEngageInbox({
   // Naik setiap daftar posting diganti hasil fetch: rollback hitungan kartu
   // dilewati bila daftar sudah diganti (hitungan server sudah masuk).
   const groupsEpochRef = useRef(0);
+  // T-335: perubahan status yang menunggu simpan di server. Baris dan kartunya
+  // tetap tampil di daftar yang disaring ke status barunya, walau fetch filter
+  // (yang bisa mendahului simpan) belum membawanya; setelah simpan, daftar
+  // dimuat ulang. `listFetchCountRef` naik setiap muat halaman pertama.
+  const [pending, setPending] =
+    useState<ReadonlyMap<string, PendingSave>>(NO_PENDING);
+  const listFetchCountRef = useRef(0);
+  const refetchListsRef = useRef<() => Promise<void>>(async () => {});
   // Naik setiap filter yang memengaruhi daftar posting berubah: Refresh yang
   // dimulai dengan filter lama tidak boleh memuat ulang daftar dengan filter itu.
   const filterVersionRef = useRef(0);
@@ -218,6 +239,7 @@ export function useEngageInbox({
   /** Halaman pertama + hitungan; hitungan hanya dipakai bila ini muat terbaru. */
   const loadGroupsFirst = useCallback(async () => {
     groupsLoadSeqRef.current += 1;
+    listFetchCountRef.current += 1;
     const seq = groupsLoadSeqRef.current;
     const page = await fetchPostGroupsPage(
       { ...groupsRequest, withCounts: true },
@@ -243,8 +265,8 @@ export function useEngageInbox({
     refreshGroupsList(loadGroupsFirst);
   }, [loadGroupsFirst, refreshGroupsList]);
 
-  const groups = useMemo(
-    () =>
+  const groups = useMemo(() => {
+    const loaded =
       groupDeltas.size === 0
         ? groupsList.items
         : groupsList.items.map((group) => {
@@ -257,9 +279,33 @@ export function useEngageInbox({
                   repliedCount: group.repliedCount + delta.replied,
                 }
               : group;
-          }),
-    [groupsList.items, groupDeltas],
-  );
+          });
+    if (status === undefined || pending.size === 0) return loaded;
+    // Kartu posting yang baru berpindah ke status filter, belum dibawa server.
+    const missing = new Map<string, InboxPostGroupDto>();
+    for (const entry of pending.values()) {
+      if (
+        entry.group &&
+        entry.to === status &&
+        (!accountId || entry.comment.connectedAccountId === accountId) &&
+        (!platform || entry.comment.platform === platform) &&
+        !loaded.some((group) => groupKey(group) === groupKey(entry.group!))
+      ) {
+        missing.set(groupKey(entry.group), entry.group);
+      }
+    }
+    return missing.size === 0
+      ? loaded
+      : [...loaded, ...missing.values()].sort(compareGroups(sort));
+  }, [
+    groupsList.items,
+    groupDeltas,
+    pending,
+    status,
+    accountId,
+    platform,
+    sort,
+  ]);
 
   // Pilihan "efektif" dihitung saat render: bila posting terpilih hilang
   // (filter berubah), jatuh ke kelompok pertama.
@@ -308,12 +354,14 @@ export function useEngageInbox({
     view === "post" && effectiveKey && !(focus && focus.totalCount === 0)
       ? JSON.stringify([commentsRequest, refreshTick])
       : null;
+  const loadCommentsFirst = async () => {
+    listFetchCountRef.current += 1;
+    const page = await fetchCommentsPage(commentsRequest, null);
+    return toPage(page.items, page.nextCursor);
+  };
   useLayoutEffect(() => {
     if (commentsSignature === null) return;
-    refreshCommentsList(async () => {
-      const page = await fetchCommentsPage(commentsRequest, null);
-      return toPage(page.items, page.nextCursor);
-    });
+    refreshCommentsList(loadCommentsFirst);
     // `commentsRequest` sudah terwakili `commentsSignature`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [commentsSignature, refreshCommentsList]);
@@ -351,21 +399,23 @@ export function useEngageInbox({
   const refreshFlatList = flatList.refresh;
   const flatSignature =
     view === "list" ? JSON.stringify([flatRequest, refreshTick]) : null;
+  const loadFlatFirst = async (signature: string) => {
+    flatLoadSeqRef.current += 1;
+    listFetchCountRef.current += 1;
+    const seq = flatLoadSeqRef.current;
+    const page = await fetchCommentsPage(
+      { ...flatRequest, withCounts: true },
+      null,
+    );
+    if (seq === flatLoadSeqRef.current) {
+      setFlatCountsState({ signature, counts: page.counts });
+      setPostCaptions((prev) => ({ ...prev, ...page.postCaptions }));
+    }
+    return toPage(page.items, page.nextCursor);
+  };
   useLayoutEffect(() => {
     if (flatSignature === null) return;
-    refreshFlatList(async () => {
-      flatLoadSeqRef.current += 1;
-      const seq = flatLoadSeqRef.current;
-      const page = await fetchCommentsPage(
-        { ...flatRequest, withCounts: true },
-        null,
-      );
-      if (seq === flatLoadSeqRef.current) {
-        setFlatCountsState({ signature: flatSignature, counts: page.counts });
-        setPostCaptions((prev) => ({ ...prev, ...page.postCaptions }));
-      }
-      return toPage(page.items, page.nextCursor);
-    });
+    refreshFlatList(() => loadFlatFirst(flatSignature));
     // `flatRequest` sudah terwakili `flatSignature`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flatSignature, refreshFlatList]);
@@ -378,29 +428,73 @@ export function useEngageInbox({
   const statusOverrides =
     overrides.signature === activeSignature ? overrides.map : NO_OVERRIDES;
 
-  // Komentar yang ditampilkan: status dari `statusOverrides` ditumpuk, lalu
-  // disaring filter Status (komentar yang baru berpindah status keluar seketika).
+  // Muat ulang semua daftar yang sedang aktif (setelah simpan T-335). Dibaca
+  // lewat ref karena dipanggil dari `changeStatus` setelah `await`.
+  const refetchLists = async () => {
+    const tasks: Promise<unknown>[] = [];
+    const groupsStarted = loadGroupsFirst();
+    refreshGroupsList(() => groupsStarted);
+    tasks.push(groupsStarted);
+    if (commentsSignature !== null) {
+      const started = loadCommentsFirst();
+      refreshCommentsList(() => started);
+      tasks.push(started);
+    }
+    if (flatSignature !== null) {
+      const started = loadFlatFirst(flatSignature);
+      refreshFlatList(() => started);
+      tasks.push(started);
+    }
+    await Promise.allSettled(tasks);
+  };
+  useEffect(() => {
+    refetchListsRef.current = refetchLists;
+  });
+
+  // Komentar yang ditampilkan: status dari `statusOverrides` dan perubahan yang
+  // menunggu simpan ditumpuk, lalu disaring filter Status (komentar yang baru
+  // berpindah status keluar seketika). Komentar yang baru berpindah KE status
+  // filter tetap tampil walau daftar dimuat sebelum simpan selesai (T-335).
+  // `scopeKey`: posting yang ditampilkan; `null` = tampilan List (semua posting).
   const applyOverrides = useCallback(
-    (items: EngagementInboxItemRecord[]) => {
+    (items: EngagementInboxItemRecord[], scopeKey: string | null) => {
       const overridden =
-        statusOverrides.size === 0
+        statusOverrides.size === 0 && pending.size === 0
           ? items
           : items.map((item) => {
-              const override = statusOverrides.get(item.id);
+              const override =
+                pending.get(item.id)?.to ?? statusOverrides.get(item.id);
               return override ? { ...item, status: override } : item;
             });
-      return statusValue === "all"
-        ? overridden
-        : overridden.filter((item) => item.status === statusValue);
+      if (statusValue === "all") return overridden;
+      const filtered = overridden.filter((item) => item.status === statusValue);
+      if (pending.size === 0) return filtered;
+      const shown = new Set(filtered.map((item) => item.id));
+      const missing: EngagementInboxItemRecord[] = [];
+      for (const entry of pending.values()) {
+        const { comment } = entry;
+        if (
+          entry.to === statusValue &&
+          !shown.has(comment.id) &&
+          (scopeKey === null || (comment.postId ?? NO_POST_KEY) === scopeKey) &&
+          (!accountId || comment.connectedAccountId === accountId) &&
+          (!platform || comment.platform === platform)
+        ) {
+          missing.push({ ...comment, status: entry.to });
+        }
+      }
+      return missing.length === 0
+        ? filtered
+        : [...filtered, ...missing].sort(compareComments(sort));
     },
-    [statusOverrides, statusValue],
+    [statusOverrides, pending, statusValue, accountId, platform, sort],
   );
   const comments = useMemo(
-    () => applyOverrides(commentsList.items),
-    [applyOverrides, commentsList.items],
+    () => applyOverrides(commentsList.items, effectiveKey),
+    [applyOverrides, commentsList.items, effectiveKey],
   );
   const flat = useMemo(
-    () => applyOverrides(flatList.items),
+    () => applyOverrides(flatList.items, null),
     [applyOverrides, flatList.items],
   );
 
@@ -532,9 +626,26 @@ export function useEngageInbox({
       const from = comment.status;
       if (from === to) return;
       const epochAtPatch = groupsEpochRef.current;
+      const fetchesAtPatch = listFetchCountRef.current;
+      const key = comment.postId ?? NO_POST_KEY;
+      const snapshot = groups.find((group) => groupKey(group) === key);
+      setPending((prev) =>
+        new Map(prev).set(comment.id, {
+          comment,
+          to,
+          group: snapshot ? applyStatusToGroup(snapshot, from, to) : null,
+        }),
+      );
+      const clearPending = () =>
+        setPending((prev) => {
+          const next = new Map(prev);
+          next.delete(comment.id);
+          return next;
+        });
       patchStatus(comment, from, to);
       const result = await changeInboxItemStatusAction(comment.id, to);
       if (result.error) {
+        clearPending();
         patchStatus(comment, to, from, {
           adjustGroup: groupsEpochRef.current === epochAtPatch,
         });
@@ -549,8 +660,15 @@ export function useEngageInbox({
         setDraft("");
       }
       toast(STATUS_TOAST[to]);
+      // T-335: daftar dimuat selama simpan menunggu (filter berubah) bisa
+      // membawa status lama; muat ulang setelah tersimpan, lalu lepas baris
+      // sementara. Tanpa muat selama simpan, daftar sudah benar.
+      if (listFetchCountRef.current !== fetchesAtPatch) {
+        await refetchListsRef.current();
+      }
+      clearPending();
     },
-    [patchStatus],
+    [patchStatus, groups],
   );
 
   const replyTarget =
