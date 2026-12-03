@@ -256,6 +256,179 @@ describe("EngageInboxView per posting (T-219)", () => {
     expect(mocks.toast).toHaveBeenCalledWith("Komentar ditandai Selesai");
   });
 
+  it("T-335: filter Status diatur saat simpan menunggu: baris tetap tampil, lalu daftar dimuat ulang", async () => {
+    let finish: (v: object) => void = () => {};
+    mocks.changeInboxItemStatusAction.mockReturnValue(
+      new Promise((resolve) => (finish = resolve)),
+    );
+    // Server meniru simpan yang belum tersimpan: filter "Selesai" kosong
+    // sampai `committed`, sesudahnya membawa c1.
+    let committed = false;
+    mocks.fetchPostGroupsPage.mockImplementation(async (request) => ({
+      groups:
+        request.status === "resolved" ? (committed ? [GROUPS[0]] : []) : GROUPS,
+      nextCursor: null,
+      counts: COUNTS,
+    }));
+    mocks.fetchCommentsPage.mockImplementation(async (request, cursor) =>
+      request.status === "resolved"
+        ? {
+            items: committed
+              ? [
+                  {
+                    ...COMMENTS.p1[0],
+                    status: "resolved" as const,
+                    authorHandle: "@server-row",
+                  },
+                ]
+              : [],
+            nextCursor: null,
+            counts: null,
+            postCaptions: CAPTIONS,
+          }
+        : commentsPage(request, cursor),
+    );
+    renderView();
+    await screen.findByText("@maya");
+
+    fireEvent.click(
+      within(rowOf("@maya")).getByRole("button", { name: "Resolve" }),
+    );
+    fireEvent.keyDown(screen.getByLabelText("Filter status komentar"), {
+      key: "ArrowDown",
+    });
+    await act(async () =>
+      fireEvent.click(screen.getByRole("option", { name: "Selesai" })),
+    );
+
+    // Simpan masih menunggu dan server belum membawa c1: barisnya tetap tampil.
+    expect(
+      screen.queryByText("Tidak ada interaksi untuk filter ini"),
+    ).toBeNull();
+    expect(within(rowOf("@maya")).getByText("Selesai")).toBeTruthy();
+
+    committed = true;
+    await act(async () => finish({}));
+
+    // Muat ulang membawa salinan server, bukan hanya baris sementara.
+    expect(await screen.findByText("@server-row")).toBeTruthy();
+    expect(within(rowOf("@server-row")).getByText("Selesai")).toBeTruthy();
+
+    // Server berhenti membawa baris itu: baris sementara harus ikut hilang.
+    committed = false;
+    fireEvent.keyDown(screen.getByLabelText("Filter status komentar"), {
+      key: "ArrowDown",
+    });
+    await act(async () =>
+      fireEvent.click(screen.getByRole("option", { name: "Semua" })),
+    );
+    fireEvent.keyDown(screen.getByLabelText("Filter status komentar"), {
+      key: "ArrowDown",
+    });
+    await act(async () =>
+      fireEvent.click(screen.getByRole("option", { name: "Selesai" })),
+    );
+    expect(
+      await screen.findByText("Tidak ada interaksi untuk filter ini"),
+    ).toBeTruthy();
+    expect(screen.queryByText("@server-row")).toBeNull();
+    expect(screen.queryByText("@maya")).toBeNull();
+  });
+
+  it("T-335: muat ulang gagal setelah simpan: baris sementara tetap tampil", async () => {
+    let finish: (v: object) => void = () => {};
+    mocks.changeInboxItemStatusAction.mockReturnValue(
+      new Promise((resolve) => (finish = resolve)),
+    );
+    let resolvedFetches = 0;
+    mocks.fetchPostGroupsPage.mockImplementation(async (request) => ({
+      groups: request.status === "resolved" ? [] : GROUPS,
+      nextCursor: null,
+      counts: COUNTS,
+    }));
+    mocks.fetchCommentsPage.mockImplementation(async (request, cursor) => {
+      if (request.status !== "resolved") return commentsPage(request, cursor);
+      resolvedFetches += 1;
+      if (resolvedFetches > 1) throw new Error("offline");
+      return {
+        items: [],
+        nextCursor: null,
+        counts: null,
+        postCaptions: CAPTIONS,
+      };
+    });
+    renderView();
+    await screen.findByText("@maya");
+
+    fireEvent.click(
+      within(rowOf("@maya")).getByRole("button", { name: "Resolve" }),
+    );
+    fireEvent.keyDown(screen.getByLabelText("Filter status komentar"), {
+      key: "ArrowDown",
+    });
+    await act(async () =>
+      fireEvent.click(screen.getByRole("option", { name: "Selesai" })),
+    );
+    expect(within(rowOf("@maya")).getByText("Selesai")).toBeTruthy();
+
+    await act(async () => finish({}));
+
+    expect(await screen.findByText("@maya")).toBeTruthy();
+    expect(
+      screen.queryByText("Tidak ada interaksi untuk filter ini"),
+    ).toBeNull();
+  });
+
+  it("T-335: komentar di luar rentang tanggal tidak tetap tampil saat simpan menunggu", async () => {
+    mocks.changeInboxItemStatusAction.mockReturnValue(new Promise(() => {}));
+    const old = hoursAgo(40 * 24);
+    mocks.fetchPostGroupsPage.mockImplementation(async (request) => ({
+      groups: request.status === "resolved" ? [] : GROUPS,
+      nextCursor: null,
+      counts: COUNTS,
+    }));
+    mocks.fetchCommentsPage.mockImplementation(async (request, cursor) => {
+      if (request.status === "resolved") {
+        return {
+          items: [],
+          nextCursor: null,
+          counts: null,
+          postCaptions: CAPTIONS,
+        };
+      }
+      const page = commentsPage(request, cursor);
+      return {
+        ...page,
+        items: page.items.map((item) =>
+          item.id === "c1" ? { ...item, receivedAt: old } : item,
+        ),
+      };
+    });
+    renderView();
+    await screen.findByText("@maya");
+
+    fireEvent.click(
+      within(rowOf("@maya")).getByRole("button", { name: "Resolve" }),
+    );
+    fireEvent.keyDown(screen.getByLabelText("Filter status komentar"), {
+      key: "ArrowDown",
+    });
+    await act(async () =>
+      fireEvent.click(screen.getByRole("option", { name: "Selesai" })),
+    );
+    expect(within(rowOf("@maya")).getByText("Selesai")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: /Filter dan urutan/ }));
+    await act(async () =>
+      fireEvent.click(screen.getByRole("radio", { name: "7 hari terakhir" })),
+    );
+
+    expect(
+      await screen.findByText("Tidak ada interaksi untuk filter ini"),
+    ).toBeTruthy();
+    expect(screen.queryByText("@maya")).toBeNull();
+  });
+
   it("mengembalikan status dan menampilkan error bila server menolak", async () => {
     mocks.changeInboxItemStatusAction.mockResolvedValue({ error: "Gagal." });
     renderView();

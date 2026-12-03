@@ -1060,7 +1060,7 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ In progress (file passes on `local`; cause not printed) |
+| **Status** | ✅ Done (code) 2026-12-03 |
 | **Mode** | AFK |
 | **Verification** | `local` |
 | **Domain** | QA (E2E), Publish |
@@ -1070,12 +1070,12 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 
 **What to build:** `History loads the next page on scroll and its count is the true total` fails with `getByText('Sudah sampai posting terlama.')` not found, after 2.4 to 5.4 minutes. It fails the same way on `5d37e59b` (before T-315). The test switches to the Cook It Real Good workspace (`MULTI_ACCOUNT_WORKSPACE_NAME`), whose History holds well over a thousand posts after the Instagram and Facebook imports, and its scroll loop stops after 60 pages of 20 rows (1,200 rows). **Likely cause, not proven:** the loop ends before the last page, so the end line never shows. The two tests after it in the same file (a filter change, a Board column) show as "did not run" when this one fails.
 
-- [ ] Confirm the cause: print the History total and the loaded row count when the loop ends.
+- [x] Confirm the cause: print the History total and the loaded row count when the loop ends. 2026-12-03: `[T-317] History workspace total=2159; narrowed channel total=121; loaded rows=121; end line visible=true; old loop limit=1200 rows`. The old loop stopped below the workspace total, so it could not reach the end line. The 2,159-row list was not scrolled.
 - [x] Fix the test so it does not depend on the size of a real workspace: for example check the end line on a tab or filter with fewer than about 100 posts, or raise the loop limit to the total divided by the page size plus a margin. The paging claim in ADR-166 (20 per page, true total, one line at the end) must still be tested. Done 2026-12-02 ("E2E fixes wave"): the test now narrows History to the one channel with 21 to 150 posts and scrolls that list to its end; it fails with the reason when no channel fits (a skip would leave the end line untested while green).
 - [x] If the end line really never shows in the app, write a bug ticket instead (AGENTS.md rule 13). Not needed: on a channel with 80 History posts the end line showed and the row count equalled the tab count.
 - [x] The whole file passes on `local` in a reasonable time, and the other two tests in it run. 2026-12-02: 4 passed in 4.0m (setup 47s, History 2.0m, filter 20s, Board 27s).
 
-**Not yet proven:** that the 60-page loop limit was the cause (the full-workspace History total was not printed), and that the end line works for a very long list (1,000+ posts) in the app itself; the test no longer reaches such a list. The day-heading check now compares neighbouring headings only, because headings carry no year (the first run found two equal headings among 80 posts, not proven to be a split day).
+**Not yet proven:** that the end line works for a very long list (1,000+ posts) in the app itself; the test no longer reaches such a list. The printed total shows why the old 1,200-row loop missed the end line; that loop was not run again. The day-heading check now compares neighbouring headings only, because headings carry no year (the first run found two equal headings among 80 posts, not proven to be a split day).
 
 **Blocked by:** none
 
@@ -1085,7 +1085,7 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 
 | Field | Value |
 | --- | --- |
-| **Status** | 🟡 In progress 2026-12-02, E2E fixes wave (code done, one item open: image listing); `local` only |
+| **Status** | ✅ Done (code) 2026-12-03 |
 | **Mode** | AFK |
 | **Verification** | `local` |
 | **Domain** | QA (E2E), Engage |
@@ -1095,7 +1095,7 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 
 **What to build:** `T-230: thumbnail tersimpan (signed URL Storage) tampil, mengalahkan URL eksternal` fails at `expect(img).toHaveCount(1)` with "Received: 3". It fails the same way on `5d37e59b` (before T-315) and in every full run. The locator is the post card plus `.locator("img")`, so it also matches other images inside the card (for example the platform and account avatars), not only the thumbnail. This is most likely a selector that became too loose when the Engage cards gained more images; it is not proven that the thumbnail itself is right.
 
-- [ ] Open the card in the browser or the failure screenshot and list the three `img` elements (thumbnail, platform icon, avatar). Not done: the cause is inferred, see **Done** below.
+- [x] Open the card in the browser or the failure screenshot and list the three `img` elements (thumbnail, platform icon, avatar). 2026-12-03: named from `PostThumb` and the test locators, not from a browser screenshot. They are the thumbnail (`data-testid="post-thumb"`), the platform icon (`/brand/` logo), and the account avatar.
 - [x] Narrow the selector to the thumbnail (a role, a `data-slot` or a `data-testid` on the thumbnail), then keep the `src` check for the Storage signed URL. Adding a `data-testid` in `apps/web/src` counts as a code change in this ticket (AGENTS.md rule 13).
 - [x] The test passes on `local` (1 run, 2026-12-02, port 3103). T-226 is not closed by this ticket. This ticket may be done together with T-226.
 
@@ -1138,7 +1138,7 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ Not Started |
+| **Status** | 🟡 In progress 2026-12-03 (code and unit test done; browser repro open) |
 | **Mode** | AFK |
 | **Verification** | `local` |
 | **Domain** | engagement, UI |
@@ -1149,10 +1149,10 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 **What to build:** `changeStatus` patches the row optimistically and the toast shows only after the server action succeeds. If the user then sets the Status filter, the list refetches before the write is committed and can come back empty ("Tidak ada interaksi untuk filter ini") until the save lands. T-319 found this as a test race and fixed the test only.
 
 - [ ] Reproduce it in the browser: resolve a comment, set the Status filter to the new status at once, and note whether the list is empty and how long it stays so. Not proven for a real user; the evidence is the E2E race only.
-- [ ] If it reproduces, make the filtered list include the row while a save is pending (or refetch after the save), and keep the optimistic patch.
-- [ ] A unit test or an E2E case for "filter set while a save is pending".
+- [x] If it reproduces, make the filtered list include the row while a save is pending (or refetch after the save), and keep the optimistic patch. 2026-12-03: the pending row stays in the filtered list, the lists refetch after the save, and that pending entry is dropped. A later save of the same comment is not cleared by the earlier one.
+- [x] A unit test or an E2E case for "filter set while a save is pending". `EngageInboxView.test.tsx`, T-335. The Engage E2E file was not run.
 
-**Not yet proven:** the real-user symptom.
+**Not yet proven:** the real-user symptom in the browser. The unit test shows the empty list while the save is pending, then the server row, then an empty list once the server stops returning the row.
 
 **Blocked by:** none
 
