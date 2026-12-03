@@ -1126,13 +1126,38 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 - [x] If only `6aebca93` fails, find which change causes it and write a bug ticket (AGENTS.md rule 13). Not applicable: both commits fail alike, no app bug found.
 - [x] The test passes 5 of 5 runs on `local` (5 whole-file runs, 13 of 13 tests each, 2026-12-02).
 
-**Cause and fix:** `changeStatus` in `useEngageInbox.ts` patches the row optimistically and shows the toast only after the server action succeeds. The test saw the optimistic "Selesai" row, then chose the Status filter, which refetches from the server before the write is committed, so the list came back empty ("Tidak ada interaksi untuk filter ini"). The test now waits for the server action's POST response before it opens the filter (a toast wait was dropped: it auto-dismisses and could match a stale toast). Not re-run after this change; re-run the file 5 times before relying on it. This is a test race, shown by the repeat runs. A user who sets the Status filter immediately after resolving a comment can see the same empty list until the save lands; whether that needs an app fix is a decision for King Rezi (no bug ticket written).
+**Cause and fix:** `changeStatus` in `useEngageInbox.ts` patches the row optimistically and shows the toast only after the server action succeeds. The test saw the optimistic "Selesai" row, then chose the Status filter, which refetches from the server before the write is committed, so the list came back empty ("Tidak ada interaksi untuk filter ini"). The test now waits for the server action's POST response before it opens the filter (a toast wait was dropped: it auto-dismisses and could match a stale toast). Not re-run after this change; re-run the file 5 times before relying on it. This is a test race, shown by the repeat runs. A user who sets the Status filter immediately after resolving a comment can see the same empty list until the save lands; King Rezi decided 2026-12-03 to track it as a bug ticket: T-335.
 
 **Not yet proven:** nothing open beyond `local` runs.
 
 **Blocked by:** none
 
 ---
+
+### T-335 · Engage: Status filter set right after resolving a comment shows an empty list
+
+| Field | Value |
+| --- | --- |
+| **Status** | ⏳ Not Started |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | engagement, UI |
+| **Spec** | none, fits one session |
+| **Docs** | T-319, `apps/web/src/app/(app)/engage/components/useEngageInbox.ts` (`changeStatus`), `apps/web/e2e/engage-per-post.e2e.ts` (`filter Status menyaring komentar posting terpilih`) |
+| **Depends** | none |
+
+**What to build:** `changeStatus` patches the row optimistically and the toast shows only after the server action succeeds. If the user then sets the Status filter, the list refetches before the write is committed and can come back empty ("Tidak ada interaksi untuk filter ini") until the save lands. T-319 found this as a test race and fixed the test only.
+
+- [ ] Reproduce it in the browser: resolve a comment, set the Status filter to the new status at once, and note whether the list is empty and how long it stays so. Not proven for a real user; the evidence is the E2E race only.
+- [ ] If it reproduces, make the filtered list include the row while a save is pending (or refetch after the save), and keep the optimistic patch.
+- [ ] A unit test or an E2E case for "filter set while a save is pending".
+
+**Not yet proven:** the real-user symptom.
+
+**Blocked by:** none
+
+---
+
 
 ## Dari Known Issue
 

@@ -681,7 +681,7 @@ Lane notes: design confirmed by King Rezi 2026-12-02 (Postific Design Review, "E
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ Not Started |
+| **Status** | 🟡 In progress 2026-12-03: Playwright passed on staging; DB checks, King Rezi's manual pass and the day-2 follower checks open |
 | **Mode** | HITL (King Rezi's check on staging) |
 | **Verification** | `staging` |
 | **Domain** | analytics, QA |
@@ -709,6 +709,8 @@ Lane notes: design confirmed by King Rezi 2026-12-02 (Postific Design Review, "E
 3. Playwright pass (spec `apps/web/e2e/analyze-redesign.e2e.ts` written 2026-12-02; 6 tests plus login setup passed 7 of 7 on `local`; the preset and filter tests check the URL and the selection only, so that the numbers follow the range is checked by hand here; not yet run on staging, so the Playwright item above stays open): preset and channel filter (numbers and URL), refreshed URL, Duplicate post to the Draft Editor, CSV download, light and dark, 768 and 390 px; opt-in `ANALYTICS_DB_TEST=1` tests (`daily-follower-counts.integration.test.ts`, range-edge incl. `LIMIT + 1`).
 4. King Rezi's staging pass, in the order of the items above: page frame (wave 2), wave 2 decisions, Top 5, channel table, chart, Takeaways, wave 3 decisions, row cap, CSV (Excel and Google Sheets), Engage deep link at 390 px, then Followers and Instagram extras.
 5. Record the result here and mark Verified (staging) once for the wave.
+
+**Staging Playwright result (2026-12-03):** manual `e2e-staging.yml` run 47049400438 on `0905051b` (the PR 334 merge): 95 passed, 8 skipped, 0 failed in 9.9 minutes; the 6 Analyze tests passed (the report lists 6, the local run had 7, the gap is not explained). The run also enabled the MCP write tests (draft, upload, schedule), so check the E2E Sandbox for new drafts. The Playwright item above stays open until the numbers-follow-the-range check is done by hand.
 
 **Not coverable on the first pass:** Growth, the Bar and Line charts with several points and the change badge against a previous range need at least 2 days of captured data; mark them not yet proven and re-check on the second day.
 
