@@ -201,10 +201,10 @@ describe("SelectWorkspaceForm (T-151, KSP-09 step 1)", () => {
     });
   });
 
-  it("names an unnamed client as 'Klien tanpa nama'", () => {
+  it("names an unnamed client as 'Unnamed client'", () => {
     renderForm({ client: { name: null, hosts: [], isUnusual: true } });
 
-    expect(screen.getByText("Klien tanpa nama wants to connect")).toBeTruthy();
+    expect(screen.getByText("Unnamed client wants to connect")).toBeTruthy();
   });
 });
 

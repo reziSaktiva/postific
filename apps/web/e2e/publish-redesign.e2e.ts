@@ -84,7 +84,7 @@ test("the view switcher moves between Calendar, List and Board", async ({
   await switcher.getByRole("radio", { name: "List" }).click();
   await expect(page).toHaveURL(/view=list/);
   await expect(
-    page.getByRole("tablist", { name: "Daftar" }).getByText("Queue"),
+    page.getByRole("tablist", { name: "List" }).getByText("Queue"),
   ).toBeVisible();
 
   await switcher.getByRole("radio", { name: "Board" }).click();
@@ -244,7 +244,7 @@ test("Mark Ready in Approvals moves the post to Ready to Schedule", async ({
 
   await page.reload();
   await expect(
-    page.getByRole("tablist", { name: "Daftar" }).getByText("Approvals"),
+    page.getByRole("tablist", { name: "List" }).getByText("Approvals"),
   ).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText(seed.captions.inReview)).toHaveCount(0);
 

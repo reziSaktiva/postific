@@ -25,11 +25,11 @@ export async function chooseWorkspaceAction(
   if (!isMcpEnabled() || !session) {
     return {
       ok: false,
-      error: "Sesi tidak valid. Mulai lagi dari klien AI.",
+      error: "Invalid session. Start again from the AI client.",
     };
   }
   if (!UUID_PATTERN.test(workspaceId)) {
-    return { ok: false, error: "Workspace tidak valid." };
+    return { ok: false, error: "Invalid workspace." };
   }
 
   try {
@@ -43,12 +43,12 @@ export async function chooseWorkspaceAction(
     if (error instanceof McpAccessDeniedError) {
       return {
         ok: false,
-        error: "Anda bukan lagi anggota aktif workspace ini.",
+        error: "You are no longer an active member of this workspace.",
       };
     }
     return {
       ok: false,
-      error: "Pilihan workspace gagal disimpan. Coba lagi.",
+      error: "Could not save the workspace choice. Try again.",
     };
   }
 }

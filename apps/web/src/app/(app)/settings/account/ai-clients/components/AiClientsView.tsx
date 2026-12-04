@@ -56,8 +56,8 @@ interface Props {
   mcpUrl: string | null;
 }
 
-const FALLBACK_CLIENT_NAME = "Klien AI";
-const FALLBACK_WORKSPACE_NAME = "Workspace tidak tersedia";
+const FALLBACK_CLIENT_NAME = "AI client";
+const FALLBACK_WORKSPACE_NAME = "Workspace unavailable";
 
 function displayName(client: AiClientItem): string {
   return client.clientName?.trim() || FALLBACK_CLIENT_NAME;
@@ -75,10 +75,10 @@ function ClientRow({
   const name = displayName(client);
   const lastUsed = client.lastUsedAt
     ? `Last used ${formatRelativeTime(new Date(client.lastUsedAt), timeZone)}`
-    : "Belum pernah dipakai";
+    : "Never used";
   const meta = [
     client.workspaceName ?? FALLBACK_WORKSPACE_NAME,
-    `Tersambung ${formatShortDate(new Date(client.connectedAt), timeZone)}`,
+    `Connected ${formatShortDate(new Date(client.connectedAt), timeZone)}`,
     lastUsed,
   ].join(" · ");
 
@@ -115,7 +115,7 @@ function ClientRow({
           size="sm"
           onClick={() => onRequestRevoke(client)}
         >
-          Cabut
+          Revoke
         </Button>
       </TableCell>
     </TableRow>
@@ -127,27 +127,27 @@ function EmptyState({ mcpUrl }: { mcpUrl: string | null }) {
     if (!mcpUrl) return;
     try {
       await navigator.clipboard.writeText(mcpUrl);
-      toast("URL MCP disalin");
+      toast("MCP URL copied");
     } catch {
-      toast("Gagal menyalin. Salin URL secara manual.");
+      toast("Could not copy. Copy the URL manually.");
     }
   }
 
   return (
     <Empty className="rounded-xl border border-border">
       <EmptyHeader>
-        <EmptyTitle>Belum ada klien AI tersambung</EmptyTitle>
+        <EmptyTitle>No AI clients connected yet</EmptyTitle>
         <EmptyDescription>
-          Sambungkan klien AI seperti Claude, ChatGPT, atau Cursor agar bisa
-          membaca data dan menyiapkan draft untuk Anda.
+          Connect an AI client such as Claude, ChatGPT, or Cursor so it can read
+          data and prepare drafts for you.
         </EmptyDescription>
       </EmptyHeader>
       <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-left text-sm text-muted-foreground">
-        <li>Buka pengaturan konektor / MCP di klien AI Anda.</li>
-        <li>Tambahkan server MCP baru dengan URL di bawah ini.</li>
+        <li>Open the connector / MCP settings in your AI client.</li>
+        <li>Add a new MCP server with the URL below.</li>
         <li>
-          Login ke Postific saat diminta, lalu pilih workspace dan izin pada
-          layar persetujuan.
+          Sign in to Postific when asked, then choose a workspace and
+          permissions on the consent screen.
         </li>
       </ol>
       {mcpUrl ? (
@@ -157,18 +157,18 @@ function EmptyState({ mcpUrl }: { mcpUrl: string | null }) {
             <Input
               readOnly
               value={mcpUrl}
-              aria-label="URL MCP Postific"
+              aria-label="Postific MCP URL"
               className="font-mono text-sm"
             />
             <Button type="button" variant="outline" onClick={handleCopy}>
               <HugeiconsIcon icon={Copy01Icon} strokeWidth={2} />
-              Salin
+              Copy
             </Button>
           </div>
         </>
       ) : (
         <Text variant="muted">
-          URL MCP belum dikonfigurasi di server ini. Hubungi admin.
+          The MCP URL is not configured on this server. Contact an admin.
         </Text>
       )}
     </Empty>
@@ -212,19 +212,19 @@ export function AiClientsView({ clients, mcpUrl }: Props) {
   const dialogName = target ? displayName(target) : "";
   const dialogWorkspaceText = target?.workspaceName
     ? `workspace ${target.workspaceName}`
-    : "workspace ini";
+    : "this workspace";
 
   return (
     // eslint-disable-next-line no-restricted-syntax -- file ini komposisi Tailwind shadcn (ADR-097)
     <div className="flex flex-col gap-4 p-4">
       <SettingsPageHead
-        pageName="Klien AI"
-        breadcrumb={`${SETTINGS_BREADCRUMB_GROUP.account} / Klien AI`}
+        pageName="AI clients"
+        breadcrumb={`${SETTINGS_BREADCRUMB_GROUP.account} / AI clients`}
       />
       <Text variant="muted">
-        Klien AI yang Anda izinkan mengakses Postific lewat MCP. Mencabut akses
-        langsung menghentikan klien itu — post yang sudah dibuat atau
-        dijadwalkan tetap ada.
+        AI clients you have allowed to access Postific through MCP. Revoking
+        access stops that client immediately — posts already created or
+        scheduled stay in place.
       </Text>
 
       {error ? (
@@ -253,8 +253,8 @@ export function AiClientsView({ clients, mcpUrl }: Props) {
             </Table>
           </div>
           <Text variant="muted">
-            Satu persetujuan berlaku untuk satu workspace. Klien yang sama di
-            workspace lain muncul sebagai baris terpisah.
+            One approval applies to one workspace. The same client in another
+            workspace appears as a separate row.
           </Text>
         </>
       )}
@@ -267,13 +267,13 @@ export function AiClientsView({ clients, mcpUrl }: Props) {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{`Cabut akses ${dialogName}?`}</AlertDialogTitle>
+            <AlertDialogTitle>{`Revoke access for ${dialogName}?`}</AlertDialogTitle>
             <AlertDialogDescription>
-              {`${dialogName} tidak bisa lagi membaca atau mengubah data ${dialogWorkspaceText}. Draft dan post yang sudah dibuat atau dijadwalkan lewat klien ini tetap ada. Anda bisa menyambungkan lagi kapan saja.`}
+              {`${dialogName} can no longer read or change data in ${dialogWorkspaceText}. Drafts and posts already created or scheduled through this client stay in place. You can reconnect at any time.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isPending}>Batal</AlertDialogCancel>
+            <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               disabled={isPending}
@@ -283,7 +283,7 @@ export function AiClientsView({ clients, mcpUrl }: Props) {
               }}
             >
               {isPending ? <Spinner /> : null}
-              Cabut Akses
+              Revoke access
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

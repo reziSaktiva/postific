@@ -11,7 +11,7 @@ export type OAuthClientView = {
   isUnusual: boolean;
 };
 
-export const UNNAMED_CLIENT_LABEL = "Klien tanpa nama";
+export const UNNAMED_CLIENT_LABEL = "Unnamed client";
 
 export function clientDisplayName(client: OAuthClientView): string {
   return client.name ?? UNNAMED_CLIENT_LABEL;

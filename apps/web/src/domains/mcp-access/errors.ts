@@ -65,7 +65,7 @@ export class McpAccessDeniedError extends McpAccessDomainError {
  */
 export class McpGrantNotFoundError extends McpAccessDomainError {
   constructor() {
-    super("Koneksi klien AI tidak ditemukan");
+    super("AI client connection not found");
     this.name = "McpGrantNotFoundError";
   }
 }

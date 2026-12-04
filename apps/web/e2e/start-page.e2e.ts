@@ -55,10 +55,10 @@ test("buat halaman, tambah tautan, publish", async ({ page }) => {
   publicPath = new URL(await urlInput.inputValue()).pathname;
   expect(publicPath).toBe(`/u/${PAGE_SLUG}`);
 
-  await page.getByRole("button", { name: "Tambah Link" }).click();
+  await page.getByRole("button", { name: "Add Link" }).click();
   await page.getByLabel("Label").fill(LINK_LABEL);
   await page.getByLabel("URL Tujuan").fill(LINK_TARGET);
-  await page.getByRole("button", { name: "Tambah", exact: true }).click();
+  await page.getByRole("button", { name: "Add", exact: true }).click();
   await expect(linkRow(page)).toBeVisible();
 
   // Scope ke card Share: menu samping juga punya item "Publish".
@@ -163,7 +163,7 @@ test("bersihkan data e2e dan toast tidak menutupi tombol header (mobile)", async
       .getByRole("button", { name: new RegExp(`^Hapus link ${E2E_PREFIX}`) })
       .first()
       .click();
-    await page.getByRole("button", { name: "Hapus", exact: true }).click();
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
     await expect(leftovers).toHaveCount(total - n - 1);
   }
 
@@ -181,7 +181,7 @@ test("bersihkan data e2e dan toast tidak menutupi tombol header (mobile)", async
   expect(toastBox).not.toBeNull();
   // Selector CSS, bukan getByRole: dialog yang baru menutup masih menyisakan
   // aria-hidden di sekitarnya sehingga tombol tak terlihat oleh role query.
-  const menuButton = page.locator('button[aria-label="Buka menu"]');
+  const menuButton = page.locator('button[aria-label="Open menu"]');
   await expect(menuButton).toBeVisible();
   const box = await menuButton.boundingBox();
   expect(box).not.toBeNull();

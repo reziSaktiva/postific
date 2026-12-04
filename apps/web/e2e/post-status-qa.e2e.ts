@@ -83,7 +83,7 @@ async function expectReadOnlyPreview(
   }
   await pop.getByRole("button", { name: "Aksi lainnya" }).click();
   await expect(
-    page.getByRole("menuitem", { name: "Batalkan jadwal" }),
+    page.getByRole("menuitem", { name: "Cancel schedule" }),
   ).toHaveCount(0);
   await page.keyboard.press("Escape");
 }
@@ -101,11 +101,11 @@ function suite(label: string, getPage: () => Page) {
     const pop = await openCalendarEntry(page, seed.captions.published);
     await expectReadOnlyPreview(page, pop, "go-to-post");
     const detail = await expandPreview(page, pop);
-    await expect(detail).toContainText(/Dipublikasikan/, { timeout: 20_000 });
+    await expect(detail).toContainText(/Published/, { timeout: 20_000 });
     await expect(detail).toContainText(seed.captions.published);
     await expect(
       detail.getByRole("button", {
-        name: /Retry|Coba lagi|Buka Draft Editor/i,
+        name: /^(Retry|Edit)$/i,
       }),
     ).toHaveCount(0);
   });
@@ -120,7 +120,7 @@ function suite(label: string, getPage: () => Page) {
       timeout: 20_000,
     });
     await expect(
-      detail.getByRole("button", { name: "Buka Draft Editor" }),
+      detail.getByRole("button", { name: "Edit", exact: true }),
     ).toHaveCount(0);
     await page.screenshot({
       path: `test-results/post-status/${label}-failed-detail.png`,
@@ -203,8 +203,10 @@ function suite(label: string, getPage: () => Page) {
     // ADR-155 addendum B.2: akun Disconnected tidak memblokir Publish Now
     // (penolakan akun tidak aktif ada di server).
     await expect(publishNow).toBeEnabled();
-    await dlg.getByRole("button", { name: "Tambah akun" }).click();
-    const pop = page.getByRole("dialog", { name: "Pilih akun tujuan" });
+    await dlg.getByRole("button", { name: "Add account" }).click();
+    const pop = page.getByRole("dialog", {
+      name: "Choose destination accounts",
+    });
     const li = pop.getByRole("listitem").filter({ hasText: /e2e-seed-fb-/ });
     await expect(li).toContainText("Disconnected");
     await expect(li.getByRole("link", { name: "Reconnect" })).toHaveAttribute(

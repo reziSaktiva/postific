@@ -37,7 +37,7 @@ export async function revokeAiClientAction(
       return { ok: false, error: error.message };
     }
     console.error("[revokeAiClientAction] gagal mencabut klien AI:", error);
-    return { ok: false, error: "Gagal mencabut akses. Coba lagi." };
+    return { ok: false, error: "Could not revoke access. Try again." };
   }
 
   revalidatePath("/settings/account/ai-clients");

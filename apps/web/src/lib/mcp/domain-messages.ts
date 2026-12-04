@@ -124,10 +124,6 @@ const PATTERNS: readonly (readonly [RegExp, Rewrite])[] = [
     /^Only an Owner or Admin can run a manual import sync \(Sync Now\)\.$/,
     "Only an Owner or Admin can run a manual import sync (Sync Now).",
   ],
-  [
-    /^You are not an active member of this workspace\.$/,
-    "You are not an active member of this workspace.",
-  ],
   // Drafts (compose-draft, resolve-draft-media-ids)
   [
     /^Nothing to change: provide at least one of caption, mediaIds, or targets\.$/,

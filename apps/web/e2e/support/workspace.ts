@@ -30,8 +30,8 @@ export async function ensureE2eWorkspaceActive(
   await page.goto("/settings/account/workspaces");
 
   // Login baru tanpa workspace aktif (akun di >1 workspace) diarahkan ke
-  // halaman "Pilih Workspace".
-  const picker = page.getByText("Pilih Workspace");
+  // halaman "Choose workspace".
+  const picker = page.getByText("Choose workspace");
   await picker.or(page.getByRole("row").first()).first().waitFor();
   if (await picker.isVisible()) {
     const target = page.getByText(E2E_WORKSPACE_NAME);

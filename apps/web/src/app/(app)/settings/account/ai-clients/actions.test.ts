@@ -59,7 +59,7 @@ describe("revokeAiClientAction", () => {
     const result = await revokeAiClientAction("grant-x");
     expect(result).toEqual({
       ok: false,
-      error: "Koneksi klien AI tidak ditemukan",
+      error: "AI client connection not found",
     });
     expect(revalidatePathMock).toHaveBeenCalled();
   });
@@ -69,7 +69,7 @@ describe("revokeAiClientAction", () => {
     const result = await revokeAiClientAction("grant-1");
     expect(result).toEqual({
       ok: false,
-      error: "Gagal mencabut akses. Coba lagi.",
+      error: "Could not revoke access. Try again.",
     });
   });
 });

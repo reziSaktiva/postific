@@ -62,7 +62,7 @@ async function pickScheduleDay(page: Page, dlg: Locator, offsetDays: number) {
   }
   await day.click();
   await page.getByLabel("Jam").fill("10:00");
-  await page.getByRole("button", { name: "Selesai" }).click();
+  await page.getByRole("button", { name: "Done" }).click();
 }
 
 function dayButton(page: Page, offsetDays: number) {
@@ -104,7 +104,7 @@ async function selectInstagram(page: Page, dlg: Locator) {
   // Tes ini mengasumsikan tepat satu akun Instagram di workspace E2E Sandbox.
   // Bila ada lebih dari satu, gagal dengan jelas, bukan diam-diam memilih akun
   // yang bisa jadi akun nyata.
-  const acct = page.getByRole("checkbox", { name: /Pilih Instagram/ });
+  const acct = page.getByRole("checkbox", { name: /Choose Instagram/ });
   await expect(acct).toHaveCount(1, { timeout: 15_000 });
   await expect(acct).toBeVisible({ timeout: 15_000 });
   await acct.check();
@@ -126,8 +126,8 @@ async function uploadPng(dlg: Locator, name: string) {
 async function deleteMediaViaUi(page: Page, del: Locator) {
   await del.click({ force: true });
   await page
-    .getByRole("alertdialog", { name: "Hapus media ini secara permanen?" })
-    .getByRole("button", { name: "Hapus Media" })
+    .getByRole("alertdialog", { name: "Permanently delete this media?" })
+    .getByRole("button", { name: "Delete Media" })
     .click();
   await expect(del).toHaveCount(0, { timeout: 20_000 });
 }
@@ -162,9 +162,9 @@ async function deleteE2eDrafts(page: Page): Promise<number> {
   // Daftar sudah dimuat bila ada baris draft atau keadaan kosong.
   await expect(
     page
-      .getByRole("button", { name: "Hapus draft" })
+      .getByRole("button", { name: "Delete draft" })
       .first()
-      .or(page.getByText("Belum ada draft")),
+      .or(page.getByText("No drafts yet")),
   ).toBeVisible({ timeout: 15_000 });
   let removed = 0;
   const rows = page
@@ -173,10 +173,10 @@ async function deleteE2eDrafts(page: Page): Promise<number> {
   for (let i = 0; i < 10; i++) {
     const before = await rows.count();
     if (before === 0) break;
-    await rows.first().getByRole("button", { name: "Hapus draft" }).click();
+    await rows.first().getByRole("button", { name: "Delete draft" }).click();
     await page
       .getByRole("alertdialog")
-      .getByRole("button", { name: "Hapus Draft" })
+      .getByRole("button", { name: "Delete Draft" })
       .click();
     // tunggu daftar benar-benar menyusut, bukan jeda tetap
     await expect(rows).toHaveCount(before - 1, { timeout: 15_000 });
@@ -210,7 +210,9 @@ test("S1 buka New Post dari Drafts: Standard, judul, chip, Close, Akun tujuan", 
   await expect(dlg.getByText("Draft", { exact: true }).first()).toBeVisible();
   await expect(dlg.getByRole("button", { name: "Close" })).toBeVisible();
   await expect(dlg.getByRole("button", { name: "Fullscreen" })).toBeVisible();
-  await expect(dlg.getByRole("heading", { name: "Akun tujuan" })).toBeVisible();
+  await expect(
+    dlg.getByRole("heading", { name: "Destination accounts" }),
+  ).toBeVisible();
   // Daftar akun selesai dimuat bila "Semua (n)" menampilkan jumlahnya.
   // Bukan "Terakhir dipakai": pintasan itu hanya muncul bila workspace punya
   // post dengan akun tujuan, jadi bergantung pada data sandbox (S-008 wave).
@@ -220,7 +222,7 @@ test("S1 buka New Post dari Drafts: Standard, judul, chip, Close, Akun tujuan", 
     timeout: 15_000,
   });
   const accountsText = await dlg
-    .getByRole("heading", { name: "Akun tujuan" })
+    .getByRole("heading", { name: "Destination accounts" })
     .locator("xpath=..")
     .innerText();
   console.log("S1 Akun tujuan isi:", JSON.stringify(accountsText));
@@ -314,7 +316,7 @@ test("S3 caption, upload media kecil, hapus media dengan dialog konfirmasi", asy
     await delBtn.focus();
     await delBtn.click({ force: true });
     const confirm = page.getByRole("alertdialog", {
-      name: "Hapus media ini secara permanen?",
+      name: "Permanently delete this media?",
     });
     await expect(confirm).toBeVisible();
     await snap(page, "s3-confirm-delete-media");
@@ -326,8 +328,8 @@ test("S3 caption, upload media kecil, hapus media dengan dialog konfirmasi", asy
     // lalu hapus sungguhan (cleanup media milik tes)
     await delBtn.click({ force: true });
     await page
-      .getByRole("alertdialog", { name: "Hapus media ini secara permanen?" })
-      .getByRole("button", { name: "Hapus Media" })
+      .getByRole("alertdialog", { name: "Permanently delete this media?" })
+      .getByRole("button", { name: "Delete Media" })
       .click();
     await expect(delBtn).toHaveCount(0, { timeout: 20_000 });
     console.log("S3 media terhapus via UI");
@@ -584,7 +586,7 @@ test("S7b dengan akun terhubung: tombol aktif, ringkasan konfirmasi muncul, Bata
       dlg.getByRole("button", { name: /Konfirmasi & Jadwalkan/ }),
     ).toBeVisible();
     await snap(page, "s7b-confirm-schedule");
-    await dlg.getByRole("button", { name: "Batal", exact: true }).click();
+    await dlg.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(dlg.getByRole("heading", { name: "New Post" })).toBeVisible();
     await pub.click();
     await expect(
@@ -596,15 +598,15 @@ test("S7b dengan akun terhubung: tombol aktif, ringkasan konfirmasi muncul, Bata
       page.getByRole("complementary", { name: "Pratinjau" }),
     ).toBeVisible();
     await snap(page, "s7b-confirm-publish-now");
-    await dlg.getByRole("button", { name: "Batal", exact: true }).click();
+    await dlg.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(dlg.getByRole("heading", { name: "New Post" })).toBeVisible();
   } finally {
     // bersihkan media milik tes lewat UI, lalu caption supaya tidak persist
     if ((await delBtn.count()) > 0) {
       await delBtn.click({ force: true });
       await page
-        .getByRole("alertdialog", { name: "Hapus media ini secara permanen?" })
-        .getByRole("button", { name: "Hapus Media" })
+        .getByRole("alertdialog", { name: "Permanently delete this media?" })
+        .getByRole("button", { name: "Delete Media" })
         .click();
       await expect(delBtn).toHaveCount(0, { timeout: 20_000 });
       console.log("S7b media terhapus via UI");
@@ -804,7 +806,7 @@ test("S11 golden path: akun, caption, media, Pratinjau, jadwal dalam batas, Save
       await page.getByRole("button", { name: "Ke bulan berikutnya" }).click();
     }
     await expect(dayButton(page, 31)).toBeDisabled();
-    await page.getByRole("button", { name: "Selesai" }).click();
+    await page.getByRole("button", { name: "Done" }).click();
     await snap(page, "s11-golden-path");
     await dlg.getByRole("button", { name: "Save as Draft" }).click();
     await expect(dialog(page)).toHaveCount(0, { timeout: 30_000 });
@@ -908,7 +910,7 @@ test("S13 baris channel: chip akun, Tambah akun, chip dilepas mengosongkan Prati
   await selectInstagram(page, dlg);
   // Setelah ada pilihan: chip avatar plus tombol Tambah akun (T-201.3).
   await expect(dlg.getByTestId("channel-chip")).toHaveCount(1);
-  await expect(dlg.getByRole("button", { name: "Tambah akun" })).toBeVisible();
+  await expect(dlg.getByRole("button", { name: "Add account" })).toBeVisible();
   await expect(preview.getByText("Pratinjau tampil di sini")).toBeHidden();
   await dlg.getByRole("button", { name: /^Hapus Instagram/ }).click();
   await expect(dlg.getByTestId("channel-chip")).toHaveCount(0);
@@ -937,10 +939,12 @@ test("S14 popover Channels dengan data nyata: pencarian, status koneksi, Hubungk
   );
 
   await dlg.getByRole("button", { name: "Channels" }).click();
-  const popover = page.getByRole("dialog", { name: "Pilih akun tujuan" });
+  const popover = page.getByRole("dialog", {
+    name: "Choose destination accounts",
+  });
   await expect(popover).toBeVisible();
   const rows = popover
-    .getByRole("list", { name: "Daftar akun" })
+    .getByRole("list", { name: "Account list" })
     .getByRole("listitem");
   await expect(rows.first()).toBeVisible({ timeout: 15_000 });
   // Jumlah akun mengikuti workspace E2E (tidak dikunci ke satu akun).
@@ -951,19 +955,19 @@ test("S14 popover Channels dengan data nyata: pencarian, status koneksi, Hubungk
   await expect(
     popover.getByRole("link", { name: "Hubungkan akun" }),
   ).toHaveAttribute("href", "/settings/connected-accounts");
-  await expect(popover.getByText(`Pilih semua (${total})`)).toBeVisible();
+  await expect(popover.getByText(`Select all (${total})`)).toBeVisible();
   await snap(page, "s14-channels-popover");
 
   // Pencarian menyaring dengan data nyata.
-  await popover.getByLabel("Cari akun").fill("zzz-tidak-ada");
+  await popover.getByLabel("Search accounts").fill("zzz-tidak-ada");
   await expect(popover.getByText("Tidak ada akun yang cocok.")).toBeVisible();
-  await popover.getByLabel("Cari akun").fill("");
+  await popover.getByLabel("Search accounts").fill("");
   await expect(rows).toHaveCount(total);
 
   // Pilih semua lalu batalkan.
-  await popover.getByRole("checkbox", { name: /Pilih semua/ }).check();
+  await popover.getByRole("checkbox", { name: /Select all/ }).check();
   await expect(popover.getByText(`${total} dipilih`)).toBeVisible();
-  await popover.getByRole("checkbox", { name: /Pilih semua/ }).uncheck();
+  await popover.getByRole("checkbox", { name: /Select all/ }).uncheck();
   await expect(popover.getByText("0 dipilih")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(popover).toBeHidden();
