@@ -193,7 +193,7 @@ Each flow has this structure:
 **Condition:** One or more posts in the Calendar failed to publish because the account connection expired or for another reason.
 
 1. Raka sees an item in the Calendar with status `Failed` — clearly visible without having to look for it.
-2. Raka clicks the item to read the failure reason (example: "Akun X tidak terhubung").
+2. Raka clicks the item to read the failure reason (example: "Account X is not connected").
 3. Raka navigates to **Organization Settings → Connected Accounts** to fix the connection problem (see the UF-05 Alternate Path).
 4. After the account is reconnected, Raka goes back to the Calendar and reschedules or retries the post.
 
@@ -226,12 +226,12 @@ Each flow has this structure:
 ### Happy Path
 
 1. Raka opens **Engage → Inbox**.
-2. The Inbox shows the last sync time and the list of posts that have comments from all connected accounts. Posts with unreplied comments appear first; comments without a post go into the "Tanpa posting" group (KSP-06, ADR-157).
+2. The Inbox shows the last sync time and the list of posts that have comments from all connected accounts. Posts with unreplied comments appear first; comments without a post go into the "No posting" group (KSP-06, ADR-157).
 3. If Raka needs the latest data before the next periodic pull schedule, Raka presses **Refresh** and sees the loading state until the sync finishes.
-4. Raka filters by account or status (`Belum dibalas / Dibalas / Selesai / Diabaikan`) if the volume is high; the Filter & Sort panel adds platform, order, and date range, with Reset filters to return to the default. Raka can switch to the List view when wanting to see comments as a flat list.
+4. Raka filters by account or status (`Unreplied / Replied / Resolved / Dismissed`) if the volume is high; the Filter & Sort panel adds platform, order, and date range, with Reset filters to return to the default. Raka can switch to the List view when wanting to see comments as a flat list.
 5. Raka chooses a post — its comments appear in the right panel together with the post preview card as the context of the source post.
-6. Raka replies to a comment directly from inside the Inbox — without opening the native app. A reply that is sent marks the comment `Dibalas`.
-7. For a comment that does not need a reply or is already done, Raka chooses `Resolve` (`Selesai`) or `Dismiss` (`Diabaikan`); both can be reopened. The comment leaves the unreplied count.
+6. Raka replies to a comment directly from inside the Inbox — without opening the native app. A reply that is sent marks the comment `Replied`.
+7. For a comment that does not need a reply or is already done, Raka chooses `Resolve` (`Resolved`) or `Dismiss` (`Dismissed`); both can be reopened. The comment leaves the unreplied count.
 8. Raka moves on to the next comment or post.
 
 **Outcome:** Priority comments are handled in one session in the Inbox, without context switching to native apps.
@@ -245,7 +245,7 @@ Each flow has this structure:
 1. After the internal sync finishes, a notification badge appears on the **Engage** item in the primary navigation.
 2. Raka finishes the current action in Publish first — no need to interrupt the flow.
 3. Once done, Raka switches to **Engage → Inbox**.
-4. Posts with new comments (`Belum dibalas`) appear at the top of the post list.
+4. Posts with new comments (`Unreplied`) appear at the top of the post list.
 5. Raka handles those comments → `Reply`, `Resolve`, or `Dismiss`.
 
 **Outcome:** Engagement is handled on time without cutting into the publishing flow in progress.
