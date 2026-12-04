@@ -21,16 +21,16 @@ export const DEFAULT_SORT: InboxPostSort = "unreplied_first";
 export const DEFAULT_DATE_RANGE: InboxDateRange = "12m";
 
 export const SORT_OPTIONS: { value: InboxPostSort; label: string }[] = [
-  { value: "unreplied_first", label: "Belum dibalas dulu" },
-  { value: "newest", label: "Terbaru" },
-  { value: "oldest", label: "Terlama" },
+  { value: "unreplied_first", label: "Unreplied first" },
+  { value: "newest", label: "Newest" },
+  { value: "oldest", label: "Oldest" },
 ];
 
 export const DATE_RANGE_OPTIONS: { value: InboxDateRange; label: string }[] = [
-  { value: "7d", label: "7 hari terakhir" },
-  { value: "30d", label: "30 hari terakhir" },
-  { value: "6m", label: "6 bulan terakhir" },
-  { value: "12m", label: "12 bulan terakhir" },
+  { value: "7d", label: "Last 7 days" },
+  { value: "30d", label: "Last 30 days" },
+  { value: "6m", label: "Last 6 months" },
+  { value: "12m", label: "Last 12 months" },
 ];
 
 /** Jumlah filter di panel Filter & Sort yang menyimpang dari bawaan (titik angka pada tombol). */
@@ -56,10 +56,10 @@ export type JustSent = "sent" | "marked" | null;
 export const NO_POST_KEY = "none";
 
 export const STATUS_LABEL: Record<InboxItemStatus, string> = {
-  unread: "Belum dibalas",
-  replied: "Dibalas",
-  resolved: "Selesai",
-  dismissed: "Diabaikan",
+  unread: "Unreplied",
+  replied: "Replied",
+  resolved: "Resolved",
+  dismissed: "Dismissed",
 };
 
 export const STATUS_BADGE_VARIANT = {
@@ -71,7 +71,7 @@ export const STATUS_BADGE_VARIANT = {
 
 /** Pesan komposer nonaktif untuk kelompok "Tanpa posting" (ADR-113, keputusan King Rezi 2026-11-06). */
 export const NO_POST_REPLY_MESSAGE =
-  "Komentar ini tidak terkait posting, jadi tidak dapat dibalas dari Postific.";
+  "This comment is not linked to a post, so it cannot be replied to from Postific.";
 
 export function groupKey(group: Pick<InboxPostGroupDto, "postId">): string {
   return group.postId ?? NO_POST_KEY;

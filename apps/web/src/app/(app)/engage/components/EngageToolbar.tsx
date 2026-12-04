@@ -124,15 +124,15 @@ export function EngageToolbar({
         <Select value={accountFilter} onValueChange={onAccountChange}>
           <SelectTrigger
             size="sm"
-            aria-label="Filter akun atau channel"
+            aria-label="Filter by account or channel"
             className="max-md:min-w-0 max-md:flex-1"
           >
             <SelectValue>
-              {activeAccount ? activeAccount.handle : "Semua akun"}
+              {activeAccount ? activeAccount.handle : "All accounts"}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL_FILTER_VALUE}>Semua akun</SelectItem>
+            <SelectItem value={ALL_FILTER_VALUE}>All accounts</SelectItem>
             {accounts.map((account) => (
               <SelectItem key={account.id} value={account.id}>
                 <span className="inline-flex items-center gap-2">
@@ -147,18 +147,18 @@ export function EngageToolbar({
         <Select value={statusFilter} onValueChange={onStatusChange}>
           <SelectTrigger
             size="sm"
-            aria-label="Filter status komentar"
+            aria-label="Filter by comment status"
             className="max-md:min-w-0 max-md:flex-1"
           >
             <SelectValue>
               Status:{" "}
               {statusFilter === ALL_FILTER_VALUE
-                ? "Semua"
+                ? "All"
                 : STATUS_LABEL[statusFilter as InboxItemStatus]}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL_FILTER_VALUE}>Semua</SelectItem>
+            <SelectItem value={ALL_FILTER_VALUE}>All</SelectItem>
             {STATUS_VALUES.map((value) => (
               <SelectItem key={value} value={value}>
                 {STATUS_LABEL[value]}
@@ -174,7 +174,7 @@ export function EngageToolbar({
               variant="outline"
               size="icon"
               className="relative shrink-0"
-              aria-label={`Filter dan urutan${panelCount ? ` (${panelCount} aktif)` : ""}`}
+              aria-label={`Filter and sort${panelCount ? ` (${panelCount} active)` : ""}`}
             >
               <HugeiconsIcon icon={FilterHorizontalIcon} strokeWidth={2} />
               {panelCount > 0 ? (
@@ -246,7 +246,7 @@ export function EngageToolbar({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value={ALL_FILTER_VALUE}>
-                      Semua platform
+                      All platforms
                     </SelectItem>
                     {Object.values(SocialPlatform).map((platform) => (
                       <SelectItem key={platform} value={platform}>

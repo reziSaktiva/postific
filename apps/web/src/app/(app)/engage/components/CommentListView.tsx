@@ -30,7 +30,7 @@ import { ReplyComposer } from "./ReplyComposer";
  * komentar lintas posting dengan baris konteks "Pada posting: …" yang
  * membawa pengguna ke tampilan By post. Sort, filter, dan aksi status sama
  * dengan By post; komposer inline di bawah komentar yang dibalas (keputusan
- * King Rezi #4), nonaktif untuk komentar "Tanpa posting" (ADR-113).
+ * King Rezi #4), nonaktif untuk komentar "No post" (ADR-113).
  */
 export function CommentListView({
   comments,
@@ -87,14 +87,14 @@ export function CommentListView({
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2 text-sm md:px-3.5 md:py-2.5">
         {counts ? (
           <span>
-            <b className="font-semibold">{counts.unread} belum dibalas</b> /{" "}
-            {counts.total} komentar
+            <b className="font-semibold">{counts.unread} unreplied</b> /{" "}
+            {counts.total} comments
           </span>
         ) : (
-          <span className="text-muted-foreground">Memuat komentar</span>
+          <span className="text-muted-foreground">Loading comments</span>
         )}
         <span className="text-xs text-muted-foreground">
-          Urut: {sortLabel} · {rangeLabel}
+          Sort: {sortLabel} · {rangeLabel}
         </span>
       </div>
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto">
@@ -122,8 +122,8 @@ export function CommentListView({
                     <PlatformGlyph platform={comment.platform} size={11} />
                     <span className="min-w-0 truncate">
                       {comment.postId === null
-                        ? "Tanpa posting"
-                        : `Pada posting: ${caption || "(Tanpa caption)"}`}
+                        ? "No post"
+                        : `On post: ${caption || "(No caption)"}`}
                     </span>
                   </Button>
                 }

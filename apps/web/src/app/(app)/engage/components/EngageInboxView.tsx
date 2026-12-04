@@ -117,7 +117,7 @@ export function EngageInboxView({
       !inbox.groupsList.isRefreshing &&
       inbox.groupsList.status === "end";
   // Muat awal (atau Refresh) gagal tanpa data apa pun: hanya Alert gagal yang
-  // tampil; "Belum ada interaksi" akan menyesatkan.
+  // tampil; "No interactions yet" akan menyesatkan.
   const loadFailedEmpty =
     !focus &&
     inbox.refreshFailed &&
@@ -138,7 +138,7 @@ export function EngageInboxView({
             Engage
           </h1>
           <Text variant="muted">
-            Diperbarui {updatedAt} · sinkronisasi tiap 30 menit
+            Updated {updatedAt} · syncs every 30 minutes
           </Text>
         </div>
         <Button
@@ -163,9 +163,9 @@ export function EngageInboxView({
           className={cn(inDetail && "max-md:hidden")}
         >
           <HugeiconsIcon icon={AlertCircleIcon} strokeWidth={2} />
-          <AlertTitle>Komentar terbaru belum dapat diambil</AlertTitle>
+          <AlertTitle>Latest comments could not be fetched</AlertTitle>
           <AlertDescription>
-            Data terakhir diperbarui {updatedAt} tetap ditampilkan.
+            Showing data last updated {updatedAt}.
           </AlertDescription>
           <AlertAction>
             <Button
@@ -175,7 +175,7 @@ export function EngageInboxView({
               disabled={inbox.isRefreshing}
               onClick={() => void inbox.handleRefresh()}
             >
-              Coba Lagi
+              Try again
             </Button>
           </AlertAction>
         </Alert>
@@ -268,13 +268,13 @@ export function EngageInboxView({
               </EmptyMedia>
               <EmptyTitle>
                 {inbox.hasActiveFilter
-                  ? "Tidak ada interaksi untuk filter ini"
-                  : "Belum ada interaksi"}
+                  ? "No interactions for this filter"
+                  : "No interactions yet"}
               </EmptyTitle>
               <EmptyDescription>
                 {inbox.hasActiveFilter
-                  ? "Coba ubah atau reset filter untuk melihat komentar lain."
-                  : "Mulai publish konten untuk melihat engagement."}
+                  ? "Try changing or resetting the filters to see other comments."
+                  : "Publish content to start seeing engagement."}
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
@@ -288,7 +288,7 @@ export function EngageInboxView({
                 </Button>
               ) : (
                 <Button asChild>
-                  <Link href="/publish">Buka Publish</Link>
+                  <Link href="/publish">Go to Publish</Link>
                 </Button>
               )}
               {!isList && !statusFilterActive ? (
@@ -297,7 +297,7 @@ export function EngageInboxView({
                   variant="ghost"
                   onClick={() => inbox.setShowEmptyPosts(true)}
                 >
-                  Tampilkan posting tanpa komentar
+                  Show posts without comments
                 </Button>
               ) : null}
             </EmptyContent>
@@ -335,7 +335,7 @@ export function EngageInboxView({
             showEmptyPosts={inbox.showEmptyPosts}
             showEmptyPostsDisabledReason={
               statusFilterActive
-                ? "Tidak berlaku saat filter Status aktif: posting tanpa komentar tidak punya status."
+                ? "Not available while the Status filter is on: posts without comments have no status."
                 : undefined
             }
             totalUnread={inbox.totalUnread}
@@ -374,10 +374,8 @@ export function EngageInboxView({
             <div className="hidden flex-1 items-center justify-center md:flex">
               <Empty>
                 <EmptyHeader>
-                  <EmptyTitle>Belum ada posting</EmptyTitle>
-                  <EmptyDescription>
-                    Tidak ada posting yang cocok dengan tampilan ini.
-                  </EmptyDescription>
+                  <EmptyTitle>No posts yet</EmptyTitle>
+                  <EmptyDescription>No posts match this view.</EmptyDescription>
                 </EmptyHeader>
               </Empty>
             </div>

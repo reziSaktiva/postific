@@ -51,10 +51,10 @@ async function getJson<T>(path: string, query: URLSearchParams): Promise<T> {
     redirect: "manual",
   });
   const isJson = response.headers.get("content-type")?.includes("json");
-  if (!isJson) throw new Error("Daftar tidak dapat dimuat. Coba lagi.");
+  if (!isJson) throw new Error("The list could not be loaded. Try again.");
   const body = (await response.json()) as T & { error?: string };
   if (!response.ok || typeof body.error === "string") {
-    throw new Error(body.error ?? "Daftar tidak dapat dimuat. Coba lagi.");
+    throw new Error(body.error ?? "The list could not be loaded. Try again.");
   }
   return body;
 }

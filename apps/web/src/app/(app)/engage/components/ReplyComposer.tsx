@@ -62,7 +62,7 @@ export function ReplyComposer({
           ) : target ? (
             <>
               <span className="min-w-0 truncate">
-                Membalas{" "}
+                Replying to{" "}
                 <b className="font-semibold text-foreground">
                   {target.authorHandle}
                 </b>
@@ -72,7 +72,7 @@ export function ReplyComposer({
                 type="button"
                 variant="ghost"
                 size="icon-xs"
-                aria-label="Batalkan balasan"
+                aria-label="Cancel reply"
                 onClick={onCancel}
               >
                 <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
@@ -81,19 +81,19 @@ export function ReplyComposer({
           ) : justSent ? (
             <span className="text-success">
               {justSent === "marked"
-                ? "Balasan terkirim. Komentar ditandai Dibalas."
-                : "Balasan terkirim."}
+                ? "Reply sent. Comment marked as Replied."
+                : "Reply sent."}
             </span>
           ) : (
-            <span>Pilih Reply pada sebuah komentar untuk membalas.</span>
+            <span>Choose Reply on a comment to respond.</span>
           )}
         </div>
         <div className="flex items-end gap-2">
           <Textarea
             rows={2}
             autoFocus={inline}
-            placeholder="Balas komentar..."
-            aria-label="Balasan"
+            placeholder="Reply to comment..."
+            aria-label="Your reply"
             value={draft}
             disabled={disabled || isSending}
             onChange={(event) => onDraftChange(event.target.value)}
@@ -104,7 +104,7 @@ export function ReplyComposer({
             disabled={disabled || isSending || !draft.trim()}
             onClick={onSend}
           >
-            Kirim
+            Send
           </Button>
         </div>
       </div>

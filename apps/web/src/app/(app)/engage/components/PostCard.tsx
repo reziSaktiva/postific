@@ -15,8 +15,7 @@ import { handledPercent } from "./engage-model";
 import { PlatformGlyph } from "./PlatformGlyph";
 import { PostThumb } from "./PostThumb";
 
-export const NO_POST_CARD_TEXT =
-  "Komentar yang tidak terhubung ke posting di Postific";
+export const NO_POST_CARD_TEXT = "Comments not linked to a post in Postific";
 
 /** Nama akun kartu/pratinjau: handle akun terkoneksi, atau nama platform bila akun sudah tidak ada. */
 export function accountLabel(
@@ -48,10 +47,10 @@ export function PostCard({
 }) {
   const snapshot = group.postSnapshot;
   const isNoPost = group.postId === null;
-  const label = isNoPost ? "Tanpa posting" : accountLabel(group, accounts);
+  const label = isNoPost ? "No post" : accountLabel(group, accounts);
   const caption = isNoPost
     ? NO_POST_CARD_TEXT
-    : snapshot?.caption || "(Tanpa caption)";
+    : snapshot?.caption || "(No caption)";
   const percent = handledPercent(group);
 
   return (
@@ -93,17 +92,17 @@ export function PostCard({
           <Progress
             value={percent}
             className="h-1 flex-1"
-            aria-label={`${group.handledCount} dari ${group.totalCount} komentar ditangani`}
+            aria-label={`${group.handledCount} of ${group.totalCount} comments handled`}
           />
           {group.unrepliedCount > 0 ? (
-            <Badge aria-label={`${group.unrepliedCount} belum dibalas`}>
+            <Badge aria-label={`${group.unrepliedCount} unreplied`}>
               {group.unrepliedCount}
             </Badge>
           ) : group.totalCount > 0 ? (
             <span
               className="flex size-5 items-center justify-center text-success"
               role="img"
-              aria-label="Semua komentar sudah ditangani"
+              aria-label="All comments handled"
             >
               <HugeiconsIcon icon={Tick02Icon} className="size-3.5" />
             </span>

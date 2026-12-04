@@ -42,42 +42,42 @@ beforeEach(() => {
 afterEach(cleanup);
 
 const openPanel = () =>
-  fireEvent.click(screen.getByRole("button", { name: /Filter dan urutan/ }));
+  fireEvent.click(screen.getByRole("button", { name: /Filter and sort/ }));
 
 describe("EngageToolbar (T-220)", () => {
   it("menampilkan label bawaan Akun dan Status", () => {
     renderToolbar();
     expect(
-      screen.getByLabelText("Filter akun atau channel").textContent,
-    ).toContain("Semua akun");
+      screen.getByLabelText("Filter by account or channel").textContent,
+    ).toContain("All accounts");
     expect(
-      screen.getByLabelText("Filter status komentar").textContent,
-    ).toContain("Status: Semua");
+      screen.getByLabelText("Filter by comment status").textContent,
+    ).toContain("Status: All");
   });
 
   it("menampilkan handle akun dan label status terpilih", () => {
     renderToolbar({ accountFilter: "a1", statusFilter: "resolved" });
     expect(
-      screen.getByLabelText("Filter akun atau channel").textContent,
+      screen.getByLabelText("Filter by account or channel").textContent,
     ).toContain("@kopiselasar");
     expect(
-      screen.getByLabelText("Filter status komentar").textContent,
-    ).toContain("Status: Selesai");
+      screen.getByLabelText("Filter by comment status").textContent,
+    ).toContain("Status: Resolved");
   });
 
   it("memilih status lewat dropdown memanggil onStatusChange", () => {
     renderToolbar();
-    fireEvent.keyDown(screen.getByLabelText("Filter status komentar"), {
+    fireEvent.keyDown(screen.getByLabelText("Filter by comment status"), {
       key: "ArrowDown",
     });
-    fireEvent.click(screen.getByRole("option", { name: "Diabaikan" }));
+    fireEvent.click(screen.getByRole("option", { name: "Dismissed" }));
     expect(base.onStatusChange).toHaveBeenCalledWith("dismissed");
   });
 
   it("tombol panel tanpa penanda saat semua bawaan; Reset nonaktif", () => {
     renderToolbar();
     expect(
-      screen.getByRole("button", { name: "Filter dan urutan" }),
+      screen.getByRole("button", { name: "Filter and sort" }),
     ).toBeTruthy();
     openPanel();
     expect(
@@ -97,7 +97,7 @@ describe("EngageToolbar (T-220)", () => {
       hasActiveFilter: true,
     });
     expect(
-      screen.getByRole("button", { name: "Filter dan urutan (3 aktif)" }),
+      screen.getByRole("button", { name: "Filter and sort (3 active)" }),
     ).toBeTruthy();
   });
 
@@ -108,9 +108,9 @@ describe("EngageToolbar (T-220)", () => {
     expect(screen.getByText("Date Range")).toBeTruthy();
     expect(screen.getByText("Platform")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("radio", { name: "Terbaru" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Newest" }));
     expect(base.onSortChange).toHaveBeenCalledWith("newest");
-    fireEvent.click(screen.getByRole("radio", { name: "30 hari terakhir" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Last 30 days" }));
     expect(base.onDateRangeChange).toHaveBeenCalledWith("30d");
   });
 
@@ -124,7 +124,7 @@ describe("EngageToolbar (T-220)", () => {
   it("menaruh slot toggle tampilan sebelum filter Akun (sisi kiri)", () => {
     renderToolbar({ viewToggleSlot: <span>slot-toggle</span> });
     const slot = screen.getByText("slot-toggle");
-    const account = screen.getByLabelText("Filter akun atau channel");
+    const account = screen.getByLabelText("Filter by account or channel");
     expect(
       slot.compareDocumentPosition(account) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
