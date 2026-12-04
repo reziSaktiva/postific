@@ -67,7 +67,7 @@ describe("AiClientsView", () => {
     render(
       <AiClientsView clients={[client({ lastUsedAt })]} mcpUrl={MCP_URL} />,
     );
-    expect(screen.getByText(/Terakhir dipakai 3 jam lalu/)).toBeTruthy();
+    expect(screen.getByText(/Last used 3 hours ago/)).toBeTruthy();
     expect(screen.getByText(/Tersambung 2 Okt 2026/)).toBeTruthy();
   });
 

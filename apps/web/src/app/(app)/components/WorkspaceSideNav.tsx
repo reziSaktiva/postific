@@ -94,7 +94,7 @@ const NAV_ITEMS = [
 const TABLET_RAIL_QUERY = "(min-width: 768px) and (max-width: 1023.98px)";
 
 /**
- * T-292 (S-008, design `ScreenPublishRedesain` Tablet): at tablet width the
+ * T-292 (S-008, design `ScreenPublishRedesign` Tablet): at tablet width the
  * app sidebar shows as an icon rail (`collapsible="icon"`). Entering the
  * tablet width collapses an expanded sidebar; leaving it expands the sidebar
  * again only when this hook collapsed it, so a rail the user chose on desktop

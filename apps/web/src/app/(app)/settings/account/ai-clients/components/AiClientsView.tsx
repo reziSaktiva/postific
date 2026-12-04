@@ -74,7 +74,7 @@ function ClientRow({
 }) {
   const name = displayName(client);
   const lastUsed = client.lastUsedAt
-    ? `Terakhir dipakai ${formatRelativeTime(new Date(client.lastUsedAt), timeZone)}`
+    ? `Last used ${formatRelativeTime(new Date(client.lastUsedAt), timeZone)}`
     : "Belum pernah dipakai";
   const meta = [
     client.workspaceName ?? FALLBACK_WORKSPACE_NAME,
