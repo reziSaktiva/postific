@@ -29,7 +29,7 @@ import type { DraftMediaDto } from "./actions";
 
 /**
  * Area media di bawah caption (T-202.1): thumbnail, dropzone, dan toolbar
- * dengan satu aksi "Lampirkan media" (tanpa emoji/hashtag). Satu set media
+ * dengan satu aksi "Attach media" (tanpa emoji/hashtag). Satu set media
  * untuk seluruh post (ADR-107).
  */
 export function MediaSection({
@@ -126,14 +126,14 @@ export function MediaSection({
                   <Badge
                     variant="warning"
                     className="absolute top-1 left-1 px-1"
-                    aria-label="Media ini melebihi batas maksimum untuk format yang sedang dipilih"
+                    aria-label="This media exceeds the maximum for the selected format"
                   >
                     <HugeiconsIcon icon={AlertCircleIcon} strokeWidth={2} />
                   </Badge>
                 ) : null}
                 <button
                   type="button"
-                  aria-label={`Hapus ${item.filename} secara permanen`}
+                  aria-label={`Permanently delete ${item.filename}`}
                   onClick={() => onRequestDelete(item)}
                   disabled={isDeleting}
                   className={cn(
@@ -167,7 +167,7 @@ export function MediaSection({
           ))}
           <button
             type="button"
-            aria-label="Tambah media: tarik file ke sini atau klik untuk memilih"
+            aria-label="Add media: drag a file here or click to choose"
             disabled={isMediaLimitReached}
             onClick={openFilePicker}
             className={cn(
@@ -177,7 +177,7 @@ export function MediaSection({
             )}
           >
             <HugeiconsIcon icon={Add01Icon} strokeWidth={2} size={18} />
-            Tambah
+            Add
           </button>
         </div>
       ) : (
@@ -206,7 +206,7 @@ export function MediaSection({
           )}
         >
           <HugeiconsIcon icon={ImageAdd01Icon} strokeWidth={2} size={22} />
-          <Text>Tarik file ke sini atau klik untuk memilih</Text>
+          <Text>Drag a file here or click to choose</Text>
           <Tooltip>
             <TooltipTrigger asChild>
               <span
@@ -214,7 +214,7 @@ export function MediaSection({
                 className="cursor-not-allowed text-sm text-muted-foreground underline underline-offset-4"
                 onClick={(event) => event.stopPropagation()}
               >
-                atau pilih dari Media Library
+                or choose from the Media Library
               </span>
             </TooltipTrigger>
             <TooltipContent>Coming soon</TooltipContent>
@@ -222,14 +222,14 @@ export function MediaSection({
         </div>
       )}
 
-      {/* Toolbar: hanya "Lampirkan media" (T-202.1, tanpa emoji/hashtag). */}
+      {/* Toolbar: only "Attach media" (T-202.1, no emoji/hashtag). */}
       {/* eslint-disable-next-line no-restricted-syntax -- T-102: padanan Astryx HStack, murni Tailwind flex. */}
       <div className="flex items-center justify-between">
         <Button
           type="button"
           variant="ghost"
           size="icon-sm"
-          aria-label="Lampirkan media"
+          aria-label="Attach media"
           disabled={isMediaLimitReached}
           onClick={openFilePicker}
         >
@@ -248,14 +248,14 @@ export function MediaSection({
         // eslint-disable-next-line no-restricted-syntax -- T-102: padanan Astryx HStack, murni Tailwind flex.
         <div className="flex flex-wrap items-center gap-2">
           <FieldDescription>
-            Maks. {effectiveMaxMedia} media untuk format yang sedang dipilih —
-            50MB per file.
+            Max. {effectiveMaxMedia} media for the selected format — 50MB per
+            file.
           </FieldDescription>
           {/* KI-061: indikator over-limit setelah ganti target akun/format menurunkan effectiveMaxMedia di bawah media yang sudah diupload. */}
           {overLimitMediaCount > 0 ? (
             <Badge variant="warning" className="gap-1">
               <HugeiconsIcon icon={AlertCircleIcon} strokeWidth={2} />
-              {overLimitMediaCount} media melebihi batas, hapus untuk lanjut
+              {overLimitMediaCount} media over the limit, remove to continue
             </Badge>
           ) : null}
         </div>

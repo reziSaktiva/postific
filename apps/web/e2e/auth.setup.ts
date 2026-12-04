@@ -50,7 +50,7 @@ setup("login akun test", async ({ browser, baseURL }) => {
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
-  await page.getByRole("button", { name: "Masuk" }).click();
+  await page.getByRole("button", { name: "Sign in" }).click();
 
   await expect(page).not.toHaveURL(/\/login/, { timeout: 30_000 });
   // Workspace aktif ada di cookie: pindah dulu, baru simpan sesi.

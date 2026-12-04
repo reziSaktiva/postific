@@ -94,7 +94,7 @@ const NAV_ITEMS = [
 const TABLET_RAIL_QUERY = "(min-width: 768px) and (max-width: 1023.98px)";
 
 /**
- * T-292 (S-008, design `ScreenPublishRedesain` Tablet): at tablet width the
+ * T-292 (S-008, design `ScreenPublishRedesign` Tablet): at tablet width the
  * app sidebar shows as an icon rail (`collapsible="icon"`). Entering the
  * tablet width collapses an expanded sidebar; leaving it expands the sidebar
  * again only when this hook collapsed it, so a rail the user chose on desktop
@@ -195,7 +195,7 @@ export function WorkspaceSideNav({
   }
 
   const themeToggleLabel =
-    mode === "light" ? "Ganti ke Dark Mode" : "Ganti ke Light Mode";
+    mode === "light" ? "Switch to Dark Mode" : "Switch to Light Mode";
 
   return (
     // Keputusan #1 (T-105.0/T-105.1, dikunci King Rezi): mode collapse =
@@ -255,7 +255,7 @@ export function WorkspaceSideNav({
               supaya konsisten dengan label Indonesia tombol close
               `SettingsSideNav` ("Tutup menu") dan elemen sidebar lain
               ("Buka menu", "Notifikasi"). */}
-          <SidebarTrigger className="shrink-0" aria-label="Buka/tutup menu" />
+          <SidebarTrigger className="shrink-0" aria-label="Toggle menu" />
         </div>
 
         {/* ADR-053: CTA pinned di bawah Workspace Selector, di atas nav items. */}
@@ -395,14 +395,15 @@ export function WorkspaceSideNav({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Logout dari akun ini?</AlertDialogTitle>
+            <AlertDialogTitle>Log out of this account?</AlertDialogTitle>
             <AlertDialogDescription>
-              Perubahan yang belum disimpan di halaman ini bisa hilang
-              (ADR-049/NP-D10).
+              Unsaved changes on this page may be lost.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isLoggingOut}>Batal</AlertDialogCancel>
+            <AlertDialogCancel disabled={isLoggingOut}>
+              Cancel
+            </AlertDialogCancel>
             {/* Button biasa (bukan `AlertDialogAction`) — Radix `Action` selalu
                 menutup dialog begitu diklik, sementara logout ini async dan
                 dialog HARUS tetap terbuka kalau `handleLogout` gagal (supaya

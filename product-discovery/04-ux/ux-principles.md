@@ -93,7 +93,7 @@ AI is considered useful when it works inside the same job as the human: Drafts a
 **Design implications:**
 - The user's AI works in Drafts and Queue through MCP tools; there is no built-in AI UI inside Postific.
 - The trace of AI work is visible through a source badge (the AI client's name) and a source filter in History, Drafts, and Queue — users know which items were created by AI without opening them.
-- There is no "AI Hub" or AI menu in the primary navigation; the only MCP entry points in the UI are the OAuth consent screen and Settings → Account → Klien AI.
+- There is no "AI Hub" or AI menu in the primary navigation; the only MCP entry points in the UI are the OAuth consent screen and Settings → Account → AI clients.
 
 ---
 

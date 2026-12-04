@@ -30,7 +30,7 @@ export function isEditableInDraftEditor(status: ContentStatus): boolean {
 export interface FooterActionsInput {
   readiness: ActionReadiness;
   isSavingDraft: boolean;
-  /** T-296: "Ajukan Review" sedang berjalan (simpan lalu Draft -> In Review). */
+  /** T-296: "Submit for Review" sedang berjalan (simpan lalu Draft -> In Review). */
   isSubmittingReview?: boolean;
   isScheduling: boolean;
   isPublishingNow: boolean;
@@ -42,7 +42,7 @@ export interface FooterActions {
   submitReviewDisabled: boolean;
   publishNowDisabled: boolean;
   scheduleDisabled: boolean;
-  /** Kontrol "Atur jadwal" ikut terkunci selama aksi berjalan. */
+  /** Kontrol "Set schedule" ikut terkunci selama aksi berjalan. */
   scheduleTriggerDisabled: boolean;
 }
 
@@ -83,7 +83,7 @@ export function countFooterWarnings(
   return perNetwork + validation.cross.length + (scheduleTimeMessage ? 1 : 0);
 }
 
-export const FOOTER_HELP_NO_ACCOUNT = "Pilih akun tujuan untuk mulai.";
+export const FOOTER_HELP_NO_ACCOUNT = "Choose a destination account to start.";
 
 /** Teks bantuan di kiri footer: "3 akun · 2 peringatan". */
 export function getFooterHelpText(
@@ -93,28 +93,28 @@ export function getFooterHelpText(
   if (selectedAccountCount === 0) {
     return FOOTER_HELP_NO_ACCOUNT;
   }
-  const accounts = `${selectedAccountCount} akun`;
+  const accounts = `${selectedAccountCount} ${selectedAccountCount === 1 ? "account" : "accounts"}`;
   return warningCount > 0
-    ? `${accounts} · ${warningCount} peringatan`
+    ? `${accounts} · ${warningCount} ${warningCount === 1 ? "warning" : "warnings"}`
     : accounts;
 }
 
-export const SUBMIT_REVIEW_LABEL = "Ajukan Review";
+export const SUBMIT_REVIEW_LABEL = "Submit for Review";
 export const AWAITING_REVIEW_NOTE =
-  "Menunggu review · Tandai Ready di Publish > Approvals";
+  "Waiting for review · Mark Ready in Publish > Approvals";
 
 export interface FooterReviewControls {
-  /** Tombol "Ajukan Review" (Draft -> In Review). */
+  /** Tombol "Submit for Review" (Draft -> In Review). */
   showSubmitReview: boolean;
   /** Catatan kiri footer untuk posting yang sedang In Review. */
   awaitingReviewNote: string | null;
   /** Label tombol simpan: menyimpan In Review/Ready to Schedule tidak mengubah status. */
-  saveLabel: "Save as Draft" | "Simpan";
+  saveLabel: "Save as Draft" | "Save";
 }
 
 /**
  * T-296 (kartu `ScreenDraftEditorSubmitReview`, keputusan King Rezi
- * 2026-11-24): "Ajukan Review" hanya untuk posting Draft (baru atau
+ * 2026-11-24): "Submit for Review" hanya untuk posting Draft (baru atau
  * tersimpan, semua peran). Posting In Review menampilkan catatan menunggu
  * review; In Review dan Ready to Schedule memakai label "Simpan" karena
  * menyimpan tidak mengubah status (T-297). Schedule dan Publish Now tidak
@@ -130,6 +130,6 @@ export function getFooterReviewControls(
     showSubmitReview: status === ContentStatus.Draft,
     awaitingReviewNote:
       status === ContentStatus.InReview ? AWAITING_REVIEW_NOTE : null,
-    saveLabel: keepsStatusOnSave ? "Simpan" : "Save as Draft",
+    saveLabel: keepsStatusOnSave ? "Save" : "Save as Draft",
   };
 }

@@ -85,12 +85,12 @@ export function SelectWorkspaceForm({
       });
       if (continueError) {
         setPending(null);
-        setError(continueError.message ?? "Gagal melanjutkan. Coba lagi.");
+        setError(continueError.message ?? "Could not continue. Try again.");
       }
       // Berhasil: plugin klien menavigasi ke langkah 2; tombol tetap terkunci.
     } catch {
       setPending(null);
-      setError("Gagal melanjutkan. Periksa koneksi Anda lalu coba lagi.");
+      setError("Could not continue. Check your connection and try again.");
     }
   }
 
@@ -103,11 +103,11 @@ export function SelectWorkspaceForm({
       });
       if (cancelError) {
         setPending(null);
-        setError(cancelError.message ?? "Gagal membatalkan. Coba lagi.");
+        setError(cancelError.message ?? "Could not cancel. Try again.");
       }
     } catch {
       setPending(null);
-      setError("Gagal membatalkan. Periksa koneksi Anda lalu coba lagi.");
+      setError("Could not cancel. Check your connection and try again.");
     }
   }
 
@@ -117,10 +117,10 @@ export function SelectWorkspaceForm({
         <OAuthSteps current={1} />
         <ClientHeader
           client={client}
-          title={`${clientDisplayName(client)} ingin tersambung`}
+          title={`${clientDisplayName(client)} wants to connect`}
           description={
             hasWorkspaces
-              ? `Pilih workspace yang boleh diakses · ${email}`
+              ? `Choose the workspace it may access · ${email}`
               : email
           }
         />
@@ -162,7 +162,10 @@ export function SelectWorkspaceForm({
                         <ItemContent>
                           <ItemTitle>{workspace.name}</ItemTitle>
                           <ItemDescription>
-                            {workspace.connectedAccountCount} akun terhubung
+                            {workspace.connectedAccountCount} connected{" "}
+                            {workspace.connectedAccountCount === 1
+                              ? "account"
+                              : "accounts"}
                           </ItemDescription>
                         </ItemContent>
                         <ItemActions className="text-sm text-muted-foreground">
@@ -175,24 +178,22 @@ export function SelectWorkspaceForm({
               </ItemGroup>
             </RadioGroup>
             <p className="text-sm text-muted-foreground">
-              Hanya workspace tempat Anda menjadi anggota aktif. Satu workspace
-              per persetujuan; untuk workspace lain, sambungkan lagi.
+              Only workspaces where you are an active member. One workspace per
+              approval; to use another workspace, connect again.
             </p>
           </div>
         ) : (
           <Empty className="p-0">
             <EmptyHeader>
-              <EmptyTitle>
-                Anda belum menjadi anggota workspace mana pun
-              </EmptyTitle>
+              <EmptyTitle>You are not a member of any workspace yet</EmptyTitle>
               <EmptyDescription>
-                Klien AI hanya bisa tersambung ke workspace tempat Anda menjadi
-                anggota aktif. Buat workspace atau minta undangan, lalu
-                sambungkan lagi dari klien AI.
+                An AI client can only connect to a workspace where you are an
+                active member. Create a workspace or ask for an invitation, then
+                connect again from the AI client.
               </EmptyDescription>
             </EmptyHeader>
             <Button asChild>
-              <Link href="/onboarding">Buat Workspace</Link>
+              <Link href="/onboarding">Create workspace</Link>
             </Button>
           </Empty>
         )}
@@ -206,7 +207,7 @@ export function SelectWorkspaceForm({
             disabled={isSubmitting}
             onClick={handleCancel}
           >
-            Batal
+            Cancel
           </Button>
           <Button
             type="button"
@@ -215,7 +216,7 @@ export function SelectWorkspaceForm({
             onClick={handleContinue}
           >
             {pending === "continue" ? <Spinner /> : null}
-            Lanjut
+            Continue
           </Button>
         </div>
       </CardContent>

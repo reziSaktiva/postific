@@ -4,7 +4,7 @@ import { PostCreatedVia } from "@postific/shared";
 
 import { Badge } from "@/components/ui/badge";
 
-export const MCP_FALLBACK_CLIENT_NAME = "Klien AI";
+export const MCP_FALLBACK_CLIENT_NAME = "AI Client";
 
 /**
  * Badge sumber "dibuat lewat MCP" (T-157, rancangan terkunci
@@ -36,7 +36,7 @@ export function McpSourceBadge({
         aria-hidden="true"
         className="shrink-0"
       />
-      <span className="sr-only">Dibuat lewat MCP oleh </span>
+      <span className="sr-only">Created via MCP by </span>
       <span className="truncate">{name}</span>
     </Badge>
   );

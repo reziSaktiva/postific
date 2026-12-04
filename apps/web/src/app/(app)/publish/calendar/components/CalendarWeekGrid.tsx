@@ -189,7 +189,7 @@ export function CalendarWeekGrid({
                   {showNowLine ? (
                     // eslint-disable-next-line no-restricted-syntax -- T-287: current-time line, position from the minute
                     <div
-                      aria-label="Sekarang"
+                      aria-label="Now"
                       className="pointer-events-none absolute inset-x-0 z-10 h-px bg-destructive"
                       style={{ top: `${(nowMinute / 60) * 100}%` }}
                     >

@@ -69,7 +69,7 @@ export interface CalendarChipProps {
 }
 
 /**
- * One post chip of the Calendar (T-287, S-008, design `ScreenPublishRedesain`):
+ * One post chip of the Calendar (T-287, S-008, design `ScreenPublishRedesign`):
  * platform icon, time, status icon and a thumbnail with a play mark for a
  * video. One chip per post target. A click opens the post preview
  * (`PostPreviewPopover`, T-288).
@@ -116,7 +116,7 @@ export function CalendarChip({
             </span>
             {showCaption ? (
               <span className="min-w-0 flex-1 truncate text-muted-foreground">
-                {entry.caption || "(Tanpa caption)"}
+                {entry.caption || "(No caption)"}
               </span>
             ) : (
               <span className="flex-1" />

@@ -19,7 +19,7 @@ export function isUuid(value: unknown): value is string {
 
 function requireString(value: unknown, field: string): string {
   if (typeof value !== "string") {
-    throw new ValidationError(`${field} harus berupa teks.`);
+    throw new ValidationError(`${field} must be text.`);
   }
   return value;
 }
@@ -38,11 +38,11 @@ export function validateSlugInput(raw: unknown): string {
 }
 
 export function validateTitleInput(raw: unknown): string {
-  const title = requireString(raw, "Judul").trim();
-  if (title.length === 0) throw new ValidationError("Judul wajib diisi.");
+  const title = requireString(raw, "Title").trim();
+  if (title.length === 0) throw new ValidationError("Title is required.");
   if (title.length > START_PAGE_TITLE_MAX_LENGTH) {
     throw new ValidationError(
-      `Judul maksimal ${START_PAGE_TITLE_MAX_LENGTH} karakter.`,
+      `Title can be at most ${START_PAGE_TITLE_MAX_LENGTH} characters.`,
     );
   }
   return title;
@@ -55,7 +55,7 @@ export function validateBioInput(raw: unknown): string | null {
   if (bio.length === 0) return null;
   if (bio.length > START_PAGE_BIO_MAX_LENGTH) {
     throw new ValidationError(
-      `Bio maksimal ${START_PAGE_BIO_MAX_LENGTH} karakter.`,
+      `Bio can be at most ${START_PAGE_BIO_MAX_LENGTH} characters.`,
     );
   }
   return bio;
@@ -74,7 +74,7 @@ export {
 /** Satu sumber aturan ukuran foto profil untuk entry point dan service. */
 export function assertAvatarSizeWithinLimit(sizeBytes: number): void {
   if (sizeBytes > MAX_AVATAR_BYTES) {
-    throw new ValidationError("Ukuran avatar maksimal 2MB.");
+    throw new ValidationError("Avatar must be 2MB or smaller.");
   }
 }
 
@@ -102,26 +102,24 @@ export function validateAvatarUrlInput(raw: unknown): string | null {
   if (value.length === 0) return null;
   const url = sanitizeAvatarUrl(value);
   if (!url) {
-    throw new ValidationError(
-      "URL avatar harus berupa tautan https yang valid.",
-    );
+    throw new ValidationError("Avatar URL must be a valid https link.");
   }
   return url;
 }
 
 export function validateThemeInput(raw: unknown): StartPageTheme {
   if (!isStartPageTheme(raw)) {
-    throw new ValidationError("Tema tidak dikenal.");
+    throw new ValidationError("Unknown theme.");
   }
   return raw;
 }
 
 export function validateLinkLabelInput(raw: unknown): string {
   const label = requireString(raw, "Label").trim();
-  if (label.length === 0) throw new ValidationError("Label wajib diisi.");
+  if (label.length === 0) throw new ValidationError("Label is required.");
   if (label.length > START_PAGE_LINK_LABEL_MAX_LENGTH) {
     throw new ValidationError(
-      `Label maksimal ${START_PAGE_LINK_LABEL_MAX_LENGTH} karakter.`,
+      `Label can be at most ${START_PAGE_LINK_LABEL_MAX_LENGTH} characters.`,
     );
   }
   return label;
@@ -132,7 +130,7 @@ export function validateLinkUrlInput(raw: unknown): string {
   const url = sanitizeLinkUrl(raw);
   if (!url) {
     throw new ValidationError(
-      "URL tautan harus diawali http:// atau https:// dan valid.",
+      "The link URL must be valid and start with http:// or https://.",
     );
   }
   return url;

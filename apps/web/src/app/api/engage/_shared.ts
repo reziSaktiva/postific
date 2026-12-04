@@ -47,7 +47,7 @@ export async function resolveEngageRequest(
 
 export function unauthorizedResponse(): NextResponse {
   return NextResponse.json(
-    { error: "Sesi berakhir. Muat ulang halaman lalu coba lagi." },
+    { error: "Session expired. Reload the page and try again." },
     { status: 401 },
   );
 }
@@ -80,7 +80,7 @@ export function engageErrorResponse(error: unknown): NextResponse {
   }
   console.error("engage route: gagal memuat daftar", error);
   return NextResponse.json(
-    { error: "Gagal memuat daftar. Coba lagi." },
+    { error: "Could not load the list. Try again." },
     { status: 500 },
   );
 }

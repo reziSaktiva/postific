@@ -97,10 +97,10 @@ export async function inviteMemberAction(
   emailed?: boolean;
 }> {
   if (!isValidMemberRole(role)) {
-    return { error: "Role tidak valid." };
+    return { error: "Invalid role." };
   }
   if (!isInviteDelivery(delivery)) {
-    return { error: "Metode undangan tidak valid." };
+    return { error: "Invalid invitation method." };
   }
 
   const { workspaceId, actorUserId, workspaceService } =
@@ -139,7 +139,7 @@ export async function inviteMemberAction(
       return { ...toActionError(error), token: invitation.token, inviteLink };
     }
     return {
-      error: "Undangan sudah dibuat, tetapi email gagal dikirim.",
+      error: "The invitation was created, but the email could not be sent.",
       token: invitation.token,
       inviteLink,
     };
@@ -179,7 +179,7 @@ export async function updateMemberRoleAction(
   newRole: MemberRole,
 ): Promise<{ error?: string }> {
   if (!isValidMemberRole(newRole)) {
-    return { error: "Role tidak valid." };
+    return { error: "Invalid role." };
   }
 
   const { workspaceId, actorUserId, workspaceService } =

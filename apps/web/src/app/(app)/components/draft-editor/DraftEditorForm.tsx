@@ -83,7 +83,7 @@ export function DraftEditorForm({
         >
           <TabsList className="w-full">
             <TabsTrigger value="editor">Editor</TabsTrigger>
-            <TabsTrigger value="preview">Pratinjau</TabsTrigger>
+            <TabsTrigger value="preview">Preview</TabsTrigger>
           </TabsList>
         </Tabs>
       ) : null}
@@ -111,7 +111,7 @@ export function DraftEditorForm({
             // eslint-disable-next-line no-restricted-syntax -- T-102: padanan Astryx VStack, murni Tailwind flex.
             <div className="flex flex-col gap-4">
               {form.isLoadingDraft ? (
-                <Text variant="muted">Memuat draft…</Text>
+                <Text variant="muted">Loading draft…</Text>
               ) : (
                 <>
                   <AccountSelector
@@ -127,7 +127,7 @@ export function DraftEditorForm({
                     notice={form.notice}
                   />
                   <section
-                    aria-label="Komposer"
+                    aria-label="Composer"
                     className="flex flex-col gap-3 rounded-lg border border-border p-3"
                   >
                     <CaptionEditor
@@ -222,9 +222,9 @@ export function DraftEditorForm({
       <ConfirmActionDialog
         isOpen={form.deleteMediaConfirm.isOpen}
         onClose={form.deleteMediaConfirm.close}
-        title="Hapus media ini secara permanen?"
-        description="Tindakan ini tidak bisa dibatalkan — file akan hilang permanen dari Storage dan tidak lagi bisa dipakai di post manapun."
-        confirmLabel="Hapus Media"
+        title="Permanently delete this media?"
+        description="This can't be undone — the file will be permanently removed from Storage and can no longer be used in any post."
+        confirmLabel="Delete Media"
         isLoading={form.deleteMediaConfirm.isLoading}
         error={form.deleteMediaConfirm.error}
         onConfirm={() => void form.deleteMediaConfirm.confirm()}

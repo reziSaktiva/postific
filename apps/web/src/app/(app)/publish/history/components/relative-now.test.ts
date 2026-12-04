@@ -22,10 +22,10 @@ describe("relative now History", () => {
 
     expect(serverRelativeNowMs(renderedAt)).toBe(Date.parse(renderedAt));
     expect(formatRelativeTime(publishedAt, "Asia/Jakarta", hydratedNow)).toBe(
-      "30 menit lalu",
+      "30 minutes ago",
     );
     expect(formatRelativeTime(publishedAt, "Asia/Jakarta", new Date())).toBe(
-      "1 jam lalu",
+      "1 hour ago",
     );
   });
 

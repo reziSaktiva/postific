@@ -35,14 +35,14 @@ export function resolveDraftMediaIds(
     const canonical = canonicalById.get(id.toLowerCase());
     if (canonical === undefined) {
       throw new ValidationError(
-        "Salah satu media yang dipilih tidak ditemukan atau bukan milik workspace ini.",
+        "One of the selected media was not found or does not belong to this workspace.",
       );
     }
     resolved.push(canonical);
   }
   if (new Set(resolved).size !== resolved.length) {
     throw new ValidationError(
-      "Media yang sama dipilih lebih dari sekali. Satu media cukup satu kali.",
+      "The same media was selected more than once. Each media can be used only once.",
     );
   }
   return resolved;

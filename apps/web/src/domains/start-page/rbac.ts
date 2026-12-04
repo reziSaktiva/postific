@@ -18,7 +18,7 @@ const ROLES_ALLOWED_TO_MANAGE_START_PAGE: ReadonlySet<MemberRole> = new Set([
 export function assertActorCanManageStartPage(actorRole: MemberRole): void {
   if (!ROLES_ALLOWED_TO_MANAGE_START_PAGE.has(actorRole)) {
     throw new AuthorizationError(
-      "Anda tidak memiliki izin untuk mengelola Start Page.",
+      "You don't have permission to manage the Start Page.",
     );
   }
 }

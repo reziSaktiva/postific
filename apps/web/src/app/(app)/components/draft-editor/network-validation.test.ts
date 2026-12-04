@@ -139,7 +139,7 @@ describe("validateNetworkBlock", () => {
       [],
     );
     expect(issue?.message).toContain(
-      "Instagram tidak bisa dipublish tanpa media",
+      "Instagram can't be published without media",
     );
   });
 

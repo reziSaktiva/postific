@@ -77,7 +77,7 @@ function getPrimaryErrorMessage(item: HistoryItemRecord): string {
   const failedTarget = item.targets.find(
     (target) => target.status === "failed" && target.error != null,
   );
-  return failedTarget?.error ?? "Gagal dipublikasikan.";
+  return failedTarget?.error ?? "Failed to publish.";
 }
 
 const RELATIVE_NOW_TICK_MS = 30_000;
@@ -195,10 +195,10 @@ export function HistoryList({
             ) : (
               <Empty>
                 <EmptyHeader>
-                  <EmptyTitle>Belum ada riwayat</EmptyTitle>
+                  <EmptyTitle>No history yet</EmptyTitle>
                   <EmptyDescription>
-                    Post yang sudah selesai diproses (published maupun error)
-                    akan muncul di sini, dikelompokkan per tanggal.
+                    Posts that have finished processing (published or failed)
+                    will appear here, grouped by date.
                   </EmptyDescription>
                 </EmptyHeader>
               </Empty>
@@ -267,7 +267,7 @@ export function HistoryList({
                       </div>
                     ) : (
                       <Text variant="muted" as="span" className="text-xs">
-                        Belum ada data
+                        No data yet
                       </Text>
                     )
                   ) : (
@@ -287,8 +287,8 @@ export function HistoryList({
                       className="text-xs"
                     >
                       {showsPublishMeta
-                        ? `Dipublikasikan ${formatRelativeTime(publishedAt, timeZone, relativeNow)}`
-                        : "Gagal dipublikasikan"}
+                        ? `Published ${formatRelativeTime(publishedAt, timeZone, relativeNow)}`
+                        : "Failed to publish"}
                     </Text>
                     <McpSourceBadge
                       createdVia={item.createdVia}
@@ -302,9 +302,9 @@ export function HistoryList({
                     <div className="mr-auto flex items-center gap-1.5 text-xs text-muted-foreground">
                       {showsPublishMeta
                         ? item.status === ContentStatus.Imported
-                          ? "Diimpor dari"
-                          : "Dipublikasikan via"
-                        : "Gagal ke"}
+                          ? "Imported from"
+                          : "Published via"
+                        : "Failed on"}
                       {publishedVia.map((platform) => {
                         const Glyph = PLATFORM_ICON[platform].Icon;
                         return (
@@ -325,7 +325,7 @@ export function HistoryList({
                       postUrl ? (
                         <Button asChild size="sm" variant="outline">
                           <a href={postUrl} target="_blank" rel="noreferrer">
-                            Buka posting
+                            Open post
                           </a>
                         </Button>
                       ) : null

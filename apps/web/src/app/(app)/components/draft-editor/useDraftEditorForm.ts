@@ -198,7 +198,7 @@ export function useDraftEditorForm({
         // pengaman bila ID basi sampai ke sini).
         if (!isEditableInDraftEditor(draft.status as ContentStatus)) {
           toast.info(
-            "Post ini sudah Published, Failed, atau Imported dan tidak bisa diedit.",
+            "This post is already Published, Failed, or Imported and can't be edited.",
           );
           close();
           return;
@@ -271,7 +271,7 @@ export function useDraftEditorForm({
         if (!cancelled) {
           setNotice({
             status: "error",
-            title: "Gagal memuat daftar akun terhubung. Coba muat ulang.",
+            title: "Couldn't load the connected accounts. Try reloading.",
           });
         }
       })
@@ -404,7 +404,7 @@ export function useDraftEditorForm({
       setNotice({
         status: "info",
         title:
-          "Publish Now belum bisa langsung dikonfirmasi — lengkapi bagian yang masih kurang, lalu lanjutkan dari form.",
+          "Publish Now can't be confirmed yet — complete the missing parts, then continue from the form.",
       });
     }
   }
@@ -576,7 +576,7 @@ export function useDraftEditorForm({
         title:
           error instanceof Error
             ? error.message
-            : "Gagal menyimpan draft. Coba lagi.",
+            : "Couldn't save the draft. Try again.",
       });
     } finally {
       setIsSavingDraft(false);
@@ -618,7 +618,7 @@ export function useDraftEditorForm({
         title:
           error instanceof Error
             ? error.message
-            : "Gagal mengajukan review. Coba lagi.",
+            : "Couldn't submit for review. Try again.",
       });
     } finally {
       if (!navigated) clearTerminalNavigationPending();
@@ -692,7 +692,7 @@ export function useDraftEditorForm({
         title:
           error instanceof Error
             ? error.message
-            : "Gagal menjadwalkan post. Coba lagi.",
+            : "Couldn't schedule the post. Try again.",
       });
     } finally {
       setIsScheduling(false);
@@ -735,7 +735,7 @@ export function useDraftEditorForm({
         title:
           error instanceof Error
             ? error.message
-            : "Gagal mempublikasikan post. Coba lagi.",
+            : "Couldn't publish the post. Try again.",
       });
     } finally {
       setIsPublishingNow(false);

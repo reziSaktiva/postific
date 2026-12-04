@@ -4,7 +4,7 @@ import { ChannelRow } from "./ChannelRow";
 import type { ConnectedAccount } from "./form-shared";
 
 /**
- * Bagian "Akun tujuan" di atas editor: judul dan baris channel (T-201). Blok
+ * Bagian "Destination accounts" di atas editor: judul dan baris channel (T-201). Blok
  * pengaturan per jaringan dirender terpisah di bawah editor oleh
  * `NetworkBlocks` (T-202.2).
  */
@@ -28,13 +28,13 @@ export function AccountSelector({
     // eslint-disable-next-line no-restricted-syntax -- T-102: padanan Astryx VStack, murni Tailwind flex.
     <div className="flex flex-col gap-3">
       <Text variant="h4" as="h3">
-        Akun tujuan
+        Destination accounts
       </Text>
       {isLoadingAccounts ? (
-        <Text variant="muted">Memuat akun terhubung…</Text>
+        <Text variant="muted">Loading connected accounts…</Text>
       ) : accounts.length === 0 ? (
         <Text variant="muted">
-          Belum ada akun terhubung untuk workspace ini.
+          No connected accounts for this workspace yet.
         </Text>
       ) : (
         <ChannelRow

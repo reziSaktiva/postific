@@ -86,7 +86,7 @@ type CalendarScreenProps = {
  * `WorkspaceService.listConnectedAccounts`). Popover klik item — T-033.8/
  * T-101.1, `PostPreviewPopover` (shadcn `Popover`, ADR-090/ADR-091).
  *
- * Tablet and phone (T-292, S-008, design `ScreenPublishRedesain`): from
+ * Tablet and phone (T-292, S-008, design `ScreenPublishRedesign`): from
  * `sm` up the Month or Week grid shows (chips become platform icons below
  * `lg`); below `sm` a 3-day grid from the selected date shows instead,
  * picked with the shadcn Calendar in `CalendarToolbar`. The toggle is CSS
@@ -130,7 +130,7 @@ type CalendarScreenProps = {
  * `../actions` (copy `CancelScheduleUseCase` yang sama dipakai Queue, T-032.4).
  * `onCancelSchedule={(postId) => cancelConfirm.open(postId)}` diteruskan ke
  * `CalendarWeekGrid`/`CalendarMonthGrid`, yang masing-masing
- * meneruskannya lagi ke `PostPreviewPopover` — tombol "Batalkan Jadwal" hanya
+ * meneruskannya lagi ke `PostPreviewPopover` — tombol "Cancel Schedule" hanya
  * dirender di footer popover saat `entry.status === ContentStatus.Scheduled`.
  */
 export function CalendarScreen({
@@ -148,7 +148,7 @@ export function CalendarScreen({
   const [isNoDateOpen, setIsNoDateOpen] = useState(false);
   const [showImported, setShowImported] = useState(true);
   const cancelConfirm = useConfirmAction<PostId>(cancelScheduleAction, () =>
-    toast("Jadwal dibatalkan — post kembali ke Drafts"),
+    toast("Schedule canceled — post moved back to Drafts"),
   );
 
   const resetGenerationRef = useRef(0);
@@ -289,14 +289,14 @@ export function CalendarScreen({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Batalkan jadwal ini?</AlertDialogTitle>
+            <AlertDialogTitle>Cancel this schedule?</AlertDialogTitle>
             <AlertDialogDescription>
-              Post kembali menjadi Draft dan tidak akan dipublikasikan otomatis.
+              The post goes back to Draft and will not publish automatically.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={cancelConfirm.isLoading}>
-              Batal
+              Cancel
             </AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
@@ -316,7 +316,7 @@ export function CalendarScreen({
                 if (current && current.status !== ContentStatus.Scheduled) {
                   cancelConfirm.close();
                   toast.error(
-                    "Post ini sudah bukan Scheduled lagi — batalkan jadwal tidak diperlukan.",
+                    "This post is no longer Scheduled — there is nothing to cancel.",
                   );
                   return;
                 }
@@ -324,7 +324,7 @@ export function CalendarScreen({
               }}
             >
               {cancelConfirm.isLoading ? <Spinner /> : null}
-              Batalkan Jadwal
+              Cancel Schedule
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

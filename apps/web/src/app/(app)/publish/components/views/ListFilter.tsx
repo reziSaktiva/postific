@@ -169,7 +169,7 @@ export function ListFilterPopover({
               </legend>
               {accounts.length === 0 ? (
                 <span className="text-sm text-muted-foreground">
-                  Belum ada akun terhubung.
+                  No connected accounts yet.
                 </span>
               ) : (
                 accounts.map((account) => {
@@ -233,14 +233,14 @@ export function ListFilterPopover({
           ) : null}
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-1 text-xs font-semibold text-muted-foreground">
-              Sumber
+              Source
             </legend>
             <RadioGroup
               value={filter.source}
               onValueChange={(value) =>
                 filter.setSource(value as SourceFilterValue)
               }
-              aria-label="Filter sumber"
+              aria-label="Filter source"
               className="gap-2"
             >
               {SOURCE_FILTER_OPTIONS.map((option) => (

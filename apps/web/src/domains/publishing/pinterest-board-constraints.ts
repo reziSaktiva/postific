@@ -15,10 +15,10 @@ import { PublishingDomainError } from "./errors";
  * (first-match-wins) — itu yang ditolak di sini.
  */
 export const PINTEREST_BOARD_REQUIRED_MESSAGE =
-  "Pilih board Pinterest sebelum menjadwalkan atau mempublish. Board wajib — tanpa board, pin tidak bisa dikirim.";
+  "Choose a Pinterest board before scheduling or publishing. A board is required — without one, the pin can't be sent.";
 
 export const PINTEREST_ONE_ACCOUNT_MESSAGE =
-  "Satu jadwal atau publish hanya bisa memuat satu akun Pinterest. Outstand hanya menerima satu board per post, jadi akun Pinterest lain harus dijadwalkan terpisah.";
+  "One schedule or publish can include only one Pinterest account. Outstand accepts only one board per post, so other Pinterest accounts must be scheduled separately.";
 
 export function readPinterestBoardId(
   platformOptions?: Record<string, unknown> | null,

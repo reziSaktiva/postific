@@ -27,7 +27,7 @@ describe("resolveActiveAccountId", () => {
 });
 
 describe("getPinLinkHint", () => {
-  it("tanpa petunjuk untuk link kosong (opsional) atau URL http(s) valid", () => {
+  it("tanpa petunjuk untuk link kosong (optional) atau URL http(s) valid", () => {
     expect(getPinLinkHint("")).toBeNull();
     expect(getPinLinkHint("   ")).toBeNull();
     expect(getPinLinkHint("https://contoh.com/a")).toBeNull();
@@ -61,6 +61,6 @@ describe("summarizeBlockIssues", () => {
         { code: "media-required", message: "Butuh media" },
         { code: "reel-requires-video", message: "Reel butuh video" },
       ]),
-    ).toBe("Butuh media (+1 lagi)");
+    ).toBe("Butuh media (+1 more)");
   });
 });

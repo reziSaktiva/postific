@@ -21,7 +21,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
     e.preventDefault();
 
     if (newPassword !== confirmPassword) {
-      setError("Konfirmasi password tidak cocok.");
+      setError("Passwords do not match.");
       return;
     }
 
@@ -37,7 +37,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
 
     if (resetError) {
       setError(
-        resetError.message ?? "Gagal menyimpan password baru. Coba lagi.",
+        resetError.message ?? "Could not save the new password. Try again.",
       );
       return;
     }
@@ -56,7 +56,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
       <form onSubmit={handleSubmit}>
         <FieldGroup>
           <Field>
-            <FieldLabel htmlFor="reset-password-new">Password Baru</FieldLabel>
+            <FieldLabel htmlFor="reset-password-new">New password</FieldLabel>
             <Input
               id="reset-password-new"
               name="newPassword"
@@ -68,7 +68,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
           </Field>
           <Field>
             <FieldLabel htmlFor="reset-password-confirm">
-              Konfirmasi Password
+              Confirm password
             </FieldLabel>
             <Input
               id="reset-password-confirm"
@@ -82,7 +82,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
           <Field>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? <Spinner /> : null}
-              Simpan Password Baru
+              Save new password
             </Button>
           </Field>
         </FieldGroup>

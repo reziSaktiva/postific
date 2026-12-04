@@ -28,10 +28,10 @@ export default function SelectWorkspaceLoading() {
         {/* eslint-disable-next-line no-restricted-syntax -- T-151, sama seperti di atas */}
         <div className="flex gap-2">
           <Button type="button" variant="outline" className="flex-1" disabled>
-            Batal
+            Cancel
           </Button>
           <Button type="button" className="flex-1" disabled>
-            Lanjut
+            Continue
           </Button>
         </div>
       </CardContent>

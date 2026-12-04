@@ -99,7 +99,7 @@ function LinkRow({
         variant="ghost"
         size="icon-xs"
         ref={handleRef}
-        aria-label={`Urutkan link ${link.label}, posisi ${index + 1} dari ${total}. Seret, atau tekan panah atas/bawah untuk memindahkan.`}
+        aria-label={`Reorder link ${link.label}, position ${index + 1} of ${total}. Drag, or press the up/down arrow keys to move.`}
         className="cursor-grab text-muted-foreground"
         onKeyDown={handleHandleKeyDown}
       >
@@ -117,15 +117,15 @@ function LinkRow({
 
       <CountText
         value={link.clickCount}
-        unit="klik"
+        unit="clicks"
         showUnit
         className="shrink-0 text-xs text-muted-foreground"
       />
 
       {link.isActive ? (
-        <Badge variant="success">Aktif</Badge>
+        <Badge variant="success">Active</Badge>
       ) : (
-        <span className="text-xs text-muted-foreground">Nonaktif</span>
+        <span className="text-xs text-muted-foreground">Inactive</span>
       )}
 
       <span className="flex shrink-0 items-center gap-0.5">
@@ -142,7 +142,7 @@ function LinkRow({
           type="button"
           variant="ghost"
           size="icon-sm"
-          aria-label={`Hapus link ${link.label}`}
+          aria-label={`Delete link ${link.label}`}
           className="text-destructive hover:text-destructive"
           onClick={onDelete}
         >
@@ -194,7 +194,7 @@ export function LinkListCard({
     (link) => deleteStartPageLinkAction(link.id),
     (link) => {
       onLinksChange(links.filter((l) => l.id !== link.id));
-      toast.success("Link dihapus.");
+      toast.success("Link deleted.");
     },
   );
 
@@ -209,7 +209,7 @@ export function LinkListCard({
     onLinksChange(next);
     const position = next.findIndex((l) => l.id === moved.id) + 1;
     setAnnouncement(
-      `${moved.label} dipindah ke posisi ${position} dari ${next.length}.`,
+      `${moved.label} moved to position ${position} of ${next.length}.`,
     );
     startReorder(async () => {
       const result = await reorderStartPageLinksAction(next.map((l) => l.id));
@@ -260,7 +260,7 @@ export function LinkListCard({
         : links.map((l) => (l.id === link.id ? link : l)),
     );
     setFormTarget(null);
-    toast.success(isNew ? "Link ditambahkan." : "Link diperbarui.");
+    toast.success(isNew ? "Link added." : "Link updated.");
   }
 
   return (
@@ -275,7 +275,7 @@ export function LinkListCard({
             onClick={() => setFormTarget({ link: null })}
           >
             <HugeiconsIcon icon={PlusSignIcon} strokeWidth={2} />
-            Tambah Link
+            Add Link
           </Button>
         </CardAction>
       </CardHeader>
@@ -283,7 +283,7 @@ export function LinkListCard({
         <ul className="rounded-xl border border-border py-1">
           {links.length === 0 ? (
             <li className="px-3 py-6 text-center text-sm text-muted-foreground">
-              Belum ada link. Klik Tambah Link untuk membuat yang pertama.
+              No links yet. Click Add Link to create your first one.
             </li>
           ) : (
             links.map((link, index) => (
@@ -309,13 +309,13 @@ export function LinkListCard({
           )}
         </ul>
         <p className="text-sm text-muted-foreground">
-          Seret handle untuk mengurutkan, atau fokus ke handle lalu tekan panah
-          atas/bawah.
-          {atLimit ? ` Batas ${START_PAGE_MAX_LINKS} link tercapai.` : ""}
+          Drag the handle to reorder, or focus the handle and press the up/down
+          arrow keys.
+          {atLimit ? ` Limit of ${START_PAGE_MAX_LINKS} links reached.` : ""}
         </p>
         {showZeroHint ? (
           <p className="text-sm text-muted-foreground">
-            Klik dihitung setelah halaman dipublish dan dikunjungi.
+            Clicks are counted after the page is published and visited.
           </p>
         ) : null}
         <span className="sr-only" role="status" aria-live="polite">
@@ -331,13 +331,13 @@ export function LinkListCard({
       <ConfirmActionDialog
         isOpen={remove.isOpen}
         onClose={remove.close}
-        title="Hapus link?"
+        title="Delete link?"
         description={
           remove.target
-            ? `Link "${remove.target.label}" akan dihapus dari halaman publik beserta hitungan kliknya. Tindakan ini tidak dapat dibatalkan.`
+            ? `The link "${remove.target.label}" will be removed from the public page along with its click count. This action cannot be undone.`
             : ""
         }
-        confirmLabel="Hapus"
+        confirmLabel="Delete"
         isLoading={remove.isLoading}
         error={remove.error}
         onConfirm={remove.confirm}

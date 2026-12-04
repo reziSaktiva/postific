@@ -105,7 +105,7 @@ describe("resolveScheduleTargets", () => {
     ).toThrow(ValidationError);
   });
 
-  it("melempar error kalau contentFormat valid tapi tidak diizinkan untuk platform akun tersebut", () => {
+  it("melempar error kalau contentFormat valid tapi is not allowed for platform akun tersebut", () => {
     const account = createConnectedAccount({
       platform: SocialPlatform.Pinterest,
     });

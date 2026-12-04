@@ -168,9 +168,9 @@ async function deleteE2eDraftsViaUi(context: BrowserContext): Promise<void> {
     }
     for (let guard = 0; guard < 10 && (await rows.count()) > 0; guard += 1) {
       const before = await rows.count();
-      await rows.first().getByRole("button", { name: "Hapus draft" }).click();
+      await rows.first().getByRole("button", { name: "Delete draft" }).click();
       await page
-        .getByRole("button", { name: "Hapus Draft", exact: true })
+        .getByRole("button", { name: "Delete Draft", exact: true })
         .click();
       await expect(rows).toHaveCount(before - 1);
     }
@@ -212,10 +212,10 @@ async function chooseSource(page: Page, label: string): Promise<void> {
 }
 
 const MCP_BADGE_TEXT = "Dibuat lewat MCP oleh";
-const MCP_EMPTY_TITLE = "Belum ada konten dari klien AI";
+const MCP_EMPTY_TITLE = "No content from AI clients yet";
 
 /**
- * Kontrak filter sumber di satu tab List (T-157, popover Filter S-008): bawaan "Semua Sumber"; "Dibuat
+ * Kontrak filter sumber di satu tab List (T-157, popover Filter S-008): bawaan "All Sources"; "Dibuat
  * Manual" tidak pernah menampilkan badge MCP; "Lewat MCP" menampilkan hanya
  * item berbadge, atau state kosong khusus dengan "Tampilkan Semua" yang
  * mengembalikan ke bawaan.
@@ -230,7 +230,7 @@ async function assertSourceFilterContract(
   await waitUntilHydrated(trigger, path);
   await trigger.click();
   await expect(
-    sourceRadio(page, "Semua Sumber"),
+    sourceRadio(page, "All Sources"),
     `${path}: bawaan`,
   ).toBeChecked();
   await page.keyboard.press("Escape");
@@ -241,7 +241,7 @@ async function assertSourceFilterContract(
     page.getByRole("radiogroup", { name: "Filter sumber" }),
   ).toBeHidden();
 
-  await chooseSource(page, "Dibuat Manual");
+  await chooseSource(page, "Created Manually");
   await expect(
     page.getByText(MCP_BADGE_TEXT),
     `${path}: Dibuat Manual menyembunyikan badge MCP`,
@@ -257,7 +257,7 @@ async function assertSourceFilterContract(
   if (await empty.isVisible()) {
     await page.getByRole("button", { name: "Tampilkan Semua" }).click();
     await trigger.click();
-    await expect(sourceRadio(page, "Semua Sumber")).toBeChecked();
+    await expect(sourceRadio(page, "All Sources")).toBeChecked();
     await page.keyboard.press("Escape");
     await expect(
       page.getByRole("radiogroup", { name: "Filter sumber" }),
@@ -1158,14 +1158,16 @@ test.describe("MCP server di staging", () => {
       await expect(row).toContainText(E2E_WORKSPACE_NAME);
       await expect(row).toContainText(/read/);
 
-      const revoke = row.getByRole("button", { name: "Cabut", exact: true });
+      const revoke = row.getByRole("button", { name: "Revoke", exact: true });
       await waitUntilHydrated(revoke, "Settings Klien AI");
       await revoke.click();
 
       const dialog = page.getByRole("alertdialog");
-      await expect(dialog).toContainText(`Cabut akses ${client.clientName}?`);
+      await expect(dialog).toContainText(
+        `Revoke access for ${client.clientName}?`,
+      );
       // Batal tidak mencabut apa pun.
-      await dialog.getByRole("button", { name: "Batal" }).click();
+      await dialog.getByRole("button", { name: "Cancel" }).click();
       await expect(dialog).toBeHidden();
       await expect(row).toBeVisible();
       const stillWorks = await callTool(
@@ -1173,12 +1175,12 @@ test.describe("MCP server di staging", () => {
         client.accessToken,
         "get_workspace",
       );
-      expect(stillWorks.isError, "Batal tidak boleh mencabut").toBe(false);
+      expect(stillWorks.isError, "Cancel must not revoke").toBe(false);
 
       await revoke.click();
       await page
         .getByRole("alertdialog")
-        .getByRole("button", { name: "Cabut Akses" })
+        .getByRole("button", { name: "Revoke access" })
         .click();
       await expect(
         page.locator("tr", { hasText: client.clientName }),
@@ -1214,11 +1216,11 @@ test.describe("MCP server di staging", () => {
         );
         await chooseSource(page, "Lewat MCP");
         await expect(row).toBeVisible();
-        await chooseSource(page, "Dibuat Manual");
+        await chooseSource(page, "Created Manually");
         await expect(row, "draft MCP disembunyikan filter manual").toHaveCount(
           0,
         );
-        await chooseSource(page, "Semua Sumber");
+        await chooseSource(page, "All Sources");
         await expect(row).toBeVisible();
       } else {
         test.info().annotations.push({
@@ -1237,7 +1239,7 @@ test.describe("MCP server di staging", () => {
         });
         await expect(card, "post MCP terjadwal tampil di Queue").toBeVisible();
         await expect(card).toContainText(MCP_BADGE_TEXT);
-        await chooseSource(page, "Dibuat Manual");
+        await chooseSource(page, "Created Manually");
         await expect(card).toHaveCount(0);
       } else {
         test.info().annotations.push({

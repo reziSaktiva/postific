@@ -175,7 +175,7 @@ The Notifications Panel appears as an overlay or drawer — it does not replace 
 ```
 User Avatar → User Menu (dropdown)
 ├── Settings → Organization  (General, Connected Accounts, Members, Roles & Permissions, Billing)
-├── Settings → Account       (Workspaces, Profile, Notifications, Preferences, Klien AI)
+├── Settings → Account       (Workspaces, Profile, Notifications, Preferences, AI clients)
 └── Logout
 ```
 

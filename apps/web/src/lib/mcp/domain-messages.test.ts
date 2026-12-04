@@ -144,9 +144,9 @@ describe("real domain errors reach clients in English (Safety Check and format r
   ];
 
   it.each(cases)("%s", (_name, original) => {
-    // The domain still speaks Bahasa Indonesia...
-    expect(original).toMatch(INDONESIAN);
-    // ...and the boundary gives English that keeps the facts.
+    // The domain speaks English since S-012...
+    expect(original).not.toMatch(INDONESIAN);
+    // ...and the boundary adds the MCP guidance and keeps the facts.
     const english = translateDomainMessage(original);
     expect(english).not.toBe(original);
     expect(english).not.toMatch(INDONESIAN);
@@ -178,34 +178,33 @@ describe("real domain errors reach clients in English (Safety Check and format r
 
 describe("literal messages of the draft, schedule and upload use-cases", () => {
   const samples: string[] = [
-    "Tidak ada yang diubah: isi minimal satu dari caption, mediaIds, atau targets.",
-    "Draft tidak ditemukan.",
-    "Caption terlalu panjang (5000 karakter). Batas maksimum 2200 karakter.",
-    "Post ini sudah dijadwalkan sehingga tidak bisa diubah lewat update_draft. Batalkan jadwalnya di aplikasi Postific lebih dulu bila ingin mengubahnya.",
-    "Hanya post berstatus draft, in_review, atau ready_to_schedule yang bisa diubah lewat update_draft (status saat ini: published).",
-    "Salah satu media yang dipilih tidak ditemukan atau bukan milik workspace ini.",
-    "Media yang sama dipilih lebih dari sekali. Satu media cukup satu kali.",
-    "Akun yang sama dipilih lebih dari sekali. Satu akun cukup satu target.",
-    "Isi minimal satu konten untuk dijadwalkan.",
-    "Pilih minimal satu akun tujuan. Konten tanpa target tidak bisa dijadwalkan.",
-    "Target (4) melebihi jumlah akun terhubung di workspace ini (3).",
-    "Akun @brand (instagram) tidak aktif dan perlu dihubungkan ulang. Hubungkan ulang di Settings > Connected Accounts, lalu jadwalkan lagi.",
-    "Akun @brand (instagram) tidak aktif. Hubungkan ulang di Settings > Connected Accounts, lalu jadwalkan lagi.",
-    "Salah satu akun yang dipilih tidak ditemukan di daftar akun terhubung workspace ini.",
-    'Content format "xyz" tidak dikenal.',
-    "Penyedia sosial menolak jadwal ini. Post ditandai gagal; cek di Publish > History atau coba jadwalkan ulang.",
-    "Terjadi kesalahan saat menjadwalkan konten ini. Coba lagi nanti.",
-    "Post tidak bisa dijadwalkan — status saat ini bukan Draft, In Review, atau Ready to Schedule, salah satu akun bukan milik workspace ini, atau post tidak ditemukan.",
-    "Post tidak bisa diperbarui — tidak ditemukan atau statusnya bukan Draft, In Review, atau Ready to Schedule.",
-    "Post ini punya media, tetapi penyimpanan media tidak terhubung. Publish dibatalkan supaya konten tidak tayang tanpa medianya.",
-    "Sebagian media pada post ini tidak ditemukan. Publish dibatalkan supaya urutan dan isi media tidak berubah.",
-    "Post tidak ditemukan.",
-    "Riwayat post tidak ditemukan.",
-    "Media tidak ditemukan.",
-    "Workspace tidak ditemukan.",
-    "Tipe file tidak didukung: application/pdf.",
-    "Ukuran file (60000000 bytes) melebihi batas maksimum 52428800 bytes (50 MB).",
-    "Anda bukan anggota aktif workspace ini.",
+    "Nothing to change: provide at least one of caption, mediaIds, or targets.",
+    "Draft not found.",
+    "Caption is too long (5000 characters). The maximum is 2200 characters.",
+    "This post is already scheduled, so it can't be changed through update_draft. Cancel its schedule in the Postific app first if you want to change it.",
+    "Only posts with status draft, in_review, or ready_to_schedule can be changed through update_draft (current status: published).",
+    "One of the selected media was not found or does not belong to this workspace.",
+    "The same media was selected more than once. Each media can be used only once.",
+    "The same account was selected more than once. Each account can be a target only once.",
+    "Add at least one content item to schedule.",
+    "Choose at least one destination account. Content without a target can't be scheduled.",
+    "Targets (4) exceed the number of connected accounts in this workspace (3).",
+    "Account @brand (instagram) is not active and needs to be reconnected. Reconnect it in Settings > Connected Accounts, then schedule again.",
+    "Account @brand (instagram) is not active. Reconnect it in Settings > Connected Accounts, then schedule again.",
+    "One of the selected accounts was not found among this workspace's connected accounts.",
+    'Content format "xyz" is not recognized.',
+    "The social provider rejected this schedule. The post was marked failed; check Publish > History or try scheduling again.",
+    "Something went wrong while scheduling this content. Try again later.",
+    "The post can't be scheduled — its status is not Draft, In Review, or Ready to Schedule, one of the accounts does not belong to this workspace, or the post was not found.",
+    "The post can't be updated — it was not found or its status is not Draft, In Review, or Ready to Schedule.",
+    "This post has media, but media storage is not connected. Publishing was canceled so the content does not go live without its media.",
+    "Some media in this post was not found. Publishing was canceled so the media order and content do not change.",
+    "Post not found.",
+    "Post history not found.",
+    "Media not found.",
+    "Workspace not found.",
+    "Unsupported file type: application/pdf.",
+    "File size (60000000 bytes) exceeds the maximum of 52428800 bytes (50 MB).",
   ];
 
   it.each(samples)("%s", (original) => {
@@ -329,34 +328,34 @@ describe("the gate and schedule_posts apply the mapping", () => {
   it.each([
     [
       new PublishingDomainError(
-        "Waktu yang dipilih sudah lewat. Pilih tanggal atau jam yang akan datang.",
+        "The selected time has already passed. Choose a future date or time.",
       ),
       "invalid_input",
       "schedule",
     ],
     [
       new ValidationError(
-        "Salah satu media yang dipilih tidak ditemukan atau bukan milik workspace ini.",
+        "One of the selected media was not found or does not belong to this workspace.",
       ),
       "invalid_input",
       "draft",
     ],
     [
-      new ValidationError("Tipe file tidak didukung: image/bmp."),
+      new ValidationError("Unsupported file type: image/bmp."),
       "invalid_input",
       "draft",
     ],
-    [new NotFoundError("Draft tidak ditemukan."), "not_found", "draft"],
+    [new NotFoundError("Draft not found."), "not_found", "draft"],
     [
       new ConflictError(
-        "Post ini sudah dijadwalkan sehingga tidak bisa diubah lewat update_draft. Batalkan jadwalnya di aplikasi Postific lebih dulu bila ingin mengubahnya.",
+        "This post is already scheduled, so it can't be changed through update_draft. Cancel its schedule in the Postific app first if you want to change it.",
       ),
       "conflict",
       "draft",
     ],
     [
       new AuthorizationError(
-        "Anda tidak memiliki izin untuk menjadwalkan konten (Schedule).",
+        "You do not have permission to schedule content (Schedule).",
       ),
       "not_permitted",
       "schedule",
@@ -383,21 +382,21 @@ describe("the gate and schedule_posts apply the mapping", () => {
         status: "failed",
         kind: "invalid",
         message:
-          "Pilih minimal satu akun tujuan. Konten tanpa target tidak bisa dijadwalkan.",
+          "Choose at least one destination account. Content without a target can't be scheduled.",
       },
       {
         index: 1,
         status: "failed",
         kind: "schedule_failed",
         message:
-          "Penyedia sosial menolak jadwal ini. Post ditandai gagal; cek di Publish > History atau coba jadwalkan ulang.",
+          "The social provider rejected this schedule. The post was marked failed; check Publish > History or try scheduling again.",
       },
       {
         index: 2,
         status: "failed",
         kind: "internal",
         message:
-          "Terjadi kesalahan saat menjadwalkan konten ini. Coba lagi nanti.",
+          "Something went wrong while scheduling this content. Try again later.",
       },
     ] as never;
     const tool = MCP_SCHEDULE_TOOLS[0];

@@ -47,7 +47,7 @@ test("a deleted draft leaves the Drafts tab without reload, with Realtime off", 
 
   const rows = page.locator('[data-slot="card"]', { hasText: CAPTION });
   await expect(rows).toHaveCount(1, { timeout: 60_000 });
-  await rows.first().getByRole("button", { name: "Hapus draft" }).click();
-  await page.getByRole("button", { name: "Hapus Draft", exact: true }).click();
+  await rows.first().getByRole("button", { name: "Delete draft" }).click();
+  await page.getByRole("button", { name: "Delete Draft", exact: true }).click();
   await expect(rows).toHaveCount(0, { timeout: 10_000 });
 });

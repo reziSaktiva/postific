@@ -67,9 +67,9 @@ function render(
 describe("StartPageEditor — state belum ada halaman", () => {
   it("shows the create form (title + slug) and nothing else", () => {
     const html = render(null);
-    expect(html).toContain("Buat Halaman");
-    expect(html).toContain("Judul Halaman");
-    expect(html).toContain("Slug (URL Halaman)");
+    expect(html).toContain("Create Page");
+    expect(html).toContain("Page Title");
+    expect(html).toContain("Slug (Page URL)");
     expect(html).not.toContain("Link List");
     expect(html).not.toContain("Preview");
   });
@@ -79,7 +79,7 @@ describe("StartPageEditor — struktur terkunci (T-072)", () => {
   const html = render(makePage());
 
   it("renders Profil, Link List, Preview and Share cards", () => {
-    for (const title of ["Profil Halaman", "Link List", "Preview", "Share"]) {
+    for (const title of ["Page Profile", "Link List", "Preview", "Share"]) {
       expect(html).toContain(title);
     }
   });
@@ -93,16 +93,16 @@ describe("StartPageEditor — struktur terkunci (T-072)", () => {
   });
 
   it("each row has drag handle, label/url, meta, status and edit/delete", () => {
-    expect(html).toContain("Urutkan link Promo Minggu Ini");
+    expect(html).toContain("Reorder link Promo Minggu Ini");
     expect(html).toContain("Edit link Promo Minggu Ini");
-    expect(html).toContain("Hapus link Promo Minggu Ini");
+    expect(html).toContain("Delete link Promo Minggu Ini");
     expect(html).toContain("https://a.test/");
-    expect(html.match(/>Aktif</g)).toHaveLength(2);
-    expect(html).toContain(">Nonaktif<");
+    expect(html.match(/>Active</g)).toHaveLength(2);
+    expect(html).toContain(">Inactive<");
   });
 
   it("Preview reuses the Option B structure and hides inactive links", () => {
-    const preview = html.slice(html.indexOf("Pratinjau halaman publik"));
+    const preview = html.slice(html.indexOf("Public page preview"));
     expect(preview).toContain("Promo Minggu Ini");
     expect(preview).toContain("Menu &amp; Harga");
     expect(preview).not.toContain("Order via WhatsApp");
@@ -127,16 +127,16 @@ describe("StartPageEditor — struktur terkunci (T-072)", () => {
   });
 
   it("profile photo is a file input, not a URL field", () => {
-    expect(html).toContain("Foto Profil");
+    expect(html).toContain("Profile Photo");
     expect(html).toContain('type="file"');
-    expect(html).toContain("JPG/PNG, maks 2MB");
-    expect(html).not.toContain("URL Avatar");
-    expect(html).not.toContain(">Hapus foto<");
+    expect(html).toContain("JPG/PNG, max 2MB");
+    expect(html).not.toContain("Avatar URL");
+    expect(html).not.toContain(">Remove photo<");
   });
 
   it("offers remove when a photo is already stored", () => {
     expect(render(makePage({ avatarUrl: "https://cdn.test/a.png" }))).toContain(
-      ">Hapus foto<",
+      ">Remove photo<",
     );
   });
 
@@ -144,7 +144,7 @@ describe("StartPageEditor — struktur terkunci (T-072)", () => {
     expect(html).toContain('data-slot="toggle-group"');
     expect(html.match(/data-slot="toggle-group-item"/g)).toHaveLength(3);
     expect(html.match(/data-sp-dot=/g)).toHaveLength(3);
-    for (const label of ["Default", "Dark", "Aksen"]) {
+    for (const label of ["Default", "Dark", "Accent"]) {
       expect(html).toContain(label);
     }
   });
@@ -161,7 +161,7 @@ describe("StartPageEditor — preset tema di Preview (T-073)", () => {
       const html = render(makePage({ theme }));
       expect(html).toContain(`data-sp-theme="${theme}"`);
       expect(html).toContain(
-        `Preset tema: ${{ default: "Default", dark: "Dark", accent: "Aksen" }[theme]}`,
+        `Theme preset: ${{ default: "Default", dark: "Dark", accent: "Accent" }[theme]}`,
       );
     },
   );
@@ -170,15 +170,17 @@ describe("StartPageEditor — preset tema di Preview (T-073)", () => {
 describe("StartPageEditor — analytics (T-074)", () => {
   it("normal: full numbers < 10.000 for visits and clicks", () => {
     const html = render(makePage());
-    expect(html).toContain("Total kunjungan sejak dipublish");
-    expect(html).toContain(">1.842<");
-    expect(html).toContain("1.842 kunjungan");
-    expect(html).toContain("128 klik");
-    expect(html).not.toContain("Belum ada kunjungan");
-    expect(html).not.toContain("Klik dihitung setelah halaman dipublish");
+    expect(html).toContain("Total visits since published");
+    expect(html).toContain(">1,842<");
+    expect(html).toContain("1,842 visits");
+    expect(html).toContain("128 clicks");
+    expect(html).not.toContain("No visits yet");
+    expect(html).not.toContain(
+      "Clicks are counted after the page is published",
+    );
   });
 
-  it("zero data: 0 + hint, links 0 klik, note under the list", () => {
+  it("zero data: 0 + hint, links 0 clicks, note under the list", () => {
     const html = render(
       makePage({
         viewCount: 0,
@@ -186,11 +188,11 @@ describe("StartPageEditor — analytics (T-074)", () => {
       }),
     );
     expect(html).toContain(">0<");
-    expect(html).toContain("0 kunjungan");
-    expect(html).toContain("Belum ada kunjungan. Bagikan URL halaman Anda.");
-    expect(html).toContain("0 klik");
+    expect(html).toContain("0 visits");
+    expect(html).toContain("No visits yet. Share your page URL.");
+    expect(html).toContain("0 clicks");
     expect(html).toContain(
-      "Klik dihitung setelah halaman dipublish dan dikunjungi.",
+      "Clicks are counted after the page is published and visited.",
     );
   });
 
@@ -206,24 +208,24 @@ describe("StartPageEditor — analytics (T-074)", () => {
       }),
     );
     const plain = html.replace(/ /g, " ");
-    expect(plain).toContain('<span aria-hidden="true">2,4 jt</span>');
-    expect(plain).toContain('<span class="sr-only">2.431.870 kunjungan</span>');
-    expect(plain).toContain('title="2.431.870 kunjungan"');
-    expect(plain).toContain('<span aria-hidden="true">12,5 rb klik</span>');
-    expect(plain).toContain('<span class="sr-only">12.480 klik</span>');
-    expect(plain).toContain('<span aria-hidden="true">1,2 jt klik</span>');
-    expect(plain).toContain('<span aria-hidden="true">987 klik</span>');
+    expect(plain).toContain('<span aria-hidden="true">2.4m</span>');
+    expect(plain).toContain('<span class="sr-only">2,431,870 visits</span>');
+    expect(plain).toContain('title="2,431,870 visits"');
+    expect(plain).toContain('<span aria-hidden="true">12.5k clicks</span>');
+    expect(plain).toContain('<span class="sr-only">12,480 clicks</span>');
+    expect(plain).toContain('<span aria-hidden="true">1.2m clicks</span>');
+    expect(plain).toContain('<span aria-hidden="true">987 clicks</span>');
   });
 
   it("inactive links still show their historical clicks", () => {
-    expect(render(makePage())).toContain("12 klik");
+    expect(render(makePage())).toContain("12 clicks");
   });
 });
 
 describe("StartPageEditor — halaman tanpa link", () => {
   it("shows the empty list hint and still renders Preview", () => {
     const html = render(makePage({ links: [], viewCount: 5 }));
-    expect(html).toContain("Belum ada link");
+    expect(html).toContain("No links yet");
     expect(html).not.toContain('data-testid="sp-link-row"');
     expect(html).toContain("Powered by");
   });

@@ -63,18 +63,18 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-describe("SelectWorkspaceForm (T-151, KSP-09 langkah 1)", () => {
+describe("SelectWorkspaceForm (T-151, KSP-09 step 1)", () => {
   it("lists each workspace as a radio with name, role and connected account count", () => {
     renderForm();
 
     const radios = screen.getAllByRole("radio");
     expect(radios).toHaveLength(2);
-    expect(screen.getByText("Claude ingin tersambung")).toBeTruthy();
+    expect(screen.getByText("Claude wants to connect")).toBeTruthy();
     expect(screen.getByText(/raka@kopiselasar\.com/)).toBeTruthy();
     expect(screen.getByText("Owner")).toBeTruthy();
     expect(screen.getByText("Admin")).toBeTruthy();
-    expect(screen.getByText("3 akun terhubung")).toBeTruthy();
-    expect(screen.getByText("2 akun terhubung")).toBeTruthy();
+    expect(screen.getByText("3 connected accounts")).toBeTruthy();
+    expect(screen.getByText("2 connected accounts")).toBeTruthy();
   });
 
   it("preselects the first workspace, or the one already chosen (back from step 2)", () => {
@@ -92,7 +92,7 @@ describe("SelectWorkspaceForm (T-151, KSP-09 langkah 1)", () => {
 
     fireEvent.click(radio("Roti Selasar"));
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Lanjut" }));
+      fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     });
 
     expect(chooseWorkspace).toHaveBeenCalledWith(WORKSPACES[1]!.id);
@@ -105,20 +105,20 @@ describe("SelectWorkspaceForm (T-151, KSP-09 langkah 1)", () => {
   it("shows the server's error and does not continue when saving the choice is refused", async () => {
     chooseWorkspace.mockResolvedValue({
       ok: false,
-      error: "Anda bukan lagi anggota aktif workspace ini.",
+      error: "You are no longer an active member of this workspace.",
     });
     renderForm();
 
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Lanjut" }));
+      fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     });
 
     expect(
-      screen.getByText("Anda bukan lagi anggota aktif workspace ini."),
+      screen.getByText("You are no longer an active member of this workspace."),
     ).toBeTruthy();
     expect(proceed).not.toHaveBeenCalled();
     expect(
-      (screen.getByRole("button", { name: "Lanjut" }) as HTMLButtonElement)
+      (screen.getByRole("button", { name: "Continue" }) as HTMLButtonElement)
         .disabled,
     ).toBe(false);
   });
@@ -128,16 +128,16 @@ describe("SelectWorkspaceForm (T-151, KSP-09 langkah 1)", () => {
     renderForm();
 
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Lanjut" }));
+      fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     });
     expect(screen.getByText("sig kedaluwarsa")).toBeTruthy();
 
     chooseWorkspace.mockRejectedValue(new Error("network"));
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Lanjut" }));
+      fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     });
     expect(
-      screen.getByText(/Gagal melanjutkan\. Periksa koneksi/),
+      screen.getByText(/Could not continue\. Check your connection/),
     ).toBeTruthy();
   });
 
@@ -151,26 +151,26 @@ describe("SelectWorkspaceForm (T-151, KSP-09 langkah 1)", () => {
     renderForm();
 
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Lanjut" }));
+      fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     });
 
     expect(
-      (screen.getByRole("button", { name: "Batal" }) as HTMLButtonElement)
+      (screen.getByRole("button", { name: "Cancel" }) as HTMLButtonElement)
         .disabled,
     ).toBe(true);
     expect(
-      (screen.getByRole("button", { name: /Lanjut/ }) as HTMLButtonElement)
+      (screen.getByRole("button", { name: /Continue/ }) as HTMLButtonElement)
         .disabled,
     ).toBe(true);
 
     await act(async () => finish({ ok: true }));
   });
 
-  it("Batal denies the authorization (accept false) without saving a workspace", async () => {
+  it("Cancel denies the authorization (accept false) without saving a workspace", async () => {
     renderForm();
 
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Batal" }));
+      fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     });
 
     expect(consent).toHaveBeenCalledWith({ accept: false });
@@ -178,33 +178,33 @@ describe("SelectWorkspaceForm (T-151, KSP-09 langkah 1)", () => {
   });
 
   describe("user without any workspace", () => {
-    it("shows the empty state with a Buat Workspace link and a disabled Lanjut", () => {
+    it("shows the empty state with a Create workspace link and a disabled Continue", () => {
       renderForm({ workspaces: [] });
 
       expect(
-        screen.getByText("Anda belum menjadi anggota workspace mana pun"),
+        screen.getByText("You are not a member of any workspace yet"),
       ).toBeTruthy();
       expect(
         screen
-          .getByRole("link", { name: "Buat Workspace" })
+          .getByRole("link", { name: "Create workspace" })
           .getAttribute("href"),
       ).toBe("/onboarding");
       expect(screen.queryAllByRole("radio")).toHaveLength(0);
       expect(
-        (screen.getByRole("button", { name: "Lanjut" }) as HTMLButtonElement)
+        (screen.getByRole("button", { name: "Continue" }) as HTMLButtonElement)
           .disabled,
       ).toBe(true);
       expect(
-        (screen.getByRole("button", { name: "Batal" }) as HTMLButtonElement)
+        (screen.getByRole("button", { name: "Cancel" }) as HTMLButtonElement)
           .disabled,
       ).toBe(false);
     });
   });
 
-  it("names an unnamed client as 'Klien tanpa nama'", () => {
+  it("names an unnamed client as 'Unnamed client'", () => {
     renderForm({ client: { name: null, hosts: [], isUnusual: true } });
 
-    expect(screen.getByText("Klien tanpa nama ingin tersambung")).toBeTruthy();
+    expect(screen.getByText("Unnamed client wants to connect")).toBeTruthy();
   });
 });
 

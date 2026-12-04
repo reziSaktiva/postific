@@ -153,7 +153,7 @@ describe("createStartPage", () => {
     });
     await expect(
       taken.service.createStartPage(ctx, { title: "x", slug: "raka" }),
-    ).rejects.toThrow(/Slug sudah dipakai/);
+    ).rejects.toThrow(/slug is already taken/);
 
     const exists = setup({
       findByWorkspace: vi.fn().mockResolvedValue(null),
@@ -165,20 +165,20 @@ describe("createStartPage", () => {
   });
 
   it.each([
-    [{ title: "", slug: "raka" }, /Judul wajib/],
-    [{ title: "x".repeat(81), slug: "raka" }, /Judul maksimal/],
-    [{ title: "x", slug: "login" }, /dicadangkan/],
-    [{ title: "x", slug: "ab" }, /Slug harus 3-40 karakter/],
-    [{ title: "x", slug: "raka", bio: "b".repeat(281) }, /Bio maksimal/],
+    [{ title: "", slug: "raka" }, /Title is required/],
+    [{ title: "x".repeat(81), slug: "raka" }, /Title can be at most/],
+    [{ title: "x", slug: "login" }, /is reserved/],
+    [{ title: "x", slug: "ab" }, /Slug must be 3-40 characters/],
+    [{ title: "x", slug: "raka", bio: "b".repeat(281) }, /Bio can be at most/],
     [
       { title: "x", slug: "raka", avatarUrl: "http://a.test/x.png" },
-      /avatar harus/,
+      /Avatar URL must be/,
     ],
     [
       { title: "x", slug: "raka", avatarUrl: "javascript:alert(1)" },
-      /avatar harus/,
+      /Avatar URL must be/,
     ],
-    [{ title: "x", slug: "raka", theme: "neon" }, /Tema tidak dikenal/],
+    [{ title: "x", slug: "raka", theme: "neon" }, /Unknown theme/],
   ])("rejects invalid input %j", async (input, message) => {
     const { service, repository } = setup({
       findByWorkspace: vi.fn().mockResolvedValue(null),
@@ -204,7 +204,7 @@ describe("updateProfile / setPublished", () => {
   it("rejects an empty patch", async () => {
     const { service } = setup();
     await expect(service.updateProfile(ctx, {})).rejects.toThrow(
-      /Tidak ada perubahan/,
+      /No changes were submitted/,
     );
   });
 
@@ -269,7 +269,7 @@ describe("updateProfile / setPublished", () => {
         {},
         { buffer: Buffer.from("x"), contentType: "image/gif" },
       ),
-    ).rejects.toThrow(/JPG atau PNG/);
+    ).rejects.toThrow(/JPG or PNG/);
     await expect(
       service.updateProfile(
         ctx,
@@ -283,7 +283,7 @@ describe("updateProfile / setPublished", () => {
         {},
         { buffer: Buffer.from("<html></html>"), contentType: "image/png" },
       ),
-    ).rejects.toThrow(/bukan gambar/);
+    ).rejects.toThrow(/not a JPG or PNG image/);
     expect(avatarStorage.uploadAvatar).not.toHaveBeenCalled();
     expect(repository.update).not.toHaveBeenCalled();
   });
@@ -292,7 +292,7 @@ describe("updateProfile / setPublished", () => {
     const { service } = setup();
     await expect(
       service.updateProfile(ctx, {}, { buffer: PNG, contentType: "image/png" }),
-    ).rejects.toThrow(/tidak tersedia/);
+    ).rejects.toThrow(/unavailable/);
   });
 
   it("deletes only the new file when the page update fails", async () => {
@@ -396,10 +396,10 @@ describe("addLink", () => {
     const { service } = setup();
     await expect(
       service.addLink(ctx, { label: "x".repeat(61), url: "https://a.test" }),
-    ).rejects.toThrow(/Label maksimal/);
+    ).rejects.toThrow(/Label can be at most/);
     await expect(
       service.addLink(ctx, { label: "  ", url: "https://a.test" }),
-    ).rejects.toThrow(/Label wajib/);
+    ).rejects.toThrow(/Label is required/);
   });
 
   it("returns the added link", async () => {
@@ -415,7 +415,7 @@ describe("addLink", () => {
     });
     await expect(
       service.addLink(ctx, { label: "x", url: "https://a.test" }),
-    ).rejects.toThrow(/Maksimal 50/);
+    ).rejects.toThrow(/at most 50/);
   });
 
   it("does not load the whole page just to count links (T-167.2)", async () => {
@@ -453,7 +453,7 @@ describe("updateLink / deleteLink", () => {
       service.updateLink(ctx, LINK_A, { url: "javascript:alert(1)" }),
     ).rejects.toThrow(ValidationError);
     await expect(service.updateLink(ctx, LINK_A, {})).rejects.toThrow(
-      /Tidak ada perubahan/,
+      /No changes were submitted/,
     );
   });
 

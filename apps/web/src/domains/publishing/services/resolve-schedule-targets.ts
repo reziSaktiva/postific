@@ -47,13 +47,13 @@ export function resolveScheduleTargets(
     );
     if (!account) {
       throw new ValidationError(
-        "Salah satu akun yang dipilih tidak ditemukan di daftar akun terhubung workspace ini.",
+        "One of the selected accounts was not found among this workspace's connected accounts.",
       );
     }
 
     if (!CONTENT_FORMAT_VALUES.has(request.contentFormat)) {
       throw new ValidationError(
-        `Content format "${request.contentFormat}" tidak dikenal.`,
+        `Content format "${request.contentFormat}" is not recognized.`,
       );
     }
     const contentFormat = request.contentFormat as ContentFormat;

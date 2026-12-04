@@ -42,7 +42,9 @@ describe("mixedStoryCaptionConstraintMessage", () => {
         MIXED_STORY_CAPTION_SCHEDULE_MESSAGE,
       ),
     ).toBe(MIXED_STORY_CAPTION_SCHEDULE_MESSAGE);
-    expect(MIXED_STORY_CAPTION_SCHEDULE_MESSAGE).toContain("jadwalkan Story");
-    expect(MIXED_STORY_CAPTION_MESSAGE).toContain("publish Story");
+    expect(MIXED_STORY_CAPTION_SCHEDULE_MESSAGE).toContain(
+      "schedule the Story",
+    );
+    expect(MIXED_STORY_CAPTION_MESSAGE).toContain("publish the Story");
   });
 });

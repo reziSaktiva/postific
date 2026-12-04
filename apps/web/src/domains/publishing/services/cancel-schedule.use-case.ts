@@ -68,7 +68,7 @@ export class CancelScheduleUseCase {
 
     if (!record) {
       throw new ConflictError(
-        "Jadwal tidak bisa dibatalkan — post tidak ditemukan atau statusnya bukan Scheduled.",
+        "The schedule can't be canceled — the post was not found or its status is not Scheduled.",
       );
     }
 

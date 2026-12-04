@@ -752,7 +752,7 @@ describe("EngagementService.reply", () => {
         USER_ID,
       ),
     ).rejects.toThrow(
-      /Komentar tidak bisa dibalas karena akun terhubung tidak ditemukan/,
+      /cannot be replied to because the connected account was not found/,
     );
     expect(replyToComment).not.toHaveBeenCalled();
   });
@@ -780,7 +780,7 @@ describe("EngagementService.reply", () => {
         USER_ID,
       ),
     ).rejects.toThrow(
-      /Komentar tidak bisa dibalas karena akun terhubung tidak punya username/,
+      /cannot be replied to because the connected account has no username/,
     );
     expect(replyToComment).not.toHaveBeenCalled();
   });

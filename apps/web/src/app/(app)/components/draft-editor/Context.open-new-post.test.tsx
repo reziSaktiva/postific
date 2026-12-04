@@ -186,7 +186,7 @@ describe("openNewPost with a caption (Duplicate post, T-323)", () => {
 
       await user.click(screen.getByRole("button", { name: "Open editor" }));
       await screen.findByText("Resume unfinished post?");
-      await user.click(screen.getByRole("button", { name: "Mulai Baru" }));
+      await user.click(screen.getByRole("button", { name: "Start New" }));
 
       const caption = await screen.findByRole("textbox", { name: "Caption" });
       expect((caption as HTMLTextAreaElement).value).toBe("Duplicated");

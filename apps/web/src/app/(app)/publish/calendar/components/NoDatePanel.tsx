@@ -48,16 +48,16 @@ export function NoDatePanel({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="w-full sm:max-w-sm">
         <SheetHeader>
-          <SheetTitle>Tanpa tanggal</SheetTitle>
+          <SheetTitle>No date</SheetTitle>
           <SheetDescription>
-            Posting yang belum punya tanggal. Buka untuk menjadwalkannya.
+            Posts that have no date yet. Open one to schedule it.
           </SheetDescription>
         </SheetHeader>
         {/* eslint-disable-next-line no-restricted-syntax -- T-287: Tailwind layout (ADR-097) */}
         <div className="flex flex-col gap-2 overflow-y-auto px-4 pb-4">
           {posts.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              Semua posting sudah punya tanggal.
+              All posts have a date.
             </p>
           ) : (
             posts.map((post) => (
@@ -71,14 +71,14 @@ export function NoDatePanel({
                 }}
               >
                 <span className="line-clamp-2 text-sm">
-                  {post.caption || "(Tanpa caption)"}
+                  {post.caption || "(No caption)"}
                 </span>
                 {}
                 <span className="flex items-center gap-2 text-xs text-muted-foreground">
                   <Badge variant={CONTENT_STATUS_BADGE_VARIANT[post.status]}>
                     {CONTENT_STATUS_LABEL[post.status]}
                   </Badge>
-                  Diedit {formatRelativeTime(post.updatedAt, timeZone)}
+                  Edited {formatRelativeTime(post.updatedAt, timeZone)}
                 </span>
               </button>
             ))

@@ -21,7 +21,7 @@ type FacebookPostModel = Extract<PostPreviewModel, { kind: "facebook-post" }>;
 export function FacebookPreview({ model }: { model: FacebookPostModel }) {
   return (
     <article
-      aria-label="Pratinjau Facebook Post"
+      aria-label="Facebook post preview"
       className="w-full max-w-sm overflow-hidden rounded-2xl bg-card text-sm text-card-foreground ring-1 ring-border"
     >
       <header className="flex items-center gap-2.5 p-3">
@@ -31,7 +31,7 @@ export function FacebookPreview({ model }: { model: FacebookPostModel }) {
             {model.displayName}
           </span>
           <span className="flex items-center gap-1 text-xs text-muted-foreground">
-            Baru saja ·
+            Just now ·
             <HugeiconsIcon
               icon={Globe02Icon}
               strokeWidth={2}
@@ -59,7 +59,7 @@ export function FacebookPreview({ model }: { model: FacebookPostModel }) {
         <PreviewMediaBox
           media={model.media}
           aspectClassName="aspect-4/3"
-          emptyText="Belum ada media"
+          emptyText="No media yet"
         />
       ) : null}
       <footer className="flex items-center justify-around border-t border-border px-1 py-1.5 text-sm font-medium text-muted-foreground">
@@ -69,7 +69,7 @@ export function FacebookPreview({ model }: { model: FacebookPostModel }) {
             strokeWidth={2}
             className="size-4"
           />
-          Suka
+          Like
         </span>
         <span className="flex items-center gap-1.5 px-2 py-1.5">
           <HugeiconsIcon
@@ -77,7 +77,7 @@ export function FacebookPreview({ model }: { model: FacebookPostModel }) {
             strokeWidth={2}
             className="size-4"
           />
-          Komentar
+          Comment
         </span>
         <span className="flex items-center gap-1.5 px-2 py-1.5">
           <HugeiconsIcon
@@ -85,7 +85,7 @@ export function FacebookPreview({ model }: { model: FacebookPostModel }) {
             strokeWidth={2}
             className="size-4"
           />
-          Bagikan
+          Share
         </span>
       </footer>
     </article>

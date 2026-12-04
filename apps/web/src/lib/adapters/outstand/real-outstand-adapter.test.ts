@@ -2418,7 +2418,7 @@ describe("RealOutstandAdapter.importPosts / fetchImportJobStatus (T-112)", () =>
     expect(result.status).toBe("completed");
     expect(result.posts).toHaveLength(1);
     expect(result.posts[0]?.platformPostId).toBe("ig-post-1");
-    expect(result.error).toBe("2 dari 3 post gagal diimport.");
+    expect(result.error).toBe("2 of 3 posts failed to import.");
   });
 
   it("fetchImportJobStatus maps outstandPostId to null when GET /v1/posts item has no valid id (T-113/KI-090, defensif)", async () => {

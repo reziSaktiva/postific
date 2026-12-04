@@ -364,17 +364,17 @@ export class WorkspaceService {
     const name = input.name.trim();
 
     if (!name) {
-      throw new ValidationError("Nama workspace wajib diisi.");
+      throw new ValidationError("Workspace name is required.");
     }
     if (name.length > MAX_NAME_LENGTH) {
       throw new ValidationError(
-        `Nama workspace maksimal ${MAX_NAME_LENGTH} karakter.`,
+        `Workspace name must be at most ${MAX_NAME_LENGTH} characters.`,
       );
     }
 
     const baseSlug = slugify(name);
     if (!baseSlug) {
-      throw new ValidationError("Nama workspace tidak valid.");
+      throw new ValidationError("Invalid workspace name.");
     }
 
     for (let attempt = 0; attempt < MAX_SLUG_ATTEMPTS; attempt++) {
@@ -397,7 +397,7 @@ export class WorkspaceService {
     }
 
     throw new ConflictError(
-      "Gagal membuat slug workspace yang unik. Coba nama lain.",
+      "Could not generate a unique workspace slug. Try another name.",
     );
   }
 
@@ -706,7 +706,7 @@ export class WorkspaceService {
     await this.assertActorCanManageMembers(
       workspaceId,
       actorUserId,
-      "Hanya Owner atau Admin yang bisa membatalkan undangan.",
+      "Only an Owner or Admin can cancel invitations.",
     );
 
     await this.repository.revokeInvitation(
@@ -838,7 +838,7 @@ export class WorkspaceService {
       actingUserId,
     );
     if (!target) {
-      throw new NotFoundError("Anggota tidak ditemukan.");
+      throw new NotFoundError("Member not found.");
     }
     if (target.role === MemberRole.Owner) {
       throw new AuthorizationError(ownerErrorMessage);
@@ -854,13 +854,13 @@ export class WorkspaceService {
     await this.assertActorCanManageMembers(
       workspaceId,
       actorUserId,
-      "Hanya Owner atau Admin yang bisa menghapus anggota.",
+      "Only an Owner or Admin can remove members.",
     );
     await this.getManageableTarget(
       workspaceId,
       targetMemberId,
       actorUserId,
-      "Owner tidak bisa dihapus dari workspace.",
+      "The Owner cannot be removed from the workspace.",
     );
 
     await this.repository.removeMember(
@@ -878,20 +878,20 @@ export class WorkspaceService {
   ): Promise<void> {
     if (newRole === MemberRole.Owner) {
       throw new ValidationError(
-        "Gunakan alur Transfer Ownership untuk menjadikan anggota sebagai Owner.",
+        "Use the Transfer Ownership flow to make a member the Owner.",
       );
     }
 
     await this.assertActorCanManageMembers(
       workspaceId,
       actorUserId,
-      "Hanya Owner atau Admin yang bisa mengubah role anggota.",
+      "Only an Owner or Admin can change member roles.",
     );
     await this.getManageableTarget(
       workspaceId,
       targetMemberId,
       actorUserId,
-      "Role Owner tidak bisa diubah lewat sini.",
+      "The Owner role cannot be changed here.",
     );
 
     await this.repository.updateMemberRole(
@@ -920,22 +920,22 @@ export class WorkspaceService {
   ): Promise<WorkspaceInvitationRecord> {
     if (input.role === MemberRole.Owner) {
       throw new ValidationError(
-        "Gunakan alur Transfer Ownership untuk menjadikan anggota sebagai Owner.",
+        "Use the Transfer Ownership flow to make a member the Owner.",
       );
     }
 
     const email = input.email.trim().toLowerCase();
     if (!email) {
-      throw new ValidationError("Email wajib diisi.");
+      throw new ValidationError("Email is required.");
     }
     if (!EMAIL_PATTERN.test(email)) {
-      throw new ValidationError("Format email tidak valid.");
+      throw new ValidationError("Invalid email format.");
     }
 
     await this.assertActorCanManageMembers(
       workspaceId,
       actorUserId,
-      "Hanya Owner atau Admin yang bisa mengundang anggota.",
+      "Only an Owner or Admin can invite members.",
     );
 
     // Najwa QA Engineer T-007.7 — tanpa guard ini, email yang sudah jadi
@@ -952,7 +952,7 @@ export class WorkspaceService {
       );
       if (existingMember?.status === MemberStatus.Active) {
         throw new ConflictError(
-          "Email ini sudah menjadi anggota aktif workspace ini.",
+          "This email is already an active member of this workspace.",
         );
       }
     }
@@ -965,7 +965,7 @@ export class WorkspaceService {
       );
     if (existingInvitation && isActivePendingInvitation(existingInvitation)) {
       throw new ConflictError(
-        `Undangan untuk "${email}" di workspace ini sudah ada.`,
+        `An invitation for "${email}" already exists in this workspace.`,
       );
     }
 
@@ -1031,17 +1031,17 @@ export class WorkspaceService {
     await this.assertActorCanManageMembers(
       input.workspaceId,
       input.actorUserId,
-      "Hanya Owner atau Admin yang bisa mengundang anggota.",
+      "Only an Owner or Admin can invite members.",
     );
 
     const email = input.email.trim().toLowerCase();
     if (!EMAIL_PATTERN.test(email)) {
-      throw new ValidationError("Format email tidak valid.");
+      throw new ValidationError("Invalid email format.");
     }
 
     const workspace = await this.repository.findById(input.workspaceId);
     if (!workspace) {
-      throw new NotFoundError("Workspace tidak ditemukan.");
+      throw new NotFoundError("Workspace not found.");
     }
 
     const pending = await this.repository.listPendingInvitations(
@@ -1050,12 +1050,10 @@ export class WorkspaceService {
     );
     const invitation = pending.find((item) => item.email === email);
     if (!invitation) {
-      throw new NotFoundError(
-        "Undangan untuk email ini tidak ditemukan atau sudah tidak berlaku.",
-      );
+      throw new NotFoundError("No valid invitation was found for this email.");
     }
     if (invitation.role !== input.role) {
-      throw new ValidationError("Role undangan tidak sesuai.");
+      throw new ValidationError("The invitation role does not match.");
     }
 
     const [inviter] = await this.repository.findUsersByIds([input.actorUserId]);
@@ -1067,7 +1065,7 @@ export class WorkspaceService {
         inviteLink,
         workspaceName: workspace.name,
         roleLabel: memberRoleLabel(invitation.role),
-        invitedByName: inviter?.name ?? "Anggota tim",
+        invitedByName: inviter?.name ?? "Team member",
       });
     } catch (error) {
       if (error instanceof ExternalServiceError) {
@@ -1078,7 +1076,7 @@ export class WorkspaceService {
         error,
       );
       throw new ExternalServiceError(
-        "Undangan sudah dibuat, tetapi email gagal dikirim.",
+        "The invitation was created, but the email could not be sent.",
         { cause: error },
       );
     }
@@ -1126,7 +1124,7 @@ export class WorkspaceService {
       state: "valid",
       details: {
         workspaceName: workspace.name,
-        invitedByName: inviter?.name ?? "Anggota tim",
+        invitedByName: inviter?.name ?? "Team member",
         role: invitation.role,
         email: invitation.email,
         isExistingUser: Boolean(existingUser),
@@ -1155,12 +1153,10 @@ export class WorkspaceService {
   async requestInviteEmailVerification(token: string): Promise<void> {
     const invitation = await this.repository.findInvitationByToken(token);
     if (!invitation || invitation.status !== InvitationStatus.Pending) {
-      throw new NotFoundError(
-        "Undangan tidak ditemukan atau sudah tidak berlaku.",
-      );
+      throw new NotFoundError("Invitation not found or no longer valid.");
     }
     if (invitation.expiresAt.getTime() < Date.now()) {
-      throw new ValidationError("Undangan ini sudah kedaluwarsa.");
+      throw new ValidationError("This invitation has expired.");
     }
 
     const existingUser = await this.repository.findUserByEmail(
@@ -1168,7 +1164,7 @@ export class WorkspaceService {
     );
     if (existingUser) {
       throw new ConflictError(
-        "Email ini sudah punya akun. Muat ulang halaman dan gunakan alur Masuk.",
+        "This email already has an account. Reload the page and use the sign-in flow.",
       );
     }
 
@@ -1207,29 +1203,27 @@ export class WorkspaceService {
   ): Promise<string> {
     const invitation = await this.repository.findInvitationByToken(token);
     if (!invitation || invitation.status !== InvitationStatus.Pending) {
-      throw new NotFoundError(
-        "Undangan tidak ditemukan atau sudah tidak berlaku.",
-      );
+      throw new NotFoundError("Invitation not found or no longer valid.");
     }
     if (invitation.expiresAt.getTime() < Date.now()) {
-      throw new ValidationError("Undangan ini sudah kedaluwarsa.");
+      throw new ValidationError("This invitation has expired.");
     }
     if (
       !invitation.verificationCodeHash ||
       !invitation.verificationCodeExpiresAt
     ) {
       throw new ValidationError(
-        'Belum ada kode verifikasi aktif. Klik "Kirim ulang" untuk meminta kode baru.',
+        'There is no active verification code. Click "Resend" to request a new code.',
       );
     }
     if (invitation.verificationAttempts >= INVITE_VERIFICATION_MAX_ATTEMPTS) {
       throw new ValidationError(
-        'Batas percobaan verifikasi tercapai. Klik "Kirim ulang" untuk kode baru.',
+        'Verification attempt limit reached. Click "Resend" for a new code.',
       );
     }
     if (invitation.verificationCodeExpiresAt.getTime() < Date.now()) {
       throw new ValidationError(
-        'Kode verifikasi sudah kedaluwarsa. Klik "Kirim ulang" untuk kode baru.',
+        'The verification code has expired. Click "Resend" for a new code.',
       );
     }
 
@@ -1248,7 +1242,7 @@ export class WorkspaceService {
       );
     if (attempts > INVITE_VERIFICATION_MAX_ATTEMPTS) {
       throw new ValidationError(
-        'Batas percobaan verifikasi tercapai. Klik "Kirim ulang" untuk kode baru.',
+        'Verification attempt limit reached. Click "Resend" for a new code.',
       );
     }
 
@@ -1259,8 +1253,8 @@ export class WorkspaceService {
       );
       throw new ValidationError(
         remaining > 0
-          ? `Kode salah. Sisa ${remaining} percobaan.`
-          : 'Kode salah. Batas percobaan tercapai — klik "Kirim ulang" untuk kode baru.',
+          ? `Incorrect code. ${remaining} ${remaining === 1 ? "attempt" : "attempts"} left.`
+          : 'Incorrect code. Attempt limit reached. Click "Resend" for a new code.',
       );
     }
 
@@ -1331,19 +1325,17 @@ export class WorkspaceService {
   }): Promise<{ workspaceId: WorkspaceId; role: MemberRole }> {
     const invitation = await this.repository.findInvitationByToken(input.token);
     if (!invitation) {
-      throw new NotFoundError("Undangan tidak ditemukan.");
+      throw new NotFoundError("Invitation not found.");
     }
     if (invitation.status !== InvitationStatus.Pending) {
-      throw new ConflictError(
-        "Undangan ini sudah pernah dipakai atau dibatalkan.",
-      );
+      throw new ConflictError("This invitation was already used or canceled.");
     }
     if (invitation.expiresAt.getTime() < Date.now()) {
-      throw new ValidationError("Undangan ini sudah kedaluwarsa.");
+      throw new ValidationError("This invitation has expired.");
     }
     if (input.actorEmail.trim().toLowerCase() !== invitation.email) {
       throw new AuthorizationError(
-        "Email akun Anda tidak cocok dengan email undangan ini.",
+        "Your account email does not match this invitation's email.",
       );
     }
 
@@ -1424,7 +1416,9 @@ export class WorkspaceService {
   ): Promise<WorkspaceMemberRecord> {
     const actor = await this.getMembership(workspaceId, actorUserId);
     if (!actor || actor.status !== MemberStatus.Active) {
-      throw new AuthorizationError("Anda bukan anggota aktif workspace ini.");
+      throw new AuthorizationError(
+        "You are not an active member of this workspace.",
+      );
     }
     return actor;
   }
@@ -1455,7 +1449,7 @@ export class WorkspaceService {
     await this.assertActorIsOwner(
       workspaceId,
       actorUserId,
-      "Hanya Owner yang bisa menghapus workspace.",
+      "Only the Owner can delete the workspace.",
     );
 
     await this.repository.deleteWorkspace(workspaceId, actorUserId);
@@ -1518,7 +1512,7 @@ export class WorkspaceService {
     await this.assertActorIsOwner(
       workspaceId,
       actorUserId,
-      "Hanya Owner yang bisa memulai Transfer Ownership.",
+      "Only the Owner can start a Transfer Ownership.",
     );
 
     const target = await this.repository.findMemberById(
@@ -1527,11 +1521,11 @@ export class WorkspaceService {
       actorUserId,
     );
     if (!target) {
-      throw new NotFoundError("Anggota tidak ditemukan.");
+      throw new NotFoundError("Member not found.");
     }
     if (!this.isTransferEligible(target)) {
       throw new ValidationError(
-        "Transfer Ownership hanya bisa ditujukan ke Admin aktif.",
+        "Transfer Ownership can only target an active Admin.",
       );
     }
 
@@ -1545,8 +1539,8 @@ export class WorkspaceService {
       workspaceId,
       userId: target.userId,
       type: NotificationType.OwnershipTransferRequested,
-      title: "Permintaan Transfer Ownership",
-      body: "Anda diminta menerima transfer kepemilikan workspace ini.",
+      title: "Transfer Ownership request",
+      body: "You were asked to accept ownership of this workspace.",
       relatedEntityType: "member",
       relatedEntityId: targetMemberId,
     });
@@ -1565,7 +1559,7 @@ export class WorkspaceService {
     await this.assertActorIsOwner(
       workspaceId,
       actorUserId,
-      "Hanya Owner yang bisa membatalkan Transfer Ownership.",
+      "Only the Owner can cancel a Transfer Ownership.",
     );
 
     await this.repository.clearPendingOwnerTransfer(workspaceId, actorUserId);
@@ -1584,14 +1578,14 @@ export class WorkspaceService {
   ): Promise<void> {
     const workspace = await this.repository.findById(workspaceId);
     if (!workspace) {
-      throw new NotFoundError("Workspace tidak ditemukan.");
+      throw new NotFoundError("Workspace not found.");
     }
     if (
       !workspace.pendingOwnerTransferTo ||
       workspace.pendingOwnerTransferTo !== actorUserId
     ) {
       throw new AuthorizationError(
-        "Tidak ada Transfer Ownership yang ditujukan untuk Anda.",
+        "There is no Transfer Ownership addressed to you.",
       );
     }
 
@@ -1608,7 +1602,7 @@ export class WorkspaceService {
       (candidate) => candidate.role === MemberRole.Owner,
     );
     if (!oldOwner) {
-      throw new NotFoundError("Owner saat ini tidak ditemukan.");
+      throw new NotFoundError("Current Owner not found.");
     }
 
     await this.repository.acceptOwnershipTransfer({
@@ -1622,8 +1616,8 @@ export class WorkspaceService {
       workspaceId,
       userId: oldOwner.userId,
       type: NotificationType.OwnershipTransferResolved,
-      title: "Transfer Ownership diterima",
-      body: "Kepemilikan workspace ini telah berpindah tangan.",
+      title: "Transfer Ownership accepted",
+      body: "Ownership of this workspace has changed hands.",
       relatedEntityType: "member",
       relatedEntityId: targetMember.id,
     });
@@ -1654,7 +1648,7 @@ export class WorkspaceService {
     await this.assertActorCanManageConnectedAccounts(
       workspaceId,
       actorUserId,
-      "Hanya Owner atau Admin yang bisa memutuskan koneksi akun.",
+      "Only an Owner or Admin can disconnect accounts.",
     );
 
     await this.repository.disconnectAccount(
@@ -1776,7 +1770,7 @@ export class WorkspaceService {
     await this.assertActorCanManageConnectedAccounts(
       input.workspaceId,
       input.actorId,
-      "Hanya Owner atau Admin yang bisa menghubungkan akun.",
+      "Only an Owner or Admin can connect accounts.",
     );
 
     if (input.redirectAccountId) {
@@ -1786,11 +1780,11 @@ export class WorkspaceService {
         input.actorId,
       );
       if (!existing) {
-        throw new NotFoundError("Akun terhubung tidak ditemukan.");
+        throw new NotFoundError("Connected account not found.");
       }
       if (existing.platform !== input.platform) {
         throw new ValidationError(
-          "Platform akun tidak cocok dengan akun yang direconnect.",
+          "The account platform does not match the account being reconnected.",
         );
       }
     }
@@ -1845,7 +1839,7 @@ export class WorkspaceService {
     await this.assertActorCanManageConnectedAccounts(
       input.workspaceId,
       input.actorId,
-      "Hanya Owner atau Admin yang bisa menghubungkan akun.",
+      "Only an Owner or Admin can connect accounts.",
     );
 
     let existingRedirectAccount: ConnectedAccountRecord | null = null;
@@ -1856,7 +1850,7 @@ export class WorkspaceService {
         input.actorId,
       );
       if (!existingRedirectAccount) {
-        throw new NotFoundError("Akun terhubung tidak ditemukan.");
+        throw new NotFoundError("Connected account not found.");
       }
     }
 
@@ -1873,7 +1867,7 @@ export class WorkspaceService {
       existingRedirectAccount.platform !== exchanged.platform
     ) {
       throw new ValidationError(
-        "Platform akun tidak cocok dengan akun yang direconnect.",
+        "The account platform does not match the account being reconnected.",
       );
     }
 
@@ -2036,7 +2030,7 @@ export class WorkspaceService {
       // ada di `ConnectedAccountsList.tsx`, bukan string ini. Lihat catatan
       // di sana soal kenapa copy itu juga tidak lagi menyebut Reconnect.
       throw new AlreadyConnectedError(
-        "Akun ini sudah terhubung di workspace ini.",
+        "This account is already connected in this workspace.",
       );
     }
   }
@@ -2059,7 +2053,7 @@ export class WorkspaceService {
     await this.assertActorCanManageConnectedAccounts(
       input.workspaceId,
       input.actorId,
-      "Hanya Owner atau Admin yang bisa menghubungkan akun.",
+      "Only an Owner or Admin can connect accounts.",
     );
 
     const result = await this.requireOutstandAdapter().listPendingFacebookPages(
@@ -2132,12 +2126,12 @@ export class WorkspaceService {
     await this.assertActorCanManageConnectedAccounts(
       input.workspaceId,
       input.actorId,
-      "Hanya Owner atau Admin yang bisa menghubungkan akun.",
+      "Only an Owner or Admin can connect accounts.",
     );
 
     if (input.selectedPageIds.length === 0) {
       throw new ValidationError(
-        "Pilih minimal satu Page Facebook untuk dihubungkan.",
+        "Choose at least one Facebook Page to connect.",
       );
     }
 
@@ -2228,12 +2222,12 @@ export class WorkspaceService {
     const account = accounts.find((acc) => acc.id === input.connectedAccountId);
     if (!account) {
       throw new ConflictError(
-        "Akun terhubung tidak ditemukan atau bukan milik workspace ini.",
+        "Connected account not found or not part of this workspace.",
       );
     }
     if (account.platform !== SocialPlatform.Pinterest) {
       throw new ValidationError(
-        "Daftar board Pinterest hanya berlaku untuk akun Pinterest.",
+        "The board list only applies to Pinterest accounts.",
       );
     }
 
@@ -2259,16 +2253,16 @@ export class WorkspaceService {
     await this.assertActorCanManageWorkspaceSettings(
       workspaceId,
       actorUserId,
-      "Anda tidak memiliki akses untuk mengubah pengaturan workspace ini.",
+      "You do not have access to change this workspace's settings.",
     );
 
     const trimmedName = name.trim();
     if (!trimmedName) {
-      throw new ValidationError("Nama workspace wajib diisi.");
+      throw new ValidationError("Workspace name is required.");
     }
     if (trimmedName.length > MAX_NAME_LENGTH) {
       throw new ValidationError(
-        `Nama workspace maksimal ${MAX_NAME_LENGTH} karakter.`,
+        `Workspace name must be at most ${MAX_NAME_LENGTH} characters.`,
       );
     }
 

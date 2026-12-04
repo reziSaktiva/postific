@@ -8,14 +8,14 @@ import { ContentFormat } from "@postific/shared";
  * atau `null`.
  */
 export const CAPTION_REQUIRED_MESSAGE =
-  "Caption wajib diisi, kecuali semua konten ini berformat Story (Story tampil tanpa caption).";
+  "A caption is required, unless all of this content uses the Story format (Stories show without a caption).";
 
 export const MIXED_STORY_CAPTION_MESSAGE =
-  "Story tidak bisa digabung dengan target lain selama caption terisi — kosongkan caption atau publish Story secara terpisah dari target lainnya.";
+  "A Story can't be combined with other targets while a caption is filled in — clear the caption or publish the Story separately from the other targets.";
 
 /** Teks untuk jalur jadwal server (Safety Check, `schedule_posts`); tidak diubah dari sebelum T-192.1. */
 export const MIXED_STORY_CAPTION_SCHEDULE_MESSAGE =
-  "Story tidak bisa digabung dengan target lain selama caption terisi. Kosongkan caption atau jadwalkan Story secara terpisah dari target lainnya.";
+  "A Story can't be combined with other targets while a caption is filled in. Clear the caption or schedule the Story separately from the other targets.";
 
 /** Caption wajib hanya bila tidak ada target Story sama sekali. */
 export function isCaptionRequiredForFormats(

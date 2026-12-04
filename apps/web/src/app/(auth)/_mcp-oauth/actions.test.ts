@@ -61,7 +61,7 @@ describe("chooseWorkspaceAction", () => {
   it("rejects a malformed workspace id before touching the database", async () => {
     const result = await chooseWorkspaceAction("ws; DROP TABLE");
 
-    expect(result).toEqual({ ok: false, error: "Workspace tidak valid." });
+    expect(result).toEqual({ ok: false, error: "Invalid workspace." });
     expect(chooseWorkspace).not.toHaveBeenCalled();
   });
 
@@ -72,7 +72,7 @@ describe("chooseWorkspaceAction", () => {
 
     await expect(chooseWorkspaceAction(WORKSPACE)).resolves.toEqual({
       ok: false,
-      error: "Anda bukan lagi anggota aktif workspace ini.",
+      error: "You are no longer an active member of this workspace.",
     });
   });
 
@@ -83,7 +83,7 @@ describe("chooseWorkspaceAction", () => {
 
     expect(result).toEqual({
       ok: false,
-      error: "Pilihan workspace gagal disimpan. Coba lagi.",
+      error: "Could not save the workspace choice. Try again.",
     });
   });
 });

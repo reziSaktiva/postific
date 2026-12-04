@@ -34,7 +34,9 @@ export const supabaseStartPageAvatarStorage: IStartPageAvatarStorage = {
       `${workspaceId}/${fileName}`,
     ]);
     if (error) {
-      throw new ExternalServiceError("Gagal hapus avatar.", { cause: error });
+      throw new ExternalServiceError("Couldn't delete the avatar.", {
+        cause: error,
+      });
     }
   },
 
@@ -44,7 +46,9 @@ export const supabaseStartPageAvatarStorage: IStartPageAvatarStorage = {
       limit: LIST_LIMIT,
     });
     if (error) {
-      throw new ExternalServiceError("Gagal membaca avatar.", { cause: error });
+      throw new ExternalServiceError("Couldn't read the avatar.", {
+        cause: error,
+      });
     }
     const now = Date.now();
     const stale = data
@@ -59,7 +63,7 @@ export const supabaseStartPageAvatarStorage: IStartPageAvatarStorage = {
     if (stale.length === 0) return;
     const { error: removeError } = await storage.remove(stale);
     if (removeError) {
-      throw new ExternalServiceError("Gagal hapus avatar.", {
+      throw new ExternalServiceError("Couldn't delete the avatar.", {
         cause: removeError,
       });
     }

@@ -91,7 +91,7 @@ Secondary navigation is accessed through fixed elements outside the primary nav 
 
 Based on UXP-05 and UXP-03, several elements are deliberately **not** navigation items:
 
-- **AI Assistant** — removed (ADR-138); there is no built-in AI and no AI menu or control in the Draft Editor. The user's AI works through MCP. MCP entry points in the UI: the OAuth consent screen (shown after logging in through an AI client, outside the app shell), the list and revocation of clients in **Settings → Account → Klien AI**, and the MCP source badge and filter in History, Drafts, and Queue (ADR-139, decision 2026-10-23).
+- **AI Assistant** — removed (ADR-138); there is no built-in AI and no AI menu or control in the Draft Editor. The user's AI works through MCP. MCP entry points in the UI: the OAuth consent screen (shown after logging in through an AI client, outside the app shell), the list and revocation of clients in **Settings → Account → AI clients**, and the MCP source badge and filter in History, Drafts, and Queue (ADR-139, decision 2026-10-23).
 - **Media Library** — accessed from inside the Draft Editor, not from the primary nav (Should Have, not a primary entry point).
 - **Approval Workflow** — none; replaced by status visibility (UXP-06).
 
@@ -164,10 +164,10 @@ Engage
     ├── View options          — By post (default) / List
     ├── Main filters          — by account, by status
     ├── Filter & Sort         — platform, sort, date range, Reset filters
-    ├── Post List             — posts with comments + a "Tanpa posting" group
+    ├── Post List             — posts with comments + a "No posting" group
     ├── Post Comments         — post card (context) + comment list
     │   └── Reply Action      — reply to a comment
-    └── Comment status        — unread / replied / resolved / dismissed (Resolve, Dismiss, Buka kembali)
+    └── Comment status        — unread / replied / resolved / dismissed (Resolve, Dismiss, Reopen)
 ```
 
 **Primary user:** Raka / Community Manager.
@@ -202,7 +202,7 @@ The area for managing the public page (link-in-bio).
 ```
 Start Page
 ├── Page Editor               — arrange the look of the public page
-│   ├── Profile               — title, slug, bio, photo (https URL), Simpan button
+│   ├── Profile               — title, slug, bio, photo (https URL), Save button
 │   ├── Link List             — add / edit (Dialog) / delete / reorder links
 │   └── Theme Selector        — ToggleGroup of 3 presets: Default, Dark, Aksen
 ├── Preview                   — see how the page looks per the draft before saving
@@ -211,7 +211,7 @@ Start Page
 
 Basic analytics (total visits in the page-head, clicks per link in the Link List) only appear in the Page Editor, not on the public page. Full numbers (id-ID format) below 10.000, abbreviated from 10.000; with no data, `0` + a hint is shown. UI choices and access rights: ADR-144; source of the numbers: ADR-143.
 
-**Public page unavailable:** an address `/u/<slug>` whose slug does not exist **or** whose page has not been published shows a single custom 404 screen (T-166). The screen stands alone outside the app shell, anonymous with no app navigation: a search icon, the title "Halaman tidak ditemukan", a short description, and the same "Powered by Postific" badge footer as the public page. The copy is deliberately identical for both cases so that draft status does not leak, and with no link or button to the home page. Visual form: the `ScreenStartPageNotFound` screen in the Postific artifact (confirmed by King Rezi, 2026-10-29).
+**Public page unavailable:** an address `/u/<slug>` whose slug does not exist **or** whose page has not been published shows a single custom 404 screen (T-166). The screen stands alone outside the app shell, anonymous with no app navigation: a search icon, the title "Page not found", a short description, and the same "Powered by Postific" badge footer as the public page. The copy is deliberately identical for both cases so that draft status does not leak, and with no link or button to the home page. Visual form: the `ScreenStartPageNotFound` screen in the Postific artifact (confirmed by King Rezi, 2026-10-29).
 
 **Primary user:** Raka / anyone who manages the brand's public profile.
 
@@ -234,10 +234,10 @@ Settings
     ├── Profile                   — name, photo, email, time zone (per user, ADR-146)
     ├── Notifications             — email and in-app notification preferences
     ├── Preferences               — personal display settings
-    └── Klien AI                  — the user's own connected AI clients (MCP), plus a revoke button (ADR-139)
+    └── AI clients                  — the user's own connected AI clients (MCP), plus a revoke button (ADR-139)
 ```
 
-**Klien AI** is in the **Account** group because each connection is a grant owned by one user (user + client + workspace + scope). Users only see and revoke their own connections; Owner/Admin do not see other members' connections.
+**AI clients** is in the **Account** group because each connection is a grant owned by one user (user + client + workspace + scope). Users only see and revoke their own connections; Owner/Admin do not see other members' connections.
 
 ---
 
@@ -252,7 +252,7 @@ The table below maps MVP (Must Have) features to specific screens in the IA.
 | Team Members | Settings → Organization → Members |
 | Roles & Permissions | Settings → Organization → Roles & Permissions |
 | Social Account Connection | Settings → Organization → Connected Accounts |
-| AI client connection (MCP, ADR-139) | Consent: a two-step OAuth screen outside the app shell (Choose Workspace → Scope Consent); manage and revoke: Settings → Account → Klien AI |
+| AI client connection (MCP, ADR-139) | Consent: a two-step OAuth screen outside the app shell (Choose Workspace → Scope Consent); manage and revoke: Settings → Account → AI clients |
 | MCP source marker (ADR-138) | Publish → History, Drafts, Queue (source badge and filter); Calendar gets no badge |
 | Content Draft | Publish → Drafts → Draft Editor |
 | Content Format Selection (ADR-039) | Publish → Draft Editor → Content Format per account |
@@ -305,13 +305,13 @@ Structural decisions made in this document.
 | ID | Decision | Reason | Principle |
 | -- | -------- | ------ | --------- |
 | IA-D01 | ~~Primary navigation: Home, Publish, Engage, Analyze, Start Page~~ — **Amended by ADR-168**: primary navigation is Publish, Engage, Analyze, Start Page; Publish is the default page after sign-in | Reflects the product value cycle, not a feature list | UXP-01, UXP-07 |
-| IA-D02 | AI is not a navigation item | The built-in AI was removed (ADR-138); there is no AI menu or navigation item. The user's AI comes in through MCP (Settings → Account → Klien AI, IA-D08) | UXP-05 |
+| IA-D02 | AI is not a navigation item | The built-in AI was removed (ADR-138); there is no AI menu or navigation item. The user's AI comes in through MCP (Settings → Account → AI clients, IA-D08) | UXP-05 |
 | IA-D03 | ~~Home as an orientation screen, not a work dashboard~~ — **Withdrawn by ADR-168**: the Home screen is removed | Serves Maya without disrupting Raka's flow | UXP-02 |
 | IA-D04 | Calendar as the default view in Publish | Calendar gives the best overview of content status | UXP-02, UXP-04 |
 | IA-D05 | Settings (Organization + Account groups) outside the primary nav, accessed via the avatar/user menu | Not daily access — do not fill the main navigation slots | UXP-03 |
 | IA-D06 | Navigation depth is at most two levels | More than two levels adds cognitive load without value | UXP-03 |
 | IA-D07 | Media Library is not in the primary nav | Accessed from the Draft Editor (Should Have) — not a primary entry point | UXP-03 |
-| IA-D08 | AI clients (MCP) live in Settings → Account → Klien AI, not in Organization (ADR-139) | A grant is personal: one user, one client, one workspace, one set of scopes. The menu already exists and adds no navigation slot | UXP-03 |
+| IA-D08 | AI clients (MCP) live in Settings → Account → AI clients, not in Organization (ADR-139) | A grant is personal: one user, one client, one workspace, one set of scopes. The menu already exists and adds no navigation slot | UXP-03 |
 | IA-D09 | Users only see and revoke their own AI client connections; Owner/Admin do not see other members' connections | Keeps the screen simple (no owner column) and fits the personal nature of the grant; decision by King Rezi 2026-10-23 | UXP-03 |
 | IA-D10 | The OAuth consent screen stands outside the app shell and runs in two steps: choose a workspace, then scope consent (ADR-139) | The workspace must be fixed before consent (result of the T-148 spike); this screen appears from an external AI client, not from the application navigation | UXP-04 |
 | IA-D11 | The MCP source badge and filter appear in History, Drafts, and Queue; Calendar gets no badge | Those three list screens are what users use to review AI work; the already-locked Calendar is not touched (decision by King Rezi 2026-10-23) | UXP-04, UXP-06 |

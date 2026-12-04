@@ -74,7 +74,7 @@ export interface UpdateStartPageLinkInput {
   isActive?: boolean;
 }
 
-const NO_PAGE_MESSAGE = "Start Page belum dibuat untuk workspace ini.";
+const NO_PAGE_MESSAGE = "This workspace has no Start Page yet.";
 
 /**
  * Application Service jalur tulis/baca editor Start Page (T-072, BC-07).
@@ -129,7 +129,7 @@ export class StartPageService {
       ctx.actingUserId,
     );
     if (existing) {
-      throw new ConflictError("Workspace ini sudah memiliki Start Page.");
+      throw new ConflictError("This workspace already has a Start Page.");
     }
 
     try {
@@ -168,7 +168,7 @@ export class StartPageService {
     }
 
     if (Object.keys(data).length === 0) {
-      throw new ValidationError("Tidak ada perubahan yang dikirim.");
+      throw new ValidationError("No changes were submitted.");
     }
 
     let page: StartPageRecord;
@@ -198,7 +198,7 @@ export class StartPageService {
   ): Promise<StartPageRecord> {
     assertActorCanManageStartPage(ctx.actorRole);
     if (typeof isPublished !== "boolean") {
-      throw new ValidationError("Status publikasi tidak valid.");
+      throw new ValidationError("Invalid publish status.");
     }
     return this.applyPageUpdate(ctx, { isPublished });
   }
@@ -214,7 +214,7 @@ export class StartPageService {
       isActive: input.isActive ?? true,
     };
     if (typeof data.isActive !== "boolean") {
-      throw new ValidationError("Status aktif tidak valid.");
+      throw new ValidationError("Invalid active status.");
     }
 
     const result = await this.repository.addLink(
@@ -228,7 +228,7 @@ export class StartPageService {
     if (result.status === "no_page") throw new NotFoundError(NO_PAGE_MESSAGE);
     if (result.status === "limit_reached") {
       throw new ValidationError(
-        `Maksimal ${START_PAGE_MAX_LINKS} tautan per halaman.`,
+        `A page can have at most ${START_PAGE_MAX_LINKS} links.`,
       );
     }
     return result.link;
@@ -248,19 +248,19 @@ export class StartPageService {
     if (input.url !== undefined) data.url = validateLinkUrlInput(input.url);
     if (input.isActive !== undefined) {
       if (typeof input.isActive !== "boolean") {
-        throw new ValidationError("Status aktif tidak valid.");
+        throw new ValidationError("Invalid active status.");
       }
       data.isActive = input.isActive;
     }
     if (Object.keys(data).length === 0) {
-      throw new ValidationError("Tidak ada perubahan yang dikirim.");
+      throw new ValidationError("No changes were submitted.");
     }
 
     const link = await this.repository.updateLink(
       { workspaceId: ctx.workspaceId, linkId, data },
       ctx.actingUserId,
     );
-    if (!link) throw new NotFoundError("Tautan tidak ditemukan.");
+    if (!link) throw new NotFoundError("Link not found.");
     return link;
   }
 
@@ -276,7 +276,7 @@ export class StartPageService {
       { workspaceId: ctx.workspaceId, linkId },
       ctx.actingUserId,
     );
-    if (!deleted) throw new NotFoundError("Tautan tidak ditemukan.");
+    if (!deleted) throw new NotFoundError("Link not found.");
   }
 
   /**
@@ -295,7 +295,7 @@ export class StartPageService {
       !orderedLinkIds.every(isUuid) ||
       new Set(orderedLinkIds).size !== orderedLinkIds.length
     ) {
-      throw new ValidationError("Urutan tautan tidak valid.");
+      throw new ValidationError("Invalid link order.");
     }
     const applied = await this.repository.reorderLinks(
       { workspaceId: ctx.workspaceId, orderedLinkIds },
@@ -303,13 +303,13 @@ export class StartPageService {
     );
     if (!applied) {
       throw new ConflictError(
-        "Daftar tautan sudah berubah. Muat ulang halaman lalu coba lagi.",
+        "The link list has changed. Reload the page and try again.",
       );
     }
   }
 
   private assertLinkId(linkId: string): void {
-    if (!isUuid(linkId)) throw new NotFoundError("Tautan tidak ditemukan.");
+    if (!isUuid(linkId)) throw new NotFoundError("Link not found.");
   }
 
   private async uploadAvatar(
@@ -318,15 +318,15 @@ export class StartPageService {
     data: UpdateStartPageData,
   ): Promise<string> {
     if (!this.avatarStorage) {
-      throw new ExternalServiceError("Penyimpanan avatar tidak tersedia.");
+      throw new ExternalServiceError("Avatar storage is unavailable.");
     }
     const extension = START_PAGE_AVATAR_MIME_TYPES[avatarFile.contentType];
     if (!extension) {
-      throw new ValidationError("Format avatar harus JPG atau PNG.");
+      throw new ValidationError("Avatar must be a JPG or PNG.");
     }
     assertAvatarSizeWithinLimit(avatarFile.buffer.byteLength);
     if (!matchesImageSignature(avatarFile.contentType, avatarFile.buffer)) {
-      throw new ValidationError("Isi berkas bukan gambar JPG atau PNG.");
+      throw new ValidationError("The file is not a JPG or PNG image.");
     }
     const uploaded = await this.avatarStorage.uploadAvatar({
       workspaceId: ctx.workspaceId,
@@ -337,9 +337,7 @@ export class StartPageService {
     const avatarUrl = validateAvatarUrlInput(uploaded.url);
     if (!avatarUrl) {
       await this.deleteAvatarQuietly(ctx, uploaded.fileName);
-      throw new ValidationError(
-        "URL avatar harus berupa tautan https yang valid.",
-      );
+      throw new ValidationError("Avatar URL must be a valid https link.");
     }
     data.avatarUrl = avatarUrl;
     return uploaded.fileName;
@@ -387,10 +385,12 @@ export class StartPageService {
 
   private translateWriteError(error: unknown): unknown {
     if (error instanceof StartPageSlugTakenError) {
-      return new ConflictError("Slug sudah dipakai. Pilih slug lain.");
+      return new ConflictError(
+        "That slug is already taken. Choose another one.",
+      );
     }
     if (error instanceof StartPageAlreadyExistsError) {
-      return new ConflictError("Workspace ini sudah memiliki Start Page.");
+      return new ConflictError("This workspace already has a Start Page.");
     }
     return error;
   }

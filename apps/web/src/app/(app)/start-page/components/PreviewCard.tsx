@@ -19,7 +19,7 @@ export function PreviewCard({ page }: { page: PublicStartPage }) {
       </CardHeader>
       <CardContent className="flex flex-col gap-2.5">
         <figure
-          aria-label="Pratinjau halaman publik"
+          aria-label="Public page preview"
           className="mx-auto flex h-115 w-70 flex-col overflow-hidden rounded-4xl border-8 border-foreground bg-foreground shadow-sm"
         >
           <section className="flex flex-1 flex-col overflow-y-auto rounded-3xl">
@@ -27,14 +27,13 @@ export function PreviewCard({ page }: { page: PublicStartPage }) {
           </section>
         </figure>
         <p className="text-center text-sm text-muted-foreground">
-          Struktur diambil persis dari Opsi B — Card Stack. Link nonaktif tidak
-          ditampilkan di preview publik.
+          Inactive links are not shown in the public preview.
         </p>
         <p
           className="text-center text-sm text-muted-foreground"
           data-testid="preview-theme-label"
         >
-          Preset tema: {START_PAGE_THEME_META[page.theme].label}
+          Theme preset: {START_PAGE_THEME_META[page.theme].label}
         </p>
       </CardContent>
     </Card>

@@ -39,11 +39,11 @@ export default function StartPageNotFound() {
               />
             </EmptyMedia>
             <EmptyTitle>
-              <h1>Halaman tidak ditemukan</h1>
+              <h1>Page not found</h1>
             </EmptyTitle>
             <EmptyDescription>
-              Alamat ini tidak mengarah ke halaman yang tersedia. Periksa
-              kembali tautannya, atau hubungi orang yang membagikannya.
+              This address does not lead to an available page. Check the link
+              again, or contact the person who shared it.
             </EmptyDescription>
           </EmptyHeader>
         </Empty>

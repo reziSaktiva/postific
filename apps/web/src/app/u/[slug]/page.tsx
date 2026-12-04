@@ -38,12 +38,12 @@ export async function generateMetadata({
   const { slug } = await params;
   const page = await getPublicPage(slug);
   if (!page) {
-    return { title: "Halaman tidak ditemukan", robots: { index: false } };
+    return { title: "Page not found", robots: { index: false } };
   }
 
   const description = buildMetaDescription(
     page.bio,
-    `Tautan resmi ${page.title}`,
+    `Official links for ${page.title}`,
   );
   const path = buildPublicPagePath(page.slug);
   const baseUrl = getServerEnv().BETTER_AUTH_URL;

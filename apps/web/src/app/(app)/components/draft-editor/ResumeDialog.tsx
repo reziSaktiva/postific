@@ -43,8 +43,8 @@ export function ResumeDialog({
         <DialogHeader>
           <DialogTitle>Resume unfinished post?</DialogTitle>
           <DialogDescription>
-            Ada draft New Post yang belum disimpan dari sesi sebelumnya. Hanya
-            caption yang tersimpan; akun dan media perlu dipilih lagi.
+            There is an unsaved New Post draft from a previous session. Only the
+            caption was saved; accounts and media need to be chosen again.
           </DialogDescription>
         </DialogHeader>
         {/* eslint-disable-next-line no-restricted-syntax -- T-102: padanan Astryx VStack/HStack, murni komposisi Tailwind flex, tidak ada primitive shadcn setara. */}
@@ -52,11 +52,11 @@ export function ResumeDialog({
           {/* eslint-disable-next-line no-restricted-syntax -- T-102: padanan Astryx VStack, murni Tailwind flex. */}
           <div className="flex flex-col gap-1">
             <Text variant="muted">Caption</Text>
-            <Text>{preview || "(kosong)"}</Text>
+            <Text>{preview || "(empty)"}</Text>
           </div>
           {/* eslint-disable-next-line no-restricted-syntax -- T-102: padanan Astryx VStack, murni Tailwind flex. */}
           <div className="flex flex-col gap-1">
-            <Text variant="muted">Terakhir diedit</Text>
+            <Text variant="muted">Last edited</Text>
             <Text>
               {unsaved
                 ? formatRelativeTime(new Date(unsaved.savedAt), timeZone)
@@ -66,7 +66,7 @@ export function ResumeDialog({
           {/* eslint-disable-next-line no-restricted-syntax -- T-102: padanan Astryx HStack, murni Tailwind flex. */}
           <div className="flex items-center justify-end gap-3">
             <Button variant="secondary" onClick={onDiscard}>
-              Mulai Baru
+              Start New
             </Button>
             <Button onClick={onResume}>Resume</Button>
           </div>

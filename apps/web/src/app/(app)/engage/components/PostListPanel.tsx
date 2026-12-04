@@ -78,18 +78,16 @@ export function PostListPanel({
               type="button"
               variant="ghost"
               size="icon-sm"
-              aria-label="Tampilkan daftar posting"
+              aria-label="Show post list"
               onClick={() => onCollapsedChange(false)}
             >
               <HugeiconsIcon icon={SidebarLeftIcon} strokeWidth={2} />
             </Button>
           </TooltipTrigger>
-          <TooltipContent side="right">Tampilkan daftar posting</TooltipContent>
+          <TooltipContent side="right">Show post list</TooltipContent>
         </Tooltip>
         {totalUnread > 0 ? (
-          <Badge aria-label={`${totalUnread} belum dibalas`}>
-            {totalUnread}
-          </Badge>
+          <Badge aria-label={`${totalUnread} unreplied`}>{totalUnread}</Badge>
         ) : null}
       </div>
     );
@@ -104,7 +102,7 @@ export function PostListPanel({
     >
       <div className="flex shrink-0 items-center justify-between gap-1.5 border-b border-border px-3 py-2.5 text-sm font-semibold">
         <span>
-          Posting{" "}
+          Posts{" "}
           <span className="font-normal text-muted-foreground">
             {postCount === null ? null : `(${postCount})`}
           </span>
@@ -119,7 +117,7 @@ export function PostListPanel({
                   pressed={showEmptyPosts}
                   disabled={Boolean(showEmptyPostsDisabledReason)}
                   onPressedChange={onShowEmptyPostsChange}
-                  aria-label="Tampilkan semua posting, termasuk yang belum punya komentar"
+                  aria-label="Show all posts, including those without comments"
                 >
                   <HugeiconsIcon icon={Comment01Icon} strokeWidth={2} />
                 </Toggle>
@@ -127,7 +125,7 @@ export function PostListPanel({
             </TooltipTrigger>
             <TooltipContent>
               {showEmptyPostsDisabledReason ??
-                "Tampilkan semua posting, termasuk tanpa komentar"}
+                "Show all posts, including those without comments"}
             </TooltipContent>
           </Tooltip>
           <Tooltip>
@@ -137,13 +135,13 @@ export function PostListPanel({
                 variant="ghost"
                 size="icon-sm"
                 className="max-md:hidden"
-                aria-label="Lipat daftar posting"
+                aria-label="Collapse post list"
                 onClick={() => onCollapsedChange(true)}
               >
                 <HugeiconsIcon icon={SidebarLeftIcon} strokeWidth={2} />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Lipat daftar posting</TooltipContent>
+            <TooltipContent>Collapse post list</TooltipContent>
           </Tooltip>
         </span>
       </div>
@@ -163,7 +161,7 @@ export function PostListPanel({
         {noPost ? (
           <>
             <div className="px-0.5 pt-1 text-xs tracking-wide text-muted-foreground uppercase">
-              Tanpa posting
+              No post
             </div>
             <PostCard
               group={noPost}

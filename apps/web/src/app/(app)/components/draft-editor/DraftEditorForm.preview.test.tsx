@@ -113,7 +113,7 @@ async function renderCreate() {
   return user;
 }
 
-const preview = () => screen.getByRole("complementary", { name: "Pratinjau" });
+const preview = () => screen.getByRole("complementary", { name: "Preview" });
 
 async function pick(
   user: Awaited<ReturnType<typeof renderCreate>>,
@@ -121,7 +121,7 @@ async function pick(
 ) {
   await user.click(screen.getByRole("button", { name: "Channels" }));
   const popover = await screen.findByRole("dialog", {
-    name: "Pilih akun tujuan",
+    name: "Choose destination accounts",
   });
   await user.click(within(popover).getByRole("checkbox", { name: label }));
   await user.keyboard("{Escape}");
@@ -133,9 +133,9 @@ describe("Pratinjau dari form (T-204)", () => {
     { timeout: 15_000 },
     async () => {
       const user = await renderCreate();
-      await pick(user, "Pilih Pinterest kopi-pin");
+      await pick(user, "Choose Pinterest kopi-pin");
 
-      const card = within(preview()).getByLabelText("Pratinjau Pinterest Pin");
+      const card = within(preview()).getByLabelText("Pinterest Pin preview");
       expect(within(card).queryByText(/^Board:/)).toBeNull();
 
       await user.type(screen.getByLabelText(/Pin Title/), "Resep kopi susu");
@@ -162,21 +162,21 @@ describe("Pratinjau dari form (T-204)", () => {
     { timeout: 15_000 },
     async () => {
       const user = await renderCreate();
-      await pick(user, "Pilih TikTok @kopitt");
+      await pick(user, "Choose TikTok @kopitt");
       await user.type(screen.getByLabelText("Caption"), "Seduh pagi");
 
-      const card = within(preview()).getByLabelText("Pratinjau TikTok");
+      const card = within(preview()).getByLabelText("TikTok preview");
       expect(within(card).getByText("Seduh pagi")).toBeTruthy();
-      expect(within(card).getByText("TikTok membutuhkan media")).toBeTruthy();
+      expect(within(card).getByText("TikTok needs media")).toBeTruthy();
     },
   );
 
   it("T-204.3 akun X menampilkan kartu umum dengan nama platform dan caption", async () => {
     const user = await renderCreate();
-    await pick(user, "Pilih X (Twitter) kopi_x");
+    await pick(user, "Choose X (Twitter) kopi_x");
     await user.type(screen.getByLabelText("Caption"), "Halo dari X");
 
-    const card = within(preview()).getByLabelText("Pratinjau umum X (Twitter)");
+    const card = within(preview()).getByLabelText("X (Twitter) preview");
     expect(within(card).getByText("kopi_x")).toBeTruthy();
     expect(within(card).getByText("Halo dari X")).toBeTruthy();
   });

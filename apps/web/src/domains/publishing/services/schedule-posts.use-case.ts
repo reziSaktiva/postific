@@ -159,7 +159,7 @@ export class SchedulePostsUseCase {
 
     if (!record) {
       throw new ConflictError(
-        "Post tidak bisa dijadwalkan — status saat ini bukan Draft, In Review, atau Ready to Schedule, salah satu akun bukan milik workspace ini, atau post tidak ditemukan.",
+        "The post can't be scheduled — its status is not Draft, In Review, or Ready to Schedule, one of the accounts does not belong to this workspace, or the post was not found.",
       );
     }
 

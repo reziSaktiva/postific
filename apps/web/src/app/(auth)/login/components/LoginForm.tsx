@@ -38,7 +38,7 @@ export function LoginForm({ isGoogleEnabled }: { isGoogleEnabled: boolean }) {
     if (signInError) {
       setError(
         signInError.message ??
-          "Email atau password salah. Coba lagi atau reset password Anda.",
+          "Incorrect email or password. Try again or reset your password.",
       );
       return;
     }
@@ -79,10 +79,10 @@ export function LoginForm({ isGoogleEnabled }: { isGoogleEnabled: boolean }) {
               onClick={handleGoogleSignIn}
             >
               {isGoogleLoading ? <Spinner /> : null}
-              Lanjutkan dengan Google
+              Continue with Google
             </Button>
           </Field>
-          <FieldSeparator>atau masuk dengan email</FieldSeparator>
+          <FieldSeparator>or sign in with email</FieldSeparator>
         </>
       ) : null}
 
@@ -113,7 +113,7 @@ export function LoginForm({ isGoogleEnabled }: { isGoogleEnabled: boolean }) {
           <Field>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? <Spinner /> : null}
-              Masuk
+              Sign in
             </Button>
           </Field>
         </FieldGroup>

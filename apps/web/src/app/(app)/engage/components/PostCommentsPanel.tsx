@@ -111,13 +111,13 @@ export function PostCommentsPanel({
           type="button"
           variant="ghost"
           size="icon-sm"
-          aria-label="Kembali ke daftar posting"
+          aria-label="Back to post list"
           onClick={onBack}
         >
           <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2} />
         </Button>
         <span className="min-w-0 truncate">
-          {isNoPost ? "Tanpa posting" : accountLabel(group, accounts)}
+          {isNoPost ? "No post" : accountLabel(group, accounts)}
         </span>
       </div>
 
@@ -129,17 +129,17 @@ export function PostCommentsPanel({
           {showBanner ? (
             <Alert>
               <HugeiconsIcon icon={InformationCircleIcon} strokeWidth={2} />
-              <AlertTitle>Fokuskan Engage pada percakapan terbaru</AlertTitle>
+              <AlertTitle>Focus Engage on recent conversations</AlertTitle>
               <AlertDescription>
-                Beberapa komentar sudah lebih dari sebulan. Menandainya Selesai
-                atau Diabaikan menjaga antrean tetap ringkas.
+                Some comments are more than a month old. Marking them Resolved
+                or Dismissed keeps your queue short.
               </AlertDescription>
               <AlertAction>
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon-xs"
-                  aria-label="Tutup informasi"
+                  aria-label="Close notice"
                   onClick={onDismissBanner}
                 >
                   <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
@@ -151,13 +151,12 @@ export function PostCommentsPanel({
           {isNoPost ? (
             <Alert>
               <HugeiconsIcon icon={Comment01Icon} strokeWidth={2} />
-              <AlertTitle>Komentar tanpa posting</AlertTitle>
+              <AlertTitle>Comments without a post</AlertTitle>
               <AlertDescription>
-                Komentar ini tidak terhubung ke posting yang tersimpan di
-                Postific, misalnya posting dibuat di luar Postific atau belum
-                tersinkron. Outstand hanya membalas per posting, jadi komentar
-                ini tidak dapat dibalas dari Postific. Resolve, Dismiss, dan
-                Buka kembali tetap tersedia.
+                These comments are not linked to a post saved in Postific, for
+                example a post made outside Postific or not yet synced. Outstand
+                only replies per post, so these comments cannot be replied to
+                from Postific. Resolve, Dismiss, and Reopen are still available.
               </AlertDescription>
             </Alert>
           ) : (
@@ -166,12 +165,12 @@ export function PostCommentsPanel({
 
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
             <span>
-              <b className="font-semibold">{summary.replied} dibalas</b> /{" "}
-              {summary.total} total komentar
+              <b className="font-semibold">{summary.replied} replied</b> /{" "}
+              {summary.total} total comments
             </span>
             <span className="text-xs text-muted-foreground">
-              {summary.unread} belum dibalas · {summary.handled} dari{" "}
-              {summary.total} ditangani
+              {summary.unread} unreplied · {summary.handled} of {summary.total}{" "}
+              handled
             </span>
           </div>
           {comments.length > 0 ? (
@@ -197,8 +196,8 @@ export function PostCommentsPanel({
             <InfiniteListFooter list={list} rootRef={scrollRef} {...footer} />
           ) : (
             <p className="py-6 text-center text-sm text-muted-foreground">
-              Posting ini belum punya komentar
-              {statusFilter !== "all" ? " untuk filter ini" : ""}.
+              This post has no comments yet
+              {statusFilter !== "all" ? " for this filter" : ""}.
             </p>
           )}
         </div>

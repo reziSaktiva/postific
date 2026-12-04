@@ -32,7 +32,7 @@ const ROLES_ALLOWED_FOR_CONTENT_ACTIONS: ReadonlySet<MemberRole> = new Set([
 export function assertActorCanPublishNow(actorRole: MemberRole): void {
   if (!ROLES_ALLOWED_FOR_CONTENT_ACTIONS.has(actorRole)) {
     throw new AuthorizationError(
-      "Anda tidak memiliki izin untuk mempublikasikan konten secara langsung (Publish Now).",
+      "You do not have permission to publish content directly (Publish Now).",
     );
   }
 }
@@ -45,7 +45,7 @@ export function assertActorCanPublishNow(actorRole: MemberRole): void {
 export function assertActorCanSchedule(actorRole: MemberRole): void {
   if (!ROLES_ALLOWED_FOR_CONTENT_ACTIONS.has(actorRole)) {
     throw new AuthorizationError(
-      "Anda tidak memiliki izin untuk menjadwalkan konten (Schedule).",
+      "You do not have permission to schedule content (Schedule).",
     );
   }
 }
@@ -58,7 +58,7 @@ export function assertActorCanSchedule(actorRole: MemberRole): void {
 export function assertActorCanChangeContentStatus(actorRole: MemberRole): void {
   if (!ROLES_ALLOWED_FOR_CONTENT_ACTIONS.has(actorRole)) {
     throw new AuthorizationError(
-      "Anda tidak memiliki izin untuk mengubah status konten ini.",
+      "You do not have permission to change the status of this content.",
     );
   }
 }
@@ -66,7 +66,7 @@ export function assertActorCanChangeContentStatus(actorRole: MemberRole): void {
 export function assertActorCanCancelSchedule(actorRole: MemberRole): void {
   if (!ROLES_ALLOWED_FOR_CONTENT_ACTIONS.has(actorRole)) {
     throw new AuthorizationError(
-      "Anda tidak memiliki izin untuk membatalkan jadwal post ini (Cancel Schedule).",
+      "You do not have permission to cancel the schedule of this post (Cancel Schedule).",
     );
   }
 }
@@ -83,7 +83,7 @@ export function assertActorCanCancelSchedule(actorRole: MemberRole): void {
 export function assertActorCanDeletePost(actorRole: MemberRole): void {
   if (!ROLES_ALLOWED_FOR_CONTENT_ACTIONS.has(actorRole)) {
     throw new AuthorizationError(
-      "Anda tidak memiliki izin untuk menghapus post ini (Delete Post).",
+      "You do not have permission to delete this post (Delete Post).",
     );
   }
 }
@@ -108,7 +108,7 @@ export function assertActorCanTriggerManualImportSync(
 ): void {
   if (!OWNER_OR_ADMIN_ROLES.has(actorRole)) {
     throw new AuthorizationError(
-      "Hanya Owner atau Admin yang bisa menjalankan sinkronisasi impor manual (Sync Now).",
+      "Only an Owner or Admin can run a manual import sync (Sync Now).",
     );
   }
 }

@@ -1,7 +1,7 @@
 import type { NetworkIssue } from "./network-validation";
 import { extractLinkHost } from "./preview-model";
 
-export const PIN_LINK_HINT = "Link harus diawali http:// atau https://";
+export const PIN_LINK_HINT = "Link must start with http:// or https://";
 
 /**
  * Petunjuk untuk field Destination Link Pinterest (tanpa memblokir). Link
@@ -53,5 +53,5 @@ export function summarizeBlockIssues(
   const [first, ...rest] = issues;
   return rest.length === 0
     ? first.message
-    : `${first.message} (+${rest.length} lagi)`;
+    : `${first.message} (+${rest.length} more)`;
 }

@@ -52,10 +52,10 @@ export const HISTORY_STATUS_BADGE_VARIANT: Record<ContentStatus, BadgeVariant> =
     [ContentStatus.Imported]: "outline",
   };
 
-/** Label status per-target (`HistoryItemTargetRecord.status`, T-034.1) — dipakai section "Hasil per Akun" (T-034.3). */
+/** Label status per-target (`HistoryItemTargetRecord.status`, T-034.1) — dipakai section "Results per Account" (T-034.3). */
 export const TARGET_STATUS_LABEL: Record<PublishingPostTargetStatus, string> = {
-  pending: "Menunggu",
-  scheduled: "Terjadwal",
+  pending: "Pending",
+  scheduled: "Scheduled",
   published: "Published",
   failed: "Error",
 };

@@ -165,7 +165,7 @@ function createFakeRepository(
     setInvitationVerificationCode: async (token, { codeHash, expiresAt }) => {
       const invitation = invitations.get(token);
       if (!invitation || invitation.status !== InvitationStatus.Pending) {
-        throw new ConflictError("Undangan ini sudah tidak berlaku.");
+        throw new ConflictError("This invitation is no longer valid.");
       }
       invitations.set(token, {
         ...invitation,
@@ -177,7 +177,7 @@ function createFakeRepository(
     markInvitationEmailVerified: async (token) => {
       const invitation = invitations.get(token);
       if (!invitation || invitation.status !== InvitationStatus.Pending) {
-        throw new ConflictError("Undangan ini sudah tidak berlaku.");
+        throw new ConflictError("This invitation is no longer valid.");
       }
       invitations.set(token, {
         ...invitation,
@@ -189,7 +189,7 @@ function createFakeRepository(
     incrementInvitationVerificationAttempts: async (token) => {
       const invitation = invitations.get(token);
       if (!invitation || invitation.status !== InvitationStatus.Pending) {
-        throw new ConflictError("Undangan ini sudah tidak berlaku.");
+        throw new ConflictError("This invitation is no longer valid.");
       }
       const verificationAttempts = invitation.verificationAttempts + 1;
       invitations.set(token, { ...invitation, verificationAttempts });
@@ -232,7 +232,7 @@ function createFakeRepository(
         existing.expiresAt.getTime() > Date.now();
       if (!existing || activePending) {
         throw new ConflictError(
-          `Undangan untuk "${email}" di workspace ini sudah ada.`,
+          `An invitation for "${email}" already exists in this workspace.`,
         );
       }
       invitations.delete(existing.token);
@@ -256,12 +256,12 @@ function createFakeRepository(
         ([, invitation]) => invitation.id === invitationId,
       );
       if (!entry) {
-        throw new NotFoundError("Undangan tidak ditemukan.");
+        throw new NotFoundError("Invitation not found.");
       }
       const [token, invitation] = entry;
       if (invitation.status !== InvitationStatus.Pending) {
         throw new ConflictError(
-          "Undangan ini sudah pernah dipakai atau dibatalkan.",
+          "This invitation was already used or canceled.",
         );
       }
       invitations.set(token, {
@@ -277,7 +277,7 @@ function createFakeRepository(
       );
       if (!entry || entry[1].status !== InvitationStatus.Pending) {
         throw new ConflictError(
-          "Undangan ini sudah pernah dipakai atau dibatalkan.",
+          "This invitation was already used or canceled.",
         );
       }
       const [token, invitation] = entry;
@@ -902,7 +902,7 @@ describe("WorkspaceService.disconnectAccount", () => {
       createFakeRepository({
         ...seedMembers(baseSeed()),
         disconnectAccount: async () => {
-          throw new NotFoundError("Akun terhubung tidak ditemukan.");
+          throw new NotFoundError("Connected account not found.");
         },
       }),
     );
@@ -921,7 +921,7 @@ describe("WorkspaceService.disconnectAccount", () => {
       createFakeRepository({
         ...seedMembers(baseSeed()),
         disconnectAccount: async () => {
-          throw new ConflictError("Akun ini sudah terputus.");
+          throw new ConflictError("This account is already disconnected.");
         },
       }),
     );
@@ -1351,7 +1351,9 @@ describe("WorkspaceService.completeAccountConnection", () => {
       connectedAt: new Date(Date.now() - 2_000),
     };
     const createConnectedAccount = vi.fn(async () => {
-      throw new ConflictError("Akun ini sudah terhubung di workspace ini.");
+      throw new ConflictError(
+        "This account is already connected in this workspace.",
+      );
     });
     const findConnectedAccountByOutstandId = vi.fn(async () => conflictingRow);
     // Code review PR #139 (Opsi B) — window check dihitung di sisi
@@ -1404,7 +1406,9 @@ describe("WorkspaceService.completeAccountConnection", () => {
       connectedAt: new Date("2026-01-01T00:00:00.000Z"),
     };
     const createConnectedAccount = vi.fn(async () => {
-      throw new ConflictError("Akun ini sudah terhubung di workspace ini.");
+      throw new ConflictError(
+        "This account is already connected in this workspace.",
+      );
     });
     const service = new WorkspaceService(
       createFakeRepository({
@@ -1443,7 +1447,9 @@ describe("WorkspaceService.completeAccountConnection", () => {
       connectedAt: new Date(Date.now() - 2_000),
     };
     const createConnectedAccount = vi.fn(async () => {
-      throw new ConflictError("Akun ini sudah terhubung di workspace ini.");
+      throw new ConflictError(
+        "This account is already connected in this workspace.",
+      );
     });
     const service = new WorkspaceService(
       createFakeRepository({
@@ -2078,7 +2084,7 @@ describe("WorkspaceService.confirmFacebookPagesConnection (T-025.4, ADR-115)", (
   it("skips (not fails) a Page that is already connected (ConflictError, idempotent-guard ADR-109) and still creates the rest", async () => {
     const createConnectedAccount = vi.fn(async (input) => {
       if (input.outstandAccountId === "fb-page-1") {
-        throw new ConflictError("Akun ini sudah terhubung.");
+        throw new ConflictError("This account is already connected.");
       }
       return {
         id: asConnectedAccountId(`conn-${input.outstandAccountId}`),
@@ -3802,7 +3808,7 @@ describe("WorkspaceService.cancelInvitation (T-007.8, ADR-101)", () => {
         ...seedMembers(baseSeed()),
         revokeInvitation: async () => {
           throw new ConflictError(
-            "Undangan ini sudah pernah dipakai atau dibatalkan.",
+            "This invitation was already used or canceled.",
           );
         },
       }),

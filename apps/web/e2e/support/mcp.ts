@@ -107,7 +107,7 @@ export const harnessScreens = {
       name: new RegExp(workspaceName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
     }),
   workspaceContinue: (page: Page) =>
-    page.getByRole("button", { name: "Lanjut", exact: true }),
+    page.getByRole("button", { name: "Continue", exact: true }),
   /** Label bagian daftar scope (langkah 2). */
   consentHeading: (page: Page) =>
     page.getByText("Izin yang diminta", { exact: true }),

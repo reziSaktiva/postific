@@ -81,13 +81,13 @@ describe("selectWorkspaceAction", () => {
   it("returns { error } and does not set the cookie or redirect when the user isn't an active member", async () => {
     getSessionMock.mockResolvedValue({ user: { id: USER_ID } });
     vi.spyOn(WorkspaceService.prototype, "switchWorkspace").mockRejectedValue(
-      new AuthorizationError("Anda bukan anggota aktif workspace ini."),
+      new AuthorizationError("You are not an active member of this workspace."),
     );
 
     const result = await selectWorkspaceAction(WORKSPACE_ID);
 
     expect(result).toEqual({
-      error: "Anda bukan anggota aktif workspace ini.",
+      error: "You are not an active member of this workspace.",
     });
     expect(cookiesSetMock).not.toHaveBeenCalled();
     expect(redirectMock).not.toHaveBeenCalled();

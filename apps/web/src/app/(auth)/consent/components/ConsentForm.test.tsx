@@ -243,7 +243,7 @@ describe("ConsentForm (T-151, KSP-09 langkah 2)", () => {
     it("warns loudly, shows the host, and renames the allow button", () => {
       renderForm({ client: UNUSUAL });
 
-      expect(screen.getByText("Klien tanpa nama")).toBeTruthy();
+      expect(screen.getByText("Unnamed client")).toBeTruthy();
       expect(screen.getByText("localhost:6274")).toBeTruthy();
       expect(
         screen.getByText(/Postific tidak dapat memastikan siapa pemilik/),

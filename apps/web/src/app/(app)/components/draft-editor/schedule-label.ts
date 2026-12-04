@@ -10,14 +10,14 @@ import { getZonedFormatter } from "@/lib/time/zoned-formatter";
  * ikut campur.
  */
 
-const SHORT_DATE_FORMATTER = new Intl.DateTimeFormat("id-ID", {
+const SHORT_DATE_FORMATTER = new Intl.DateTimeFormat("en-GB", {
   weekday: "short",
   month: "short",
   timeZone: "UTC",
 });
 
 /** Teks tombol bila belum ada jadwal sama sekali. */
-export const SCHEDULE_TRIGGER_EMPTY_LABEL = "Atur jadwal";
+export const SCHEDULE_TRIGGER_EMPTY_LABEL = "Set schedule";
 /** Ringkasan Confirmation Summary bila jadwal belum lengkap. */
 export const SCHEDULE_SUMMARY_EMPTY_LABEL = "-";
 
@@ -181,7 +181,7 @@ export function formatScheduleLimitText(
   const maxParts = parseDateKey(maxKey);
   const todayParts = parseDateKey(minKey);
   if (!maxParts || !todayParts) {
-    return `Jadwal maksimal ${maxDaysAhead} hari ke depan.`;
+    return `Schedules can be up to ${maxDaysAhead} days ahead.`;
   }
   const { monthName: maxMonth } = getShortDateNames(maxParts);
   const time = getZonedFormatter(
@@ -190,7 +190,7 @@ export function formatScheduleLimitText(
     timeZone,
   ).format(now);
   const zone = getTimeZoneLabel(timeZone, now);
-  return `Jadwal maksimal ${maxDaysAhead} hari ke depan: tanggal setelah ${maxParts.day} ${maxMonth} ${maxParts.year} dinonaktifkan. Hari ini ${formatShortDate(todayParts, false)}, ${time} ${zone}.`;
+  return `Schedules can be up to ${maxDaysAhead} days ahead: dates after ${maxParts.day} ${maxMonth} ${maxParts.year} are disabled. Today is ${formatShortDate(todayParts, false)}, ${time} ${zone}.`;
 }
 
 function labelInstant(
@@ -222,7 +222,7 @@ function formatShortDate(parts: DateKeyParts, includeYear: boolean): string {
  * Label tombol jadwal di footer:
  * - tanggal dan jam lengkap: "Rab, 4 Nov · 10:00 WIB"
  * - hanya tanggal: "Rab, 4 Nov · pilih jam"
- * - kosong atau tidak sah: "Atur jadwal"
+ * - kosong atau tidak sah: "Set schedule"
  */
 export function formatScheduleTriggerLabel(
   date: string | undefined,
@@ -235,7 +235,7 @@ export function formatScheduleTriggerLabel(
   }
   const short = formatShortDate(parts, false);
   if (!isValidTime(time)) {
-    return `${short} · pilih jam`;
+    return `${short} · choose a time`;
   }
   const zone = getTimeZoneLabel(timeZone, labelInstant(date, time, timeZone));
   return `${short} · ${time} ${zone}`;

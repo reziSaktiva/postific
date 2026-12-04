@@ -59,179 +59,175 @@ const EXACT: ReadonlyMap<string, string> = new Map([
 const PATTERNS: readonly (readonly [RegExp, Rewrite])[] = [
   // Safety Check and content rules (publishing)
   [
-    /^Waktu jadwal tidak valid\.$/,
+    /^The schedule time is not valid\.$/,
     "The scheduled time is not valid. Send a real ISO 8601 time, e.g. 2026-11-10T09:00:00+07:00.",
   ],
   [
-    /^Waktu yang dipilih sudah lewat\./,
+    /^The selected time has already passed\./,
     "The scheduled time is in the past. Pick a future date and time.",
   ],
   [
-    /^Jadwal maksimal (\d+) hari dari sekarang\. Pilih waktu paling lambat (.+)\.$/,
+    /^Schedules can be at most (\d+) days from now\. Choose a time no later than (.+)\.$/,
     (m) =>
       `The schedule may be at most ${m[1]} days from now. Choose a time no later than ${m[2]}.`,
   ],
   [
-    /^Content format "(.*)" tidak diizinkan untuk platform "(.*)"\. Format yang diizinkan: (.*)\.$/,
+    /^Content format "(.*)" is not allowed for platform "(.*)"\. Allowed formats: (.*)\.$/,
     (m) =>
       `Content format "${m[1]}" is not allowed for platform "${m[2]}". Allowed formats: ${m[3]}. Use one of the account's supportedContentFormats from list_accounts.`,
   ],
   [
-    /^Content format "(.*)" tidak dikenal\.$/,
+    /^Content format "(.*)" is not recognized\.$/,
     (m) =>
       `Content format "${m[1]}" is not known. Use a value from supportedContentFormats in list_accounts.`,
   ],
   [
-    /^Jumlah media \((\d+)\) melebihi batas maksimum (\d+) untuk format yang sedang dipilih\.$/,
+    /^Media count \((\d+)\) exceeds the maximum of (\d+) for the selected format\.$/,
     (m) =>
       `Media count (${m[1]}) exceeds the maximum of ${m[2]} for the selected format. Remove media or choose another format.`,
   ],
   [
-    /^(.+) tidak bisa dipublish tanpa media\. Tambahkan minimal (\d+) gambar atau video\.$/,
+    /^(.+) can't be published without media\. Add at least (\d+) image or video\.$/,
     (m) =>
-      `${m[1].replace(/ dan /g, " and ")} cannot be published without media. Add at least ${m[2]} image or video.`,
+      `${m[1]} cannot be published without media. Add at least ${m[2]} image or video.`,
   ],
   [
-    /^Pilih board Pinterest sebelum menjadwalkan atau mempublish\./,
+    /^Choose a Pinterest board before scheduling or publishing\./,
     "Choose a Pinterest board before scheduling or publishing. A board is required; a pin cannot be sent without one. (Pinterest cannot be scheduled through MCP.)",
   ],
   [
-    /^Satu jadwal atau publish hanya bisa memuat satu akun Pinterest\./,
+    /^One schedule or publish can include only one Pinterest account\./,
     "One schedule or publish can include only one Pinterest account. Outstand accepts one board per post, so schedule other Pinterest accounts separately.",
   ],
   // Roles (publishing rbac)
   [
-    /^Anda tidak memiliki izin untuk menjadwalkan konten \(Schedule\)\.$/,
+    /^You do not have permission to schedule content \(Schedule\)\.$/,
     "You do not have permission to schedule content (the Schedule action). Your role in this workspace does not allow it; ask the user to use an account with a role that can schedule.",
   ],
   [
-    /^Anda tidak memiliki izin untuk mempublikasikan konten secara langsung \(Publish Now\)\.$/,
+    /^You do not have permission to publish content directly \(Publish Now\)\.$/,
     "You do not have permission to publish content directly (Publish Now). Your role in this workspace does not allow it.",
   ],
   [
-    /^Anda tidak memiliki izin untuk mengubah status konten ini\.$/,
+    /^You do not have permission to change the status of this content\.$/,
     "You do not have permission to change the status of this content. Your role in this workspace does not allow it.",
   ],
   [
-    /^Anda tidak memiliki izin untuk membatalkan jadwal post ini \(Cancel Schedule\)\.$/,
+    /^You do not have permission to cancel the schedule of this post \(Cancel Schedule\)\.$/,
     "You do not have permission to cancel the schedule of this post. Your role in this workspace does not allow it.",
   ],
   [
-    /^Anda tidak memiliki izin untuk menghapus post ini \(Delete Post\)\.$/,
+    /^You do not have permission to delete this post \(Delete Post\)\.$/,
     "You do not have permission to delete this post. Your role in this workspace does not allow it.",
   ],
   [
-    /^Hanya Owner atau Admin yang bisa menjalankan sinkronisasi impor manual \(Sync Now\)\.$/,
+    /^Only an Owner or Admin can run a manual import sync \(Sync Now\)\.$/,
     "Only an Owner or Admin can run a manual import sync (Sync Now).",
-  ],
-  [
-    /^Anda bukan anggota aktif workspace ini\.$/,
-    "You are not an active member of this workspace.",
   ],
   // Drafts (compose-draft, resolve-draft-media-ids)
   [
-    /^Tidak ada yang diubah: isi minimal satu dari caption, mediaIds, atau targets\.$/,
+    /^Nothing to change: provide at least one of caption, mediaIds, or targets\.$/,
     "Nothing to change: send at least one of caption, mediaIds or targets.",
   ],
   [
-    /^Draft tidak ditemukan\.$/,
+    /^Draft not found\.$/,
     "Draft not found. Use a postId from list_drafts or create_draft that belongs to this workspace.",
   ],
   [
-    /^Caption terlalu panjang \((\d+) karakter\)\. Batas maksimum (\d+) karakter\.$/,
+    /^Caption is too long \((\d+) characters\)\. The maximum is (\d+) characters\.$/,
     (m) =>
       `The caption is too long (${m[1]} characters). The maximum is ${m[2]} characters. Shorten it.`,
   ],
   [
-    /^Post ini sudah dijadwalkan sehingga tidak bisa diubah lewat update_draft\./,
+    /^This post is already scheduled, so it can't be changed through update_draft\./,
     "This post is already scheduled, so update_draft cannot change it. Only a person can cancel the schedule, in the Postific app.",
   ],
   [
-    /^Hanya post berstatus draft, in_review, atau ready_to_schedule yang bisa diubah lewat update_draft \(status saat ini: (.*)\)\.$/,
+    /^Only posts with status draft, in_review, or ready_to_schedule can be changed through update_draft \(current status: (.*)\)\.$/,
     (m) =>
       `Only posts with status draft, in_review or ready_to_schedule can be changed with update_draft (current status: ${m[1]}).`,
   ],
   [
-    /^Post tidak bisa diperbarui — tidak ditemukan atau statusnya bukan Draft, In Review, atau Ready to Schedule\.$/,
+    /^The post can't be updated — it was not found or its status is not Draft, In Review, or Ready to Schedule\.$/,
     "The post cannot be updated: it was not found, or its status is not Draft, In Review or Ready to Schedule.",
   ],
   [
-    /^Salah satu media yang dipilih tidak ditemukan atau bukan milik workspace ini\.$/,
+    /^One of the selected media was not found or does not belong to this workspace\.$/,
     "One of the selected media items was not found or does not belong to this workspace. Use media ids from list_media or upload_media.",
   ],
   [
-    /^Media yang sama dipilih lebih dari sekali\./,
+    /^The same media was selected more than once\./,
     "The same media item was selected more than once. List each media id only once.",
   ],
   [
-    /^Akun yang sama dipilih lebih dari sekali\./,
+    /^The same account was selected more than once\./,
     "The same account was selected more than once. Use each account in at most one target.",
   ],
   // Scheduling (schedule-contents, resolve-schedule-targets, schedule-posts)
   [
-    /^Isi minimal satu konten untuk dijadwalkan\.$/,
+    /^Add at least one content item to schedule\.$/,
     "Add at least one content to schedule.",
   ],
   [
-    /^Pilih minimal satu akun tujuan\./,
+    /^Choose at least one destination account\./,
     "Choose at least one target account. A content without targets cannot be scheduled.",
   ],
   [
-    /^Target \((\d+)\) melebihi jumlah akun terhubung di workspace ini \((\d+)\)\.$/,
+    /^Targets \((\d+)\) exceed the number of connected accounts in this workspace \((\d+)\)\.$/,
     (m) =>
       `The number of targets (${m[1]}) exceeds the connected accounts in this workspace (${m[2]}).`,
   ],
   [
-    /^Akun (.+) \((.+)\) tidak aktif( dan perlu dihubungkan ulang)?\. Hubungkan ulang di Settings > Connected Accounts, lalu jadwalkan lagi\.$/,
+    /^Account (.+) \((.+)\) is not active( and needs to be reconnected)?\. Reconnect it in Settings > Connected Accounts, then schedule again\.$/,
     (m) =>
       `Account ${m[1]} (${m[2]}) is not active${m[3] ? " and must be reconnected" : ""}. Ask the user to reconnect it in Settings > Connected Accounts, then schedule again.`,
   ],
   [
-    /^Salah satu akun yang dipilih tidak ditemukan di daftar akun terhubung workspace ini\.$/,
+    /^One of the selected accounts was not found among this workspace's connected accounts\.$/,
     "One of the selected accounts was not found among this workspace's connected accounts. Use account ids from list_accounts.",
   ],
   [
-    /^Post tidak bisa dijadwalkan — status saat ini bukan Draft, In Review, atau Ready to Schedule, salah satu akun bukan milik workspace ini, atau post tidak ditemukan\.$/,
+    /^The post can't be scheduled — its status is not Draft, In Review, or Ready to Schedule, one of the accounts does not belong to this workspace, or the post was not found\.$/,
     "The post cannot be scheduled: its status is not Draft, In Review or Ready to Schedule, an account does not belong to this workspace, or the post was not found.",
   ],
   [
-    /^Penyedia sosial menolak jadwal ini\./,
+    /^The social provider rejected this schedule\./,
     "The social provider rejected this schedule. The post was marked Failed; ask the user to check Publish > History in the Postific app before scheduling again.",
   ],
   [
-    /^Terjadi kesalahan saat menjadwalkan konten ini\./,
+    /^Something went wrong while scheduling this content\./,
     "An error occurred while scheduling this content. Check list_scheduled_posts before retrying, to avoid a duplicate post.",
   ],
   [
-    /^Post ini punya media, tetapi penyimpanan media tidak terhubung\./,
+    /^This post has media, but media storage is not connected\./,
     "This post has media, but media storage is not connected. Scheduling was cancelled so the content is not published without its media.",
   ],
   [
-    /^Sebagian media pada post ini tidak ditemukan\./,
+    /^Some media in this post was not found\./,
     "Some media of this post was not found. Scheduling was cancelled so the order and content of the media do not change. Check the media ids with list_media.",
   ],
   // Not found (publishing, media, workspace)
   [
-    /^Post tidak ditemukan\.$/,
+    /^Post not found\.$/,
     "Post not found. Use a postId from the list tools that belongs to this workspace.",
   ],
   [
-    /^Riwayat post tidak ditemukan\.$/,
+    /^Post history not found\.$/,
     "Published post not found. Use a postId from list_published_posts (status published or imported) that belongs to this workspace.",
   ],
-  [/^Media tidak ditemukan\.$/, "Media not found. Use an id from list_media."],
+  [/^Media not found\.$/, "Media not found. Use an id from list_media."],
   [
-    /^Workspace tidak ditemukan\.$/,
+    /^Workspace not found\.$/,
     "Workspace not found. The connection may point to a deleted workspace; ask the user to reconnect the client.",
   ],
   // Media upload
   [
-    /^Tipe file tidak didukung: (.*)\.$/,
+    /^Unsupported file type: (.*)\.$/,
     (m) =>
       `Unsupported file type: ${m[1]}. Only JPEG, PNG, WebP, GIF, MP4 and MOV are accepted.`,
   ],
   [
-    /^Ukuran file \((\d+) bytes\) melebihi batas maksimum (\d+) bytes \(50 MB\)\.$/,
+    /^File size \((\d+) bytes\) exceeds the maximum of (\d+) bytes \(50 MB\)\.$/,
     (m) =>
       `The file size (${m[1]} bytes) exceeds the maximum of ${m[2]} bytes (50 MB). Use a smaller file.`,
   ],

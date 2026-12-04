@@ -67,11 +67,11 @@ const COLUMN_TITLE: Record<BoardColumnKey, string> = {
 };
 
 const COLUMN_EMPTY: Record<BoardColumnKey, string> = {
-  draft: "Belum ada draft.",
-  approvals: "Tidak ada yang menunggu review.",
-  scheduled: "Belum ada posting terjadwal.",
-  published: "Belum ada posting yang terbit.",
-  failed: "Tidak ada posting gagal.",
+  draft: "No drafts yet.",
+  approvals: "Nothing is waiting for review.",
+  scheduled: "No scheduled posts yet.",
+  published: "No published posts yet.",
+  failed: "No failed posts.",
 };
 
 const MAX_ACCOUNT_BADGES = 3;
@@ -135,7 +135,7 @@ function BoardCard({
           {}
           <span className="flex items-start gap-2">
             <span className="line-clamp-3 min-w-0 flex-1 text-sm break-words whitespace-pre-wrap">
-              {item.caption || "(Tanpa caption)"}
+              {item.caption || "(No caption)"}
             </span>
             {thumbnail ? (
               <span className="size-14 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
@@ -178,7 +178,7 @@ function BoardCard({
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label="Aksi posting"
+            aria-label="Post actions"
             className={cn(
               "absolute top-2 right-2 opacity-0 transition-opacity group-focus-within/card:opacity-100 group-hover/card:opacity-100 max-sm:opacity-100 pointer-coarse:opacity-100",
             )}
@@ -197,11 +197,11 @@ function BoardCard({
             onSelect={() => {
               void navigator.clipboard
                 .writeText(item.caption)
-                .then(() => toast("Caption disalin"))
-                .catch(() => toast.error("Caption tidak bisa disalin"));
+                .then(() => toast("Caption copied"))
+                .catch(() => toast.error("Couldn't copy the caption"));
             }}
           >
-            Salin caption
+            Copy caption
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -351,7 +351,7 @@ export function BoardScreen({
   thumbnails: Record<string, MediaThumbnailDto>;
 }) {
   const cancelConfirm = useConfirmAction<PostId>(cancelScheduleAction, () =>
-    toast("Jadwal dibatalkan — post kembali ke Drafts"),
+    toast("Schedule canceled — post moved back to Drafts"),
   );
   // For each column, the ids on the first page of every other column: a
   // loaded card found there has moved out of this column.
@@ -401,14 +401,14 @@ export function BoardScreen({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Batalkan jadwal ini?</AlertDialogTitle>
+            <AlertDialogTitle>Cancel this schedule?</AlertDialogTitle>
             <AlertDialogDescription>
-              Post kembali menjadi Draft dan tidak akan dipublikasikan otomatis.
+              The post goes back to Draft and will not publish automatically.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={cancelConfirm.isLoading}>
-              Batal
+              Cancel
             </AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
@@ -419,7 +419,7 @@ export function BoardScreen({
               }}
             >
               {cancelConfirm.isLoading ? <Spinner /> : null}
-              Batalkan Jadwal
+              Cancel Schedule
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -48,7 +48,7 @@ export async function creatorContext(
     await page.goto("/login");
     await page.getByLabel("Email").fill(creds.email);
     await page.getByLabel("Password").fill(creds.password);
-    await page.getByRole("button", { name: "Masuk" }).click();
+    await page.getByRole("button", { name: "Sign in" }).click();
     // Tunggu redirect login benar-benar mendarat (Publish atau pemilih workspace);
     // `goto` yang terlalu cepat beradu dengan redirect itu.
     await page.waitForURL(

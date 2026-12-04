@@ -76,7 +76,7 @@ export async function resolveOutstandPostMedia(input: {
 
   if (!input.mediaLookup) {
     throw new ValidationError(
-      "Post ini punya media, tetapi penyimpanan media tidak terhubung. Publish dibatalkan supaya konten tidak tayang tanpa medianya.",
+      "This post has media, but media storage is not connected. Publishing was canceled so the content does not go live without its media.",
     );
   }
 
@@ -90,7 +90,7 @@ export async function resolveOutstandPostMedia(input: {
     const item = itemById.get(mediaId);
     if (!item) {
       throw new ValidationError(
-        "Sebagian media pada post ini tidak ditemukan. Publish dibatalkan supaya urutan dan isi media tidak berubah.",
+        "Some media in this post was not found. Publishing was canceled so the media order and content do not change.",
       );
     }
     ordered.push(item);

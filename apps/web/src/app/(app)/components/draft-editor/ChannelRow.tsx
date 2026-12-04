@@ -81,7 +81,7 @@ export function ChannelRow({
         strokeWidth={2}
         data-icon="inline-start"
       />
-      {hasSelection ? "Tambah akun" : "Channels"}
+      {hasSelection ? "Add account" : "Channels"}
     </Button>
   );
 
@@ -112,13 +112,13 @@ export function ChannelRow({
                   {account.handle}
                 </span>
                 {isDisconnected ? (
-                  <span className="text-warning" title="Akun terputus">
+                  <span className="text-warning" title="Account disconnected">
                     <HugeiconsIcon
                       icon={Alert02Icon}
                       strokeWidth={2}
                       size={15}
                     />
-                    <span className="sr-only">Akun terputus</span>
+                    <span className="sr-only">Account disconnected</span>
                   </span>
                 ) : null}
                 <Button
@@ -126,7 +126,7 @@ export function ChannelRow({
                   variant="ghost"
                   size="icon-xs"
                   className="rounded-full"
-                  aria-label={`Hapus ${PLATFORM_LABEL[account.platform]} ${account.handle}`}
+                  aria-label={`Remove ${PLATFORM_LABEL[account.platform]} ${account.handle}`}
                   onClick={() => onToggleAccount(account, false)}
                 >
                   <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
@@ -163,7 +163,7 @@ export function ChannelRow({
           size="sm"
           onClick={() => onSetSelection(connectedIds)}
         >
-          Semua ({connectedIds.length})
+          All ({connectedIds.length})
         </Button>
       ) : null}
     </div>
@@ -204,7 +204,7 @@ function ChannelsPopover({
       <PopoverContent
         align="start"
         collisionPadding={8}
-        aria-label="Pilih akun tujuan"
+        aria-label="Choose destination accounts"
         className="w-85 gap-0 p-0"
       >
         {/* eslint-disable-next-line no-restricted-syntax -- ADR-155: area pencarian popover, murni Tailwind. */}
@@ -214,8 +214,8 @@ function ChannelsPopover({
               <HugeiconsIcon icon={Search01Icon} strokeWidth={2} size={16} />
             </InputGroupAddon>
             <InputGroupInput
-              placeholder="Cari akun..."
-              aria-label="Cari akun"
+              placeholder="Search accounts..."
+              aria-label="Search accounts"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
@@ -237,22 +237,22 @@ function ChannelsPopover({
                 )
               }
             />
-            Pilih semua ({connectedIds.length})
+            Select all ({connectedIds.length})
           </label>
-          <Text variant="muted">{selectedCount} dipilih</Text>
+          <Text variant="muted">{selectedCount} selected</Text>
         </div>
         {/* eslint-disable-next-line no-restricted-syntax -- ADR-155: daftar akun scrollable popover, murni Tailwind. */}
         <div className="max-h-85 overflow-y-auto border-y p-1">
           {accounts.length === 0 ? (
             <Text variant="muted" className="p-4 text-center">
-              Belum ada akun terhubung untuk workspace ini.
+              No connected accounts for this workspace yet.
             </Text>
           ) : visibleAccounts.length === 0 ? (
             <Text variant="muted" className="p-4 text-center">
-              Tidak ada akun yang cocok.
+              No matching accounts.
             </Text>
           ) : (
-            <ul aria-label="Daftar akun" className="m-0 list-none p-0">
+            <ul aria-label="Account list" className="m-0 list-none p-0">
               {visibleAccounts.map((account) => {
                 const checked = selectedAccountIds.includes(account.id);
                 const isDisconnected =
@@ -266,7 +266,7 @@ function ChannelsPopover({
                     <Checkbox
                       id={optionId}
                       checked={checked}
-                      aria-label={`Pilih ${PLATFORM_LABEL[account.platform]} ${account.handle}`}
+                      aria-label={`Choose ${PLATFORM_LABEL[account.platform]} ${account.handle}`}
                       onCheckedChange={(value) =>
                         onToggleAccount(account, value === true)
                       }
@@ -302,7 +302,7 @@ function ChannelsPopover({
                           className="size-1.5 rounded-full bg-success"
                           aria-hidden
                         />
-                        Terhubung
+                        Connected
                       </span>
                     )}
                   </li>
@@ -318,7 +318,7 @@ function ChannelsPopover({
             className="inline-flex items-center gap-1.5 text-sm text-primary underline underline-offset-4 hover:no-underline"
           >
             <HugeiconsIcon icon={Add01Icon} strokeWidth={2} size={14} />
-            Hubungkan akun
+            Connect account
           </NextLink>
         </div>
       </PopoverContent>

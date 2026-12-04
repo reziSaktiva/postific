@@ -22,22 +22,22 @@ export default async function ResetPasswordPage({
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Tautan Tidak Valid</CardTitle>
+          <CardTitle>Invalid link</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <Alert variant="destructive">
             <AlertTitle>
-              Tautan reset password tidak valid atau sudah kedaluwarsa.
+              This password reset link is invalid or has expired.
             </AlertTitle>
             <AlertDescription>
-              Minta tautan baru untuk mengatur ulang password Anda.
+              Request a new link to reset your password.
             </AlertDescription>
           </Alert>
           <Link
             href="/forgot-password"
             className="text-sm font-medium text-primary underline-offset-4 hover:underline"
           >
-            Minta tautan reset baru
+            Request a new reset link
           </Link>
         </CardContent>
       </Card>
@@ -47,10 +47,8 @@ export default async function ResetPasswordPage({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Buat Password Baru</CardTitle>
-        <CardDescription>
-          Masukkan password baru untuk akun Anda
-        </CardDescription>
+        <CardTitle>Create new password</CardTitle>
+        <CardDescription>Enter a new password for your account</CardDescription>
       </CardHeader>
       <CardContent>
         <ResetPasswordForm token={token} />

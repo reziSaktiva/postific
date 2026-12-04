@@ -65,7 +65,7 @@ test("C3 Creator tanpa akses Organization Settings, Members, dan Billing (dialih
       /\/settings\/account$/,
     );
     await expect(
-      page.getByRole("button", { name: "Simpan Perubahan" }),
+      page.getByRole("button", { name: "Save changes" }),
     ).toBeVisible();
     await expect(
       page.getByRole("button", { name: /Invite Member/ }),
