@@ -10,11 +10,11 @@ import type { InfiniteListFooterProps } from "../../components/infinite-list/Inf
  * `key-screen-patterns.md`): semua daftar Engage memakai kata komentar,
  * sesuai kartu Postific `ScreenInfiniteScrollStates`.
  */
-export const ENGAGE_END_TEXT = "Sudah sampai komentar terlama.";
+export const ENGAGE_END_TEXT = "You have reached the oldest comment.";
 export const ENGAGE_ERROR = {
-  title: "Gagal memuat komentar lainnya",
-  description: "Periksa koneksi, lalu coba lagi.",
-  retryLabel: "Coba Lagi",
+  title: "Could not load more comments",
+  description: "Check your connection, then try again.",
+  retryLabel: "Try again",
 } as const;
 
 /** Baris komentar berbentuk `CommentRow`: avatar, nama + waktu + badge, dua baris isi. */
@@ -71,7 +71,7 @@ export function commentsFooter(withContext = false): FooterShape {
   return {
     loading: {
       count: 3,
-      label: "Memuat komentar lainnya",
+      label: "Loading more comments",
       renderRow: () => <CommentSkeletonRow withContext={withContext} />,
       className: cn("gap-0"),
     },
@@ -90,10 +90,10 @@ export function postsFooter(): FooterShape {
   return {
     loading: {
       count: 3,
-      label: "Memuat posting lainnya",
+      label: "Loading more posts",
       renderRow: () => <PostCardSkeletonRow />,
     },
-    endText: "Sudah sampai posting terlama.",
-    error: { ...ENGAGE_ERROR, title: "Gagal memuat posting lainnya" },
+    endText: "You have reached the oldest post.",
+    error: { ...ENGAGE_ERROR, title: "Could not load more posts" },
   };
 }

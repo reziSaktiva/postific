@@ -15,8 +15,7 @@ import { ValidationError } from "@/lib/utils/errors";
  */
 
 const CURSOR_VERSION = 1;
-const INVALID_CURSOR =
-  "Cursor tidak valid atau kedaluwarsa. Muat ulang daftar.";
+const INVALID_CURSOR = "The cursor is invalid or has expired. Reload the list.";
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

@@ -330,7 +330,7 @@ describe("SyncCommentsUseCase.sync", () => {
     const notifiedUserIds = notify.mock.calls.map((call) => call[0].userId);
     expect(notifiedUserIds.sort()).toEqual([memberA, memberB].sort());
     for (const call of notify.mock.calls) {
-      expect(call[0].body).toContain("3 komentar baru");
+      expect(call[0].body).toContain("3 new comments");
     }
   });
 

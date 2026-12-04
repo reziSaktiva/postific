@@ -202,7 +202,7 @@ afterEach(cleanup);
 
 describe("EngageInboxView per posting (T-219)", () => {
   it(
-    "memilih posting pertama dan memuat komentarnya dengan ringkasan dibalas/total",
+    "memilih posting pertama dan memuat komentarnya dengan ringkasan replied/total",
     { timeout: 15_000 },
     async () => {
       renderView();
@@ -212,15 +212,11 @@ describe("EngageInboxView per posting (T-219)", () => {
         expect.objectContaining({ postId: "p1", dateRange: "12m" }),
         null,
       );
-      expect(screen.getByText("1 dibalas")).toBeTruthy();
-      expect(screen.getByText(/3 total komentar/)).toBeTruthy();
-      expect(
-        screen.getByText(/1 belum dibalas · 2 dari 3 ditangani/),
-      ).toBeTruthy();
-      // Kelompok "Tanpa posting" ada di dasar daftar.
-      expect(
-        screen.getByText("Tanpa posting", { selector: "div" }),
-      ).toBeTruthy();
+      expect(screen.getByText("1 replied")).toBeTruthy();
+      expect(screen.getByText(/3 total comments/)).toBeTruthy();
+      expect(screen.getByText(/1 unreplied · 2 of 3 handled/)).toBeTruthy();
+      // Kelompok "No post" ada di dasar daftar.
+      expect(screen.getByText("No post", { selector: "div" })).toBeTruthy();
     },
   );
 
@@ -231,8 +227,8 @@ describe("EngageInboxView per posting (T-219)", () => {
       el.getAttribute("data-status"),
     );
     expect(statuses).toEqual(["unread", "replied", "resolved"]);
-    expect(within(rowOf("@maya")).getByText("Belum dibalas")).toBeTruthy();
-    expect(within(rowOf("@anwar")).getByText("Selesai")).toBeTruthy();
+    expect(within(rowOf("@maya")).getByText("Unreplied")).toBeTruthy();
+    expect(within(rowOf("@anwar")).getByText("Resolved")).toBeTruthy();
   });
 
   it("Resolve mengubah status seketika (optimistis) lalu memanggil action", async () => {
@@ -247,13 +243,13 @@ describe("EngageInboxView per posting (T-219)", () => {
       within(rowOf("@maya")).getByRole("button", { name: "Resolve" }),
     );
 
-    expect(within(rowOf("@maya")).getByText("Selesai")).toBeTruthy();
+    expect(within(rowOf("@maya")).getByText("Resolved")).toBeTruthy();
     expect(mocks.changeInboxItemStatusAction).toHaveBeenCalledWith(
       "c1",
       "resolved",
     );
     await act(async () => finish({}));
-    expect(mocks.toast).toHaveBeenCalledWith("Komentar ditandai Selesai");
+    expect(mocks.toast).toHaveBeenCalledWith("Comment marked as Resolved");
   });
 
   it("T-335: filter Status diatur saat simpan menunggu: baris tetap tampil, lalu daftar dimuat ulang", async () => {
@@ -261,7 +257,7 @@ describe("EngageInboxView per posting (T-219)", () => {
     mocks.changeInboxItemStatusAction.mockReturnValue(
       new Promise((resolve) => (finish = resolve)),
     );
-    // Server meniru simpan yang belum tersimpan: filter "Selesai" kosong
+    // Server meniru simpan yang belum tersimpan: filter "Resolved" kosong
     // sampai `committed`, sesudahnya membawa c1.
     let committed = false;
     mocks.fetchPostGroupsPage.mockImplementation(async (request) => ({
@@ -294,42 +290,40 @@ describe("EngageInboxView per posting (T-219)", () => {
     fireEvent.click(
       within(rowOf("@maya")).getByRole("button", { name: "Resolve" }),
     );
-    fireEvent.keyDown(screen.getByLabelText("Filter status komentar"), {
+    fireEvent.keyDown(screen.getByLabelText("Filter by comment status"), {
       key: "ArrowDown",
     });
     await act(async () =>
-      fireEvent.click(screen.getByRole("option", { name: "Selesai" })),
+      fireEvent.click(screen.getByRole("option", { name: "Resolved" })),
     );
 
     // Simpan masih menunggu dan server belum membawa c1: barisnya tetap tampil.
-    expect(
-      screen.queryByText("Tidak ada interaksi untuk filter ini"),
-    ).toBeNull();
-    expect(within(rowOf("@maya")).getByText("Selesai")).toBeTruthy();
+    expect(screen.queryByText("No interactions for this filter")).toBeNull();
+    expect(within(rowOf("@maya")).getByText("Resolved")).toBeTruthy();
 
     committed = true;
     await act(async () => finish({}));
 
     // Muat ulang membawa salinan server, bukan hanya baris sementara.
     expect(await screen.findByText("@server-row")).toBeTruthy();
-    expect(within(rowOf("@server-row")).getByText("Selesai")).toBeTruthy();
+    expect(within(rowOf("@server-row")).getByText("Resolved")).toBeTruthy();
 
     // Server berhenti membawa baris itu: baris sementara harus ikut hilang.
     committed = false;
-    fireEvent.keyDown(screen.getByLabelText("Filter status komentar"), {
+    fireEvent.keyDown(screen.getByLabelText("Filter by comment status"), {
       key: "ArrowDown",
     });
     await act(async () =>
-      fireEvent.click(screen.getByRole("option", { name: "Semua" })),
+      fireEvent.click(screen.getByRole("option", { name: "All" })),
     );
-    fireEvent.keyDown(screen.getByLabelText("Filter status komentar"), {
+    fireEvent.keyDown(screen.getByLabelText("Filter by comment status"), {
       key: "ArrowDown",
     });
     await act(async () =>
-      fireEvent.click(screen.getByRole("option", { name: "Selesai" })),
+      fireEvent.click(screen.getByRole("option", { name: "Resolved" })),
     );
     expect(
-      await screen.findByText("Tidak ada interaksi untuk filter ini"),
+      await screen.findByText("No interactions for this filter"),
     ).toBeTruthy();
     expect(screen.queryByText("@server-row")).toBeNull();
     expect(screen.queryByText("@maya")).toBeNull();
@@ -363,20 +357,18 @@ describe("EngageInboxView per posting (T-219)", () => {
     fireEvent.click(
       within(rowOf("@maya")).getByRole("button", { name: "Resolve" }),
     );
-    fireEvent.keyDown(screen.getByLabelText("Filter status komentar"), {
+    fireEvent.keyDown(screen.getByLabelText("Filter by comment status"), {
       key: "ArrowDown",
     });
     await act(async () =>
-      fireEvent.click(screen.getByRole("option", { name: "Selesai" })),
+      fireEvent.click(screen.getByRole("option", { name: "Resolved" })),
     );
-    expect(within(rowOf("@maya")).getByText("Selesai")).toBeTruthy();
+    expect(within(rowOf("@maya")).getByText("Resolved")).toBeTruthy();
 
     await act(async () => finish({}));
 
     expect(await screen.findByText("@maya")).toBeTruthy();
-    expect(
-      screen.queryByText("Tidak ada interaksi untuk filter ini"),
-    ).toBeNull();
+    expect(screen.queryByText("No interactions for this filter")).toBeNull();
   });
 
   it("T-335: komentar di luar rentang tanggal tidak tetap tampil saat simpan menunggu", async () => {
@@ -410,21 +402,21 @@ describe("EngageInboxView per posting (T-219)", () => {
     fireEvent.click(
       within(rowOf("@maya")).getByRole("button", { name: "Resolve" }),
     );
-    fireEvent.keyDown(screen.getByLabelText("Filter status komentar"), {
+    fireEvent.keyDown(screen.getByLabelText("Filter by comment status"), {
       key: "ArrowDown",
     });
     await act(async () =>
-      fireEvent.click(screen.getByRole("option", { name: "Selesai" })),
+      fireEvent.click(screen.getByRole("option", { name: "Resolved" })),
     );
-    expect(within(rowOf("@maya")).getByText("Selesai")).toBeTruthy();
+    expect(within(rowOf("@maya")).getByText("Resolved")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: /Filter dan urutan/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Filter and sort/ }));
     await act(async () =>
-      fireEvent.click(screen.getByRole("radio", { name: "7 hari terakhir" })),
+      fireEvent.click(screen.getByRole("radio", { name: "Last 7 days" })),
     );
 
     expect(
-      await screen.findByText("Tidak ada interaksi untuk filter ini"),
+      await screen.findByText("No interactions for this filter"),
     ).toBeTruthy();
     expect(screen.queryByText("@maya")).toBeNull();
   });
@@ -441,50 +433,50 @@ describe("EngageInboxView per posting (T-219)", () => {
     await waitFor(() =>
       expect(mocks.toast.error).toHaveBeenCalledWith("Gagal."),
     );
-    expect(within(rowOf("@maya")).getByText("Belum dibalas")).toBeTruthy();
+    expect(within(rowOf("@maya")).getByText("Unreplied")).toBeTruthy();
   });
 
   it("komentar Selesai bisa dibuka kembali", async () => {
     renderView();
     await screen.findByText("@anwar");
     fireEvent.click(
-      within(rowOf("@anwar")).getByRole("button", { name: "Buka kembali" }),
+      within(rowOf("@anwar")).getByRole("button", { name: "Reopen" }),
     );
     expect(mocks.changeInboxItemStatusAction).toHaveBeenCalledWith(
       "c3",
       "unread",
     );
-    expect(within(rowOf("@anwar")).getByText("Belum dibalas")).toBeTruthy();
+    expect(within(rowOf("@anwar")).getByText("Unreplied")).toBeTruthy();
   });
 
   it("Reply membuka komposer, Kirim memanggil action dan menandai Dibalas", async () => {
     renderView();
     await screen.findByText("@maya");
     const send = screen.getByRole("button", {
-      name: "Kirim",
+      name: "Send",
     }) as HTMLButtonElement;
     expect(send.disabled).toBe(true);
 
     fireEvent.click(
       within(rowOf("@maya")).getByRole("button", { name: "Reply" }),
     );
-    fireEvent.change(screen.getByLabelText("Balasan"), {
+    fireEvent.change(screen.getByLabelText("Your reply"), {
       target: { value: "Halo Maya" },
     });
     await act(async () => fireEvent.click(send));
 
     expect(mocks.replyToCommentAction).toHaveBeenCalledWith("c1", "Halo Maya");
-    expect(within(rowOf("@maya")).getByText("Dibalas")).toBeTruthy();
-    expect(mocks.toast).toHaveBeenCalledWith("Balasan terkirim");
+    expect(within(rowOf("@maya")).getByText("Replied")).toBeTruthy();
+    expect(mocks.toast).toHaveBeenCalledWith("Reply sent");
     expect(
-      screen.getByText("Balasan terkirim. Komentar ditandai Dibalas."),
+      screen.getByText("Reply sent. Comment marked as Replied."),
     ).toBeTruthy();
   });
 
   it("kelompok Tanpa posting: komposer dan Reply nonaktif dengan pesan, Resolve tetap ada", async () => {
     renderView();
     await screen.findByText("@maya");
-    fireEvent.click(screen.getByRole("button", { name: "Tanpa posting" }));
+    fireEvent.click(screen.getByRole("button", { name: "No post" }));
 
     await screen.findByText("@bayu");
     expect(mocks.fetchCommentsPage).toHaveBeenLastCalledWith(
@@ -492,11 +484,11 @@ describe("EngageInboxView per posting (T-219)", () => {
       null,
     );
     expect(
-      screen.getAllByText(/tidak terkait posting, jadi tidak dapat dibalas/)
+      screen.getAllByText(/not linked to a post, so it cannot be replied to/)
         .length,
     ).toBeGreaterThan(0);
     expect(
-      (screen.getByLabelText("Balasan") as HTMLTextAreaElement).disabled,
+      (screen.getByLabelText("Your reply") as HTMLTextAreaElement).disabled,
     ).toBe(true);
     const row = rowOf("@bayu");
     expect(
@@ -530,7 +522,7 @@ describe("EngageInboxView per posting (T-219)", () => {
     );
 
     expect(
-      screen.getByText("Komentar terbaru belum dapat diambil"),
+      screen.getByText("Latest comments could not be fetched"),
     ).toBeTruthy();
     expect(screen.getByText("@maya")).toBeTruthy();
   });
@@ -545,9 +537,9 @@ describe("EngageInboxView per posting (T-219)", () => {
   it("mengubah Sort By memicu query server-side dengan sort baru dan rentang bawaan", async () => {
     renderView();
     await screen.findByText("@maya");
-    fireEvent.click(screen.getByRole("button", { name: /Filter dan urutan/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Filter and sort/ }));
     await act(async () =>
-      fireEvent.click(screen.getByRole("radio", { name: "Terbaru" })),
+      fireEvent.click(screen.getByRole("radio", { name: "Newest" })),
     );
     expect(mocks.fetchPostGroupsPage).toHaveBeenCalledTimes(1);
     expect(mocks.fetchPostGroupsPage).toHaveBeenCalledWith(
@@ -563,9 +555,9 @@ describe("EngageInboxView per posting (T-219)", () => {
   it("mengubah Date Range memuat ulang daftar dan komentar dengan rentang itu", async () => {
     renderView();
     await screen.findByText("@maya");
-    fireEvent.click(screen.getByRole("button", { name: /Filter dan urutan/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Filter and sort/ }));
     await act(async () =>
-      fireEvent.click(screen.getByRole("radio", { name: "7 hari terakhir" })),
+      fireEvent.click(screen.getByRole("radio", { name: "Last 7 days" })),
     );
     expect(mocks.fetchPostGroupsPage).toHaveBeenLastCalledWith(
       expect.objectContaining({ dateRange: "7d" }),
@@ -582,9 +574,9 @@ describe("EngageInboxView per posting (T-219)", () => {
   it("Reset filters mengembalikan Sort dan Date Range ke bawaan", async () => {
     renderView();
     await screen.findByText("@maya");
-    fireEvent.click(screen.getByRole("button", { name: /Filter dan urutan/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Filter and sort/ }));
     await act(async () =>
-      fireEvent.click(screen.getByRole("radio", { name: "Terlama" })),
+      fireEvent.click(screen.getByRole("radio", { name: "Oldest" })),
     );
     await act(async () =>
       fireEvent.click(screen.getByRole("button", { name: "Reset filters" })),
@@ -603,7 +595,7 @@ describe("EngageInboxView per posting (T-219)", () => {
       fireEvent.click(screen.getByRole("button", { name: /Refresh/ })),
     );
     expect(mocks.fetchPostGroupsPage).toHaveBeenCalledTimes(1);
-    expect(mocks.toast).toHaveBeenCalledWith("3 komentar baru");
+    expect(mocks.toast).toHaveBeenCalledWith("3 new comments");
   });
 
   it("Refresh server sukses tetapi daftar gagal dimuat: toast error, tanpa toast komentar baru, Alert Coba Lagi di daftar", async () => {
@@ -615,9 +607,9 @@ describe("EngageInboxView per posting (T-219)", () => {
     );
     expect(mocks.toast.error).toHaveBeenCalledWith("Daftar gagal.");
     expect(mocks.toast).not.toHaveBeenCalled();
-    expect(screen.getByText("Gagal memuat posting lainnya")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Coba Lagi" })).toBeTruthy();
-    expect(screen.queryByText("Belum ada interaksi")).toBeNull();
+    expect(screen.getByText("Could not load more posts")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
+    expect(screen.queryByText("No interactions yet")).toBeNull();
   });
 
   it("membalas komentar yang bukan Belum dibalas tidak mengklaim ditandai Dibalas", async () => {
@@ -626,21 +618,21 @@ describe("EngageInboxView per posting (T-219)", () => {
     fireEvent.click(
       within(rowOf("@anwar")).getByRole("button", { name: "Reply" }),
     );
-    fireEvent.change(screen.getByLabelText("Balasan"), {
+    fireEvent.change(screen.getByLabelText("Your reply"), {
       target: { value: "Terima kasih" },
     });
     await act(async () =>
-      fireEvent.click(screen.getByRole("button", { name: "Kirim" })),
+      fireEvent.click(screen.getByRole("button", { name: "Send" })),
     );
-    expect(screen.getByText("Balasan terkirim.")).toBeTruthy();
-    expect(screen.queryByText(/ditandai Dibalas/)).toBeNull();
-    expect(within(rowOf("@anwar")).getByText("Selesai")).toBeTruthy();
+    expect(screen.getByText("Reply sent.")).toBeTruthy();
+    expect(screen.queryByText(/marked as Replied/)).toBeNull();
+    expect(within(rowOf("@anwar")).getByText("Resolved")).toBeTruthy();
   });
 
   it("kosong tanpa filter: ajakan Buka Publish dan akses ke posting tanpa komentar", async () => {
     renderView({ initialGroups: [] });
-    expect(screen.getByText("Belum ada interaksi")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Buka Publish" })).toBeTruthy();
+    expect(screen.getByText("No interactions yet")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Go to Publish" })).toBeTruthy();
 
     mocks.fetchPostGroupsPage.mockResolvedValue({
       groups: [],
@@ -650,7 +642,7 @@ describe("EngageInboxView per posting (T-219)", () => {
     await act(async () =>
       fireEvent.click(
         screen.getByRole("button", {
-          name: "Tampilkan posting tanpa komentar",
+          name: "Show posts without comments",
         }),
       ),
     );
@@ -667,14 +659,12 @@ describe("EngageInboxView per posting (T-219)", () => {
       nextCursor: null,
       counts: { postCount: 0, unrepliedCount: 0 },
     });
-    fireEvent.click(screen.getByRole("button", { name: /Filter dan urutan/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Filter and sort/ }));
     await act(async () =>
-      fireEvent.click(screen.getByRole("radio", { name: "Terbaru" })),
+      fireEvent.click(screen.getByRole("radio", { name: "Newest" })),
     );
-    expect(
-      screen.getByText("Tidak ada interaksi untuk filter ini"),
-    ).toBeTruthy();
-    expect(screen.queryByText("Belum ada interaksi")).toBeNull();
+    expect(screen.getByText("No interactions for this filter")).toBeTruthy();
+    expect(screen.queryByText("No interactions yet")).toBeNull();
 
     await act(async () =>
       fireEvent.click(
@@ -685,18 +675,16 @@ describe("EngageInboxView per posting (T-219)", () => {
       expect.objectContaining({ sort: "unreplied_first", dateRange: "12m" }),
       null,
     );
-    expect(screen.getByText("Belum ada interaksi")).toBeTruthy();
+    expect(screen.getByText("No interactions yet")).toBeTruthy();
   });
 
   it("memuat awal gagal hanya menampilkan Alert, bukan Belum ada interaksi", () => {
     renderView({ initialGroups: [], initialLoadFailed: true });
     expect(
-      screen.getByText("Komentar terbaru belum dapat diambil"),
+      screen.getByText("Latest comments could not be fetched"),
     ).toBeTruthy();
-    expect(screen.queryByText("Belum ada interaksi")).toBeNull();
-    expect(
-      screen.queryByText("Tidak ada interaksi untuk filter ini"),
-    ).toBeNull();
+    expect(screen.queryByText("No interactions yet")).toBeNull();
+    expect(screen.queryByText("No interactions for this filter")).toBeNull();
   });
 
   it("toggle posting tanpa komentar nonaktif dengan alasan saat filter Status aktif", async () => {
@@ -704,15 +692,15 @@ describe("EngageInboxView per posting (T-219)", () => {
     await screen.findByText("@maya");
     const toggle = () =>
       screen.getByRole("button", {
-        name: /Tampilkan semua posting, termasuk yang belum punya komentar/,
+        name: /Show all posts, including those without comments/,
       }) as HTMLButtonElement;
     expect(toggle().disabled).toBe(false);
 
-    fireEvent.keyDown(screen.getByLabelText("Filter status komentar"), {
+    fireEvent.keyDown(screen.getByLabelText("Filter by comment status"), {
       key: "ArrowDown",
     });
     await act(async () =>
-      fireEvent.click(screen.getByRole("option", { name: "Selesai" })),
+      fireEvent.click(screen.getByRole("option", { name: "Resolved" })),
     );
     expect(toggle().disabled).toBe(true);
   });
@@ -724,17 +712,17 @@ describe("EngageInboxView per posting (T-219)", () => {
     fireEvent.click(
       within(rowOf("@maya")).getByRole("button", { name: "Reply" }),
     );
-    fireEvent.change(screen.getByLabelText("Balasan"), {
+    fireEvent.change(screen.getByLabelText("Your reply"), {
       target: { value: "Draf penting" },
     });
     await act(async () =>
-      fireEvent.click(screen.getByRole("button", { name: "Kirim" })),
+      fireEvent.click(screen.getByRole("button", { name: "Send" })),
     );
     expect(mocks.toast.error).toHaveBeenCalledWith("Gagal kirim.");
     expect(
-      (screen.getByLabelText("Balasan") as HTMLTextAreaElement).value,
+      (screen.getByLabelText("Your reply") as HTMLTextAreaElement).value,
     ).toBe("Draf penting");
-    expect(within(rowOf("@maya")).getByText("Belum dibalas")).toBeTruthy();
+    expect(within(rowOf("@maya")).getByText("Unreplied")).toBeTruthy();
   });
 
   it("Resolve yang gagal mengembalikan hitungan kartu dan tidak membuang draf", async () => {
@@ -747,7 +735,7 @@ describe("EngageInboxView per posting (T-219)", () => {
     fireEvent.click(
       within(rowOf("@maya")).getByRole("button", { name: "Reply" }),
     );
-    fireEvent.change(screen.getByLabelText("Balasan"), {
+    fireEvent.change(screen.getByLabelText("Your reply"), {
       target: { value: "Draf" },
     });
 
@@ -757,17 +745,17 @@ describe("EngageInboxView per posting (T-219)", () => {
     // Optimistis: satu-satunya komentar belum dibalas posting ini ditangani.
     expect(
       within(cardOf("Kopi susu gula aren")).getByLabelText(
-        "Semua komentar sudah ditangani",
+        "All comments handled",
       ),
     ).toBeTruthy();
 
     await act(async () => fail({ error: "Ditolak." }));
     expect(
-      within(cardOf("Kopi susu gula aren")).getByLabelText("1 belum dibalas"),
+      within(cardOf("Kopi susu gula aren")).getByLabelText("1 unreplied"),
     ).toBeTruthy();
-    expect(within(rowOf("@maya")).getByText("Belum dibalas")).toBeTruthy();
+    expect(within(rowOf("@maya")).getByText("Unreplied")).toBeTruthy();
     expect(
-      (screen.getByLabelText("Balasan") as HTMLTextAreaElement).value,
+      (screen.getByLabelText("Your reply") as HTMLTextAreaElement).value,
     ).toBe("Draf");
   });
 
@@ -777,7 +765,7 @@ describe("EngageInboxView per posting (T-219)", () => {
     fireEvent.click(
       within(rowOf("@maya")).getByRole("button", { name: "Reply" }),
     );
-    fireEvent.change(screen.getByLabelText("Balasan"), {
+    fireEvent.change(screen.getByLabelText("Your reply"), {
       target: { value: "Draf" },
     });
     await act(async () =>
@@ -786,7 +774,7 @@ describe("EngageInboxView per posting (T-219)", () => {
       ),
     );
     expect(
-      (screen.getByLabelText("Balasan") as HTMLTextAreaElement).value,
+      (screen.getByLabelText("Your reply") as HTMLTextAreaElement).value,
     ).toBe("");
   });
 
@@ -806,14 +794,14 @@ describe("EngageInboxView per posting (T-219)", () => {
       fireEvent.click(screen.getByRole("button", { name: /Refresh/ })),
     );
     expect(
-      within(cardOf("Kopi susu gula aren")).getByLabelText("1 belum dibalas"),
+      within(cardOf("Kopi susu gula aren")).getByLabelText("1 unreplied"),
     ).toBeTruthy();
 
     await act(async () => fail({ error: "Ditolak." }));
     expect(
-      within(cardOf("Kopi susu gula aren")).getByLabelText("1 belum dibalas"),
+      within(cardOf("Kopi susu gula aren")).getByLabelText("1 unreplied"),
     ).toBeTruthy();
-    expect(screen.queryByLabelText("2 belum dibalas")).toBeNull();
+    expect(screen.queryByLabelText("2 unreplied")).toBeNull();
   });
 
   it("Refresh yang selesai setelah filter berubah tidak menimpa daftar dengan filter lama", async () => {
@@ -832,9 +820,9 @@ describe("EngageInboxView per posting (T-219)", () => {
     await screen.findByText("@maya");
 
     fireEvent.click(screen.getByRole("button", { name: /Refresh/ }));
-    fireEvent.click(screen.getByRole("button", { name: /Filter dan urutan/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Filter and sort/ }));
     await act(async () =>
-      fireEvent.click(screen.getByRole("radio", { name: "Terbaru" })),
+      fireEvent.click(screen.getByRole("radio", { name: "Newest" })),
     );
     await waitFor(() =>
       expect(screen.queryAllByText("Kopi susu gula aren")).toHaveLength(0),
@@ -847,8 +835,8 @@ describe("EngageInboxView per posting (T-219)", () => {
     expect(mocks.fetchPostGroupsPage.mock.calls).toHaveLength(callsBefore);
     expect(screen.queryAllByText("Kopi susu gula aren")).toHaveLength(0);
     expect(screen.getAllByText("Latte art 60 detik").length).toBeGreaterThan(0);
-    // Tidak ada toast "tidak ada komentar baru" yang menyesatkan.
-    expect(mocks.toast).not.toHaveBeenCalledWith("Tidak ada komentar baru");
+    // Tidak ada toast "no new comments" yang menyesatkan.
+    expect(mocks.toast).not.toHaveBeenCalledWith("No new comments");
   });
 
   describe("tampilan List (T-224)", () => {
@@ -886,25 +874,23 @@ describe("EngageInboxView per posting (T-219)", () => {
     it("menampilkan komentar lintas posting dengan hitungan sebenarnya dan baris konteks", async () => {
       await openList();
       // c1, c2, c3, c4, c5 = 5 komentar; unread: c1 dan c5 (hitungan dari count query).
-      expect(screen.getByText("2 belum dibalas")).toBeTruthy();
-      expect(screen.getByText(/5 komentar/)).toBeTruthy();
+      expect(screen.getByText("2 unreplied")).toBeTruthy();
+      expect(screen.getByText(/5 comments/)).toBeTruthy();
       expect(
-        screen.getByText(/Urut: Belum dibalas dulu · 12 bulan terakhir/),
+        screen.getByText(/Sort: Unreplied first · Last 12 months/),
       ).toBeTruthy();
       expect(
-        within(rowOf("@maya")).getByText("Pada posting: Kopi susu gula aren"),
+        within(rowOf("@maya")).getByText("On post: Kopi susu gula aren"),
       ).toBeTruthy();
-      expect(within(rowOf("@bayu")).getByText("Tanpa posting")).toBeTruthy();
-      expect(screen.queryByLabelText("Balasan")).toBeNull();
+      expect(within(rowOf("@bayu")).getByText("No post")).toBeTruthy();
+      expect(screen.queryByLabelText("Your reply")).toBeNull();
     });
 
     it("filter Date Range berlaku di List dan memuat ulang daftar datar", async () => {
       await openList();
-      fireEvent.click(
-        screen.getByRole("button", { name: /Filter dan urutan/ }),
-      );
+      fireEvent.click(screen.getByRole("button", { name: /Filter and sort/ }));
       await act(async () =>
-        fireEvent.click(screen.getByRole("radio", { name: "7 hari terakhir" })),
+        fireEvent.click(screen.getByRole("radio", { name: "Last 7 days" })),
       );
       await waitFor(() => {
         const [last, cursor] = mocks.fetchCommentsPage.mock.calls.at(-1)!;
@@ -919,13 +905,13 @@ describe("EngageInboxView per posting (T-219)", () => {
       fireEvent.click(
         within(rowOf("@maya")).getByRole("button", { name: "Resolve" }),
       );
-      expect(within(rowOf("@maya")).getByText("Selesai")).toBeTruthy();
+      expect(within(rowOf("@maya")).getByText("Resolved")).toBeTruthy();
       expect(mocks.changeInboxItemStatusAction).toHaveBeenCalledWith(
         "c1",
         "resolved",
       );
       // Hitungan ikut berubah di tempat: c1 tidak lagi belum dibalas.
-      expect(screen.getByText("1 belum dibalas")).toBeTruthy();
+      expect(screen.getByText("1 unreplied")).toBeTruthy();
     });
 
     it("Reply membuka komposer inline di bawah komentar itu dan mengirim balasan, komentar tetap di tempatnya", async () => {
@@ -936,15 +922,15 @@ describe("EngageInboxView per posting (T-219)", () => {
       fireEvent.click(
         within(rowOf("@maya")).getByRole("button", { name: "Reply" }),
       );
-      const box = within(rowOf("@maya")).getByLabelText("Balasan");
+      const box = within(rowOf("@maya")).getByLabelText("Your reply");
       fireEvent.change(box, { target: { value: "Halo" } });
       await act(async () =>
         fireEvent.click(
-          within(rowOf("@maya")).getByRole("button", { name: "Kirim" }),
+          within(rowOf("@maya")).getByRole("button", { name: "Send" }),
         ),
       );
       expect(mocks.replyToCommentAction).toHaveBeenCalledWith("c1", "Halo");
-      expect(within(rowOf("@maya")).getByText("Dibalas")).toBeTruthy();
+      expect(within(rowOf("@maya")).getByText("Replied")).toBeTruthy();
       const orderAfter = [...document.querySelectorAll(COMMENT_ROWS)].map(
         (el) => el.textContent?.match(/@\w+/)?.[0],
       );
@@ -968,10 +954,10 @@ describe("EngageInboxView per posting (T-219)", () => {
       await openList();
       fireEvent.click(
         within(rowOf("@raras")).getByRole("button", {
-          name: /Pada posting: Latte art/,
+          name: /On post: Latte art/,
         }),
       );
-      expect(await screen.findByLabelText("Balasan")).toBeTruthy();
+      expect(await screen.findByLabelText("Your reply")).toBeTruthy();
       expect(
         screen
           .getByRole("radio", { name: "By post" })
@@ -1019,7 +1005,7 @@ describe("EngageInboxView per posting (T-219)", () => {
       await act(async () =>
         fireEvent.click(
           within(rowOf("@jauh")).getByRole("button", {
-            name: /Pada posting: Posting jauh/,
+            name: /On post: Posting jauh/,
           }),
         ),
       );
@@ -1028,14 +1014,14 @@ describe("EngageInboxView per posting (T-219)", () => {
         expect.objectContaining({ postId: "p9", includeEmpty: false }),
         null,
       );
-      expect(await screen.findByLabelText("Balasan")).toBeTruthy();
+      expect(await screen.findByLabelText("Your reply")).toBeTruthy();
       await waitFor(() =>
         expect(mocks.fetchCommentsPage).toHaveBeenLastCalledWith(
           expect.objectContaining({ postId: "p9" }),
           null,
         ),
       );
-      expect(screen.getByText(/3 total komentar/)).toBeTruthy();
+      expect(screen.getByText(/3 total comments/)).toBeTruthy();
     });
 
     it("kosong di List: tanpa filter Belum ada interaksi; filter aktif menawarkan Reset filters", async () => {
@@ -1054,16 +1040,14 @@ describe("EngageInboxView per posting (T-219)", () => {
       fireEvent.click(screen.getByRole("radio", { name: "List" }));
       await screen.findByText("@bayu");
 
-      fireEvent.click(
-        screen.getByRole("button", { name: /Filter dan urutan/ }),
-      );
+      fireEvent.click(screen.getByRole("button", { name: /Filter and sort/ }));
       await act(async () =>
-        fireEvent.click(screen.getByRole("radio", { name: "7 hari terakhir" })),
+        fireEvent.click(screen.getByRole("radio", { name: "Last 7 days" })),
       );
       expect(
-        await screen.findByText("Tidak ada interaksi untuk filter ini"),
+        await screen.findByText("No interactions for this filter"),
       ).toBeTruthy();
-      expect(screen.queryByText("Belum ada interaksi")).toBeNull();
+      expect(screen.queryByText("No interactions yet")).toBeNull();
 
       await act(async () =>
         fireEvent.click(
@@ -1077,11 +1061,9 @@ describe("EngageInboxView per posting (T-219)", () => {
       await openList();
       mocks.fetchCommentsPage.mockClear();
 
-      fireEvent.click(
-        screen.getByRole("button", { name: /Filter dan urutan/ }),
-      );
+      fireEvent.click(screen.getByRole("button", { name: /Filter and sort/ }));
       await act(async () =>
-        fireEvent.click(screen.getByRole("radio", { name: "7 hari terakhir" })),
+        fireEvent.click(screen.getByRole("radio", { name: "Last 7 days" })),
       );
       await waitFor(() => expect(mocks.fetchCommentsPage).toHaveBeenCalled());
       for (const [request] of mocks.fetchCommentsPage.mock.calls) {
@@ -1185,8 +1167,10 @@ describe("infinite scroll Engage (T-303)", () => {
     await openFlat(45);
     expect(document.querySelectorAll(COMMENT_ROWS)).toHaveLength(20);
     // Hitungan dari count query (45), bukan 20 komentar termuat.
-    expect(screen.getByText(/45 komentar/)).toBeTruthy();
-    expect(screen.queryByText("Sudah sampai komentar terlama.")).toBeNull();
+    expect(screen.getByText(/45 comments/)).toBeTruthy();
+    expect(
+      screen.queryByText("You have reached the oldest comment."),
+    ).toBeNull();
 
     await scrollToEnd();
     await waitFor(() =>
@@ -1201,8 +1185,10 @@ describe("infinite scroll Engage (T-303)", () => {
     await waitFor(() =>
       expect(document.querySelectorAll(COMMENT_ROWS)).toHaveLength(45),
     );
-    expect(screen.getByText("Sudah sampai komentar terlama.")).toBeTruthy();
-    expect(screen.getByText(/45 komentar/)).toBeTruthy();
+    expect(
+      screen.getByText("You have reached the oldest comment."),
+    ).toBeTruthy();
+    expect(screen.getByText(/45 comments/)).toBeTruthy();
   });
 
   it("halaman gagal: Alert Coba Lagi di bawah, komentar termuat tetap, Coba Lagi memuat halaman yang sama", async () => {
@@ -1212,13 +1198,13 @@ describe("infinite scroll Engage (T-303)", () => {
     await scrollToEnd();
 
     expect(
-      await screen.findByText("Gagal memuat komentar lainnya"),
+      await screen.findByText("Could not load more comments"),
     ).toBeTruthy();
     expect(document.querySelectorAll(COMMENT_ROWS)).toHaveLength(20);
 
     mocks.fetchCommentsPage.mockImplementation(pages);
     await act(async () =>
-      fireEvent.click(screen.getByRole("button", { name: "Coba Lagi" })),
+      fireEvent.click(screen.getByRole("button", { name: "Try again" })),
     );
     await waitFor(() =>
       expect(document.querySelectorAll(COMMENT_ROWS)).toHaveLength(40),
@@ -1227,7 +1213,7 @@ describe("infinite scroll Engage (T-303)", () => {
       expect.anything(),
       "page-20",
     );
-    expect(screen.queryByText("Gagal memuat komentar lainnya")).toBeNull();
+    expect(screen.queryByText("Could not load more comments")).toBeNull();
   });
 
   it("filter berubah mengosongkan daftar seketika dan memuat halaman pertama filter baru; halaman lama yang terlambat dibuang", async () => {
@@ -1247,9 +1233,9 @@ describe("infinite scroll Engage (T-303)", () => {
         ...(request.postId === undefined ? {} : {}),
       }),
     );
-    fireEvent.click(screen.getByRole("button", { name: /Filter dan urutan/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Filter and sort/ }));
     await act(async () =>
-      fireEvent.click(screen.getByRole("radio", { name: "7 hari terakhir" })),
+      fireEvent.click(screen.getByRole("radio", { name: "Last 7 days" })),
     );
     expect(await screen.findByText("@baru")).toBeTruthy();
     expect(screen.queryByText("@u0")).toBeNull();
@@ -1310,13 +1296,15 @@ describe("infinite scroll Engage (T-303)", () => {
     await screen.findByText("@u0");
     expect(document.querySelectorAll(COMMENT_ROWS)).toHaveLength(20);
     // Ringkasan dari hitungan kelompok (3 komentar), bukan dari 20 termuat.
-    expect(screen.getByText(/3 total komentar/)).toBeTruthy();
+    expect(screen.getByText(/3 total comments/)).toBeTruthy();
 
     await scrollToEnd();
     await waitFor(() =>
       expect(document.querySelectorAll(COMMENT_ROWS)).toHaveLength(25),
     );
-    expect(screen.getByText("Sudah sampai komentar terlama.")).toBeTruthy();
+    expect(
+      screen.getByText("You have reached the oldest comment."),
+    ).toBeTruthy();
   });
 
   it("daftar posting memuat halaman berikutnya; jumlah posting dari count query", async () => {
@@ -1342,7 +1330,7 @@ describe("infinite scroll Engage (T-303)", () => {
       expect.objectContaining({ includeEmpty: false }),
       "g-2",
     );
-    expect(screen.getByText("Sudah sampai posting terlama.")).toBeTruthy();
+    expect(screen.getByText("You have reached the oldest post.")).toBeTruthy();
   });
 
   it("posting yang sama datang lagi di halaman berikutnya tidak muncul dua kali", async () => {

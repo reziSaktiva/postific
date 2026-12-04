@@ -145,7 +145,7 @@ export function CommentRow({
         {context}
         <div
           role="group"
-          aria-label={`Aksi untuk komentar ${comment.authorHandle}`}
+          aria-label={`Actions for comment by ${comment.authorHandle}`}
           className={cn(
             "mt-1 inline-flex gap-1 self-start",
             "md:absolute md:top-1.5 md:right-2 md:mt-0 md:gap-0.5 md:rounded-full md:border md:border-border md:bg-popover md:p-0.5 md:shadow-sm",
@@ -175,7 +175,7 @@ export function CommentRow({
           ) : null}
           {actions.reopen ? (
             <ActionButton
-              label="Buka kembali"
+              label="Reopen"
               icon={RepeatIcon}
               onClick={() => onChangeStatus("unread")}
             />

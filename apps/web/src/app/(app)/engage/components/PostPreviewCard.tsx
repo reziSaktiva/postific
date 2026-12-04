@@ -12,7 +12,7 @@ import { accountLabel } from "./PostCard";
 /**
  * Kartu pratinjau posting di atas daftar komentar (T-219.2, KSP-06-F04):
  * thumbnail bila ada, akun, platform, caption terpotong 3 baris, dan tautan
- * "Buka posting" (`platformPostUrl`, perilaku "Go to post" T-056).
+ * "Open post" (`platformPostUrl`, perilaku "Go to post" T-056).
  * Tanggal posting belum tampil: snapshot domain belum membawanya.
  */
 export function PostPreviewCard({
@@ -30,7 +30,7 @@ export function PostPreviewCard({
     return (
       <Card size="sm">
         <CardContent className="text-sm text-muted-foreground">
-          Posting asal tidak ditemukan lagi (mungkin sudah dihapus).
+          The original post could not be found (it may have been deleted).
         </CardContent>
       </Card>
     );
@@ -57,7 +57,7 @@ export function PostPreviewCard({
             <span>{PLATFORM_ICON[group.platform].label}</span>
           </div>
           <p className="line-clamp-3 whitespace-pre-line">
-            {snapshot.caption || "(Tanpa caption)"}
+            {snapshot.caption || "(No caption)"}
           </p>
           {snapshot.platformPostUrl ? (
             <a
@@ -66,7 +66,7 @@ export function PostPreviewCard({
               rel="noopener noreferrer"
               className="text-xs font-medium underline underline-offset-3"
             >
-              Buka posting
+              Open post
             </a>
           ) : null}
         </div>

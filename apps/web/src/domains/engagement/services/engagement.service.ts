@@ -224,7 +224,7 @@ const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const INVALID_CURSOR_MESSAGE =
-  "Cursor tidak valid atau kedaluwarsa. Muat ulang daftar.";
+  "The cursor is invalid or has expired. Reload the list.";
 
 /** Konkurensi pengambilan snapshot posting. */
 const SNAPSHOT_CONCURRENCY = 10;
@@ -299,32 +299,32 @@ export class EngagementService {
     const sort = input.sort ?? "unreplied_first";
     const dateRange = input.dateRange ?? "12m";
     if (!INBOX_POST_SORTS.includes(sort)) {
-      throw new ValidationError("Urutan daftar posting tidak dikenal.");
+      throw new ValidationError("Unknown post list order.");
     }
     if (!INBOX_DATE_RANGES.includes(dateRange)) {
-      throw new ValidationError("Rentang tanggal tidak dikenal.");
+      throw new ValidationError("Unknown date range.");
     }
     if (input.status && !INBOX_ITEM_STATUSES.includes(input.status)) {
-      throw new ValidationError("Status komentar tidak dikenal.");
+      throw new ValidationError("Unknown comment status.");
     }
     if (
       input.connectedAccountId !== undefined &&
       !UUID_PATTERN.test(input.connectedAccountId)
     ) {
-      throw new ValidationError("Akun tidak valid.");
+      throw new ValidationError("Invalid account.");
     }
     if (
       input.platform !== undefined &&
       !(Object.values(SocialPlatform) as string[]).includes(input.platform)
     ) {
-      throw new ValidationError("Platform tidak dikenal.");
+      throw new ValidationError("Unknown platform.");
     }
     if (
       input.postId !== undefined &&
       input.postId !== null &&
       !UUID_PATTERN.test(input.postId)
     ) {
-      throw new ValidationError("Posting tidak valid.");
+      throw new ValidationError("Invalid post.");
     }
     return { sort, since: inboxDateRangeStart(dateRange, now) };
   }
@@ -685,7 +685,7 @@ export class EngagementService {
   ): Promise<InboxItemDetail> {
     const item = await this.repository.findInboxItemById(input, userId);
     if (!item) {
-      throw new NotFoundError("Komentar tidak ditemukan.");
+      throw new NotFoundError("Comment not found.");
     }
 
     const [replies, postSnapshot] = await Promise.all([
@@ -721,21 +721,21 @@ export class EngagementService {
     userId: UserId,
   ): Promise<EngagementInboxItemRecord> {
     if (!INBOX_ITEM_STATUSES.includes(input.status)) {
-      throw new ValidationError("Status komentar tidak dikenal.");
+      throw new ValidationError("Unknown comment status.");
     }
     const current = await this.repository.findInboxItemById(
       { workspaceId: input.workspaceId, inboxItemId: input.inboxItemId },
       userId,
     );
     if (!current) {
-      throw new NotFoundError("Komentar tidak ditemukan.");
+      throw new NotFoundError("Comment not found.");
     }
     if (current.status === input.status) {
       return current;
     }
     if (!canTransitionInboxStatus(current.status, input.status)) {
       throw new ConflictError(
-        `Status komentar tidak bisa diubah dari "${current.status}" ke "${input.status}".`,
+        `Comment status cannot be changed from "${current.status}" to "${input.status}".`,
       );
     }
 
@@ -744,13 +744,13 @@ export class EngagementService {
       userId,
     );
     if (!updated) {
-      throw new NotFoundError("Komentar tidak ditemukan.");
+      throw new NotFoundError("Comment not found.");
     }
     // Balapan: `onlyFromStatus` tidak cocok (status berubah di antara baca dan
     // tulis) sehingga repository mengembalikan baris tanpa perubahan.
     if (updated.status !== input.status) {
       throw new ConflictError(
-        "Status komentar baru saja berubah; muat ulang lalu coba lagi.",
+        "The comment status just changed; reload and try again.",
       );
     }
     return updated;
@@ -838,7 +838,7 @@ export class EngagementService {
   ): Promise<EngagementReplyRecord> {
     const content = input.content.trim();
     if (!content) {
-      throw new ValidationError("Balasan tidak boleh kosong.");
+      throw new ValidationError("The reply cannot be empty.");
     }
 
     const item = await this.repository.findInboxItemById(
@@ -846,12 +846,12 @@ export class EngagementService {
       userId,
     );
     if (!item) {
-      throw new NotFoundError("Komentar tidak ditemukan.");
+      throw new NotFoundError("Comment not found.");
     }
 
     if (!item.postId) {
       throw new ConflictError(
-        "Komentar ini belum terhubung ke post manapun sehingga tidak bisa dibalas (data lama sebelum redesain sinkronisasi komentar).",
+        "This comment is not linked to any post, so it cannot be replied to (legacy data from before the comment sync redesign).",
       );
     }
 
@@ -865,7 +865,7 @@ export class EngagementService {
     );
     if (!outstandPostId) {
       throw new ConflictError(
-        "Post terkait komentar ini tidak ditemukan atau belum pernah dipublikasikan di Outstand.",
+        "The post for this comment was not found or was never published on Outstand.",
       );
     }
 
@@ -877,13 +877,13 @@ export class EngagementService {
       );
     if (!connectedAccount) {
       throw new ConflictError(
-        "Komentar tidak bisa dibalas karena akun terhubung tidak ditemukan.",
+        "This comment cannot be replied to because the connected account was not found.",
       );
     }
     const accountUsername = connectedAccount.handle.trim();
     if (!accountUsername) {
       throw new ConflictError(
-        "Komentar tidak bisa dibalas karena akun terhubung tidak punya username.",
+        "This comment cannot be replied to because the connected account has no username.",
       );
     }
 

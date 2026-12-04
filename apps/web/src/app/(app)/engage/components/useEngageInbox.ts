@@ -55,10 +55,10 @@ import {
 } from "./engage-model";
 
 const STATUS_TOAST: Record<InboxItemStatus, string> = {
-  unread: "Komentar dibuka kembali",
-  replied: "Komentar ditandai Dibalas",
-  resolved: "Komentar ditandai Selesai",
-  dismissed: "Komentar diabaikan",
+  unread: "Comment reopened",
+  replied: "Comment marked as Replied",
+  resolved: "Comment marked as Resolved",
+  dismissed: "Comment dismissed",
 };
 
 const EMPTY_PAGE: CursorPage<never> = { items: [], nextCursor: null };
@@ -111,7 +111,9 @@ function toPage<T>(items: T[], nextCursor: string | null): CursorPage<T> {
 }
 
 function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : "Daftar tidak dapat dimuat.";
+  return error instanceof Error
+    ? error.message
+    : "The list could not be loaded.";
 }
 
 export interface UseEngageInboxArgs {
@@ -572,8 +574,8 @@ export function useEngageInbox({
     const newCommentsCount = refreshResult.newCommentsCount ?? 0;
     toast(
       newCommentsCount > 0
-        ? `${newCommentsCount} komentar baru`
-        : "Tidak ada komentar baru",
+        ? `${newCommentsCount} new ${newCommentsCount === 1 ? "comment" : "comments"}`
+        : "No new comments",
     );
   }, [loadGroupsFirst, refreshGroupsList]);
 
@@ -738,7 +740,7 @@ export function useEngageInbox({
           );
           const group = page.groups[0];
           if (!group) {
-            toast.error("Posting tidak ditemukan untuk filter ini.");
+            toast.error("Post not found for this filter.");
             return;
           }
           setPinned({ signature: JSON.stringify(groupsRequest), group });
@@ -805,7 +807,7 @@ export function useEngageInbox({
     setJustSent(marked ? "marked" : "sent");
     if (justSentTimerRef.current) clearTimeout(justSentTimerRef.current);
     justSentTimerRef.current = setTimeout(() => setJustSent(null), 2500);
-    toast("Balasan terkirim");
+    toast("Reply sent");
   }, [replyTarget, draft, patchStatus]);
 
   useEffect(
