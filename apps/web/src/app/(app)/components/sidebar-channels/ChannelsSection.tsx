@@ -201,7 +201,7 @@ function ChannelRow({
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label={`Buat post baru untuk ${account.handle}`}
+                aria-label={`Create new post for ${account.handle}`}
                 className="size-4 min-h-4 min-w-4 p-0 [&_svg]:size-2.5"
                 onClick={(e) => {
                   e.stopPropagation();

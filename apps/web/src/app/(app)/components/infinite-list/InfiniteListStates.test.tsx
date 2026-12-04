@@ -51,14 +51,14 @@ function renderFooter(
       list={{ items, status, ...handlers }}
       loading={{
         count: 2,
-        label: "Memuat posting lainnya",
+        label: "Loading more posts",
         renderRow: (i) => <Skeleton data-testid={`sk-${i}`} className="h-12" />,
       }}
-      endText="Sudah sampai posting terlama."
+      endText="You've reached the oldest post."
       error={{
-        title: "Gagal memuat posting lainnya",
-        description: "Periksa koneksi, lalu coba lagi.",
-        retryLabel: "Coba Lagi",
+        title: "Couldn't load more posts",
+        description: "Check your connection, then try again.",
+        retryLabel: "Retry",
       }}
     />,
   );
@@ -76,7 +76,7 @@ describe("InfiniteListFooter", () => {
   it("shows skeleton rows with a status for screen readers while loading", () => {
     renderFooter("loading");
     expect(screen.getByRole("status").textContent).toContain(
-      "Memuat posting lainnya",
+      "Loading more posts",
     );
     expect(screen.getByTestId("sk-0")).toBeTruthy();
     expect(screen.getByTestId("sk-1")).toBeTruthy();
@@ -86,20 +86,20 @@ describe("InfiniteListFooter", () => {
 
   it("shows the end line at the end", () => {
     renderFooter("end");
-    expect(screen.getByText("Sudah sampai posting terlama.")).toBeTruthy();
+    expect(screen.getByText("You've reached the oldest post.")).toBeTruthy();
   });
 
   it("shows nothing at the end of an empty list (its empty state stays)", () => {
     renderFooter("end", []);
-    expect(screen.queryByText("Sudah sampai posting terlama.")).toBeNull();
+    expect(screen.queryByText("You've reached the oldest post.")).toBeNull();
   });
 
   it("shows the error Alert and Retry calls retry", async () => {
     const { retry, loadMore } = renderFooter("error");
     expect(screen.getByRole("alert").textContent).toContain(
-      "Gagal memuat posting lainnya",
+      "Couldn't load more posts",
     );
-    await userEvent.click(screen.getByRole("button", { name: "Coba Lagi" }));
+    await userEvent.click(screen.getByRole("button", { name: "Retry" }));
     expect(retry).toHaveBeenCalledTimes(1);
     expect(loadMore).not.toHaveBeenCalled();
   });

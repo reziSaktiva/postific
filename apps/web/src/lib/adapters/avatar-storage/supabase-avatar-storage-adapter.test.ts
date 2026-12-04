@@ -72,7 +72,7 @@ describe("supabaseAvatarStorageAdapter", () => {
       }
 
       expect(caught).toBeInstanceOf(ExternalServiceError);
-      expect((caught as Error).message).toBe("Gagal upload avatar.");
+      expect((caught as Error).message).toBe("Couldn't upload the avatar.");
       expect((caught as Error).message).not.toContain("bucket not found");
       expect(getPublicUrl).not.toHaveBeenCalled();
     });

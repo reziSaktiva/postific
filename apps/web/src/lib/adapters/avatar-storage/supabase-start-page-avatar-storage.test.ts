@@ -76,7 +76,7 @@ describe("supabaseStartPageAvatarStorage", () => {
     ).rejects.toThrow(ExternalServiceError);
     await expect(
       supabaseStartPageAvatarStorage.uploadAvatar(input),
-    ).rejects.toThrow("Gagal upload avatar.");
+    ).rejects.toThrow("Couldn't upload the avatar.");
     expect(getPublicUrl).not.toHaveBeenCalled();
   });
 

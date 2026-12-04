@@ -23,7 +23,7 @@ export function SourceFilterSelect({
       value={value}
       onValueChange={(next) => onValueChange(next as SourceFilterValue)}
     >
-      <SelectTrigger size="sm" aria-label="Filter sumber" className="w-44">
+      <SelectTrigger size="sm" aria-label="Filter by source" className="w-44">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

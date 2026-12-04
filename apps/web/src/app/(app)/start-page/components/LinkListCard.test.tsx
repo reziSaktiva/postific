@@ -67,7 +67,7 @@ function labels(): string[] {
 
 function handle(label: string): HTMLElement {
   return screen.getByRole("button", {
-    name: new RegExp(`^Urutkan link ${label},`),
+    name: new RegExp(`^Reorder link ${label},`),
   });
 }
 
@@ -101,7 +101,7 @@ describe("LinkListCard keyboard reorder (T-167.5)", () => {
       expect(focusSpy.mock.contexts).toContain(handle("Alpha")),
     );
     expect(handle("Alpha").getAttribute("aria-label")).toContain(
-      "posisi 2 dari 3",
+      "position 2 of 3",
     );
     focusSpy.mockRestore();
   });
@@ -110,7 +110,7 @@ describe("LinkListCard keyboard reorder (T-167.5)", () => {
     render(<Harness />);
     fireEvent.keyDown(handle("Charlie"), { key: "ArrowUp" });
     expect((await screen.findByRole("status")).textContent).toBe(
-      "Charlie dipindah ke posisi 2 dari 3.",
+      "Charlie moved to position 2 of 3.",
     );
   });
 
@@ -135,12 +135,12 @@ describe("LinkListCard keyboard reorder (T-167.5)", () => {
   });
 
   it("reverts the optimistic order and shows a toast when the action fails", async () => {
-    reorderMock.mockResolvedValue({ error: "Gagal mengurutkan." });
+    reorderMock.mockResolvedValue({ error: "Couldn't reorder." });
     render(<Harness />);
     fireEvent.keyDown(handle("Alpha"), { key: "ArrowDown" });
 
     await waitFor(() =>
-      expect(toastMock.error).toHaveBeenCalledWith("Gagal mengurutkan."),
+      expect(toastMock.error).toHaveBeenCalledWith("Couldn't reorder."),
     );
     expect(labels()).toEqual(["Alpha", "Bravo", "Charlie"]);
   });
@@ -174,7 +174,7 @@ describe("LinkListCard add button", () => {
   it("is enabled below the limit", () => {
     render(<Harness />);
     expect(
-      (screen.getByRole("button", { name: /Tambah Link/ }) as HTMLButtonElement)
+      (screen.getByRole("button", { name: /Add Link/ }) as HTMLButtonElement)
         .disabled,
     ).toBe(false);
   });

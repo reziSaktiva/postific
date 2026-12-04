@@ -22,7 +22,9 @@ export async function uploadToAvatarsBucket(
   if (error) {
     // Jangan sisipkan `error.message` provider ke pesan yang bisa sampai
     // ke client. Detailnya ada di `cause` untuk log server.
-    throw new ExternalServiceError("Gagal upload avatar.", { cause: error });
+    throw new ExternalServiceError("Couldn't upload the avatar.", {
+      cause: error,
+    });
   }
   return bucket.getPublicUrl(path).data.publicUrl;
 }

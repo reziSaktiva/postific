@@ -146,7 +146,7 @@ describe("StartPageProfile (Card Stack, T-071)", () => {
       expect(html).not.toContain("<main");
       expect(html).not.toContain("href=");
       expect(html).not.toContain("target=");
-      expect(html).not.toContain("buka di tab baru");
+      expect(html).not.toContain("opens in a new tab");
       expect(html.match(/data-slot="card"/g)).toHaveLength(2);
     });
 

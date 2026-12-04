@@ -7,9 +7,9 @@ describe("StartPageNotFound (T-166)", () => {
   const html = renderToStaticMarkup(<StartPageNotFound />);
 
   it("menampilkan copy yang dikonfirmasi", () => {
-    expect(html).toContain("Halaman tidak ditemukan");
+    expect(html).toContain("Page not found");
     expect(html).toContain(
-      "Alamat ini tidak mengarah ke halaman yang tersedia. Periksa kembali tautannya, atau hubungi orang yang membagikannya.",
+      "This address does not lead to an available page. Check the link again, or contact the person who shared it.",
     );
     expect(html).toContain("Powered by");
     expect(html).toContain("Postific");

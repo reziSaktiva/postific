@@ -20,8 +20,8 @@ describe("formatRelativeTime — tanggal absolut mengikuti zona (T-147)", () => 
   it("relatif tidak bergantung zona", () => {
     const recent = new Date("2026-10-28T10:00:00Z");
     expect(formatRelativeTime(recent, "America/New_York", now)).toBe(
-      "2 jam lalu",
+      "2 hours ago",
     );
-    expect(formatRelativeTime(recent, "Asia/Jakarta", now)).toBe("2 jam lalu");
+    expect(formatRelativeTime(recent, "Asia/Jakarta", now)).toBe("2 hours ago");
   });
 });

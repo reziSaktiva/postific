@@ -28,7 +28,7 @@ function PageHead({ aside }: { aside?: React.ReactNode }) {
           Start Page
         </h1>
         <p className="text-sm text-muted-foreground">
-          Kelola link, preview, dan bagikan halaman publik Anda
+          Manage your links, preview, and share your public page
         </p>
       </hgroup>
       {aside}
