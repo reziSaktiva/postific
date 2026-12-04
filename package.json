@@ -27,6 +27,7 @@
     "jobs:trigger": "bun run scripts/trigger-job-run.ts",
     "docs:where": "bun run scripts/docs-where.ts",
     "docs:check": "bun run scripts/docs-check.ts",
+    "guard:english-ui": "bun run scripts/check-english-ui.ts",
     "prepare": "lefthook install || true"
   },
   "lint-staged": {

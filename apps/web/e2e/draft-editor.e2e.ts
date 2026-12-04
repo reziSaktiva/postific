@@ -118,7 +118,7 @@ async function uploadPng(dlg: Locator, name: string) {
     buffer: PNG,
   });
   const del = dlg.getByRole("button", {
-    name: /^Hapus e2e-qa-.*secara permanen/,
+    name: /^Permanently delete e2e-qa-/,
   });
   await del.waitFor({ timeout: 30_000 });
   return del;
@@ -197,7 +197,7 @@ test.afterAll(async ({ browser }) => {
   }
 });
 
-test("S1 buka New Post dari Drafts: Standard, judul, chip, Close, Akun tujuan", async ({
+test("S1 buka New Post dari Drafts: Standard, judul, chip, Close, Destination accounts", async ({
   page,
 }) => {
   track(page, "S1");
@@ -225,7 +225,7 @@ test("S1 buka New Post dari Drafts: Standard, judul, chip, Close, Akun tujuan", 
     .getByRole("heading", { name: "Destination accounts" })
     .locator("xpath=..")
     .innerText();
-  console.log("S1 Akun tujuan isi:", JSON.stringify(accountsText));
+  console.log("S1 Destination accounts isi:", JSON.stringify(accountsText));
   const box = await dlg.boundingBox();
   const vp = page.viewportSize()!;
   console.log(
@@ -297,7 +297,7 @@ test("S3 caption, upload media kecil, hapus media dengan dialog konfirmasi", asy
     buffer: PNG,
   });
   const delBtn = dlg.getByRole("button", {
-    name: /^Hapus e2e-qa-.*secara permanen/,
+    name: /^Permanently delete e2e-qa-/,
   });
   const mediaErr = dlg.locator("p.text-destructive, [class*=text-destructive]");
   const outcome = await Promise.race([
@@ -477,7 +477,7 @@ test("S6 Resume: Close lalu buka lagi -> dialog; Resume dan Mulai Baru", async (
   // T-206.2: teks dirapikan, tanpa ID KSP/ADR; hanya caption yang kembali.
   const resumeText = (await page.getByRole("alertdialog").innerText()) ?? "";
   expect(resumeText).not.toMatch(/KSP|ADR/);
-  expect(resumeText).toContain("Hanya caption yang tersimpan");
+  expect(resumeText).toContain("Only the caption was saved");
   await snap(page, "s6-resume-dialog");
   await page.getByRole("button", { name: "Resume", exact: true }).click();
   dlg = dialog(page);
@@ -489,7 +489,7 @@ test("S6 Resume: Close lalu buka lagi -> dialog; Resume dan Mulai Baru", async (
   await expect(dialog(page)).toHaveCount(0);
   await page.getByRole("button", { name: "New Post" }).last().click();
   await expect(resumeHeading).toBeVisible();
-  await page.getByRole("button", { name: "Mulai Baru" }).click();
+  await page.getByRole("button", { name: "Start New" }).click();
   dlg = dialog(page);
   await expect(dlg).toBeVisible();
   await expect(dlg.getByLabel("Caption")).toHaveValue("");
@@ -557,7 +557,7 @@ test("S7b dengan akun terhubung: tombol aktif, ringkasan konfirmasi muncul, Bata
     buffer: PNG,
   });
   const delBtn = dlg.getByRole("button", {
-    name: /^Hapus e2e-qa-.*secara permanen/,
+    name: /^Permanently delete e2e-qa-/,
   });
   try {
     await delBtn.waitFor({ timeout: 30_000 });
@@ -580,22 +580,22 @@ test("S7b dengan akun terhubung: tombol aktif, ringkasan konfirmasi muncul, Bata
     // Schedule -> hanya ringkasan konfirmasi, lalu Batal
     await sched.click();
     await expect(
-      dlg.getByRole("heading", { name: "Konfirmasi Jadwal" }),
+      dlg.getByRole("heading", { name: "Confirm Schedule" }),
     ).toBeVisible();
     await expect(
-      dlg.getByRole("button", { name: /Konfirmasi & Jadwalkan/ }),
+      dlg.getByRole("button", { name: /Confirm & Schedule/ }),
     ).toBeVisible();
     await snap(page, "s7b-confirm-schedule");
     await dlg.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(dlg.getByRole("heading", { name: "New Post" })).toBeVisible();
     await pub.click();
     await expect(
-      dlg.getByRole("heading", { name: "Konfirmasi Publish" }),
+      dlg.getByRole("heading", { name: "Confirm Publish" }),
     ).toBeVisible();
     await expect(dlg.getByText("Sekarang", { exact: true })).toBeVisible();
     // T-205.5: Pratinjau tetap terlihat saat Confirmation Summary tampil.
     await expect(
-      page.getByRole("complementary", { name: "Pratinjau" }),
+      page.getByRole("complementary", { name: "Preview" }),
     ).toBeVisible();
     await snap(page, "s7b-confirm-publish-now");
     await dlg.getByRole("button", { name: "Cancel", exact: true }).click();
@@ -668,12 +668,12 @@ test("S8a layar sempit 375: modal penuh, tanpa overflow horizontal", async ({
   await snap(page, "s8a-mobile");
   // T-206.3: tab Editor|Pratinjau; toggle Fullscreen dan Pratinjau disembunyikan.
   await expect(dlg.getByRole("tab", { name: "Editor" })).toBeVisible();
-  await expect(dlg.getByRole("tab", { name: "Pratinjau" })).toBeVisible();
+  await expect(dlg.getByRole("tab", { name: "Preview" })).toBeVisible();
   await expect(dlg.getByRole("button", { name: "Fullscreen" })).toHaveCount(0);
-  await expect(dlg.getByRole("button", { name: "Pratinjau" })).toHaveCount(0);
-  await dlg.getByRole("tab", { name: "Pratinjau" }).click();
+  await expect(dlg.getByRole("button", { name: "Preview" })).toHaveCount(0);
+  await dlg.getByRole("tab", { name: "Preview" }).click();
   await expect(
-    dlg.getByRole("complementary", { name: "Pratinjau" }),
+    dlg.getByRole("complementary", { name: "Preview" }),
   ).toBeVisible();
   await snap(page, "s8a-mobile-pratinjau");
   await dlg.getByRole("tab", { name: "Editor" }).click();
@@ -703,7 +703,7 @@ test.describe("S8b mode gelap", () => {
     await selectInstagram(page, dlg);
     await dlg.getByLabel("Caption").fill("e2e-qa gelap pratinjau");
     await expect(
-      page.getByRole("complementary", { name: "Pratinjau" }),
+      page.getByRole("complementary", { name: "Preview" }),
     ).toContainText("e2e-qa gelap pratinjau");
     await settleAnimations(dlg);
     // pantau kedipan terang: sampel latar dialog & kontras teks
@@ -755,7 +755,7 @@ test.describe("S8b mode gelap", () => {
     await page.getByRole("button", { name: "New Post" }).last().click();
     await expect(page.getByText("Resume unfinished post?")).toBeVisible();
     await snap(page, "s8b-dark-resume");
-    await page.getByRole("button", { name: "Mulai Baru" }).click();
+    await page.getByRole("button", { name: "Start New" }).click();
     await dialog(page).getByRole("button", { name: "Close" }).click();
     expect(res.bgLum).toBeLessThan(0.2);
     expect(res.bad).toEqual([]);
@@ -793,7 +793,7 @@ test("S11 golden path: akun, caption, media, Pratinjau, jadwal dalam batas, Save
   try {
     await uploadPng(dlg, `e2e-qa-${STAMP}-g.png`);
     // Pratinjau live memuat caption yang diketik.
-    const preview = page.getByRole("complementary", { name: "Pratinjau" });
+    const preview = page.getByRole("complementary", { name: "Preview" });
     await expect(preview).toBeVisible();
     await expect(preview).toContainText(caption);
     // Jadwal dalam batas diterima; hari ke-31 tidak bisa dipilih (ADR-154).
@@ -826,13 +826,13 @@ test("S11 golden path: akun, caption, media, Pratinjau, jadwal dalam batas, Save
       timeout: 15_000,
     });
     await expect(
-      edit.getByRole("button", { name: /^Hapus Instagram/ }),
+      edit.getByRole("button", { name: /^Remove Instagram/ }),
     ).toBeVisible();
     await expect(edit.getByRole("radio", { name: "Post" })).toBeChecked();
     await expect(
-      edit.getByRole("button", { name: /^Hapus e2e-qa-.*secara permanen/ }),
+      edit.getByRole("button", { name: /^Permanently delete e2e-qa-/ }),
     ).toBeVisible();
-    const editPreview = page.getByRole("complementary", { name: "Pratinjau" });
+    const editPreview = page.getByRole("complementary", { name: "Preview" });
     await expect(editPreview).toBeVisible();
     await expect(editPreview).toContainText(caption);
     await snap(page, "s11-edit-draft");
@@ -841,7 +841,7 @@ test("S11 golden path: akun, caption, media, Pratinjau, jadwal dalam batas, Save
     // tertutup (draft tersimpan), buka lagi lewat Edit Draft untuk menghapusnya.
     const mediaBtn = () =>
       dialog(page).getByRole("button", {
-        name: /^Hapus e2e-qa-.*secara permanen/,
+        name: /^Permanently delete e2e-qa-/,
       });
     if ((await dialog(page).count()) === 0) {
       await page.goto("/publish/drafts");
@@ -905,16 +905,16 @@ test("S13 baris channel: chip akun, Tambah akun, chip dilepas mengosongkan Prati
   await openNewPostFromDrafts(page);
   const dlg = dialog(page);
   await expect(dlg).toBeVisible();
-  const preview = page.getByRole("complementary", { name: "Pratinjau" });
-  await expect(preview.getByText("Pratinjau tampil di sini")).toBeVisible();
+  const preview = page.getByRole("complementary", { name: "Preview" });
+  await expect(preview.getByText("Preview appears here")).toBeVisible();
   await selectInstagram(page, dlg);
   // Setelah ada pilihan: chip avatar plus tombol Tambah akun (T-201.3).
   await expect(dlg.getByTestId("channel-chip")).toHaveCount(1);
   await expect(dlg.getByRole("button", { name: "Add account" })).toBeVisible();
-  await expect(preview.getByText("Pratinjau tampil di sini")).toBeHidden();
-  await dlg.getByRole("button", { name: /^Hapus Instagram/ }).click();
+  await expect(preview.getByText("Preview appears here")).toBeHidden();
+  await dlg.getByRole("button", { name: /^Remove Instagram/ }).click();
   await expect(dlg.getByTestId("channel-chip")).toHaveCount(0);
-  await expect(preview.getByText("Pratinjau tampil di sini")).toBeVisible();
+  await expect(preview.getByText("Preview appears here")).toBeVisible();
   await expect(dlg.getByRole("button", { name: "Channels" })).toBeVisible();
   await dlg.getByRole("button", { name: "Close" }).click();
   await expect(dialog(page)).toHaveCount(0);
@@ -929,7 +929,7 @@ test("S14 popover Channels dengan data nyata: pencarian, status koneksi, Hubungk
   await expect(dlg).toBeVisible();
   // Dropzone dan toolbar media (T-202.1): hanya satu aksi lampiran.
   await expect(
-    dlg.getByText("Tarik file ke sini atau klik untuk memilih"),
+    dlg.getByText("Drag a file here or click to choose"),
   ).toBeVisible();
   await expect(
     dlg.getByRole("button", { name: "Lampirkan media" }),
@@ -950,17 +950,17 @@ test("S14 popover Channels dengan data nyata: pencarian, status koneksi, Hubungk
   // Jumlah akun mengikuti workspace E2E (tidak dikunci ke satu akun).
   const total = await rows.count();
   expect(total).toBeGreaterThanOrEqual(1);
-  await expect(rows.first()).toContainText("Terhubung");
+  await expect(rows.first()).toContainText("Connected");
   const rowTexts = await rows.allInnerTexts();
   await expect(
-    popover.getByRole("link", { name: "Hubungkan akun" }),
+    popover.getByRole("link", { name: "Connect account" }),
   ).toHaveAttribute("href", "/settings/connected-accounts");
   await expect(popover.getByText(`Select all (${total})`)).toBeVisible();
   await snap(page, "s14-channels-popover");
 
   // Pencarian menyaring dengan data nyata.
-  await popover.getByLabel("Search accounts").fill("zzz-tidak-ada");
-  await expect(popover.getByText("Tidak ada akun yang cocok.")).toBeVisible();
+  await popover.getByLabel("Search accounts").fill("zzz-no-match");
+  await expect(popover.getByText("No matching accounts.")).toBeVisible();
   await popover.getByLabel("Search accounts").fill("");
   await expect(rows).toHaveCount(total);
 
@@ -975,7 +975,7 @@ test("S14 popover Channels dengan data nyata: pencarian, status koneksi, Hubungk
   // "Terakhir dipakai" datang dari query baca ke DB (T-201.2): pintasan hanya
   // muncul bila workspace punya post dengan akun tujuan.
   const lastUsed = dlg.getByRole("button", {
-    name: /^Terakhir dipakai \(\d+\)$/,
+    name: /^Last used \(\d+\)$/,
   });
   await expect(lastUsed).toBeVisible({ timeout: 15_000 });
   const usedCount = Number(/\((\d+)\)/.exec(await lastUsed.innerText())![1]);
@@ -1004,11 +1004,11 @@ test("S15 Quick Compose dari sidebar: akun yang di-hover sudah terpilih dan ters
   await expect(sidebarRow).toBeVisible({ timeout: 15_000 });
   await sidebarRow.hover();
   const quick = page
-    .getByRole("button", { name: /^Buat post baru untuk / })
+    .getByRole("button", { name: /^Create new post for / })
     .first();
   // Handle diambil dari nama tombol (aria-label), bukan dari teks pertama baris.
   const handle = ((await quick.getAttribute("aria-label")) ?? "")
-    .replace(/^Buat post baru untuk /, "")
+    .replace(/^Create new post for /, "")
     .trim();
   expect(handle).not.toBe("");
   await quick.click();
@@ -1018,15 +1018,13 @@ test("S15 Quick Compose dari sidebar: akun yang di-hover sudah terpilih dan ters
   await expect(page.getByText("Resume unfinished post?")).toBeHidden();
   await expect(dlg.getByTestId("channel-chip")).toHaveCount(1);
   await expect(dlg.getByTestId("channel-chip")).toContainText(handle);
+  await expect(dlg.getByRole("button", { name: /^Last used/ })).toHaveCount(0);
   await expect(
-    dlg.getByRole("button", { name: /^Terakhir dipakai/ }),
-  ).toHaveCount(0);
-  await expect(
-    page.getByRole("complementary", { name: "Pratinjau" }),
-  ).not.toContainText("Pratinjau tampil di sini");
+    page.getByRole("complementary", { name: "Preview" }),
+  ).not.toContainText("Preview appears here");
   await snap(page, "s15-quick-compose");
 
-  // Akun tujuan ikut tersimpan (ADR-125): terisi lagi saat Edit Draft.
+  // Destination accounts ikut tersimpan (ADR-125): terisi lagi saat Edit Draft.
   await dlg.getByLabel("Caption").fill(caption);
   await dlg.getByRole("button", { name: "Save as Draft" }).click();
   await expect(dialog(page)).toHaveCount(0, { timeout: 30_000 });
@@ -1069,7 +1067,7 @@ test.describe("S16 mode gelap tanpa kedipan terang", () => {
       const SURFACES: Record<string, string> = {
         dialog: '[role="dialog"][data-state="open"]',
         popover: '[data-slot="popover-content"]',
-        preview: 'aside[aria-label="Pratinjau"]',
+        preview: 'aside[aria-label="Preview"]',
       };
       const lum = (rgb: string) => {
         const m = rgb.match(/[\d.]+/g)!.map(Number);
@@ -1187,9 +1185,9 @@ async function pickFirstAccounts(page: Page, dlg: Locator, count: number) {
 }
 
 async function expectPickerClearOfCard(page: Page, optionCount: number) {
-  const preview = page.getByRole("complementary", { name: "Pratinjau" });
+  const preview = page.getByRole("complementary", { name: "Preview" });
   const picker = preview.getByRole("combobox", {
-    name: "Akun yang dipratinjau",
+    name: /^Previewing account/,
   });
   await expect(picker).toBeVisible();
   // Setiap akun dipilih bergantian: kotak pemilih tidak boleh beririsan dengan
@@ -1197,7 +1195,7 @@ async function expectPickerClearOfCard(page: Page, optionCount: number) {
   for (let i = 0; i < optionCount; i++) {
     await picker.click();
     await page.getByRole("option").nth(i).click();
-    const card = preview.getByLabel(/^Pratinjau /).first();
+    const card = preview.getByLabel(/ post preview$/).first();
     await expect(card).toBeVisible();
     const p = (await picker.boundingBox())!;
     const c = (await card.boundingBox())!;
@@ -1287,7 +1285,7 @@ test("S18 T-202.2: blok per jaringan akordeon (2 akun) dan statis (1 akun)", asy
   for (let i = 0; i < 2; i++) await accountBoxes.nth(i).check();
   await page.keyboard.press("Escape");
   await expect(accountBoxes.first()).toBeHidden();
-  const networks = dlg.getByRole("region", { name: "Pengaturan per jaringan" });
+  const networks = dlg.getByRole("region", { name: "Settings per network" });
   // Hanya pemicu akordeon: Select Radix (mis. board Pinterest) punya aria-haspopup.
   const accordionTrigger = "button[aria-expanded]:not([aria-haspopup])";
   const triggers = networks.locator(
@@ -1322,7 +1320,7 @@ test("S18 T-202.2: blok per jaringan akordeon (2 akun) dan statis (1 akun)", asy
   await dlg
     .getByTestId("channel-chip")
     .nth(1)
-    .getByRole("button", { name: /^Hapus / })
+    .getByRole("button", { name: /^Remove / })
     .click();
   await expect(dlg.getByTestId("channel-chip")).toHaveCount(1);
   await expect(networks.locator(accordionTrigger)).toHaveCount(0);
@@ -1343,7 +1341,7 @@ test("S17b T-211 375px: pemilih Pratinjau rapi dengan 4 akun", async ({
   await expect(dlg).toBeVisible();
   await pickFirstAccounts(page, dlg, 4);
   await dlg.getByLabel("Caption").fill(`e2e-qa-t211-${STAMP}`);
-  await dlg.getByRole("tab", { name: "Pratinjau" }).click();
+  await dlg.getByRole("tab", { name: "Preview" }).click();
   await expectPickerClearOfCard(page, 4);
   await snap(page, "s17b-picker-375");
   // Di 375px Caption tersembunyi selama tab Pratinjau aktif: kembali ke Editor.

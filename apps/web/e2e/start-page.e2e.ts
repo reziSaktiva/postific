@@ -34,7 +34,7 @@ function linkRow(page: Page) {
 }
 
 function visitsStat(page: Page) {
-  return page.getByLabel("Total kunjungan halaman publik");
+  return page.getByLabel("Total public page visits");
 }
 
 test("buat halaman, tambah tautan, publish", async ({ page }) => {
@@ -43,15 +43,15 @@ test("buat halaman, tambah tautan, publish", async ({ page }) => {
   // Pastikan memang di workspace E2E; tes ini membuat/mengubah data.
   await expect(page.getByText(E2E_WORKSPACE_NAME).first()).toBeVisible();
 
-  const createHeading = page.getByText("Buat Halaman", { exact: true }).first();
+  const createHeading = page.getByText("Create Page", { exact: true }).first();
   if (await createHeading.isVisible().catch(() => false)) {
-    await page.getByLabel("Judul Halaman").fill(PAGE_SLUG);
-    await page.getByLabel("Slug (URL Halaman)").fill(PAGE_SLUG);
-    await page.getByRole("button", { name: "Buat Halaman" }).click();
+    await page.getByLabel("Page Title").fill(PAGE_SLUG);
+    await page.getByLabel("Slug (Page URL)").fill(PAGE_SLUG);
+    await page.getByRole("button", { name: "Create Page" }).click();
   }
   await expect(page.getByText("Link List")).toBeVisible({ timeout: 30_000 });
 
-  const urlInput = page.getByLabel("URL Halaman Publik");
+  const urlInput = page.getByLabel("Public Page URL");
   publicPath = new URL(await urlInput.inputValue()).pathname;
   expect(publicPath).toBe(`/u/${PAGE_SLUG}`);
 
@@ -64,7 +64,7 @@ test("buat halaman, tambah tautan, publish", async ({ page }) => {
   // Scope ke card Share: menu samping juga punya item "Publish".
   const share = page
     .locator('[data-slot="card"]')
-    .filter({ hasText: "Status Halaman" });
+    .filter({ hasText: "Page Status" });
   const publish = share.getByRole("button", { name: "Publish", exact: true });
   const unpublish = share.getByRole("button", {
     name: "Unpublish",
@@ -160,7 +160,7 @@ test("bersihkan data e2e dan toast tidak menutupi tombol header (mobile)", async
   const total = await leftovers.count();
   for (let n = 0; n < total; n++) {
     await page
-      .getByRole("button", { name: new RegExp(`^Hapus link ${E2E_PREFIX}`) })
+      .getByRole("button", { name: new RegExp(`^Delete link ${E2E_PREFIX}`) })
       .first()
       .click();
     await page.getByRole("button", { name: "Delete", exact: true }).click();
@@ -191,5 +191,5 @@ test("bersihkan data e2e dan toast tidak menutupi tombol header (mobile)", async
     box.x + box.width > toastBox.x &&
     box.y < toastBox.y + toastBox.height &&
     box.y + box.height > toastBox.y;
-  expect(overlaps, "toast menimpa tombol Buka menu").toBe(false);
+  expect(overlaps, "toast overlaps the Open menu button").toBe(false);
 });

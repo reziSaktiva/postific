@@ -20,9 +20,9 @@ export async function ensureE2eWorkspaceActive(
   { createIfMissing = true }: { createIfMissing?: boolean } = {},
 ): Promise<void> {
   const createWorkspace = async () => {
-    await page.getByLabel("Nama Workspace").fill(E2E_WORKSPACE_NAME);
+    await page.getByLabel("Workspace name").fill(E2E_WORKSPACE_NAME);
     await page
-      .getByRole("button", { name: "Buat Workspace", exact: true })
+      .getByRole("button", { name: "Create workspace", exact: true })
       .click();
     await expect(page).toHaveURL(/\/(publish.*)?$/, { timeout: 30_000 });
   };
@@ -52,7 +52,7 @@ export async function ensureE2eWorkspaceActive(
     if (!createIfMissing) {
       throw new Error(NOT_A_MEMBER);
     }
-    await page.getByRole("button", { name: "Buat Workspace Baru" }).click();
+    await page.getByRole("button", { name: "Create workspace" }).click();
     await createWorkspace();
     await page.goto("/settings/account/workspaces");
   } else if ((await row.getByText("Aktif").count()) === 0) {

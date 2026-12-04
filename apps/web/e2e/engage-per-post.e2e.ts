@@ -10,7 +10,7 @@ import {
 
 /**
  * Golden path Engage per posting (T-222.1, T-222.2, ADR-149, ADR-157, S-006):
- * daftar posting dan komentar terpilih, Resolve / Dismiss / Buka kembali
+ * daftar posting dan komentar terpilih, Resolve / Dismiss / Reopen
  * (dan persistensinya), filter Status / Akun / Platform, Sort, Date Range,
  * Reset, tampilan By post / List, Reply (komposer saja), post asal (T-056),
  * dan Refresh manual.
@@ -75,12 +75,12 @@ async function selectPost(page: Page, caption: string) {
   );
 }
 
-/** Aksi hover pada satu komentar: Reply, Resolve, Dismiss, atau Buka kembali. */
+/** Aksi hover pada satu komentar: Reply, Resolve, Dismiss, atau Reopen. */
 async function commentAction(page: Page, key: CommentKey, label: string) {
   const { handle, content } = seed.comments[key];
   await page.getByText(content, { exact: true }).hover();
   await page
-    .getByRole("group", { name: `Aksi untuk komentar ${handle}` })
+    .getByRole("group", { name: `Actions for comment by ${handle}` })
     .getByRole("button", { name: label, exact: true })
     .click();
 }
@@ -89,14 +89,14 @@ async function commentAction(page: Page, key: CommentKey, label: string) {
 async function visibleCommentOrder(page: Page): Promise<string[]> {
   const labels = await page
     .locator(
-      `[role=group][aria-label^="Aksi untuk komentar @e2e-eng-${seed.stamp}-"]`,
+      `[role=group][aria-label^="Actions for comment by @e2e-eng-${seed.stamp}-"]`,
     )
     .evaluateAll((els) => els.map((el) => el.getAttribute("aria-label") ?? ""));
   return labels.map((l) => l.replace(/^.*-(c\d)$/, "$1"));
 }
 
 function filterPanelButton(page: Page) {
-  return page.getByRole("button", { name: /^Filter dan urutan/ });
+  return page.getByRole("button", { name: /^Filter and sort/ });
 }
 
 async function openFilterPanel(page: Page) {
@@ -130,10 +130,10 @@ test("daftar posting, komentar posting terpilih, dan post asal", async ({
   await expect(card(page, seed.captions.p2)).toBeVisible();
   await expect(card(page, seed.captions.p3)).toBeVisible();
   await expect(
-    card(page, seed.captions.p1).getByLabel("2 belum dibalas"),
+    card(page, seed.captions.p1).getByLabel("2 unreplied"),
   ).toBeVisible();
   await expect(
-    card(page, seed.captions.p3).getByLabel("1 belum dibalas"),
+    card(page, seed.captions.p3).getByLabel("1 unreplied"),
   ).toBeVisible();
   await expect(
     card(page, "Comments not linked to a post in Postific"),
@@ -158,9 +158,7 @@ test("daftar posting, komentar posting terpilih, dan post asal", async ({
   await expect(row(page, "c1")).toHaveCount(0);
 });
 
-test("Resolve, Dismiss, dan Buka kembali tersimpan di server", async ({
-  page,
-}) => {
+test("Resolve, Dismiss, dan Reopen tersimpan di server", async ({ page }) => {
   await openEngage(page);
   await selectPost(page, seed.captions.p1);
   const p1 = card(page, seed.captions.p1);
@@ -172,7 +170,7 @@ test("Resolve, Dismiss, dan Buka kembali tersimpan di server", async ({
   await expect(
     row(page, "c1").getByText("Resolved", { exact: true }),
   ).toBeVisible();
-  await expect(p1.getByLabel("1 belum dibalas")).toBeVisible();
+  await expect(p1.getByLabel("1 unreplied")).toBeVisible();
 
   await commentAction(page, "c2", "Dismiss");
   await expect(page.getByText("Comment dismissed").first()).toBeVisible();
@@ -195,13 +193,13 @@ test("Resolve, Dismiss, dan Buka kembali tersimpan di server", async ({
     row(page, "c3").getByText("Replied", { exact: true }),
   ).toBeVisible();
 
-  // Buka kembali: kembali Belum dibalas dan dihitung lagi di kartu.
+  // Reopen: kembali Belum dibalas dan dihitung lagi di kartu.
   await commentAction(page, "c1", "Reopen");
   await expect(page.getByText("Comment reopened").first()).toBeVisible();
   await expect(
     row(page, "c1").getByText("Unreplied", { exact: true }),
   ).toBeVisible();
-  await expect(p1.getByLabel("1 belum dibalas")).toBeVisible();
+  await expect(p1.getByLabel("1 unreplied")).toBeVisible();
 
   await page.reload();
   await expect(p1).toBeVisible({ timeout: 60_000 });
@@ -240,7 +238,7 @@ test("Reply membuka komposer tanpa mengirim, dan nonaktif untuk komentar tanpa p
   await expect(row(page, "c6")).toBeVisible();
   await expect(page.getByText("Comments without a post")).toBeVisible();
   const actions = page.getByRole("group", {
-    name: `Aksi untuk komentar ${seed.comments.c6.handle}`,
+    name: `Actions for comment by ${seed.comments.c6.handle}`,
   });
   await expect(
     actions.getByRole("button", { name: "Reply", exact: true }),
@@ -291,7 +289,7 @@ test("Sort mengubah urutan komentar", async ({ page }) => {
     .poll(() => visibleCommentOrder(page))
     .toEqual(["c3", "c1", "c2"]);
   await expect(filterPanelButton(page)).toHaveAccessibleName(
-    "Filter dan urutan (1 aktif)",
+    "Filter and sort (1 active)",
   );
 
   await chooseSort(page, "Oldest");
@@ -303,9 +301,7 @@ test("Sort mengubah urutan komentar", async ({ page }) => {
   await expect
     .poll(() => visibleCommentOrder(page))
     .toEqual(["c1", "c2", "c3"]);
-  await expect(filterPanelButton(page)).toHaveAccessibleName(
-    "Filter dan urutan",
-  );
+  await expect(filterPanelButton(page)).toHaveAccessibleName("Filter and sort");
 });
 
 test("Date Range menyaring posting menurut waktu komentar", async ({
@@ -339,22 +335,20 @@ test("Reset mengembalikan Sort, Date Range, dan Platform ke bawaan", async ({
   await expect(card(page, seed.captions.p1)).toHaveCount(0);
   await expect(card(page, seed.captions.p3)).toBeVisible();
   await expect(filterPanelButton(page)).toHaveAccessibleName(
-    "Filter dan urutan (3 aktif)",
+    "Filter and sort (3 active)",
   );
 
   await page.getByRole("button", { name: "Reset filters" }).click();
   await expect(card(page, seed.captions.p1)).toBeVisible();
   await expect(card(page, seed.captions.p2)).toBeVisible();
   await expect(card(page, seed.captions.p3)).toBeVisible();
-  await expect(filterPanelButton(page)).toHaveAccessibleName(
-    "Filter dan urutan",
-  );
+  await expect(filterPanelButton(page)).toHaveAccessibleName("Filter and sort");
 });
 
 test("regresi: filter Akun dan Platform", async ({ page }) => {
   await openEngage(page);
   const accountSelect = page.getByRole("combobox", {
-    name: "Filter akun atau channel",
+    name: "Filter by account or channel",
   });
 
   await accountSelect.click();
@@ -399,7 +393,7 @@ test("pindah By post / List, aksi di List, dan buka posting dari List", async ({
     await expect(row(page, key)).toBeVisible({ timeout: 30_000 });
   }
   await expect(
-    row(page, "c5").getByText(`Pada posting: ${seed.captions.p3}`),
+    row(page, "c5").getByText(`On post: ${seed.captions.p3}`),
   ).toBeVisible();
   await expect(
     row(page, "c6").getByRole("button", { name: "Tanpa posting" }),
@@ -418,7 +412,7 @@ test("pindah By post / List, aksi di List, dan buka posting dari List", async ({
   await expect(
     page
       .getByRole("group", {
-        name: `Aksi untuk komentar ${seed.comments.c6.handle}`,
+        name: `Actions for comment by ${seed.comments.c6.handle}`,
       })
       .getByRole("button", { name: "Reply", exact: true }),
   ).toBeDisabled();
@@ -432,7 +426,7 @@ test("pindah By post / List, aksi di List, dan buka posting dari List", async ({
 
   // Buka posting dari baris List: pindah ke By post dengan posting itu terpilih.
   await row(page, "c5")
-    .getByRole("button", { name: `Pada posting: ${seed.captions.p3}` })
+    .getByRole("button", { name: `On post: ${seed.captions.p3}` })
     .click();
   await expect(byPost).toBeChecked();
   await expect(
