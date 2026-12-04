@@ -1217,13 +1217,21 @@ Rule 10 applies: the English design exists in the artifact; no layout change. Up
 
 **Not yet proven:** staging behavior, E2E strings and the leftover-word guard; see T-351.
 
+### T-352 · App copy in English: transactional emails
+
+`✅ Done (code, 2026-12-04)` · **Mode** AFK · **ADR** ADR-171 · Added to S-012 on King Rezi's decision after the wave review (the emails were first left out).
+
+Password reset, email verification, accept-invite code and member invitation emails (`lib/adapters/email/{resend,smtp}-{auth,invite}-email-sender.ts`): subjects, body copy, link labels and thrown error messages in English, with their tests. Behavior, links and expiry times do not change.
+
+**Not yet proven:** real delivery on staging and the leftover-word guard; see T-351.
+
 ### T-351 · S-012 guard, E2E update and staging verification
 
 `⏳ Not started` · **Mode** HITL · **ADR** ADR-149, ADR-153 · **Depends** T-344 to T-350
 
 Guard script for leftover Indonesian words in user-facing strings, E2E strings updated, Verified (staging).
 
-**Carry-over from the S-012 wave (2026-12-04), for the guard word list and follow-up:** transactional emails (`lib/adapters/email/*auth-email-sender.ts`, `*invite-email-sender.ts`) are still Indonesian (needs a decision: in scope or a separate ticket). S-011-owned strings stay with T-338 and T-339: `AiClientsView.tsx` ("Belum pernah dipakai", "Tersambung"), `ai-clients/actions.ts`, `(auth)/_mcp-oauth/actions.ts` and `ClientHeader.tsx`, `ConsentForm.tsx`, `scope-copy.ts`, `lib/better-auth/mcp-grant-hook.ts`. Text already saved in the database (`failure-reason`, notification and webhook rows) stays Indonesian for old rows. Dates and numbers now use `en-GB` in the formatters; `domains/identity/time-zones.ts` keeps `id-ID` short names for WIB.
+**Carry-over from the S-012 wave (2026-12-04), for the guard word list and follow-up:** transactional emails are now English in T-352. S-011-owned strings stay with T-338 and T-339: `AiClientsView.tsx` ("Belum pernah dipakai", "Tersambung"), `ai-clients/actions.ts`, `(auth)/_mcp-oauth/actions.ts` and `ClientHeader.tsx`, `ConsentForm.tsx`, `scope-copy.ts`, `lib/better-auth/mcp-grant-hook.ts`. Text already saved in the database (`failure-reason`, notification and webhook rows) stays Indonesian for old rows. Dates and numbers now use `en-GB` in the formatters; `domains/identity/time-zones.ts` keeps `id-ID` short names for WIB.
 
 
 ## Dari Known Issue

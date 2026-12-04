@@ -44,16 +44,16 @@ function renderVerificationEmailHtml(
 
   return `
     <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
-      <p>Halo,</p>
+      <p>Hello,</p>
       <p>
-        Gunakan kode berikut untuk memverifikasi email Anda dan bergabung ke
-        workspace <strong>${workspaceName}</strong>:
+        Use the code below to verify your email and join the
+        <strong>${workspaceName}</strong> workspace:
       </p>
       <p style="font-size: 32px; font-weight: 700; letter-spacing: 0.3em; text-align: center;">
         ${code}
       </p>
-      <p>Kode ini berlaku selama 10 menit. Jangan bagikan kode ini ke siapa pun.</p>
-      <p>Kalau Anda tidak meminta ini, abaikan email ini.</p>
+      <p>This code is valid for 10 minutes. Do not share it with anyone.</p>
+      <p>If you did not request this, ignore this email.</p>
     </div>
   `.trim();
 }
@@ -66,16 +66,16 @@ function renderMemberInvitationHtml(input: MemberInvitationEmailInput): string {
 
   return `
     <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
-      <p>Halo,</p>
+      <p>Hello,</p>
       <p>
-        <strong>${invitedByName}</strong> mengundang Anda bergabung ke workspace
-        <strong>${workspaceName}</strong> sebagai <strong>${roleLabel}</strong>.
+        <strong>${invitedByName}</strong> invited you to join the
+        <strong>${workspaceName}</strong> workspace as <strong>${roleLabel}</strong>.
       </p>
       <p>
-        <a href="${inviteLink}">Buka undangan</a>
+        <a href="${inviteLink}">Open invitation</a>
       </p>
-      <p>Undangan ini berlaku selama 7 hari dan hanya bisa dipakai oleh email ini.</p>
-      <p>Kalau Anda tidak mengharapkan undangan ini, abaikan email ini.</p>
+      <p>This invitation is valid for 7 days and can only be used by this email address.</p>
+      <p>If you were not expecting this invitation, ignore this email.</p>
     </div>
   `.trim();
 }
@@ -91,13 +91,13 @@ export function createResendInviteEmailSender(
       const { error } = await client.emails.send({
         from: fromEmail,
         to: input.email,
-        subject: `Kode verifikasi bergabung ke ${input.workspaceName}`,
+        subject: `Verification code to join ${input.workspaceName}`,
         html: renderVerificationEmailHtml(input),
       });
 
       if (error) {
         throw new Error(
-          `Resend gagal mengirim kode verifikasi accept-invite: ${error.message}`,
+          `Resend failed to send the accept-invite verification code: ${error.message}`,
         );
       }
     },
@@ -105,13 +105,13 @@ export function createResendInviteEmailSender(
       const { error } = await client.emails.send({
         from: fromEmail,
         to: input.email,
-        subject: `Undangan bergabung ke ${input.workspaceName}`,
+        subject: `Invitation to join ${input.workspaceName}`,
         html: renderMemberInvitationHtml(input),
       });
 
       if (error) {
         throw new Error(
-          `Resend gagal mengirim undangan anggota: ${error.message}`,
+          `Resend failed to send the member invitation: ${error.message}`,
         );
       }
     },
