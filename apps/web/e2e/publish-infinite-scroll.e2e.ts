@@ -123,7 +123,7 @@ test("History loads the next page on scroll and its count is the true total", as
 
   // Scroll to the end: every post loads once, no repeats, and the end line
   // shows; the loaded number is the count on the tab.
-  const end = page.getByText("Sudah sampai posting terlama.");
+  const end = page.getByText("You have reached the oldest post.");
   const guardLimit = Math.ceil(expected / PAGE_SIZE) + 3;
   for (
     let guard = 0;

@@ -79,7 +79,7 @@ export function VerticalPreview({ model }: { model: VerticalModel }) {
           <span className="block rounded-full border border-media-foreground/60 px-3.5 py-1.5 text-xs text-media-foreground/90">
             {model.platform === SocialPlatform.Instagram
               ? "Send message"
-              : "Balas..."}
+              : "Reply..."}
           </span>
         </footer>
       ) : (

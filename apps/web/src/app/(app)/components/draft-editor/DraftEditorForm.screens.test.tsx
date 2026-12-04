@@ -233,7 +233,7 @@ describe("Baris channel (T-201)", () => {
     const user = await renderCreate();
 
     const lastUsed = await screen.findByRole("button", {
-      name: "Terakhir dipakai (2)",
+      name: "Last used (2)",
     });
     expect(screen.getByRole("button", { name: "All (3)" })).toBeTruthy();
     await user.click(lastUsed);

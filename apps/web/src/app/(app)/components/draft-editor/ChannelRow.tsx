@@ -153,7 +153,7 @@ export function ChannelRow({
           size="sm"
           onClick={() => onSetSelection(lastUsedIds)}
         >
-          Terakhir dipakai ({lastUsedIds.length})
+          Last used ({lastUsedIds.length})
         </Button>
       ) : null}
       {!hasSelection && connectedIds.length > 0 ? (

@@ -1227,9 +1227,15 @@ Password reset, email verification, accept-invite code and member invitation ema
 
 ### T-351 · S-012 guard, E2E update and staging verification
 
-`⏳ Not started` · **Mode** HITL · **ADR** ADR-149, ADR-153 · **Depends** T-344 to T-350
+`🟡 Done (code, 2026-12-04); staging run pending` · **Mode** HITL · **ADR** ADR-149, ADR-153 · **Depends** T-344 to T-350
 
 Guard script for leftover Indonesian words in user-facing strings, E2E strings updated, Verified (staging).
+
+- [x] **T-351.1** Guard `scripts/check-english-ui.ts` (`bun run guard:english-ui`): scans string literals, template text and JSX text in `apps/web/src` (non-test) and `apps/web/e2e`, ignores comments and `console.*` arguments. Legacy dev-facing hits (adapter and job-handler errors, ops logs, E2E test titles and support messages, 323 in 58 files) are frozen in `scripts/english-ui-guard.baseline.json` as `file -> count`; the guard fails when a file goes over its count.
+- [x] **T-351.2** Leftovers translated: forgot-password back link, `workspace.repository` domain errors, draft-editor "Last used" button and "Reply..." placeholder, with the matching unit test and callback route test.
+- [x] **T-351.3** E2E selectors moved to the English copy: `draft-editor`, `engage-per-post`, `post-status-qa`, `publish-infinite-scroll`, `publish-redesign`, `start-page`, `support/workspace`.
+- [ ] **T-351.4** Run the E2E suite on staging and tick Verified (staging) (HITL). Not run yet: it needs this branch deployed to staging.
+- [ ] **T-351.5** Baselined S-011 MCP screens still show Indonesian (`ConsentForm.tsx`, `scope-copy.ts`, `OAuthSteps.tsx`, `mcp-grant-hook.ts`, `mcp-access/errors.ts`, `AiClientsView` copy) and so do the `mcp.e2e.ts` and `support/mcp.ts` selectors that match them. They move with T-338 and T-339; lower the baseline there.
 
 **Carry-over from the S-012 wave (2026-12-04), for the guard word list and follow-up:** transactional emails are now English in T-352. S-011-owned strings stay with T-338 and T-339: `AiClientsView.tsx` ("Belum pernah dipakai", "Tersambung"), `ai-clients/actions.ts`, `(auth)/_mcp-oauth/actions.ts` and `ClientHeader.tsx`, `ConsentForm.tsx`, `scope-copy.ts`, `lib/better-auth/mcp-grant-hook.ts`. Text already saved in the database (`failure-reason`, notification and webhook rows) stays Indonesian for old rows. Dates and numbers now use `en-GB` in the formatters; `domains/identity/time-zones.ts` keeps `id-ID` short names for WIB.
 

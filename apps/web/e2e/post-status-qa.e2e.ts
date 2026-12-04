@@ -63,7 +63,7 @@ async function openCalendarEntry(page: Page, caption: string) {
   const entry = page.getByRole("button", { name: new RegExp(caption) }).first();
   await expect(entry).toBeVisible({ timeout: 30_000 });
   await entry.click();
-  const popover = page.getByRole("dialog", { name: "Pratinjau posting" });
+  const popover = page.getByRole("dialog", { name: "Post preview" });
   await expect(popover).toContainText(caption, { timeout: 30_000 });
   return popover;
 }
@@ -79,9 +79,9 @@ async function expectReadOnlyPreview(
     await expect(pop.getByRole("link", { name: /Go to post/ })).toBeVisible();
   } else {
     // Retry is shown (allowed for any role on a failed post) but never pressed.
-    await expect(pop.getByRole("button", { name: "Coba Lagi" })).toBeVisible();
+    await expect(pop.getByRole("button", { name: "Try Again" })).toBeVisible();
   }
-  await pop.getByRole("button", { name: "Aksi lainnya" }).click();
+  await pop.getByRole("button", { name: "More actions" }).click();
   await expect(
     page.getByRole("menuitem", { name: "Cancel schedule" }),
   ).toHaveCount(0);
@@ -113,7 +113,7 @@ function suite(label: string, getPage: () => Page) {
   test(`${label} Failed read-only di Calendar dan History Detail`, async () => {
     const page = getPage();
     const pop = await openCalendarEntry(page, seed.captions.failed);
-    await expect(pop.getByText("Publish gagal")).toBeVisible();
+    await expect(pop.getByText("Publish failed")).toBeVisible();
     await expectReadOnlyPreview(page, pop, "retry");
     const detail = await expandPreview(page, pop);
     await expect(detail).toContainText(seed.captions.failed, {
@@ -190,8 +190,8 @@ function suite(label: string, getPage: () => Page) {
       seed.captions.disconnectedDraft,
       { timeout: 15_000 },
     );
-    await expect(dlg.getByText("Akun ini terputus.")).toBeVisible();
-    await expect(dlg.getByText("Akun terputus")).toBeVisible();
+    await expect(dlg.getByText("This account is disconnected.")).toBeVisible();
+    await expect(dlg.getByText("Account disconnected")).toBeVisible();
     // Schedule nonaktif karena jadwal kosong; Publish Now tidak ditekan.
     await expect(
       dlg.getByRole("button", { name: "Schedule", exact: true }),

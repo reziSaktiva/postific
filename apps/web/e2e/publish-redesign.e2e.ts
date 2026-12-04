@@ -185,7 +185,7 @@ test("post preview from a Calendar chip: popover, expand, video plays", async ({
   await expect(chip).toBeVisible({ timeout: 30_000 });
   await chip.click();
 
-  const popover = page.getByRole("dialog", { name: "Pratinjau posting" });
+  const popover = page.getByRole("dialog", { name: "Post preview" });
   await expect(popover).toContainText(seed.captions.video, {
     timeout: 30_000,
   });
@@ -292,7 +292,7 @@ test("empty Queue shows best-time suggestions per account", async ({
     `Queue of the E2E workspace is not empty: ${queued.join("; ")}`,
   );
   await page.goto("/publish?view=list&tab=queue");
-  await expect(page.getByText("Antrean kosong")).toBeVisible({
+  await expect(page.getByText("Queue is empty")).toBeVisible({
     timeout: 30_000,
   });
   const section = page.getByRole("region", {

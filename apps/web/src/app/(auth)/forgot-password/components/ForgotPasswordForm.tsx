@@ -112,7 +112,7 @@ export function ForgotPasswordForm() {
         href="/login"
         className="text-sm font-medium text-primary underline-offset-4 hover:underline"
       >
-        ← Kembali ke Masuk
+        ← Back to Sign in
       </Link>
     </FieldGroup>
   );
