@@ -23,7 +23,7 @@ This document covers 8 critical screens that form the core of user interaction:
 
 Screens not listed (History, Start Page, Settings → Account) are not daily critical screens — their patterns are simpler and do not need in-depth documentation in this phase.
 
-**v0.5 addition (MCP, ADR-138, ADR-139):** two new screens (KSP-09 OAuth Consent, KSP-10 Settings → Account → Klien AI) and one cross-screen pattern (MCP Source Badge and Filter) are recorded in the *MCP Screens and Patterns* section after KSP-08. The list of 8 critical screens above does not change.
+**v0.5 addition (MCP, ADR-138, ADR-139):** two new screens (KSP-09 OAuth Consent, KSP-10 Settings → Account → AI clients) and one cross-screen pattern (MCP Source Badge and Filter) are recorded in the *MCP Screens and Patterns* section after KSP-08. The list of 8 critical screens above does not change.
 
 ---
 
@@ -104,10 +104,10 @@ Home is divided into four zones arranged vertically:
 | State | Display |
 | ----- | ------- |
 | Default (has data) | All zones filled with actual data |
-| No schedule today | Today's Schedule: _"Tidak ada jadwal untuk hari ini"_ + CTA to Publish → Calendar |
+| No schedule today | Today's Schedule: _"Nothing scheduled for today"_ + CTA to Publish → Calendar |
 | No recent activity | Recent Activity: hidden empty or a short message |
 | Empty inbox | Engagement Snapshot: _"0 komentar unread"_ — still shown, not hidden |
-| No analytics data yet | Analytics Snapshot: _"Belum ada data"_ + CTA to Analyze |
+| No analytics data yet | Analytics Snapshot: _"No data yet"_ + CTA to Analyze |
 | There is a failed post today | Recent Activity shows the Failed item with a visual highlight that sets it apart |
 
 ---
@@ -245,7 +245,7 @@ The Queue shows content that is **already scheduled** (status `Scheduled`), grou
 | KSP-03-F05 | ~~Reorder Item~~ — **Overridden by F01 (ADR-083, 2026-08-19)**, with no new replacement ID. Original reason: the order was thought to need manual arrangement, independent of time. It was decided that a pure `scheduledAt` ascending order (F01) is enough; moving a schedule means editing `scheduledAt` through the Draft Editor (F04), not rearranging the display order | — |
 | KSP-03-F06 | New Post from Queue | The New Post CTA is available directly from the Queue — aligned with the page title (`justify-between` with title/subtitle), not on the filter row | UXP-01 |
 | KSP-03-F07 | Explicit actions per item (ADR-083) | 3 icon buttons per card: **Publish Now** (reuse KSP-05-F12), **Edit** (open the Draft Editor, same as F04), **Cancel Schedule** (red icon, Tier 2 confirmation dialog — T-030, ADR-049) — replacing the combination of status badge + generic click | UXP-01, UXP-04 |
-| KSP-03-F08 | MCP Source Filter and Badge | A source filter (Semua / Dibuat manual / Lewat MCP, default Semua) beside the account filter; items created through MCP show an AI client name badge on the meta row. Details: *Pattern: MCP Source Badge and Filter* | UXP-04, UXP-05, UXP-06 |
+| KSP-03-F08 | MCP Source Filter and Badge | A source filter (All Sources / Created Manually / Via MCP, default All Sources) beside the account filter; items created through MCP show an AI client name badge on the meta row. Details: *Pattern: MCP Source Badge and Filter* | UXP-04, UXP-05, UXP-06 |
 
 ---
 
@@ -254,11 +254,11 @@ The Queue shows content that is **already scheduled** (status `Scheduled`), grou
 ```
 ┌──────────────────────────────────────────────────┐
 │  Publish                              [+ New Post]│
-│  Antrean linear berdasarkan waktu publish          │
+│  A linear queue by publish time          │
 ├──────────────────────────────────────────────────┤
 │  [Tab: Calendar] [Queue] [Drafts] [History]       │
 ├──────────────────────────────────────────────────┤
-│                                [Semua Akun ▼]     │
+│                                [All Accounts ▼]     │
 ├──────────────────────────────────────────────────┤
 │  Senin, 14 Juli                                    │
 │  ┌────────────────────────────────────────────┐  │
@@ -274,7 +274,7 @@ The Queue shows content that is **already scheduled** (status `Scheduled`), grou
 └──────────────────────────────────────────────────┘
 ```
 
-**Title zone:** Title + the subtitle "Antrean linear berdasarkan waktu publish" on the left, New Post on the right (`justify-between`).
+**Title zone:** Title + the subtitle "A linear queue by publish time" on the left, New Post on the right (`justify-between`).
 
 **Filter zone:** A separate row below the tabs, a small right-aligned account filter (followed by the MCP source filter, F08) — not merged with the New Post CTA.
 
@@ -287,9 +287,9 @@ The Queue shows content that is **already scheduled** (status `Scheduled`), grou
 | State | Display |
 | ----- | ------- |
 | Has scheduled content | A card per item, grouped by date |
-| Empty queue | _"Tidak ada konten terjadwal"_ + New Post CTA |
-| Active filter — no items | _"Tidak ada konten untuk akun ini"_ |
-| Source filter "Lewat MCP" — no items | _"Belum ada konten dari klien AI"_ + a Tampilkan Semua button |
+| Empty queue | _"No scheduled posts"_ + New Post CTA |
+| Active filter — no items | _"No posts for this account"_ |
+| Source filter "Via MCP" — no items | _"No content from AI clients yet"_ + a Show All button |
 
 `Failed` items **do not appear** in any state on this screen (ADR-083 amendment) — see History (T-034) for the publish failure state.
 
@@ -325,7 +325,7 @@ Drafts is where Raka stores and accesses content that is not yet scheduled — b
 | KSP-04-F03 | Click Item → Draft Editor | Clicking an item opens the Draft Editor to continue working | UXP-01 |
 | KSP-04-F04 | New Post | A CTA to create a new draft, directly opening an empty Draft Editor | UXP-01 |
 | KSP-04-F05 | Filter / Sort | Users can filter or sort drafts (optional for MVP) | UXP-03 |
-| KSP-04-F06 | MCP Source Filter and Badge | A source filter (Semua / Dibuat manual / Lewat MCP, default Semua) above the list — the first filter control on this screen; drafts created through MCP show an AI client name badge on the meta row. Details: *Pattern: MCP Source Badge and Filter* | UXP-04, UXP-05, UXP-06 |
+| KSP-04-F06 | MCP Source Filter and Badge | A source filter (All Sources / Created Manually / Via MCP, default All Sources) above the list — the first filter control on this screen; drafts created through MCP show an AI client name badge on the meta row. Details: *Pattern: MCP Source Badge and Filter* | UXP-04, UXP-05, UXP-06 |
 
 ---
 
@@ -359,8 +359,8 @@ Drafts is where Raka stores and accesses content that is not yet scheduled — b
 | State | Display |
 | ----- | ------- |
 | Has drafts | A list of items ordered by edit time |
-| No drafts | _"Belum ada draft"_ + New Post CTA |
-| Source filter "Lewat MCP" — no items | _"Belum ada konten dari klien AI"_ + a Tampilkan Semua button |
+| No drafts | _"No drafts yet"_ + New Post CTA |
+| Source filter "Via MCP" — no items | _"No content from AI clients yet"_ + a Show All button |
 
 ---
 
@@ -389,7 +389,7 @@ The Draft Editor is the **most important work screen** in the product. Raka writ
 
 Not persisted between sessions (session-only), the same as the Light/Dark Mode Toggle pattern (ADR-055).
 
-**Redesign Stage 1 — final since ADR-155 (design confirmed by King Rezi, 2026-11-03):** the layout follows the Buffer Create Post modal pattern (pattern and behavior, not a copy), built from shadcn/ui components and Postific tokens. The channel row moves above the editor, the per-platform live Preview is in the right zone, per-network settings take the form of accordion blocks, and the schedule and actions are in the footer. The `standard` card width rises from 960px to 1120px. One caption and one set of media are shared by all networks (per-network caption and media are outside Stage 1). Visual design: the Postific Design Review gallery, entry "Draft Editor: redesain pola Buffer (ADR-155)".
+**Redesign Stage 1 — final since ADR-155 (design confirmed by King Rezi, 2026-11-03):** the layout follows the Buffer Create Post modal pattern (pattern and behavior, not a copy), built from shadcn/ui components and Postific tokens. The channel row moves above the editor, the per-platform live Preview is in the right zone, per-network settings take the form of accordion blocks, and the schedule and actions are in the footer. The `standard` card width rises from 960px to 1120px. One caption and one set of media are shared by all networks (per-network caption and media are outside Stage 1). Visual design: the Postific Design Review gallery, entry "Draft Editor: redesign on the Buffer pattern (ADR-155)".
 
 ---
 
@@ -400,7 +400,7 @@ Not persisted between sessions (session-only), the same as the Light/Dark Mode T
 | KSP-05-F01 | Caption Editor | The main writing area for the content caption — becomes the focus when the screen opens | UXP-01, UXP-03 |
 | KSP-05-F02 | ~~AI Caption Assist~~ — **Removed by ADR-138**. Postific's built-in AI was removed; the user's AI creates drafts through MCP, not through a trigger in the Caption Editor. The ID is not reused | — |
 | KSP-05-F03 | Media Attachment | Attach images or video from a local device or the Media Library | UXP-01 |
-| KSP-05-F04 | Account Selector | The channel row above the editor (ADR-155): the Channels button opens a popover (search, "Pilih semua", a checkbox list with avatars, platform badges, and connection status, a "Hubungkan akun" link), plus the shortcuts "Terakhir dipakai" and "Semua". Once chosen, the row collapses into avatar chips (a remove action per chip) and an "Tambah akun" button. Disconnected accounts are still shown with a warning and a Reconnect action, and are not blocked in the UI | UXP-04 |
+| KSP-05-F04 | Account Selector | The channel row above the editor (ADR-155): the Channels button opens a popover (search, "Select all", a checkbox list with avatars, platform badges, and connection status, a "Connect account" link), plus the shortcuts "Last used" and "All". Once chosen, the row collapses into avatar chips (a remove action per chip) and an "Add account" button. Disconnected accounts are still shown with a warning and a Reconnect action, and are not blocked in the UI | UXP-04 |
 | KSP-05-F05 | Schedule Picker | The "Atur jadwal" button in the footer opens a popover: a calendar (past days and days more than 30 days ahead are disabled, ADR-154), a time input, and the user's time zone label (default WIB, ADR-146); once filled, the button shows the chosen schedule. There is no "Next Available" in Stage 1 (ADR-155) | UXP-04 |
 | KSP-05-F06 | Confirmation Summary | A summary: caption preview, destination accounts, **format per account**, time — shown before Schedule is executed. The Preview panel stays visible while the summary shows (ADR-155) | UXP-04 |
 | KSP-05-F07 | Status Indicator | The current draft status: Draft, In Review, Ready to Schedule, Scheduled, Published, Failed — always visible | UXP-06 |
@@ -410,7 +410,7 @@ Not persisted between sessions (session-only), the same as the Light/Dark Mode T
 | KSP-05-F11 | Content Format Selector | Choose the publishing format **per selected account** according to the platform (ADR-039) inside the network settings block: IG/FB → Post / Reel / Story; Pinterest → Pin (+ pin fields); TikTok & others → Post (without a Reel/Story radio). Options that are not valid for the media are disabled: Reel is disabled when the media is not video (ADR-155, amending ADR-154) | UXP-01, UXP-03 |
 | KSP-05-F12 | Publish Now Action | Execute an immediate publish without a schedule (skipping the Schedule Picker) — available alongside the Schedule Action in the action bar, for all roles: Account Owner, Admin, Creator (ADR-047, ADR-074). After success, the modal closes and the user is directed to **Publish → History** — because History is not yet a documented screen (KSP-D10), the temporary destination is **Publish → Calendar** until that screen is built (ADR-054) | UXP-04, UXP-06 |
 | KSP-05-F13 | Resume Unfinished Post (New Post only) | When the **New Post** modal is opened and unsaved state is found in localStorage from a previous session, show a confirmation dialog "Resume unfinished post?" with two choices: **Resume** (continue the form contents from the saved state) or **Mulai Baru** (discard the old state, empty form). **Does not apply to Edit Draft** — an existing draft is always opened with data from the server, with no localStorage check (ADR-052) | UXP-03, UXP-04 |
-| KSP-05-F14 | Live Preview | The right panel shows a per-platform preview that updates while typing and when choosing accounts or blocks: Facebook, Instagram, TikTok, and Pinterest imitate the platform's look (assembled from Postific components and tokens, ADR-155), other platforms use a generic card. Platform icons (in the picker, chips, list, avatar badges) use the official brand-kit logo when the size meets the brand minimum (Facebook 16 px wide, LinkedIn 21 px tall), otherwise the old glyph; Instagram monochrome, no profile link; X, Pinterest, TikTok stay the old glyph until the official assets exist (T-209.3, gallery design "Ikon platform resmi", confirmed by King Rezi 2026-11-12). The "Simpan" pill on the Pinterest pin card uses a neutral primary color, not Pinterest's brand red (T-209.4, 2026-11-12). With more than one account selected, the per-account Preview picker is a dropdown (shadcn `Select`, ADR-156) with a platform icon and handle in each option, not tabs; the panel title shows the platform and format of the active account. The Preview toggle in the header shows or hides the panel; there is an empty state when no account is selected yet; with an account that has no content, the card shows with a caption placeholder | UXP-04 |
+| KSP-05-F14 | Live Preview | The right panel shows a per-platform preview that updates while typing and when choosing accounts or blocks: Facebook, Instagram, TikTok, and Pinterest imitate the platform's look (assembled from Postific components and tokens, ADR-155), other platforms use a generic card. Platform icons (in the picker, chips, list, avatar badges) use the official brand-kit logo when the size meets the brand minimum (Facebook 16 px wide, LinkedIn 21 px tall), otherwise the old glyph; Instagram monochrome, no profile link; X, Pinterest, TikTok stay the old glyph until the official assets exist (T-209.3, gallery design "Official platform icons (T-209.3)", confirmed by King Rezi 2026-11-12). The "Save" pill on the Pinterest pin card uses a neutral primary color, not Pinterest's brand red (T-209.4, 2026-11-12). With more than one account selected, the per-account Preview picker is a dropdown (shadcn `Select`, ADR-156) with a platform icon and handle in each option, not tabs; the panel title shows the platform and format of the active account. The Preview toggle in the header shows or hides the panel; there is an empty state when no account is selected yet; with an account that has no content, the card shows with a caption placeholder | UXP-04 |
 | KSP-05-F15 | Per-Network Settings Block | Each selected account has an accordion-shaped block (one block open, the others collapse into a summary row containing the platform icon, caption snippet, and media thumbnail). Block contents: format (F11), the platform-specific fields already supported (Pinterest: board, title, link), and the validation banner (F16). When only one account is selected, the block is always open without an accordion. The caption and media stay one and shared for all networks | UXP-01, UXP-03 |
 | KSP-05-F16 | Inline Validation | Validation banners appear near the source of the problem: per-network validation (media required, Pinterest board, Reel needs video) inside the network block; cross-network validation (Story + caption mix, more than one Pinterest account) above the editor; schedule validation (outside the 30-day limit) in the footer near the schedule control. Schedule and Publish Now are disabled until valid (ADR-107, ADR-121, ADR-154, ADR-155). All Draft Editor banners use a warning icon to the left of the text: all validation violations block Schedule and Publish Now; color is a design choice, not a marker of blocking: Reel is not a video, Pinterest board not yet chosen, cross-network messages, the schedule limit message in the footer, action-result errors, and errors in the Confirmation Summary are destructive-colored; "no media" (still blocking) and a disconnected account are warning-colored (yellow), design T-250 (confirmed by King Rezi 2026-11-12) | UXP-04 |
 
@@ -427,8 +427,8 @@ The layout below is rendered inside the modal (ADR-052, default `variant="standa
 │  Draft Editor  [Status ▼]         [Pratinjau]  [⤢ Fullscreen]  [✕ Close] │
 ├───────────────────────────────────────────┬─────────────────────────────┤
 │  CHANNEL ROW                              │  PREVIEW                    │
-│  [+ Channels] [Terakhir dipakai] [Semua]  │  (live per platform)        │
-│  once chosen: (IG) (FB) [+ Tambah]        │                             │
+│  [+ Channels] [Last used] [All]  │  (live per platform)        │
+│  once chosen: (IG) (FB) [+ Add]        │                             │
 │                                           │  Facebook                   │
 │  EDITOR                                   │  ┌───────────────────────┐  │
 │  [Tulis caption di sini...]               │  │ avatar  nama          │  │
@@ -444,7 +444,7 @@ The layout below is rendered inside the modal (ADR-052, default `variant="standa
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Left zone — Channel Row:** Above the editor. The Channels button opens an account selection popover with connection status; the shortcuts "Terakhir dipakai" and "Semua" speed up selection; chosen accounts show as avatar chips (F04).
+**Left zone — Channel Row:** Above the editor. The Channels button opens an account selection popover with connection status; the shortcuts "Last used" and "All" speed up selection; chosen accounts show as avatar chips (F04).
 
 **Left zone — Caption Editor:** The main area that becomes the focus when the screen opens. One caption shared by all networks. Large, can expand.
 
@@ -454,7 +454,7 @@ The layout below is rendered inside the modal (ADR-052, default `variant="standa
 
 **Right zone — Preview:** A live per-platform preview panel (F14). Choosing a block or account chip switches the preview to that platform.
 
-**As built (T-296, T-297):** the footer also offers "Ajukan Review" (`Draft` → `In Review`, new or existing post, all roles). For an `In Review` or `Ready to Schedule` post, save and delete are allowed, the status stays unchanged, and the save button reads "Simpan". Schedule and Publish Now stay available from `In Review`.
+**As built (T-296, T-297):** the footer also offers "Submit for Review" (`Draft` → `In Review`, new or existing post, all roles). For an `In Review` or `Ready to Schedule` post, save and delete are allowed, the status stays unchanged, and the save button reads "Save". Schedule and Publish Now stay available from `In Review`.
 
 **Footer — Actions:** Save as Draft (secondary action), the "Atur jadwal" schedule control (F05), Publish Now, and Schedule. Schedule is the primary action; Save as Draft is the secondary action.
 
@@ -490,18 +490,18 @@ In the ADR-155 layout this list appears in the Channels popover (a checkbox list
 Before the Schedule button **or Publish Now** (KSP-05-F12, ADR-047) is executed, users see a confirmation summary:
 
 ```
-Konfirmasi Jadwal:
-  Caption: "Selamat pagi! Hari ini kami..."
-  Akun:
+Confirm Schedule:
+  Caption: "Good morning! Today we..."
+  Accounts:
     · Instagram @brandname — Reel
     · Facebook @brandname — Post
     · X @brandname — Post
-  Waktu: Senin, 14 Jul 2025 — 10:00 WIB
+  Time: Monday, 14 Jul 2025 — 10:00 WIB
   
-  [Batal]   [Konfirmasi & Jadwalkan]
+  [Cancel]   [Confirm & Schedule]
 ```
 
-For Publish Now, the "Waktu" row changes to "Sekarang" and the button becomes "Konfirmasi & Publish" — the summary structure stays the same, only emphasizing that this action goes live immediately without a correction window like `cancelSchedule` on Schedule.
+For Publish Now, the "Time" row changes to "Now" and the button becomes "Confirm & Publish" — the summary structure stays the same, only emphasizing that this action goes live immediately without a correction window like `cancelSchedule` on Schedule.
 
 This Confirmation Summary is the **most complete** confirmation pattern documented in the product — used specifically for the two actions that publish content: Schedule and Publish Now (UXP-04). Disconnect Account has its own, more compact confirmation pattern (KSP-08-F07, ADR-048) because it is not a publish action. Other actions (Save as Draft, Remove Member, Transfer Ownership, Delete Workspace, etc.) still have no confirmation specification at all. The format per account must be visible so a Story/Reel is not scheduled wrongly. In the ADR-155 layout the Preview panel stays visible while the summary shows.
 
@@ -551,12 +551,12 @@ The Inbox is the comment triage center — Raka reads and replies to comments fr
 
 | ID | Function | Description | Principle |
 | -- | -------- | ----------- | --------- |
-| KSP-06-F01 | Post List | A list of posts that have comments. The card contains the platform icon, account name, caption excerpt, thumbnail if any, a badge with the number of unreplied comments, and a progress bar of the ratio of comments already handled. Comments without a `postId` go into one "Tanpa posting" group at the bottom of the list. Posts without comments are hidden; one toggle shows them | UXP-06 |
-| KSP-06-F02 | Filter and Sort | Main filters in the header: Account and Status (a checkmarked single-select dropdown: Semua, Belum dibalas, Dibalas, Selesai, Diabaikan). One icon button opens the Filter & Sort panel: Platform, Sort By (unreplied first = default, newest, oldest), Date Range (7 days, 30 days, 6 months, 12 months = default), and Reset filters (returns all filters to the default) | UXP-03 |
-| KSP-06-F03 | Selected Post Comments | Selecting a post opens its comments in the right panel — it does not open a new screen. The panel contains the post preview card (source post context), a summary "x dibalas / y total komentar" (x = status Dibalas only) with small text "n dari y ditangani", and the comment list | UXP-03 |
+| KSP-06-F01 | Post List | A list of posts that have comments. The card contains the platform icon, account name, caption excerpt, thumbnail if any, a badge with the number of unreplied comments, and a progress bar of the ratio of comments already handled. Comments without a `postId` go into one "No posting" group at the bottom of the list. Posts without comments are hidden; one toggle shows them | UXP-06 |
+| KSP-06-F02 | Filter and Sort | Main filters in the header: Account and Status (a checkmarked single-select dropdown: All, Unreplied, Replied, Resolved, Dismissed). One icon button opens the Filter & Sort panel: Platform, Sort By (unreplied first = default, newest, oldest), Date Range (7 days, 30 days, 6 months, 12 months = default), and Reset filters (returns all filters to the default) | UXP-03 |
+| KSP-06-F03 | Selected Post Comments | Selecting a post opens its comments in the right panel — it does not open a new screen. The panel contains the post preview card (source post context), a summary "x replied / y total comments" (x = status Replied only) with small text "n of y handled", and the comment list | UXP-03 |
 | KSP-06-F04 | Source Post Context | A post preview card (platform, account, date, media, truncated caption) above the comment list | UXP-01 |
-| KSP-06-F05 | Reply Action | Reply to a comment from the Inbox. The composer is docked at the bottom of the right panel in the By post view; inline below the comment in the List view. A reply that is sent marks the comment `Dibalas` if it was previously `Belum dibalas` | UXP-01 |
-| KSP-06-F06 | Comment Status | Actions per comment (appear on hover; always shown on narrow screens): Resolve (→ `Selesai`), Dismiss (→ `Diabaikan`), and Buka kembali (→ `Belum dibalas`) for `Selesai` or `Diabaikan` comments. Reply is available in all statuses, except for the "Tanpa posting" group: Outstand only replies per post (ADR-113), so the composer is disabled with a clear message; Resolve and Dismiss stay available in that group. These actions are reversible and low-stakes | UXP-06 |
+| KSP-06-F05 | Reply Action | Reply to a comment from the Inbox. The composer is docked at the bottom of the right panel in the By post view; inline below the comment in the List view. A reply that is sent marks the comment `Replied` if it was previously `Unreplied` | UXP-01 |
+| KSP-06-F06 | Comment Status | Actions per comment (appear on hover; always shown on narrow screens): Resolve (→ `Resolved`), Dismiss (→ `Dismissed`), and Reopen (→ `Unreplied`) for `Resolved` or `Dismissed` comments. Reply is available in all statuses, except for the "No posting" group: Outstand only replies per post (ADR-113), so the composer is disabled with a clear message; Resolve and Dismiss stay available in that group. These actions are reversible and low-stakes | UXP-06 |
 | KSP-06-F07 | Sync Status | Shows the last sync time and the sync state | UXP-03, UXP-06 |
 | KSP-06-F08 | Manual Refresh | Fetches the latest comments without waiting for the next 30-minute periodic pull | UXP-03 |
 | KSP-06-F09 | View Option | A By post (default) / List toggle in the header. List shows comments as a flat list across posts with a context row "Pada posting: …" that takes the user to the By post view; sort, filter, and status actions are the same as By post. The List view contents are a design proposal (the Buffer List mode has not been observed) | UXP-03 |
@@ -565,10 +565,10 @@ The Inbox is the comment triage center — Raka reads and replies to comments fr
 
 | Status | Meaning | Entered from | Exits to |
 | ------ | ------- | ------------ | -------- |
-| `unread` (Belum dibalas) | A new comment from the sync, not yet handled | Sync; Buka kembali from `resolved` / `dismissed` | `replied`, `resolved`, `dismissed` |
-| `replied` (Dibalas) | A reply was successfully sent from the Inbox | `unread`, automatically when a reply is sent | `resolved`, `dismissed` |
-| `resolved` (Selesai) | Already handled | `unread`, `replied` | `unread` (Buka kembali) |
-| `dismissed` (Diabaikan) | Does not need follow-up | `unread`, `replied` | `unread` (Buka kembali) |
+| `unread` (Unreplied) | A new comment from the sync, not yet handled | Sync; Reopen from `resolved` / `dismissed` | `replied`, `resolved`, `dismissed` |
+| `replied` (Replied) | A reply was successfully sent from the Inbox | `unread`, automatically when a reply is sent | `resolved`, `dismissed` |
+| `resolved` (Resolved) | Already handled | `unread`, `replied` | `unread` (Reopen) |
+| `dismissed` (Dismissed) | Does not need follow-up | `unread`, `replied` | `unread` (Reopen) |
 
 A sent reply does not demote `resolved` or `dismissed`. Old rows with status `done` are migrated to `resolved` (T-217.4). The sidebar badge still counts `unread` only (the Engagement Snapshot on Home was removed by ADR-168).
 
@@ -581,14 +581,14 @@ The Inbox in the By post view uses a **two-panel** pattern: the post list on the
 ```
 ┌────────────────────────────────────────────────────────────────────┐
 │  Engage   Diperbarui 10:30 [Refresh]      [By post | List]         │
-│  [Semua Akun ▼] [Semua Status ▼]                    [⚙ Filter&Sort]│
+│  [All Accounts ▼] [All Statuses ▼]                    [⚙ Filter&Sort]│
 ├──────────────────────────┬─────────────────────────────────────────┤
 │  POST LIST          [⊟]  │  POST PREVIEW CARD                      │
 │                          │  9 dibalas / 21 total komentar          │
-│  [▣] @akun — caption…  6 │                                         │
-│      Instagram  ▬▬▬▬░░   │  @user1: Komentar…          [Belum dibalas]
+│  [▣] @account — caption…  6 │                                         │
+│      Instagram  ▬▬▬▬░░   │  @user1: Comment…          [Unreplied]
 │                          │      [Reply] [Resolve] [Dismiss]  (hover)│
-│  [▣] Fan page — …      1 │  @user2: Komentar…              [Dibalas]│
+│  [▣] Fan page — …      1 │  @user2: Comment…              [Replied]│
 │                          │                                         │
 │  Tanpa posting         2 │  [Balas…]  (docked composer)            │
 └──────────────────────────┴─────────────────────────────────────────┘
@@ -596,7 +596,7 @@ The Inbox in the By post view uses a **two-panel** pattern: the post list on the
 
 **Header zone:** The sync zone, the By post / List toggle, the main filters (Account, Status), and the Filter & Sort button.
 
-**Post List zone:** Each card shows the platform, account, caption excerpt, thumbnail, unreplied badge, and handled progress bar. Posts with unreplied comments show first (default sort); the "Tanpa posting" group stays at the bottom and is not part of the sort.
+**Post List zone:** Each card shows the platform, account, caption excerpt, thumbnail, unreplied badge, and handled progress bar. Posts with unreplied comments show first (default sort); the "No posting" group stays at the bottom and is not part of the sort.
 
 **Comments zone:** Appears when a post is selected. Shows the source post context, the comment list with status badges, hover actions, and the reply area. A dismissible informational banner may appear above this panel (the exact text is set by the design).
 
@@ -609,15 +609,15 @@ The Inbox in the By post view uses a **two-panel** pattern: the post list on the
 | State | Display |
 | ----- | ------- |
 | Has unreplied comments | The post list is filled; posts with unreplied comments on top, the badge shows the count |
-| All comments handled | The post card shows a done marker instead of a badge; the `Belum dibalas` filter produces an empty list |
-| Empty inbox (no interactions) | _"Belum ada interaksi"_ + the message _"Mulai publish konten untuk melihat engagement"_ + a Buka Publish CTA |
-| Active filter — no results | _"Tidak ada interaksi untuk filter ini"_ + a Reset filters action |
+| All comments handled | The post card shows a done marker instead of a badge; the `Unreplied` filter produces an empty list |
+| Empty inbox (no interactions) | _"No interactions yet"_ + the message _"Publish content to see engagement"_ + an Open Publish CTA |
+| Active filter — no results | _"No interactions match this filter"_ + a Reset filters action |
 | Post selected | Comments show in the right panel; the post list stays visible (or collapsed) |
 | List panel collapsed | The right panel uses full width; the collapse button opens it again |
-| "Tanpa posting" group selected | Comments without a `postId` show without a post preview card; the reply composer is disabled with a message that this comment is not tied to a post so it cannot be replied to from Postific; Resolve and Dismiss stay available |
+| "No posting" group selected | Comments without a `postId` show without a post preview card; the reply composer is disabled with a message that this comment is not tied to a post so it cannot be replied to from Postific; Resolve and Dismiss stay available |
 | Manual refresh running | The Refresh button is loading; existing data stays visible |
-| Refresh failed | A brief message _"Komentar terbaru belum dapat diambil"_ + a Coba Lagi action; the last sync data stays visible |
-| Reply sent | A status row in the composer: _"Balasan terkirim. Komentar ditandai Dibalas."_; badge and counts updated |
+| Refresh failed | A brief message _"Couldn't load the latest comments"_ + a Try Again action; the last sync data stays visible |
+| Reply sent | A status row in the composer: _"Reply sent. Comment marked Replied."_; badge and counts updated |
 
 ---
 
@@ -832,15 +832,15 @@ The steps between clicking "Connect" and the platform's OAuth page must be as fe
     ↓
 Disconnect Confirmation dialog:
 
-  Putuskan koneksi Instagram @brandname?
+  Disconnect Instagram @brandname?
 
-  Post yang sudah terjadwal untuk akun ini akan tetap di antrean —
-  tidak otomatis dibatalkan. Post baru tidak bisa dijadwalkan ke akun
-  ini sampai disambungkan kembali.
+  Posts already scheduled for this account stay in the queue —
+  they are not cancelled automatically. New posts cannot be scheduled to this account
+  until it is reconnected.
 
-  [Batal]   [Putuskan Koneksi]
+  [Cancel]   [Disconnect]
     ↓
-Click "Putuskan Koneksi" → the account changes to status Disconnected
+Click "Disconnect" → the account changes to status Disconnected
 ```
 
 Disconnect is only available to the Owner/Admin role (`roles-permissions.md`
@@ -875,7 +875,7 @@ Scheduled posts are **not automatically cancelled** when an account is disconnec
 | ----- | ------- |
 | Has active accounts | The account list with status Active |
 | Has disconnected accounts | A Disconnected account is shown with a different visual + a Reconnect button |
-| No accounts at all | Empty state: _"Belum ada akun terhubung"_ + a prominent Connect Account CTA |
+| No accounts at all | Empty state: _"No connected accounts yet"_ + a prominent Connect Account CTA |
 | OAuth running | A loading indicator on the account that is in the connect process |
 | OAuth failed | An error message + an option to try again |
 
@@ -910,10 +910,10 @@ The user consciously decides which AI client may work in one workspace, with wha
 
 | ID | Function | Description | Principle |
 | -- | -------- | ----------- | --------- |
-| KSP-09-F01 | Step 1 — Choose Workspace | A single-choice radio list, only workspaces where the user is an active member; shows the role and the number of connected accounts. "Lanjut" and "Batal" buttons | UXP-03 |
-| KSP-09-F02 | Step 2 — Scope Consent | The chosen workspace shows at the top (with an "Ubah" link), then the scope list and the "Izinkan" and "Tolak" buttons | UXP-04 |
+| KSP-09-F01 | Step 1 — Choose Workspace | A single-choice radio list, only workspaces where the user is an active member; shows the role and the number of connected accounts. "Continue" and "Cancel" buttons | UXP-03 |
+| KSP-09-F02 | Step 2 — Scope Consent | The chosen workspace shows at the top (with a "Change" link), then the scope list and the "Allow" and "Deny" buttons | UXP-04 |
 | KSP-09-F03 | Client Identity | The client name and its origin host are always shown, with a note that the client registers itself and its name is given by that client itself (dynamic client registration) | UXP-04 |
-| KSP-09-F04 | Scopes and Their Impact | `read` and `draft` are checked by default; `schedule` is empty, given an "Berdampak" marker, and must be checked deliberately. Each scope comes with an impact explanation. `publish` and `reply` are not shown (deferred, ADR-138) | UXP-04 |
+| KSP-09-F04 | Scopes and Their Impact | `read` and `draft` are checked by default; `schedule` is empty, given a "High impact" marker, and must be checked deliberately. Each scope comes with an impact explanation. `publish` and `reply` are not shown (deferred, ADR-138) | UXP-04 |
 | KSP-09-F05 | ~~Role-Limited Scopes~~ — **Not applicable in the MVP** | ~~Scopes that the user's role in the chosen workspace may not use are shown disabled along with the reason~~ In the MVP there is no scope restriction by role: all roles (Account Owner, Admin, Creator) are equal for `read`, `draft`, and `schedule`, aligned with the Schedule right in `roles-permissions.md`. All scopes are always shown enabled; the only limiter is the user's choice in F04 | UXP-04 |
 
 ---
@@ -922,26 +922,26 @@ The user consciously decides which AI client may work in one workspace, with wha
 
 | State | Display |
 | ----- | ------- |
-| Step 1 normal | The workspace list, one selected, "Lanjut" enabled |
-| User without a workspace | Empty state: not yet a member of any workspace + a "Buat Workspace" CTA; "Lanjut" disabled |
+| Step 1 normal | The workspace list, one selected, "Continue" enabled |
+| User without a workspace | Empty state: not yet a member of any workspace + a "Create Workspace" CTA; "Continue" disabled |
 | Step 1 loading | Card skeleton |
-| Step 2 normal | Client identity, chosen workspace, scope list, "Tolak" and "Izinkan" |
+| Step 2 normal | Client identity, chosen workspace, scope list, "Deny" and "Allow" |
 | ~~Role-limited scope~~ | ~~The related scope is disabled with a reason (F05)~~ — **Not applicable in the MVP**: there is no scope restriction by role |
-| Client without a name or an unusual host (e.g. localhost) | A strong warning; "Tolak" becomes the primary button and "Izinkan" is labeled "Saya paham, izinkan" |
-| Save error | An error banner, no access granted, a "Coba Lagi" button; workspace and scope choices stay |
-| Saving | All controls locked, the "Izinkan" button shows a spinner "Menyimpan…" |
+| Client without a name or an unusual host (e.g. localhost) | A strong warning; "Deny" becomes the primary button and "Allow" is labeled "I understand, allow" |
+| Save error | An error banner, no access granted, a "Try Again" button; workspace and scope choices stay |
+| Saving | All controls locked, the "Allow" button shows a spinner "Saving…" |
 
 ---
 
-## KSP-10 — Settings — Account — Klien AI
+## KSP-10 — Settings — Account — AI clients
 
 ### Identity
 
 | Field | Value |
 | ----- | ----- |
-| IA Path | `Settings → Account → Klien AI` |
+| IA Path | `Settings → Account → AI clients` |
 | Primary User | Raka or Maya |
-| Entry Points | User Avatar → user menu → Settings → Account → Klien AI |
+| Entry Points | User Avatar → user menu → Settings → Account → AI clients |
 | UX Principles | UXP-03, UXP-04, UXP-05 |
 
 ### Goal
@@ -954,26 +954,26 @@ The user sees which AI clients are connected on their behalf and can revoke thei
 
 | ID | Function | Description | Principle |
 | -- | -------- | ----------- | --------- |
-| KSP-10-F01 | Own Connection List | One row per grant (client + workspace): client name, workspace, scopes as chips, connected date, last used (or "Belum pernah dipakai"). No owner column; Owner/Admin do not see other members' connections (IA-D09) | UXP-03, UXP-06 |
-| KSP-10-F02 | Revoke | A "Cabut" button per row opens a Tier 2 confirmation dialog (AlertDialog, ADR-049) that names the client and workspace, that the client immediately can no longer access data, and that drafts or posts already created or scheduled stay | UXP-04 |
-| KSP-10-F03 | How to Connect | There is no Connect button on this screen; the connection starts from the AI client. The empty state explains the steps and shows the MCP URL with a "Salin" button | UXP-03 |
+| KSP-10-F01 | Own Connection List | One row per grant (client + workspace): client name, workspace, scopes as chips, connected date, last used (or "Never used"). No owner column; Owner/Admin do not see other members' connections (IA-D09) | UXP-03, UXP-06 |
+| KSP-10-F02 | Revoke | A "Revoke" button per row opens a Tier 2 confirmation dialog (AlertDialog, ADR-049) that names the client and workspace, that the client immediately can no longer access data, and that drafts or posts already created or scheduled stay | UXP-04 |
+| KSP-10-F03 | How to Connect | There is no Connect button on this screen; the connection starts from the AI client. The empty state explains the steps and shows the MCP URL with a "Copy" button | UXP-03 |
 
 ---
 
 ### Pattern: Revoke Access
 
 ```
-[Cabut] clicked
+[Revoke] clicked
     ↓
 Tier 2 dialog:
 
-  Cabut akses <klien>?
+  Revoke <client>'s access?
 
-  <Klien> tidak bisa lagi membaca atau mengubah data workspace <workspace>.
-  Draft dan post yang sudah dibuat atau dijadwalkan lewat klien ini tetap ada.
-  Anda bisa menyambungkan lagi kapan saja.
+  <Client> can no longer read or change data in the <workspace> workspace.
+  Drafts and posts already created or scheduled through this client stay.
+  You can connect again at any time.
 
-  [Batal]   [Cabut Akses]
+  [Cancel]   [Revoke Access]
     ↓
 The grant is marked revoked; the row disappears from the list
 ```
@@ -985,7 +985,7 @@ The grant is marked revoked; the row disappears from the list
 | State | Display |
 | ----- | ------- |
 | Has connections | A list of rows in a `rounded-xl border` container (KSP-08 pattern, no column headers) |
-| No connections | Empty state: the connecting steps + the MCP URL with a "Salin" button |
+| No connections | Empty state: the connecting steps + the MCP URL with a "Copy" button |
 
 ---
 
@@ -994,9 +994,9 @@ The grant is marked revoked; the row disappears from the list
 Applies to **History, Drafts, and Queue** (KSP-03, KSP-04, and the History list). **The Calendar gets no badge.**
 
 * **Badge:** a small outline-style component (not fill, so it does not compete with the status chip) containing an icon and the AI client name, placed on the **meta row** below the title so the status and action columns on the right do not shift. The name is truncated with an ellipsis; if the client has been revoked or deleted, the badge still shows with the last stored name. Items created manually show no badge and look exactly as before.
-* **Source filter:** a single choice of three — Semua / Dibuat manual / Lewat MCP — using the same `select` control as the existing filters. **The default is always Semua.** In History it is added as a third select beside Status and Account; in Queue beside the Account filter; in Drafts it becomes the first filter control above the list.
+* **Source filter:** a single choice of three — All Sources / Created Manually / Via MCP — using the same `select` control as the existing filters. **The default is always All Sources.** In History it is added as a third select beside Status and Account; in Queue beside the Account filter; in Drafts it becomes the first filter control above the list.
 * **Does not change the default display:** with no filter active, each screen looks as it did before this feature existed, apart from the badge on MCP items (`.claude/skills/claude-design-scope-discipline/SKILL.md`).
-* **Empty filter state:** "Belum ada konten dari klien AI" + a Tampilkan Semua button.
+* **Empty filter state:** "No content from AI clients yet" + a Show All button.
 
 ---
 
@@ -1006,8 +1006,8 @@ Applies to **Publish List (Queue, Drafts, Approvals, History), each Publish Boar
 
 * **Page size:** 20 items. The next page loads on its own as the user scrolls near the end of the list; there is no "Load more" button as the main control. A Board column loads on its own, independent of the other columns.
 * **Loading the next page:** 2 to 3 `Skeleton` rows shaped like that list's items appear under the items already loaded; the loaded items stay usable.
-* **End of list:** one short muted line at the bottom, in the language of the surrounding screen (History "Sudah sampai posting terlama.", Queue "Tidak ada jadwal lagi.", Drafts "Tidak ada draf lagi.", Approvals "Tidak ada posting lagi untuk direview.", Board column "Tidak ada posting lagi.", Engage post list "Sudah sampai posting terlama." with post-card skeleton rows (King Rezi accepted as built, 2026-11-25), Engage comments "Sudah sampai komentar terlama.", Notifications "You've reached the oldest notification."). A list with no items keeps its existing empty state.
-* **Failed page:** an inline destructive `Alert` at the bottom ("Gagal memuat … lainnya" / "Couldn't load more notifications") with a small outline Retry button ("Coba Lagi" / "Retry"). Items already loaded stay; Retry loads the same page again.
+* **End of list:** one short muted line at the bottom, in the language of the surrounding screen (History "You've reached the oldest post.", Queue "No more scheduled posts.", Drafts "No more drafts.", Approvals "No more posts to review.", Board column "No more posts.", Engage post list "You've reached the oldest post." with post-card skeleton rows (King Rezi accepted as built, 2026-11-25), Engage comments "You've reached the oldest comment.", Notifications "You've reached the oldest notification."). A list with no items keeps its existing empty state.
+* **Failed page:** an inline destructive `Alert` at the bottom ("Couldn't load more posts/comments" / "Couldn't load more notifications") with a small outline Retry button ("Try again" / "Retry"). Items already loaded stay; Retry loads the same page again.
 * **Counts stay true:** tab counts, Board column counts and the unread notification badge show the full total, never the number loaded. The Board "100+" label is gone.
 * **Filters and realtime:** a filter change clears the list at once and shows the loading Skeleton rows until the new first page arrives (King Rezi, 2026-11-25), so items of the old filter are never shown under the new one; a realtime change updates loaded items and counts without duplicates; a day split across two pages shows one day heading.
 * **Visual reference:** `ScreenInfiniteScrollStates` in the Postific artifact (ADR-140), confirmed by King Rezi 2026-11-25.
@@ -1040,7 +1040,7 @@ Actions that are reversible, low-stakes, or high-frequency (part of the daily co
 | Action | Tier | Reason |
 | --- | --- | --- |
 | Transfer Ownership | Tier 1 | Hands over full control of the workspace; the old Owner cannot undo it unilaterally |
-| Delete/Hapus Workspace | Tier 1 | Destroys all the workspace's data at once — the most catastrophic in the product |
+| Delete Workspace | Tier 1 | Destroys all the workspace's data at once — the most catastrophic in the product |
 | Schedule | Tier 2 (already exists) | Confirmation Summary — KSP-05-F06/F09 |
 | Publish Now | Tier 2 (already exists) | Confirmation Summary variant — KSP-05-F12 (ADR-047) |
 | Disconnect Account | Tier 2 (already exists) | Disconnect Confirmation — KSP-08-F07 (ADR-048) |
@@ -1052,11 +1052,11 @@ Actions that are reversible, low-stakes, or high-frequency (part of the daily co
 | **Logout** | **Tier 2** | Product decision (2026-07-29): protects against interrupting unsaved work, even though this action itself is reversible (different from the initial recommendation — see Alternatives in ADR-049) |
 | Save as Draft | Not required | Reversible, low-stakes |
 | Send to Review (Creator) | Not required | Reversible — can go back to Draft |
-| Resolve / Dismiss comment (Engage) | Not required | Reversible (Buka kembali), low-stakes (ADR-157) |
+| Resolve / Dismiss comment (Engage) | Not required | Reversible (Reopen), low-stakes (ADR-157) |
 | Reply/Send comment (Engage) | Not required | High frequency — part of the daily core work flow (UXP-03) |
 | Connect Account | Not required | OAuth consent from the provider already exists |
 | Reconnect | Not required | OAuth consent from the provider already exists |
-| Remove Link (Start Page) | Tier 2 | The link's click count is also lost and cannot be recovered; the dialog "Hapus link?" (ADR-049, ADR-144) |
+| Remove Link (Start Page) | Tier 2 | The link's click count is also lost and cannot be recovered; the dialog "Remove link?" (ADR-049, ADR-144) |
 
 ## Implementation Notes
 
@@ -1083,7 +1083,7 @@ Design decisions made in this document.
 | KSP-D08 | The Analytics empty state shows two CTAs, not zero numbers or an empty chart | Zero numbers or a chart without data are misleading and unhelpful; the CTAs lead to meaningful actions (UXD-03) | UXP-03 |
 | KSP-D09 | Scheduled posts are not automatically cancelled when an account is disconnected | Automatic cancellation is more damaging than leaving posts in the queue and waiting for a reconnect | UXP-04 |
 | KSP-D10 | Publish History is not in the list of 8 critical screens | History is a passive review screen — its pattern is simple (list + detail) and does not need in-depth documentation in this phase | UXP-03 |
-| KSP-D11 | Start Page is not in the list of 8 critical screens | Start Page is not part of the daily work cycle (UXP-01: Draft → Schedule → Publish → Engage → Review). Start Page is a configuration feature accessed occasionally — not every work session. Its pattern is simple: a settings form + public preview. There is no team coordination pattern or multi-step flow that needs in-depth documentation in this phase. The Page Editor screen contents (link Dialog, Simpan button, theme selector, basic analytics) are detailed in `information-architecture.md` § Start Page (ADR-144). | UXP-01, UXP-03 |
+| KSP-D11 | Start Page is not in the list of 8 critical screens | Start Page is not part of the daily work cycle (UXP-01: Draft → Schedule → Publish → Engage → Review). Start Page is a configuration feature accessed occasionally — not every work session. Its pattern is simple: a settings form + public preview. There is no team coordination pattern or multi-step flow that needs in-depth documentation in this phase. The Page Editor screen contents (link Dialog, Save button, theme selector, basic analytics) are detailed in `information-architecture.md` § Start Page (ADR-144). | UXP-01, UXP-03 |
 | KSP-D12 | A per-account Content Format Selector in the Draft Editor (not one global toggle) | Format depends on the platform (IG/FB vs TikTok vs Pinterest); multi-account posting needs an independent format per `PostTarget` (ADR-039) | UXP-01, UXP-03 |
 | KSP-D13 | The Engage Inbox only holds comments/replies and shows last sync + Manual Refresh | The official Outstand contract supports comment pull/reply, not unified DM/mention or engagement webhooks; the 30-minute periodic pull needs a visible freshness expectation (ADR-040) | UXP-03, UXP-06 |
 | KSP-D14 | Disconnect Account must go through a brief confirmation dialog (not the KSP-05-F06 Confirmation Summary), not direct execution (ADR-048) | It was found during the documentation audit that Disconnect had no confirmation specification at all although it has impact (scheduled posts keep running without an active account); the confirmation level is just a warning + two buttons because it is not a content publish action | UXP-04 |
@@ -1092,8 +1092,8 @@ Design decisions made in this document.
 | KSP-D17 | ~~Scopes that the role does not allow are shown disabled along with the reason, not hidden (KSP-09-F05)~~ — **Not applicable in the MVP**: there is no role limit on MCP scopes; all roles may `read`/`draft`/`schedule` | ~~Users need to know why `schedule` cannot be chosen; server rejection still applies as a second layer~~ | UXP-04 |
 | KSP-D18 | The client name and host are always shown on the consent screen, with a note that the name is given by the client itself (KSP-09-F03) | All clients register themselves without verification (dynamic client registration); users must be able to judge the client's origin | UXP-04 |
 | KSP-D19 | AI clients are managed in Settings → Account, only one's own connections, and revocation through a Tier 2 dialog (KSP-10) | A grant is personal; revocation cuts access instantly so it needs confirmation (ADR-049) | UXP-03, UXP-04 |
-| KSP-D20 | The MCP source badge and filter in History, Drafts, Queue; the default filter is Semua; the Calendar gets no badge | Gives a trace of AI work without changing the already-approved default display (ADR-052 scope discipline) | UXP-04, UXP-05, UXP-06 |
-| KSP-D21 | Account selection is in the channel row above the editor (popover, chips, "Terakhir dipakai", "Semua"), not an account list in the right zone (ADR-155) | Choosing the destination before writing makes the Preview and format rules immediately relevant, following the Buffer Create Post pattern chosen by King Rezi | UXP-01, UXP-04 |
+| KSP-D20 | The MCP source badge and filter in History, Drafts, Queue; the default filter is All Sources; the Calendar gets no badge | Gives a trace of AI work without changing the already-approved default display (ADR-052 scope discipline) | UXP-04, UXP-05, UXP-06 |
+| KSP-D21 | Account selection is in the channel row above the editor (popover, chips, "Last used", "All"), not an account list in the right zone (ADR-155) | Choosing the destination before writing makes the Preview and format rules immediately relevant, following the Buffer Create Post pattern chosen by King Rezi | UXP-01, UXP-04 |
 | KSP-D22 | A live per-platform Preview and inline validation near its source (network block, above the editor, footer) replace scattered Alerts (ADR-155) | Users see results and problems at the decision point, not after pressing Schedule; aligned with KSP-D04 | UXP-04 |
 | KSP-D23 | Scheduling through the "Atur jadwal" popover in the footer without "Next Available"; "Create Another" is not part of Stage 1 (conflicts with the KSP-D15 redirect) (ADR-155) | Postific does not yet have a queue slot concept; Create Another would keep the modal open and goes against ADR-054 | UXP-01, UXP-04 |
 
@@ -1112,7 +1112,7 @@ Design decisions made in this document.
 | KSP-07 Dashboard | Date presets + channel filter + Summary tiles with change + Top 5 + channel table + chart + Post Performance + Weekly Takeaways | Loading skeletons, inline error with Retry, empty states (no channel, no posts), no data yet |
 | KSP-08 Connected Accounts | Account list + status + contextual actions | Disconnected → Reconnect |
 | KSP-09 OAuth Consent | Two steps (workspace, scope) outside the app shell | No workspace, nameless client, error, saving |
-| KSP-10 Klien AI | List of own grants + Revoke (Tier 2) | No connections (steps + MCP URL) |
+| KSP-10 AI clients | List of own grants + Revoke (Tier 2) | No connections (steps + MCP URL) |
 
 ---
 
