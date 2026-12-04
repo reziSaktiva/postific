@@ -29,7 +29,7 @@ import {
   requestAcceptInviteVerificationAction,
 } from "../actions";
 
-/** T-110/KI-053 — cooldown UX murni client-side tombol "Kirim ulang", bukan rate-limit server (itu `verificationAttempts`, per percobaan KODE, bukan per request kirim). */
+/** T-110/KI-053 — cooldown UX murni client-side tombol "Resend", bukan rate-limit server (itu `verificationAttempts`, per percobaan KODE, bukan per request kirim). */
 const RESEND_COOLDOWN_SECONDS = 30;
 
 export function AcceptInviteForm({
@@ -109,7 +109,7 @@ export function AcceptInviteForm({
           setIsSubmitting(false);
           setError(
             signInError.message ??
-              "Password salah. Coba lagi atau reset password Anda.",
+              "Incorrect password. Try again or reset your password.",
           );
           return;
         }
@@ -133,7 +133,7 @@ export function AcceptInviteForm({
       startResendCooldown();
     } catch {
       setIsSubmitting(false);
-      setError("Terjadi kesalahan jaringan. Coba lagi.");
+      setError("A network error occurred. Try again.");
     }
   }
 
@@ -161,7 +161,9 @@ export function AcceptInviteForm({
         });
       if (signUpError) {
         setIsSubmitting(false);
-        setError(signUpError.message ?? "Gagal membuat akun. Coba lagi.");
+        setError(
+          signUpError.message ?? "Could not create the account. Try again.",
+        );
         return;
       }
 
@@ -183,7 +185,8 @@ export function AcceptInviteForm({
         if (signInError) {
           setIsSubmitting(false);
           setError(
-            signInError.message ?? "Gagal masuk ke akun baru. Coba lagi.",
+            signInError.message ??
+              "Could not sign in to the new account. Try again.",
           );
           return;
         }
@@ -192,7 +195,7 @@ export function AcceptInviteForm({
       await finalizeMembership();
     } catch {
       setIsSubmitting(false);
-      setError("Terjadi kesalahan jaringan. Coba lagi.");
+      setError("A network error occurred. Try again.");
     }
   }
 
@@ -209,7 +212,7 @@ export function AcceptInviteForm({
   const emailField = (
     <Field>
       <FieldLabel htmlFor="accept-invite-email">
-        {step === "verify-code" ? "Kode terkirim" : "Email"}
+        {step === "verify-code" ? "Code sent" : "Email"}
       </FieldLabel>
       <InputGroup>
         <InputGroupInput
@@ -228,8 +231,8 @@ export function AcceptInviteForm({
       </InputGroup>
       <FieldDescription>
         {step === "verify-code"
-          ? "Masukkan kode 6 digit yang kami kirim ke email ini."
-          : "Email terkunci sesuai undangan, tidak bisa diubah."}
+          ? "Enter the 6-digit code we sent to this email."
+          : "The email is locked to the invitation and cannot be changed."}
       </FieldDescription>
     </Field>
   );
@@ -244,9 +247,9 @@ export function AcceptInviteForm({
 
       {isExistingUser ? (
         <Alert>
-          <AlertTitle>Email ini sudah terdaftar</AlertTitle>
+          <AlertTitle>This email is already registered</AlertTitle>
           <AlertDescription>
-            Masuk untuk melanjutkan bergabung ke workspace.
+            Sign in to continue joining the workspace.
           </AlertDescription>
         </Alert>
       ) : null}
@@ -258,9 +261,7 @@ export function AcceptInviteForm({
 
             {isExistingUser ? null : (
               <Field>
-                <FieldLabel htmlFor="accept-invite-name">
-                  Nama Lengkap
-                </FieldLabel>
+                <FieldLabel htmlFor="accept-invite-name">Full name</FieldLabel>
                 <Input
                   id="accept-invite-name"
                   name="name"
@@ -288,8 +289,8 @@ export function AcceptInviteForm({
               <Button type="submit" disabled={isSubmitting}>
                 {isSubmitting ? <Spinner /> : null}
                 {isExistingUser
-                  ? "Masuk & Gabung ke Workspace"
-                  : "Buat Akun & Gabung ke Workspace"}
+                  ? "Sign in & join workspace"
+                  : "Create account & join workspace"}
               </Button>
             </Field>
           </FieldGroup>
@@ -301,7 +302,7 @@ export function AcceptInviteForm({
 
             <Field>
               <FieldLabel htmlFor="accept-invite-code">
-                Kode Verifikasi
+                Verification code
               </FieldLabel>
               <Input
                 id="accept-invite-code"
@@ -326,7 +327,7 @@ export function AcceptInviteForm({
                 disabled={isSubmitting || code.length !== 6}
               >
                 {isSubmitting ? <Spinner /> : null}
-                Verifikasi & Buat Akun
+                Verify & create account
               </Button>
             </Field>
           </FieldGroup>
@@ -338,7 +339,7 @@ export function AcceptInviteForm({
           href="/forgot-password"
           className="text-sm font-medium text-primary underline-offset-4 hover:underline"
         >
-          Lupa password?
+          Forgot password?
         </Link>
       ) : null}
 
@@ -349,9 +350,7 @@ export function AcceptInviteForm({
           disabled={resendCooldown > 0}
           className="text-sm font-medium text-primary underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:text-muted-foreground disabled:no-underline"
         >
-          {resendCooldown > 0
-            ? `Kirim ulang (${resendCooldown}s)`
-            : "Kirim ulang"}
+          {resendCooldown > 0 ? `Resend (${resendCooldown}s)` : "Resend"}
         </button>
       ) : null}
     </FieldGroup>

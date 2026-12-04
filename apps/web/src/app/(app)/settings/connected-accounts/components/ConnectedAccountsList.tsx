@@ -181,8 +181,8 @@ function SyncNowButton({ account }: { account: ConnectedAccountRecord }) {
       const importedCount = result.importedCount ?? 0;
       toast(
         importedCount > 0
-          ? `${importedCount} post baru diimpor.`
-          : "Sinkron selesai — tidak ada post baru.",
+          ? `${importedCount} new ${importedCount === 1 ? "post" : "posts"} imported.`
+          : "Sync complete: no new posts.",
       );
     });
   }
@@ -194,7 +194,7 @@ function SyncNowButton({ account }: { account: ConnectedAccountRecord }) {
       size="sm"
       disabled={isPending}
       onClick={handleSyncNow}
-      aria-label={`Sync Now — tarik ulang post dari ${PLATFORM_ICON[account.platform]?.label ?? account.platform}`}
+      aria-label={`Sync Now: re-pull posts from ${PLATFORM_ICON[account.platform]?.label ?? account.platform}`}
     >
       <HugeiconsIcon
         icon={Refresh01Icon}
@@ -310,7 +310,7 @@ function ConnectedAccountRow({
           <div className="flex flex-col">
             <Text variant="small">{account.handle}</Text>
             <Text variant="muted">
-              {platformLabel} · Terhubung sejak{" "}
+              {platformLabel} · Connected since{" "}
               {formatConnectedDate(account.connectedAt, timeZone)}
             </Text>
           </div>
@@ -385,7 +385,7 @@ export function ConnectedAccountsList({
   useEffect(() => {
     if (!connectResult) return;
     if (connectResult === "success") {
-      toast("Akun berhasil terhubung");
+      toast("Account connected");
     } else if (connectResult === "already-connected") {
       // KI-079 — dibedakan dari "error" generik: ini BUKAN kegagalan
       // transient yang bisa diperbaiki dengan retry, jadi tidak memakai
@@ -396,9 +396,9 @@ export function ConnectedAccountsList({
       // sudah `active`, dan baris `active` cuma punya tombol "Disconnect"
       // (lihat `ConnectedAccountAction`), jadi menunjuk ke "Reconnect" di
       // situ menunjuk ke kontrol yang tidak ada di baris itu.
-      toast.error("Akun ini sudah terhubung di workspace ini.");
+      toast.error("This account is already connected in this workspace.");
     } else {
-      toast.error("Gagal menghubungkan akun. Coba lagi.");
+      toast.error("Could not connect the account. Try again.");
     }
     router.replace(pathname);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- hanya perlu re-run saat `connectResult` (query param) berubah, bukan tiap render `router`/`pathname` (referensi baru tiap render Next.js).
@@ -427,7 +427,7 @@ export function ConnectedAccountsList({
 
   const disconnectConfirm = useConfirmAction<ConnectedAccountRecord>(
     (account) => disconnectAccountAction(account.id),
-    () => toast("Akun berhasil diputus koneksinya"),
+    () => toast("Account disconnected"),
   );
 
   const target = disconnectConfirm.target;
@@ -462,10 +462,10 @@ export function ConnectedAccountsList({
         {accounts.length === 0 ? (
           <Empty>
             <EmptyHeader>
-              <EmptyTitle>Belum ada akun terhubung</EmptyTitle>
+              <EmptyTitle>No connected accounts yet</EmptyTitle>
               <EmptyDescription>
-                Hubungkan akun media sosial pertama lewat tombol Connect Account
-                di atas.
+                Connect your first social media account with the Connect Account
+                button di atas.
               </EmptyDescription>
             </EmptyHeader>
           </Empty>
@@ -490,9 +490,9 @@ export function ConnectedAccountsList({
       <ConfirmActionDialog
         isOpen={disconnectConfirm.isOpen}
         onClose={disconnectConfirm.close}
-        title={`Putuskan koneksi ${targetPlatformLabel} ${target?.handle ?? ""}?`}
-        description="Post yang sudah terjadwal untuk akun ini akan tetap di antrean — tidak otomatis dibatalkan. Post baru tidak bisa dijadwalkan ke akun ini sampai disambungkan kembali."
-        confirmLabel="Putuskan Koneksi"
+        title={`Disconnect ${targetPlatformLabel} ${target?.handle ?? ""}?`}
+        description="Posts already scheduled for this account stay in the queue and are not canceled automatically. New posts cannot be scheduled to this account until it is reconnected."
+        confirmLabel="Disconnect"
         isLoading={disconnectConfirm.isLoading}
         onConfirm={() => void disconnectConfirm.confirm()}
         variant="destructive"

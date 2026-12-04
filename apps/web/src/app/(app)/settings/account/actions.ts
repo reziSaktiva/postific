@@ -81,13 +81,13 @@ export async function updateProfileAction(
     // sama seperti error yang bukan `ApplicationError`.
     if (error instanceof ExternalServiceError) {
       console.error("[updateProfileAction] gagal update profil:", error);
-      return { ok: false, error: "Gagal menyimpan profil. Coba lagi." };
+      return { ok: false, error: "Could not save your profile. Try again." };
     }
     try {
       return { ok: false, error: toActionError(error).error };
     } catch {
       console.error("[updateProfileAction] gagal update profil:", error);
-      return { ok: false, error: "Gagal menyimpan profil. Coba lagi." };
+      return { ok: false, error: "Could not save your profile. Try again." };
     }
   }
 }
@@ -129,7 +129,7 @@ export async function detectTimeZoneAction(
       return { ok: false, error: toActionError(error).error };
     } catch {
       console.error("[detectTimeZoneAction] gagal simpan zona waktu:", error);
-      return { ok: false, error: "Gagal menyimpan zona waktu." };
+      return { ok: false, error: "Could not save the time zone." };
     }
   }
 }

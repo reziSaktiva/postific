@@ -44,7 +44,7 @@ export function VerifyEmailCard({ email }: { email: string }) {
     if (resendError) {
       setError(
         resendError.message ??
-          "Gagal mengirim ulang email verifikasi. Coba lagi.",
+          "Could not resend the verification email. Try again.",
       );
       return;
     }
@@ -54,11 +54,11 @@ export function VerifyEmailCard({ email }: { email: string }) {
 
   return (
     <>
-      <Text variant="h3">Verifikasi Email Anda</Text>
+      <Text variant="h3">Verify your email</Text>
       <Text variant="muted">
-        Kami sudah mengirim tautan verifikasi ke{" "}
-        <strong className="font-semibold text-foreground">{email}</strong>. Klik
-        tautan tersebut untuk mengaktifkan akun.
+        We sent a verification link to{" "}
+        <strong className="font-semibold text-foreground">{email}</strong>.
+        Click the link to activate your account.
       </Text>
 
       {error ? (
@@ -74,17 +74,17 @@ export function VerifyEmailCard({ email }: { email: string }) {
       >
         {isResending ? <Spinner /> : null}
         {resendCooldown > 0
-          ? `Kirim Ulang Email (${resendCooldown}s)`
-          : "Kirim Ulang Email"}
+          ? `Resend email (${resendCooldown}s)`
+          : "Resend email"}
       </Button>
 
       <Text variant="muted">
-        Salah alamat email?{" "}
+        Wrong email address?{" "}
         <Link
           href="/register"
           className="font-medium text-primary underline-offset-4 hover:underline"
         >
-          Kembali ke pendaftaran
+          Back to sign up
         </Link>
       </Text>
     </>

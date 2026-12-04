@@ -48,10 +48,12 @@ export class IdentityService {
     const name = input.name.trim();
 
     if (!name) {
-      throw new ValidationError("Nama wajib diisi.");
+      throw new ValidationError("Name is required.");
     }
     if (name.length > MAX_NAME_LENGTH) {
-      throw new ValidationError(`Nama maksimal ${MAX_NAME_LENGTH} karakter.`);
+      throw new ValidationError(
+        `Name must be at most ${MAX_NAME_LENGTH} characters.`,
+      );
     }
 
     const timeZone =
@@ -63,7 +65,7 @@ export class IdentityService {
       timeZoneSource !== "detected" &&
       timeZoneSource !== "manual"
     ) {
-      throw new ValidationError("Zona waktu tidak valid.");
+      throw new ValidationError("Invalid time zone.");
     }
 
     let image: string | undefined;
@@ -72,7 +74,7 @@ export class IdentityService {
     if (input.avatarFile) {
       const extension = ALLOWED_AVATAR_MIME_TYPES[input.avatarFile.contentType];
       if (!extension) {
-        throw new ValidationError("Format avatar harus JPG atau PNG.");
+        throw new ValidationError("Avatar must be a JPG or PNG.");
       }
       if (input.avatarFile.buffer.byteLength > MAX_AVATAR_BYTES) {
         throw new ValidationError("Ukuran avatar maksimal 2MB.");

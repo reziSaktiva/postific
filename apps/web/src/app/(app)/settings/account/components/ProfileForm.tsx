@@ -52,12 +52,12 @@ import { updateProfileAction } from "../actions";
 // visible di bawahnya, bukan lagi dobel render (sr-only + Text terpisah)
 // seperti versi Astryx; hack ganda itu khusus mengakali FileInput Astryx
 // yang selalu merender description-nya sendiri, sudah tidak relevan di sini.
-const AVATAR_HINT_TEXT = "JPG/PNG, maks 2MB";
+const AVATAR_HINT_TEXT = "JPG/PNG, max 2MB";
 
 // T-147 (ADR-146), rancangan terkunci artifact Postific (ScreenSettingsProfile).
 const TIME_ZONE_HINT_TEXT =
-  "Jadwal dan riwayat posting ditampilkan di zona waktu ini. Waktu tetap disimpan dalam UTC.";
-const TIME_ZONE_DETECTED_TEXT = "Terdeteksi otomatis dari browser Anda.";
+  "Your schedule and posting history are shown in this time zone. Times are still stored in UTC.";
+const TIME_ZONE_DETECTED_TEXT = "Detected automatically from your browser.";
 
 // Zona browser hanya ada di client: `getServerSnapshot` null supaya render
 // server dan hidrasi pertama identik, lalu nilai browser muncul setelahnya.
@@ -136,7 +136,7 @@ export function ProfileForm({ profile }: { profile: UserProfileRecord }) {
     // dicek manual di sini. Validasi otoritatif tetap di
     // `IdentityService.updateProfile` (server, `MAX_AVATAR_BYTES` sama).
     if (file && file.size > MAX_AVATAR_BYTES) {
-      setError(`Ukuran file maksimal ${MAX_AVATAR_BYTES / (1024 * 1024)}MB.`);
+      setError(`Maximum file size is ${MAX_AVATAR_BYTES / (1024 * 1024)}MB.`);
       e.target.value = "";
       return;
     }
@@ -151,7 +151,7 @@ export function ProfileForm({ profile }: { profile: UserProfileRecord }) {
     setIsSuccess(false);
 
     if (name.trim().length > MAX_NAME_LENGTH) {
-      setError(`Nama maksimal ${MAX_NAME_LENGTH} karakter.`);
+      setError(`Name must be at most ${MAX_NAME_LENGTH} characters.`);
       return;
     }
 
@@ -187,7 +187,7 @@ export function ProfileForm({ profile }: { profile: UserProfileRecord }) {
       setUsedBrowserZone(false);
       setIsSuccess(true);
     } catch {
-      setError("Gagal menyimpan profil. Coba lagi.");
+      setError("Could not save your profile. Try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -210,7 +210,7 @@ export function ProfileForm({ profile }: { profile: UserProfileRecord }) {
       ) : null}
       {isSuccess ? (
         <Alert>
-          <AlertTitle>Profil berhasil diperbarui.</AlertTitle>
+          <AlertTitle>Profile updated.</AlertTitle>
         </Alert>
       ) : null}
 
@@ -235,7 +235,9 @@ export function ProfileForm({ profile }: { profile: UserProfileRecord }) {
                   </AvatarFallback>
                 </Avatar>
                 <Field>
-                  <FieldLabel htmlFor="profile-avatar">Foto Profil</FieldLabel>
+                  <FieldLabel htmlFor="profile-avatar">
+                    Profile photo
+                  </FieldLabel>
                   <Input
                     id="profile-avatar"
                     type="file"
@@ -247,7 +249,7 @@ export function ProfileForm({ profile }: { profile: UserProfileRecord }) {
               </div>
 
               <Field>
-                <FieldLabel htmlFor="profile-name">Nama</FieldLabel>
+                <FieldLabel htmlFor="profile-name">Name</FieldLabel>
                 <Input
                   id="profile-name"
                   name="name"
@@ -268,12 +270,12 @@ export function ProfileForm({ profile }: { profile: UserProfileRecord }) {
                   readOnly
                 />
                 <FieldDescription>
-                  Email tidak dapat diubah di sini
+                  Email cannot be changed here
                 </FieldDescription>
               </Field>
 
               <Field>
-                <FieldLabel htmlFor="profile-time-zone">Zona waktu</FieldLabel>
+                <FieldLabel htmlFor="profile-time-zone">Time zone</FieldLabel>
                 <Select
                   value={timeZone}
                   onValueChange={(value) => {
@@ -318,7 +320,7 @@ export function ProfileForm({ profile }: { profile: UserProfileRecord }) {
                       setIsSuccess(false);
                     }}
                   >
-                    Pakai zona waktu browser ({browserTimeZone})
+                    Use browser time zone ({browserTimeZone})
                   </Button>
                 ) : null}
               </Field>
@@ -326,7 +328,7 @@ export function ProfileForm({ profile }: { profile: UserProfileRecord }) {
               <Field>
                 <Button type="submit" disabled={isSubmitting}>
                   {isSubmitting ? <Spinner /> : null}
-                  Simpan Perubahan
+                  Save changes
                 </Button>
               </Field>
             </FieldGroup>

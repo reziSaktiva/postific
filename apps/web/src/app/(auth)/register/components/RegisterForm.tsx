@@ -43,9 +43,7 @@ export function RegisterForm({
     setError(null);
 
     if (!hasAgreed) {
-      setError(
-        "Anda harus menyetujui Syarat & Ketentuan serta Kebijakan Privasi.",
-      );
+      setError("You must agree to the Terms & Conditions and Privacy Policy.");
       return;
     }
 
@@ -60,7 +58,9 @@ export function RegisterForm({
     setIsSubmitting(false);
 
     if (signUpError) {
-      setError(signUpError.message ?? "Gagal membuat akun. Coba lagi.");
+      setError(
+        signUpError.message ?? "Could not create the account. Try again.",
+      );
       return;
     }
 
@@ -99,17 +99,17 @@ export function RegisterForm({
               onClick={handleGoogleSignIn}
             >
               {isGoogleLoading ? <Spinner /> : null}
-              Daftar dengan Google
+              Sign up with Google
             </Button>
           </Field>
-          <FieldSeparator>atau daftar dengan email</FieldSeparator>
+          <FieldSeparator>or sign up with email</FieldSeparator>
         </>
       ) : null}
 
       <form onSubmit={handleSubmit}>
         <FieldGroup>
           <Field>
-            <FieldLabel htmlFor="register-name">Nama Lengkap</FieldLabel>
+            <FieldLabel htmlFor="register-name">Full name</FieldLabel>
             <Input
               id="register-name"
               name="name"
@@ -148,13 +148,13 @@ export function RegisterForm({
               onCheckedChange={(checked) => setHasAgreed(checked === true)}
             />
             <FieldLabel htmlFor="register-agree" className="font-normal">
-              Saya menyetujui Syarat & Ketentuan serta Kebijakan Privasi
+              I agree to the Terms & Conditions and Privacy Policy
             </FieldLabel>
           </Field>
           <Field>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? <Spinner /> : null}
-              Buat Akun
+              Create account
             </Button>
           </Field>
         </FieldGroup>

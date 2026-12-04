@@ -287,20 +287,20 @@ export async function listFacebookPendingPagesAction(
   try {
     decoded = decodeConnectAccountState(state);
   } catch {
-    return { error: "Sesi koneksi Facebook tidak valid." };
+    return { error: "Facebook connection session is invalid." };
   }
 
   const cookieStore = await cookies();
   const nonceCookieName = outstandConnectNonceCookieName(decoded.nonce);
   if (!cookieStore.has(nonceCookieName)) {
     clearFacebookConnectCookies(cookieStore, decoded.nonce);
-    return { error: "Sesi koneksi Facebook tidak valid atau kedaluwarsa." };
+    return { error: "Facebook connection session is invalid or expired." };
   }
 
   const sessionToken = await readFacebookSessionTokenFromCookie(decoded.nonce);
   if (!sessionToken) {
     clearFacebookConnectCookies(cookieStore, decoded.nonce);
-    return { error: "Sesi koneksi Facebook tidak valid atau kedaluwarsa." };
+    return { error: "Facebook connection session is invalid or expired." };
   }
 
   const workspaceService = createWorkspaceServiceWithOutstandAdapter();
@@ -339,7 +339,7 @@ export async function confirmFacebookPagesConnectionAction(
   try {
     decoded = decodeConnectAccountState(state);
   } catch {
-    return { error: "Sesi koneksi Facebook tidak valid." };
+    return { error: "Facebook connection session is invalid." };
   }
 
   const cookieStore = await cookies();
@@ -349,7 +349,7 @@ export async function confirmFacebookPagesConnectionAction(
 
   if (!hasNonce || !sessionToken) {
     clearFacebookConnectCookies(cookieStore, decoded.nonce);
-    return { error: "Sesi koneksi Facebook tidak valid atau kedaluwarsa." };
+    return { error: "Facebook connection session is invalid or expired." };
   }
 
   const workspaceService = createWorkspaceServiceWithOutstandAdapter();
@@ -408,7 +408,7 @@ export async function syncNowAction(connectedAccountId: string): Promise<{
     actorId,
   );
   if (!account) {
-    return { error: "Akun terhubung tidak ditemukan." };
+    return { error: "Connected account not found." };
   }
 
   try {

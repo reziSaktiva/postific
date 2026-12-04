@@ -4,7 +4,7 @@ export default function Page() {
   return (
     <ScaffoldPlaceholder
       title="Settings — Roles"
-      message="Placeholder — belum ada tiket tercatat untuk halaman ini (lihat project-os/AVAILABLE_TICKETS.md)."
+      message="Placeholder: no ticket has been recorded for this page yet (see project-os/AVAILABLE_TICKETS.md)."
     />
   );
 }
