@@ -59,16 +59,16 @@ export const START_PAGE_THEME_META: Record<
   default: {
     label: "Default",
     description:
-      "Default: ikut tema aplikasi, tanpa penyesuaian. Preview di samping langsung mengikuti pilihan.",
+      "Default: follows the app theme with no adjustments. The preview beside it updates as you choose.",
   },
   dark: {
     label: "Dark",
     description:
-      "Dark: latar gelap memakai token Dark Mode yang sudah ada. Preview di samping langsung mengikuti pilihan.",
+      "Dark: dark background using the existing Dark Mode tokens. The preview beside it updates as you choose.",
   },
   accent: {
-    label: "Aksen",
+    label: "Accent",
     description:
-      "Aksen: netral tanpa hue. Latar memakai warna primary, judul dan avatar dibalik; kartu link tetap netral. Preview di samping langsung mengikuti pilihan.",
+      "Accent: neutral with no hue. The background uses the primary color, the title and avatar are inverted, and link cards stay neutral. The preview beside it updates as you choose.",
   },
 };

@@ -16,16 +16,17 @@ const COPY: Record<
   { title: string; description: string }
 > = {
   mcp: {
-    title: "Belum ada konten dari klien AI",
-    description: "Konten yang dibuat lewat klien AI akan muncul di sini.",
+    title: "No content from AI clients yet",
+    description: "Content created through an AI client will appear here.",
   },
   manual: {
-    title: "Belum ada konten yang dibuat manual",
-    description: "Konten yang dibuat lewat klien AI disembunyikan oleh filter.",
+    title: "No manually created content yet",
+    description:
+      "Content created through an AI client is hidden by the filter.",
   },
   generic: {
-    title: "Tidak ada hasil untuk filter ini",
-    description: "Ubah atau reset filter untuk melihat konten lainnya.",
+    title: "No results for this filter",
+    description: "Change or reset the filter to see more content.",
   },
 };
 
@@ -50,7 +51,7 @@ export function SourceFilterEmpty({
       </EmptyHeader>
       <EmptyContent>
         <Button type="button" variant="outline" onClick={onShowAll}>
-          Tampilkan Semua
+          Show All
         </Button>
       </EmptyContent>
     </Empty>

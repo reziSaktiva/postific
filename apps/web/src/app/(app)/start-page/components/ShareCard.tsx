@@ -18,7 +18,7 @@ import { setStartPagePublishedAction } from "../actions";
 
 /**
  * Card "Share" Page Editor — LOCKED PATTERN T-072: URL halaman publik
- * (readonly + tombol Salin) dan baris "Status Halaman" dengan chip +
+ * (readonly + tombol Salin) dan baris "Page Status" dengan chip +
  * tombol Published/Unpublished. URL memakai slug TERSIMPAN (bukan draft).
  * `appOrigin` dari `BETTER_AUTH_URL` (server); bila kosong, origin diambil
  * dari `window.location` saat menyalin dan yang tampil hanya path.
@@ -58,7 +58,7 @@ export function ShareCard({
         setCopied(false);
       }, 2000);
     } catch {
-      toast.error("Gagal menyalin. Salin URL secara manual.");
+      toast.error("Couldn't copy. Please copy the URL manually.");
     }
   }
 
@@ -71,9 +71,7 @@ export function ShareCard({
       }
       onPublishedChange(result.data);
       toast.success(
-        result.data.isPublished
-          ? "Halaman dipublish."
-          : "Halaman di-unpublish.",
+        result.data.isPublished ? "Page published." : "Page unpublished.",
       );
     });
   }
@@ -85,25 +83,25 @@ export function ShareCard({
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
         <Field>
-          <FieldLabel htmlFor={`${id}-url`}>URL Halaman Publik</FieldLabel>
+          <FieldLabel htmlFor={`${id}-url`}>Public Page URL</FieldLabel>
           <span className="flex gap-2">
             <Input id={`${id}-url`} readOnly value={displayUrl} />
             <Button type="button" variant="outline" onClick={handleCopy}>
-              {copied ? "Disalin!" : "Salin"}
+              {copied ? "Copied!" : "Copy"}
             </Button>
           </span>
           <FieldDescription>
-            URL ini aktif begitu halaman di-publish.
+            This URL goes live as soon as the page is published.
           </FieldDescription>
         </Field>
 
         <Field orientation="horizontal" className="items-center">
           <span className="flex flex-1 flex-col gap-0.5">
             <span className="text-sm font-semibold text-foreground">
-              Status Halaman
+              Page Status
             </span>
             <span className="text-sm text-muted-foreground">
-              Saat Published, halaman ini bisa diakses publik tanpa login.
+              While Published, anyone can open this page without logging in.
             </span>
           </span>
           <span className="flex items-center gap-2.5">

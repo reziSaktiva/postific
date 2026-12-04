@@ -17,9 +17,9 @@ export const SOURCE_FILTER_OPTIONS: ReadonlyArray<{
   value: SourceFilterValue;
   label: string;
 }> = [
-  { value: SourceFilter.All, label: "Semua Sumber" },
-  { value: SourceFilter.Manual, label: "Dibuat Manual" },
-  { value: SourceFilter.Mcp, label: "Lewat MCP" },
+  { value: SourceFilter.All, label: "All Sources" },
+  { value: SourceFilter.Manual, label: "Created Manually" },
+  { value: SourceFilter.Mcp, label: "Via MCP" },
 ];
 
 export function matchesSourceFilter(

@@ -213,7 +213,7 @@ function NotificationRow({
             size="sm"
             onClick={() => onMarkRead(notification.id)}
           >
-            Tandai dibaca
+            Mark as read
           </Button>
         ) : null}
       </div>
@@ -297,7 +297,7 @@ export function NotificationBell({
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Notifikasi"
+          aria-label="Notifications"
           onClick={() => setIsOpen(true)}
         >
           <HugeiconsIcon icon={Notification03Icon} strokeWidth={2} />
@@ -365,9 +365,9 @@ export function NotificationBell({
             {notifications.length === 0 && list.status === "end" ? (
               <Empty className="h-full flex-1 border-none p-6">
                 <EmptyHeader>
-                  <EmptyTitle>Belum ada notifikasi</EmptyTitle>
+                  <EmptyTitle>No notifications yet</EmptyTitle>
                   <EmptyDescription>
-                    Notifikasi hasil publish akan muncul di sini.
+                    Publishing results will appear here.
                   </EmptyDescription>
                 </EmptyHeader>
               </Empty>

@@ -24,14 +24,14 @@ describe("SourceFilterSelect", () => {
         onValueChange={onValueChange}
       />,
     );
-    const trigger = screen.getByRole("combobox", { name: "Filter sumber" });
-    expect(trigger.textContent).toContain("Semua Sumber");
+    const trigger = screen.getByRole("combobox", { name: "Filter by source" });
+    expect(trigger.textContent).toContain("All Sources");
 
     fireEvent.keyDown(trigger, { key: "Enter" });
     const labels = screen.getAllByRole("option").map((o) => o.textContent);
-    expect(labels).toEqual(["Semua Sumber", "Dibuat Manual", "Lewat MCP"]);
+    expect(labels).toEqual(["All Sources", "Created Manually", "Via MCP"]);
 
-    fireEvent.click(screen.getByRole("option", { name: "Lewat MCP" }));
+    fireEvent.click(screen.getByRole("option", { name: "Via MCP" }));
     expect(onValueChange).toHaveBeenCalledWith(SourceFilter.Mcp);
   });
 });

@@ -38,7 +38,9 @@ function LinkCardContent({
       </span>
       <span className="min-w-0 flex-1 text-sm font-medium wrap-break-word">
         {link.label}
-        {preview ? null : <span className="sr-only"> (buka di tab baru)</span>}
+        {preview ? null : (
+          <span className="sr-only"> (opens in a new tab)</span>
+        )}
       </span>
       <HugeiconsIcon
         icon={ArrowRight01Icon}

@@ -22,12 +22,12 @@ describe("McpSourceBadge", () => {
       <McpSourceBadge createdVia={PostCreatedVia.Mcp} clientName="Claude" />,
     );
     expect(screen.getByText("Claude")).toBeTruthy();
-    const sr = screen.getByText(/Dibuat lewat MCP oleh/);
+    const sr = screen.getByText(/Created via MCP by/);
     expect(sr.className).toContain("sr-only");
   });
 
   it.each([null, undefined, "   "])(
-    "memakai fallback Klien AI untuk nama %j",
+    "memakai fallback AI Client for name %j",
     (clientName) => {
       render(
         <McpSourceBadge
@@ -35,7 +35,7 @@ describe("McpSourceBadge", () => {
           clientName={clientName}
         />,
       );
-      expect(screen.getByText("Klien AI")).toBeTruthy();
+      expect(screen.getByText("AI Client")).toBeTruthy();
     },
   );
 });

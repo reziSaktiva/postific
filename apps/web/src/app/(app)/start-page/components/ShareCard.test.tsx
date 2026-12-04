@@ -49,12 +49,12 @@ afterEach(() => {
 
 async function clickCopy() {
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: /^Salin|Disalin/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Copy|Copied/ }));
   });
 }
 
 describe("ShareCard copy button timer (T-167.5)", () => {
-  it("shows 'Disalin!' then reverts to 'Salin' after 2s", async () => {
+  it("shows 'Copied!' then reverts to 'Copy' after 2s", async () => {
     render(
       <ShareCard
         page={makePage()}
@@ -67,16 +67,16 @@ describe("ShareCard copy button timer (T-167.5)", () => {
     expect(writeText).toHaveBeenCalledWith(
       "https://postific.test/u/kopi-selasar",
     );
-    expect(screen.getByRole("button", { name: "Disalin!" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Copied!" })).toBeTruthy();
 
     act(() => {
       vi.advanceTimersByTime(1999);
     });
-    expect(screen.getByRole("button", { name: "Disalin!" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Copied!" })).toBeTruthy();
     act(() => {
       vi.advanceTimersByTime(1);
     });
-    expect(screen.getByRole("button", { name: "Salin" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Copy" })).toBeTruthy();
   });
 
   it("restarts the 2s window when copied again", async () => {
@@ -96,11 +96,11 @@ describe("ShareCard copy button timer (T-167.5)", () => {
       vi.advanceTimersByTime(1500);
     });
     // 3s sejak klik pertama, tapi hanya 1,5s sejak klik kedua.
-    expect(screen.getByRole("button", { name: "Disalin!" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Copied!" })).toBeTruthy();
     act(() => {
       vi.advanceTimersByTime(500);
     });
-    expect(screen.getByRole("button", { name: "Salin" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Copy" })).toBeTruthy();
   });
 
   it("clears the pending timer on unmount", async () => {
@@ -131,7 +131,7 @@ describe("ShareCard copy button timer (T-167.5)", () => {
     );
   });
 
-  it("shows an error toast and no 'Disalin!' when the clipboard rejects", async () => {
+  it("shows an error toast and no 'Copied!' when the clipboard rejects", async () => {
     writeText.mockRejectedValue(new Error("denied"));
     render(
       <ShareCard
@@ -142,9 +142,9 @@ describe("ShareCard copy button timer (T-167.5)", () => {
     );
     await clickCopy();
     expect(toastMock.error).toHaveBeenCalledWith(
-      "Gagal menyalin. Salin URL secara manual.",
+      "Couldn't copy. Please copy the URL manually.",
     );
-    expect(screen.queryByRole("button", { name: "Disalin!" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Copied!" })).toBeNull();
   });
 });
 
@@ -165,11 +165,11 @@ describe("ShareCard publish toggle", () => {
     });
     expect(publishMock).toHaveBeenCalledWith(true);
     expect(onPublishedChange).toHaveBeenCalledWith(published);
-    expect(toastMock.success).toHaveBeenCalledWith("Halaman dipublish.");
+    expect(toastMock.success).toHaveBeenCalledWith("Page published.");
   });
 
   it("surfaces the action error and does not change the page", async () => {
-    publishMock.mockResolvedValue({ error: "Tidak diizinkan." });
+    publishMock.mockResolvedValue({ error: "Not allowed." });
     const onPublishedChange = vi.fn();
     render(
       <ShareCard
@@ -182,7 +182,7 @@ describe("ShareCard publish toggle", () => {
       fireEvent.click(screen.getByRole("button", { name: "Unpublish" }));
     });
     expect(publishMock).toHaveBeenCalledWith(false);
-    expect(toastMock.error).toHaveBeenCalledWith("Tidak diizinkan.");
+    expect(toastMock.error).toHaveBeenCalledWith("Not allowed.");
     expect(onPublishedChange).not.toHaveBeenCalled();
   });
 });

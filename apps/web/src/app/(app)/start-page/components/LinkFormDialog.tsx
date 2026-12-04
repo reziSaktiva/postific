@@ -79,9 +79,10 @@ function LinkForm({
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
       <DialogHeader>
-        <DialogTitle>{link ? "Edit Link" : "Tambah Link"}</DialogTitle>
+        <DialogTitle>{link ? "Edit Link" : "Add Link"}</DialogTitle>
         <DialogDescription>
-          Link tampil di halaman publik sebagai kartu, sesuai urutan di daftar.
+          Links appear on the public page as cards, in the same order as this
+          list.
         </DialogDescription>
       </DialogHeader>
 
@@ -98,7 +99,7 @@ function LinkForm({
             id={`${id}-label`}
             value={label}
             maxLength={START_PAGE_LINK_LABEL_MAX_LENGTH}
-            placeholder="Promo Minggu Ini"
+            placeholder="This Week's Promo"
             autoFocus
             disabled={isPending}
             onChange={(e) => setLabel(e.target.value)}
@@ -106,19 +107,19 @@ function LinkForm({
         </Field>
 
         <Field>
-          <FieldLabel htmlFor={`${id}-url`}>URL Tujuan</FieldLabel>
+          <FieldLabel htmlFor={`${id}-url`}>Destination URL</FieldLabel>
           <Input
             id={`${id}-url`}
             type="url"
             inputMode="url"
             value={url}
-            placeholder="https://contoh.com/promo"
+            placeholder="https://example.com/promo"
             disabled={isPending}
             aria-describedby={`${id}-url-desc`}
             onChange={(e) => setUrl(e.target.value)}
           />
           <FieldDescription id={`${id}-url-desc`}>
-            Harus diawali http:// atau https://.
+            Must start with http:// or https://.
           </FieldDescription>
         </Field>
 
@@ -130,7 +131,7 @@ function LinkForm({
             onCheckedChange={(checked) => setIsActive(checked === true)}
           />
           <FieldLabel htmlFor={`${id}-active`} className="font-normal">
-            Tampilkan di halaman publik
+            Show on the public page
           </FieldLabel>
         </Field>
       </FieldGroup>
@@ -142,11 +143,11 @@ function LinkForm({
           disabled={isPending}
           onClick={onClose}
         >
-          Batal
+          Cancel
         </Button>
         <Button type="submit" disabled={!canSubmit || isPending}>
           {isPending ? <Spinner /> : null}
-          {link ? "Simpan" : "Tambah"}
+          {link ? "Save" : "Add"}
         </Button>
       </DialogFooter>
     </form>

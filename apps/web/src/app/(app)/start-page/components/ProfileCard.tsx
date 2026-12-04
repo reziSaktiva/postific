@@ -48,7 +48,7 @@ import { ThemeToggleGroup } from "./ThemeToggleGroup";
  * Card "Profil Halaman" Page Editor (T-072/T-073/T-159): judul, slug, bio,
  * foto profil (unggah JPG/PNG, pola sama Settings → Akun) dan selector tema.
  * Draft di-lift ke `StartPageEditor` supaya Preview langsung mengikuti
- * isian; tersimpan lewat tombol "Simpan Perubahan".
+ * isian; tersimpan lewat tombol "Save Changes".
  */
 export function ProfileCard({
   page,
@@ -118,12 +118,12 @@ export function ProfileCard({
     }
     if (!START_PAGE_AVATAR_MIME_TYPES[file.type]) {
       clearAvatarFile();
-      setError("Format avatar harus JPG atau PNG.");
+      setError("Avatar must be a JPG or PNG.");
       return;
     }
     if (file.size > START_PAGE_AVATAR_MAX_BYTES) {
       clearAvatarFile();
-      setError("Ukuran avatar maksimal 2MB.");
+      setError("Avatar must be 2MB or smaller.");
       return;
     }
     setError(null);
@@ -159,14 +159,14 @@ export function ProfileCard({
         return;
       }
       onSaved(result.data);
-      toast.success("Perubahan profil disimpan.");
+      toast.success("Profile changes saved.");
     });
   }
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Profil Halaman</CardTitle>
+        <CardTitle>Page Profile</CardTitle>
       </CardHeader>
       <form onSubmit={handleSubmit} noValidate>
         <CardContent>
@@ -178,7 +178,7 @@ export function ProfileCard({
             ) : null}
 
             <Field>
-              <FieldLabel htmlFor={`${id}-title`}>Judul Halaman</FieldLabel>
+              <FieldLabel htmlFor={`${id}-title`}>Page Title</FieldLabel>
               <Input
                 id={`${id}-title`}
                 value={draft.title}
@@ -189,7 +189,7 @@ export function ProfileCard({
             </Field>
 
             <Field>
-              <FieldLabel htmlFor={`${id}-slug`}>Slug (URL Halaman)</FieldLabel>
+              <FieldLabel htmlFor={`${id}-slug`}>Slug (Page URL)</FieldLabel>
               <Input
                 id={`${id}-slug`}
                 value={draft.slug}
@@ -202,23 +202,23 @@ export function ProfileCard({
                 onChange={(e) => handleDraftChange({ slug: e.target.value })}
               />
               <FieldDescription id={`${id}-slug-desc`}>
-                Huruf kecil, angka, dan tanda hubung. Menjadi alamat halaman
-                publik: /u/{draft.slug.trim().toLowerCase() || "slug-anda"}
+                Lowercase letters, numbers, and hyphens. Becomes the public page
+                address: /u/{draft.slug.trim().toLowerCase() || "your-slug"}
               </FieldDescription>
               {slugWarning ? (
                 <Alert variant="destructive">
-                  <AlertTitle>Halaman sedang Published</AlertTitle>
+                  <AlertTitle>This page is Published</AlertTitle>
                   <AlertDescription>
-                    Mengubah slug akan mematikan tautan lama yang sudah Anda
-                    bagikan. Pengunjung yang membuka alamat lama akan melihat
-                    halaman tidak ditemukan.
+                    Changing the slug breaks the old link you already shared.
+                    Visitors who open the old address will see a page not found
+                    message.
                   </AlertDescription>
                 </Alert>
               ) : null}
             </Field>
 
             <Field>
-              <FieldLabel htmlFor={`${id}-bio`}>Bio (opsional)</FieldLabel>
+              <FieldLabel htmlFor={`${id}-bio`}>Bio (optional)</FieldLabel>
               <Textarea
                 id={`${id}-bio`}
                 rows={2}
@@ -244,7 +244,7 @@ export function ProfileCard({
                 </AvatarFallback>
               </Avatar>
               <Field>
-                <FieldLabel htmlFor={`${id}-avatar`}>Foto Profil</FieldLabel>
+                <FieldLabel htmlFor={`${id}-avatar`}>Profile Photo</FieldLabel>
                 <Input
                   ref={fileInputRef}
                   id={`${id}-avatar`}
@@ -255,7 +255,7 @@ export function ProfileCard({
                   onChange={handleAvatarChange}
                 />
                 <FieldDescription id={`${id}-avatar-desc`}>
-                  JPG/PNG, maks 2MB. Hapus foto untuk memakai inisial.
+                  JPG/PNG, max 2MB. Remove the photo to use initials.
                 </FieldDescription>
                 {avatarPreview ? (
                   <Button
@@ -265,14 +265,14 @@ export function ProfileCard({
                     disabled={isPending}
                     onClick={handleRemoveAvatar}
                   >
-                    Hapus foto
+                    Remove photo
                   </Button>
                 ) : null}
               </Field>
             </div>
 
             <Field>
-              <FieldLabel id={`${id}-theme-label`}>Tema Halaman</FieldLabel>
+              <FieldLabel id={`${id}-theme-label`}>Page Theme</FieldLabel>
               <ThemeToggleGroup
                 value={draft.theme}
                 labelledBy={`${id}-theme-label`}
@@ -288,7 +288,7 @@ export function ProfileCard({
         <CardFooter className="mt-5 justify-end">
           <Button type="submit" disabled={!dirty || isPending}>
             {isPending ? <Spinner /> : null}
-            Simpan Perubahan
+            Save Changes
           </Button>
         </CardFooter>
       </form>
