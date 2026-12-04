@@ -302,7 +302,7 @@ describe("runMcpTool (scripted access)", () => {
     [new McpInvalidCursorError(), "invalid_cursor", undefined],
     [
       // Mapped to English at the boundary (T-336.2).
-      new NotFoundError("Post tidak ditemukan."),
+      new NotFoundError("Post not found."),
       "not_found",
       "Post not found. Use a postId from the list tools that belongs to this workspace.",
     ],

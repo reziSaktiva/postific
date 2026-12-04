@@ -214,7 +214,7 @@ describe("minMediaCountConstraintMessage", () => {
     expect(
       minMediaCountConstraintMessage(0, [target(IG, ContentFormat.Post)]),
     ).toBe(
-      "Instagram tidak bisa dipublish tanpa media. Tambahkan minimal 1 gambar atau video.",
+      "Instagram can't be published without media. Add at least 1 image or video.",
     );
   });
 
@@ -228,7 +228,7 @@ describe("minMediaCountConstraintMessage", () => {
         target(IG, ContentFormat.Reel),
       ]),
     ).toBe(
-      "Facebook Reel, Pinterest dan Instagram tidak bisa dipublish tanpa media. Tambahkan minimal 1 gambar atau video.",
+      "Facebook Reel, Pinterest and Instagram can't be published without media. Add at least 1 image or video.",
     );
   });
 });
@@ -267,7 +267,7 @@ describe("assertMediaCountMeetsMinimum", () => {
 
 describe("aturan Reel wajib satu video (T-200, ADR-155 addendum B.1)", () => {
   const MESSAGE =
-    "Reel membutuhkan satu video. Ganti media dengan video, atau pilih format Post atau Story.";
+    "Reel needs exactly one video. Replace the media with a video, or choose the Post or Story format.";
   const video = { type: MediaType.Video };
   const image = { type: MediaType.Image };
   const gif = { type: MediaType.Gif };

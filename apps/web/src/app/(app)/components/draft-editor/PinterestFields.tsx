@@ -44,7 +44,7 @@ export function PinterestFields({
     <div className="flex flex-col gap-2">
       <Text variant="muted">Format: Pin</Text>
       <Label htmlFor={`${checkboxId}-pin-title`}>
-        Pin Title <span className="text-muted-foreground">(opsional)</span>
+        Pin Title <span className="text-muted-foreground">(optional)</span>
       </Label>
       <Input
         id={`${checkboxId}-pin-title`}
@@ -53,7 +53,7 @@ export function PinterestFields({
       />
       <Label htmlFor={`${checkboxId}-pin-link`}>
         Destination Link{" "}
-        <span className="text-muted-foreground">(opsional)</span>
+        <span className="text-muted-foreground">(optional)</span>
       </Label>
       <Input
         id={`${checkboxId}-pin-link`}
@@ -71,14 +71,14 @@ export function PinterestFields({
       ) : null}
       <Label htmlFor={`${checkboxId}-board`}>Board</Label>
       <FieldDescription>
-        Wajib. Pin tidak terkirim tanpa board.
+        Required. A pin can&apos;t be sent without a board.
       </FieldDescription>
       {(() => {
         if (!boardState) {
           return (
             <Select disabled value="">
               <SelectTrigger id={`${checkboxId}-board`} className="w-full">
-                <SelectValue placeholder="Pilih board…" />
+                <SelectValue placeholder="Choose a board…" />
               </SelectTrigger>
               <SelectContent />
             </Select>
@@ -88,7 +88,7 @@ export function PinterestFields({
           return (
             <Select disabled value="">
               <SelectTrigger id={`${checkboxId}-board`} className="w-full">
-                <SelectValue placeholder="Memuat board..." />
+                <SelectValue placeholder="Loading boards..." />
               </SelectTrigger>
               <SelectContent />
             </Select>
@@ -107,7 +107,7 @@ export function PinterestFields({
                 size="sm"
                 onClick={onRetryBoards}
               >
-                Coba lagi
+                Try again
               </Button>
             </div>
           );
@@ -116,7 +116,8 @@ export function PinterestFields({
           <>
             {boardState.boards.length === 0 ? (
               <FieldDescription>
-                Akun ini belum punya board, jadi pin belum bisa dijadwalkan.
+                This account has no boards yet, so the pin can&apos;t be
+                scheduled.
               </FieldDescription>
             ) : null}
             <Select
@@ -124,7 +125,7 @@ export function PinterestFields({
               onValueChange={(value) => onBoardChange(value || undefined)}
             >
               <SelectTrigger id={`${checkboxId}-board`} className="w-full">
-                <SelectValue placeholder="Pilih board…" />
+                <SelectValue placeholder="Choose a board…" />
               </SelectTrigger>
               <SelectContent>
                 {boardState.boards.map((board) => (

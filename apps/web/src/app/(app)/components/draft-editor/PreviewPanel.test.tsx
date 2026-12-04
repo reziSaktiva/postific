@@ -49,7 +49,7 @@ function renderPanel(
   );
 }
 
-const panel = () => screen.getByRole("complementary", { name: "Pratinjau" });
+const panel = () => screen.getByRole("complementary", { name: "Preview" });
 
 describe("Pratinjau TikTok (T-204.1)", () => {
   const tiktok = account(SocialPlatform.TikTok, "@kopiselasar");
@@ -60,7 +60,7 @@ describe("Pratinjau TikTok (T-204.1)", () => {
       caption: "Seduh pagi #kopi",
       mediaItems: [VIDEO],
     });
-    const card = within(panel()).getByLabelText("Pratinjau TikTok");
+    const card = within(panel()).getByLabelText("TikTok preview");
     // Nama akun tampil di footer kartu dan di baris suara asli.
     expect(within(card).getAllByText(/@kopiselasar/).length).toBeGreaterThan(0);
     expect(within(card).getByText("Seduh pagi #kopi")).toBeTruthy();
@@ -69,16 +69,16 @@ describe("Pratinjau TikTok (T-204.1)", () => {
 
   it("memakai media video yang dipilih dan tidak menampilkan pesan kosong", () => {
     const { container } = renderPanel({ account: tiktok, mediaItems: [VIDEO] });
-    const card = within(panel()).getByLabelText("Pratinjau TikTok");
+    const card = within(panel()).getByLabelText("TikTok preview");
     expect(container.querySelector("video")?.getAttribute("src")).toBe(
       VIDEO.url,
     );
-    expect(within(card).queryByText("TikTok membutuhkan media")).toBeNull();
+    expect(within(card).queryByText("TikTok needs media")).toBeNull();
   });
 
   it("tanpa media kartu meminta media, lalu berganti ke media begitu ada", () => {
     const { rerender } = renderPanel({ account: tiktok });
-    expect(screen.getByText("TikTok membutuhkan media")).toBeTruthy();
+    expect(screen.getByText("TikTok needs media")).toBeTruthy();
 
     rerender(
       <PreviewPanel
@@ -88,7 +88,7 @@ describe("Pratinjau TikTok (T-204.1)", () => {
         mediaItems={[VIDEO]}
       />,
     );
-    expect(screen.queryByText("TikTok membutuhkan media")).toBeNull();
+    expect(screen.queryByText("TikTok needs media")).toBeNull();
   });
 
   it("format Reel tetap kartu TikTok (bukan kartu vertikal Facebook/Instagram)", () => {
@@ -97,7 +97,7 @@ describe("Pratinjau TikTok (T-204.1)", () => {
       formatByAccount: { acc: ContentFormat.Reel },
       mediaItems: [VIDEO],
     });
-    expect(within(panel()).getByLabelText("Pratinjau TikTok")).toBeTruthy();
+    expect(within(panel()).getByLabelText("TikTok preview")).toBeTruthy();
     expect(within(panel()).getByText("TikTok · Reel")).toBeTruthy();
   });
 });
@@ -124,7 +124,7 @@ describe("Pratinjau Pinterest (T-204.2)", () => {
       boardIdByAccount: { acc: "b2" },
       pinterestBoardsByAccount: boards,
     });
-    const card = within(panel()).getByLabelText("Pratinjau Pinterest Pin");
+    const card = within(panel()).getByLabelText("Pinterest Pin preview");
     expect(within(card).getByText("Kopi Susu Gula Aren")).toBeTruthy();
     expect(within(card).getByText("kopiselasar.id")).toBeTruthy();
     expect(within(card).getByText("Board: Inspirasi Kafe")).toBeTruthy();
@@ -132,8 +132,8 @@ describe("Pratinjau Pinterest (T-204.2)", () => {
     expect(within(card).getByText("Resep rumahan")).toBeTruthy();
     expect(within(card).getByRole("img", { name: "kopi.jpg" })).toBeTruthy();
     expect(within(panel()).getByText("Pinterest · Pin")).toBeTruthy();
-    // T-209.4: pil "Simpan" memakai token netral, bukan warna merah merek Pinterest.
-    const save = within(card).getByText("Simpan");
+    // T-209.4: pil "Save" memakai token netral, bukan warna merah merek Pinterest.
+    const save = within(card).getByText("Save");
     expect(save.className).toContain("bg-primary");
     expect(save.className).not.toContain("brand-pinterest");
   });
@@ -183,7 +183,7 @@ describe("Pratinjau Pinterest (T-204.2)", () => {
 
   it("link bukan URL http(s) tidak mengubah isi kartu dibanding tanpa link", () => {
     const cardText = () =>
-      within(panel()).getByLabelText("Pratinjau Pinterest Pin").textContent;
+      within(panel()).getByLabelText("Pinterest Pin preview").textContent;
     const { unmount: unmountBaseline } = renderPanel({ account: pinterest });
     const baseline = cardText();
     unmountBaseline();
@@ -200,8 +200,8 @@ describe("Pratinjau Pinterest (T-204.2)", () => {
 
   it("tanpa media kartu meminta media dan tetap menampilkan nama akun", () => {
     renderPanel({ account: pinterest });
-    const card = within(panel()).getByLabelText("Pratinjau Pinterest Pin");
-    expect(within(card).getByText("Pinterest membutuhkan media")).toBeTruthy();
+    const card = within(panel()).getByLabelText("Pinterest Pin preview");
+    expect(within(card).getByText("Pinterest needs media")).toBeTruthy();
     expect(within(card).getByText("kopi-pin")).toBeTruthy();
   });
 
@@ -214,7 +214,7 @@ describe("Pratinjau Pinterest (T-204.2)", () => {
         mediaItems={[IMAGE]}
       />,
     );
-    const card = within(panel()).getByLabelText("Pratinjau Pinterest Pin");
+    const card = within(panel()).getByLabelText("Pinterest Pin preview");
     expect(within(card).queryByText(/^Board:/)).toBeNull();
   });
 
@@ -257,9 +257,9 @@ describe("Kartu generik (T-204.3)", () => {
         caption: "Halo dunia #kopi",
         mediaItems: [IMAGE],
       });
-      const card = within(panel()).getByLabelText(`Pratinjau umum ${label}`);
+      const card = within(panel()).getByLabelText(`${label} preview`);
       expect(within(card).getByText("Kopi Selasar")).toBeTruthy();
-      expect(within(card).getByText(`${label} · Baru saja`)).toBeTruthy();
+      expect(within(card).getByText(`${label} · Just now`)).toBeTruthy();
       expect(within(card).getByText("Halo dunia")).toBeTruthy();
       expect(within(card).getByText("#kopi")).toBeTruthy();
       expect(within(card).getByRole("img", { name: "kopi.jpg" })).toBeTruthy();

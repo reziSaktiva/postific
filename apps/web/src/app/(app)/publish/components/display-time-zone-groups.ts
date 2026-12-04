@@ -8,7 +8,7 @@ import type { DisplayTimeZoneGroup } from "./DisplayTimeZoneSelect";
 
 /**
  * Options of the Publish time zone picker (T-286, design
- * `ScreenPublishRedesain`): the Indonesian zones, plus the Profile zone and
+ * `ScreenPublishRedesign`): the Indonesian zones, plus the Profile zone and
  * the zone shown now when they are elsewhere. Labels use the same format as
  * Settings → Profile (T-147) and are built on the server, so server and
  * browser render the same text.

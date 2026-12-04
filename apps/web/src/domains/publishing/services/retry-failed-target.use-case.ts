@@ -83,12 +83,12 @@ export class RetryFailedTargetUseCase {
     );
 
     if (!target) {
-      throw new NotFoundError("Target publishing tidak ditemukan di post ini.");
+      throw new NotFoundError("Publishing target not found in this post.");
     }
 
     if (target.targetStatus !== "failed") {
       throw new ConflictError(
-        "Retry hanya berlaku untuk target yang berstatus gagal.",
+        "Retry only applies to targets with a failed status.",
       );
     }
 
@@ -104,7 +104,7 @@ export class RetryFailedTargetUseCase {
       target.postScheduledAt.getTime() > Date.now()
     ) {
       throw new ConflictError(
-        "Post ini dijadwalkan dan jadwalnya belum tiba. Retry akan menerbitkannya sekarang, bukan pada jadwal. Jadwalkan ulang dari editor, atau tunggu sampai waktu jadwalnya lewat.",
+        "This post is scheduled and its time has not arrived yet. Retry would publish it now instead of at the scheduled time. Reschedule it from the editor, or wait until the scheduled time has passed.",
       );
     }
 

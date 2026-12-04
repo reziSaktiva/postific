@@ -172,7 +172,7 @@ export class ComposeDraftUseCase {
       input.targets === undefined
     ) {
       throw new ValidationError(
-        "Tidak ada yang diubah: isi minimal satu dari caption, mediaIds, atau targets.",
+        "Nothing to change: provide at least one of caption, mediaIds, or targets.",
       );
     }
     if (input.caption !== undefined) {
@@ -185,7 +185,7 @@ export class ComposeDraftUseCase {
       input.actingUserId,
     );
     if (!existingStatus) {
-      throw new NotFoundError("Draft tidak ditemukan.");
+      throw new NotFoundError("Draft not found.");
     }
     assertStatusEditable(existingStatus.status);
 
@@ -196,7 +196,7 @@ export class ComposeDraftUseCase {
       input.actingUserId,
     );
     if (!existing) {
-      throw new NotFoundError("Draft tidak ditemukan.");
+      throw new NotFoundError("Draft not found.");
     }
 
     const resolvedTargets = await this.resolveTargets(
@@ -251,7 +251,7 @@ export class ComposeDraftUseCase {
       const key = request.connectedAccountId.toLowerCase();
       if (seen.has(key)) {
         throw new ValidationError(
-          "Akun yang sama dipilih lebih dari sekali. Satu akun cukup satu target.",
+          "The same account was selected more than once. Each account can be a target only once.",
         );
       }
       seen.add(key);
@@ -291,7 +291,7 @@ export class ComposeDraftUseCase {
       new Set(requested.map((id) => id.toLowerCase())).size !== requested.length
     ) {
       throw new ValidationError(
-        "Media yang sama dipilih lebih dari sekali. Satu media cukup satu kali.",
+        "The same media was selected more than once. Each media can be used only once.",
       );
     }
     // Tolak lebih dulu daftar yang pasti melebihi batas format terlonggar,
@@ -313,7 +313,7 @@ export function assertCaptionWithinLimit(caption: string): void {
   const length = caption.length;
   if (length > DRAFT_CAPTION_MAX_LENGTH) {
     throw new ValidationError(
-      `Caption terlalu panjang (${length} karakter). Batas maksimum ${DRAFT_CAPTION_MAX_LENGTH} karakter.`,
+      `Caption is too long (${length} characters). The maximum is ${DRAFT_CAPTION_MAX_LENGTH} characters.`,
     );
   }
 }
@@ -326,14 +326,14 @@ function assertStatusEditable(status: ContentStatus): void {
   }
   if (status === ContentStatus.Scheduled) {
     throw new ConflictError(
-      "Post ini sudah dijadwalkan sehingga tidak bisa diubah lewat update_draft. Batalkan jadwalnya di aplikasi Postific lebih dulu bila ingin mengubahnya.",
+      "This post is already scheduled, so it can't be changed through update_draft. Cancel its schedule in the Postific app first if you want to change it.",
     );
   }
   if (isReadonlyTerminalStatus(status)) {
     throw new ConflictError(READONLY_TERMINAL_CONFLICT_MESSAGE);
   }
   throw new ConflictError(
-    `Hanya post berstatus draft, in_review, atau ready_to_schedule yang bisa diubah lewat update_draft (status saat ini: ${status}).`,
+    `Only posts with status draft, in_review, or ready_to_schedule can be changed through update_draft (current status: ${status}).`,
   );
 }
 

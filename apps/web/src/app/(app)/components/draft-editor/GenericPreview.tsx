@@ -14,7 +14,7 @@ export function GenericPreview({ model }: { model: GenericModel }) {
   const platformLabel = PLATFORM_LABEL[model.platform];
   return (
     <article
-      aria-label={`Pratinjau umum ${platformLabel}`}
+      aria-label={`${platformLabel} preview`}
       className="w-full max-w-sm overflow-hidden rounded-2xl bg-card text-sm text-card-foreground ring-1 ring-border"
     >
       <header className="flex items-center gap-2.5 p-3">
@@ -24,7 +24,7 @@ export function GenericPreview({ model }: { model: GenericModel }) {
             {model.displayName}
           </span>
           <span className="text-xs text-muted-foreground">
-            {platformLabel} · Baru saja
+            {platformLabel} · Just now
           </span>
         </span>
       </header>
@@ -46,7 +46,7 @@ export function GenericPreview({ model }: { model: GenericModel }) {
         />
       ) : null}
       <p className="px-3 pt-2 pb-3 text-xs text-muted-foreground">
-        Pratinjau umum. Tampilan asli di {platformLabel} bisa berbeda.
+        Generic preview. How it looks on {platformLabel} may differ.
       </p>
     </article>
   );

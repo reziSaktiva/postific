@@ -28,7 +28,7 @@ export function VerticalPreview({ model }: { model: VerticalModel }) {
 
   return (
     <article
-      aria-label={`Pratinjau ${platformLabel} ${formatLabel}`}
+      aria-label={`${platformLabel} ${formatLabel} preview`}
       className="relative aspect-9/16 w-63 overflow-hidden rounded-3xl bg-media-scrim text-media-foreground ring-1 ring-border"
     >
       {model.media.first ? (
@@ -46,7 +46,7 @@ export function VerticalPreview({ model }: { model: VerticalModel }) {
             strokeWidth={2}
             className="size-6"
           />
-          {platformLabel} {formatLabel} membutuhkan media
+          {platformLabel} {formatLabel} needs media
         </span>
       )}
       <span
@@ -66,7 +66,7 @@ export function VerticalPreview({ model }: { model: VerticalModel }) {
               <PreviewAvatar initial={model.initial} size="sm" />
               <span className="truncate">{model.displayName}</span>
               <span className="font-normal text-media-foreground/70">
-                Baru saja
+                Just now
               </span>
             </>
           ) : (
@@ -78,7 +78,7 @@ export function VerticalPreview({ model }: { model: VerticalModel }) {
         <footer className="absolute inset-x-0 bottom-0 p-3">
           <span className="block rounded-full border border-media-foreground/60 px-3.5 py-1.5 text-xs text-media-foreground/90">
             {model.platform === SocialPlatform.Instagram
-              ? "Kirim pesan"
+              ? "Send message"
               : "Balas..."}
           </span>
         </footer>

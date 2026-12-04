@@ -16,7 +16,7 @@ import { summarizeBlockIssues } from "./network-blocks-state";
 import type { NetworkIssue } from "./network-validation";
 
 /**
- * Pengaturan per jaringan di bawah editor (T-202.2, ADR-155). Satu akun
+ * Settings per network di bawah editor (T-202.2, ADR-155). Satu akun
  * terpilih: blok selalu terbuka tanpa akordeon. Dua akun atau lebih:
  * akordeon dengan satu blok terbuka, lainnya baris ringkas. Caption dan media
  * sama untuk semua jaringan.
@@ -99,9 +99,11 @@ export function NetworkBlocks({
       {/* eslint-disable-next-line no-restricted-syntax -- T-202: baris judul seksi, murni Tailwind flex. */}
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <Text variant="h4" as="h3" id="draft-networks">
-          Pengaturan per jaringan
+          Settings per network
         </Text>
-        <Text variant="muted">Caption dan media sama untuk semua jaringan</Text>
+        <Text variant="muted">
+          Caption and media are the same for all networks
+        </Text>
       </div>
 
       {single ? (

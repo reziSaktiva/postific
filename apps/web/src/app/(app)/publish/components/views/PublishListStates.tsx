@@ -17,16 +17,16 @@ import type { InfiniteListStatus } from "../../../components/infinite-list/infin
  */
 
 const TAB_END_TEXT: Record<PublishListTab, string> = {
-  queue: "Tidak ada jadwal lagi.",
-  drafts: "Tidak ada draf lagi.",
-  approvals: "Tidak ada posting lagi untuk direview.",
-  history: "Sudah sampai posting terlama.",
+  queue: "No more scheduled posts.",
+  drafts: "No more drafts.",
+  approvals: "No more posts to review.",
+  history: "You have reached the oldest post.",
 };
 
 const ERROR_COPY = {
-  title: "Gagal memuat posting lainnya",
-  description: "Periksa koneksi, lalu coba lagi.",
-  retryLabel: "Coba Lagi",
+  title: "Couldn't load more posts",
+  description: "Check your connection, then try again.",
+  retryLabel: "Try Again",
 };
 
 /** One List card in loading form: time on the left, then the card (History adds the metrics row). */
@@ -104,7 +104,7 @@ export function PublishTabFooter({
       list={list}
       loading={{
         count: 3,
-        label: "Memuat posting lainnya",
+        label: "Loading more posts",
         renderRow: () => <ListCardSkeleton withMetrics={tab === "history"} />,
         className: "gap-6",
       }}
@@ -158,10 +158,10 @@ export function BoardColumnFooter({
       rootRef={rootRef}
       loading={{
         count: 2,
-        label: `Memuat posting lainnya di kolom ${title}`,
+        label: `Loading more posts in the ${title} column`,
         renderRow: () => <BoardCardSkeleton />,
       }}
-      endText="Tidak ada posting lagi."
+      endText="No more posts."
       error={ERROR_COPY}
       endClassName="pt-2 pb-3"
       errorClassName="pt-0 pb-1"

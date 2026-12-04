@@ -85,11 +85,11 @@ export function EditorFooter({
           onClick={onCancelPending}
           disabled={isScheduling}
         >
-          Batal
+          Cancel
         </Button>
         <Button onClick={onConfirmSchedule} disabled={isScheduling}>
           {isScheduling ? <Spinner /> : null}
-          Konfirmasi & Jadwalkan
+          Confirm & Schedule
         </Button>
       </DialogFooter>
     );
@@ -103,11 +103,11 @@ export function EditorFooter({
           onClick={onCancelPending}
           disabled={isPublishingNow}
         >
-          Batal
+          Cancel
         </Button>
         <Button onClick={onConfirmPublishNow} disabled={isPublishingNow}>
           {isPublishingNow ? <Spinner /> : null}
-          Konfirmasi & Publish
+          Confirm & Publish
         </Button>
       </DialogFooter>
     );

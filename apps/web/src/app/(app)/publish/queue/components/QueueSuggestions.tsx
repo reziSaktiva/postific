@@ -52,12 +52,12 @@ export function QueueSuggestions({
       {/* eslint-disable-next-line no-restricted-syntax -- T-291: layout-only */}
       <div className="flex flex-col gap-1">
         <Text variant="h4" as="h3">
-          Antrean kosong
+          Queue is empty
         </Text>
         <Text variant="muted">
-          Waktu yang disarankan per akun, dihitung dari posting Anda sendiri
-          selama 90 hari terakhir. Saran tidak membuat apa pun sampai Anda
-          menjadwalkan posting.
+          Suggested times per account, calculated from your own posts over the
+          last 90 days. Suggestions do not create anything until you schedule a
+          post.
         </Text>
       </div>
 
@@ -67,7 +67,7 @@ export function QueueSuggestions({
           <section
             className="flex flex-col gap-2"
             key={account.connectedAccountId}
-            aria-label={`Saran waktu ${account.handle}`}
+            aria-label={`Suggested times for ${account.handle}`}
           >
             {/* eslint-disable-next-line no-restricted-syntax -- T-291: layout-only */}
             <div className="flex items-center gap-2">
@@ -83,7 +83,7 @@ export function QueueSuggestions({
                 key={slot.slotAt.toISOString()}
               >
                 <Text variant="small" as="span" suppressHydrationWarning>
-                  {`${slot.slotAt.toLocaleDateString("id-ID", {
+                  {`${slot.slotAt.toLocaleDateString("en-GB", {
                     weekday: "long",
                     day: "numeric",
                     month: "long",
@@ -114,9 +114,7 @@ export function QueueSuggestions({
             size="sm"
             onClick={() => setShowAll((current) => !current)}
           >
-            {showAll
-              ? "Tampilkan lebih sedikit"
-              : "Tampilkan lebih banyak waktu"}
+            {showAll ? "Show fewer" : "Show more times"}
           </Button>
         </div>
       ) : null}

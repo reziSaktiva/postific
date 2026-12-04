@@ -56,7 +56,7 @@ export function useDraftMedia(activeFormats: ContentFormat[]) {
 
     if (availableSlots === 0) {
       setMediaError(
-        `Batas maksimum ${max} media untuk format yang sedang dipilih sudah tercapai.`,
+        `You have reached the maximum of ${max} media for the selected format.`,
       );
       return;
     }
@@ -64,7 +64,7 @@ export function useDraftMedia(activeFormats: ContentFormat[]) {
     const toUpload = files.slice(0, availableSlots);
     if (files.length > toUpload.length) {
       setMediaError(
-        `Hanya ${toUpload.length} dari ${files.length} file diunggah — batas maksimum media untuk format ini adalah ${max}.`,
+        `Only ${toUpload.length} of ${files.length} files were uploaded — the maximum media for this format is ${max}.`,
       );
     } else {
       setMediaError(null);
@@ -83,7 +83,7 @@ export function useDraftMedia(activeFormats: ContentFormat[]) {
             setMediaItems((prev) => [...prev, result.media]);
           }
         } catch {
-          setMediaError("Gagal mengunggah salah satu file. Coba lagi.");
+          setMediaError("Couldn't upload one of the files. Try again.");
         } finally {
           setUploadingMediaCount((count) => count - 1);
         }
@@ -99,7 +99,7 @@ export function useDraftMedia(activeFormats: ContentFormat[]) {
     (item) => deleteMediaAction(item.id),
     (item) => {
       setMediaItems((prev) => prev.filter((m) => m.id !== item.id));
-      toast("Media berhasil dihapus");
+      toast("Media deleted");
     },
   );
 

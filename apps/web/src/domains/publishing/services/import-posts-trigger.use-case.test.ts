@@ -390,12 +390,12 @@ describe("ImportPostsTriggerUseCase — polling fetchImportJobStatus (bug fix 20
       });
 
       expect(result.outcome).toBe("failed");
-      expect(result.message).toMatch(/masih diproses di Outstand/);
+      expect(result.message).toMatch(/still being processed at Outstand/);
       expect(result.message).not.toMatch(/Outstand down/);
       expect(importJobs.markImportSyncJobStatus).toHaveBeenCalledWith(
         expect.any(String),
         "failed",
-        expect.stringContaining("masih diproses di Outstand"),
+        expect.stringContaining("still being processed at Outstand"),
         expect.objectContaining({ fetchedPosts: 0 }),
       );
       // Code review PR #149 — komentar lama di sini salah hitung ("call
@@ -573,7 +573,7 @@ describe("ImportPostsTriggerUseCase.triggerManual (T-090.3, ADR-093 poin 9)", ()
 
     await expect(
       useCase.triggerManual(baseManualInput({ actorRole: MemberRole.Creator })),
-    ).rejects.toThrow(/Owner atau Admin/);
+    ).rejects.toThrow(/Owner or Admin/);
   });
 
   it("rejects (outcome rejected_cap) when the workspace already used its manual sync this week — dominant guard, checked before cooldown", async () => {
@@ -1701,7 +1701,7 @@ describe("ImportPostsTriggerUseCase — T-230 antrian thumbnail posting impor (A
     warnSpy.mockRestore();
   });
 
-  it("tanpa use case thumbnail (opsional) import berjalan seperti biasa", async () => {
+  it("tanpa use case thumbnail (optional) import berjalan seperti biasa", async () => {
     const useCase = new ImportPostsTriggerUseCase(
       createFakeImportJobRepository(),
       completedAdapter(),

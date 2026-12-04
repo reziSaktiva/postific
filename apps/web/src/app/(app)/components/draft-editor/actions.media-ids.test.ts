@@ -166,7 +166,7 @@ describe("draft-editor actions — mediaIds undefined vs [] (T-024.4 fix)", () =
       });
 
       expect(result).toMatchObject({
-        error: expect.stringMatching(/melebihi batas maksimum 1/),
+        error: expect.stringMatching(/exceeds the maximum of 1/),
       });
       expect(saveDraftSpy).not.toHaveBeenCalled();
     });
@@ -232,7 +232,7 @@ describe("draft-editor actions — mediaIds undefined vs [] (T-024.4 fix)", () =
       });
 
       expect(result).toMatchObject({
-        error: expect.stringMatching(/melebihi batas maksimum 1/),
+        error: expect.stringMatching(/exceeds the maximum of 1/),
       });
       expect(updateDraftSpy).not.toHaveBeenCalled();
     });
@@ -372,7 +372,7 @@ describe("draft-editor actions — mediaIds undefined vs [] (T-024.4 fix)", () =
         mediaIds: [],
       });
       expect(result).toMatchObject({
-        error: expect.stringMatching(/tanpa media/),
+        error: expect.stringMatching(/without media/),
       });
       expect(executeSpy).not.toHaveBeenCalled();
     });
@@ -398,7 +398,7 @@ describe("draft-editor actions — mediaIds undefined vs [] (T-024.4 fix)", () =
         // silently lolos karena field-nya undefined.
       });
       expect(result).toMatchObject({
-        error: expect.stringMatching(/tanpa media/),
+        error: expect.stringMatching(/without media/),
       });
       expect(executeSpy).not.toHaveBeenCalled();
     });
@@ -477,7 +477,7 @@ describe("draft-editor actions — mediaIds undefined vs [] (T-024.4 fix)", () =
         mediaIds: [],
       });
       expect(result).toMatchObject({
-        error: expect.stringMatching(/tanpa media/),
+        error: expect.stringMatching(/without media/),
       });
       expect(executeSpy).not.toHaveBeenCalled();
     });

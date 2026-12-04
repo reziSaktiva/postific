@@ -103,7 +103,7 @@ describe("RBAC server untuk Schedule dan Publish Now (T-251)", () => {
     const result = await scheduleDraftAction(scheduleInput());
 
     expect(result).toEqual({
-      error: expect.stringContaining("tidak memiliki izin"),
+      error: expect.stringContaining("do not have permission"),
     });
     expect(accounts).not.toHaveBeenCalled();
     expect(saveDraft).not.toHaveBeenCalled();
@@ -117,7 +117,7 @@ describe("RBAC server untuk Schedule dan Publish Now (T-251)", () => {
     const result = await publishNowAction({ caption: "hello", targets: [] });
 
     expect(result).toEqual({
-      error: expect.stringContaining("tidak memiliki izin"),
+      error: expect.stringContaining("do not have permission"),
     });
     expect(saveDraft).not.toHaveBeenCalled();
   });

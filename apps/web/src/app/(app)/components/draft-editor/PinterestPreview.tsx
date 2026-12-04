@@ -17,7 +17,7 @@ type PinterestModel = Extract<PostPreviewModel, { kind: "pinterest-pin" }>;
 export function PinterestPreview({ model }: { model: PinterestModel }) {
   return (
     <article
-      aria-label="Pratinjau Pinterest Pin"
+      aria-label="Pinterest Pin preview"
       className="w-full max-w-68 text-card-foreground"
     >
       <span className="relative block aspect-2/3 overflow-hidden rounded-3xl bg-muted ring-1 ring-border">
@@ -36,11 +36,11 @@ export function PinterestPreview({ model }: { model: PinterestModel }) {
               strokeWidth={2}
               className="size-5"
             />
-            Pinterest membutuhkan media
+            Pinterest needs media
           </span>
         )}
         <span className="absolute top-2.5 right-2.5 rounded-full bg-primary px-3.5 py-1.5 text-sm font-semibold text-primary-foreground">
-          Simpan
+          Save
         </span>
       </span>
       <footer className="flex flex-col gap-1.5 px-1 pt-2.5 text-sm">

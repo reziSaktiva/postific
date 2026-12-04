@@ -23,7 +23,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const WORKSPACE_ID = asWorkspaceId("workspace-1");
 const USER_ID = asUserId("user-1");
 const REEL_MESSAGE =
-  "Reel membutuhkan satu video. Ganti media dengan video, atau pilih format Post atau Story.";
+  "Reel needs exactly one video. Replace the media with a video, or choose the Post or Story format.";
 
 const { getSessionMock, redirectMock } = vi.hoisted(() => ({
   getSessionMock: vi.fn(),
@@ -236,7 +236,7 @@ describe.each([
         });
 
         expect(result).toEqual({
-          error: expect.stringMatching(/melebihi batas maksimum 1/),
+          error: expect.stringMatching(/exceeds the maximum of 1/),
         });
         expect(saveDraft).not.toHaveBeenCalled();
         expect(execute).not.toHaveBeenCalled();
@@ -321,7 +321,7 @@ describe.each([
 
         expect(result).toEqual({
           error: expect.stringMatching(
-            /tidak ditemukan atau bukan milik workspace ini/,
+            /not found or does not belong to this workspace/,
           ),
         });
         expect(updateDraft).not.toHaveBeenCalled();
@@ -348,7 +348,7 @@ describe.each([
 
         expect(result).toEqual({
           error: expect.stringMatching(
-            /tidak ditemukan atau bukan milik workspace ini/,
+            /not found or does not belong to this workspace/,
           ),
         });
         expect(updateDraft).not.toHaveBeenCalled();

@@ -27,12 +27,12 @@ export function CaptionEditor({
         className="min-h-28 resize-none"
         value={caption}
         onChange={(event) => onCaptionChange(event.target.value)}
-        placeholder="Tulis caption di sini..."
+        placeholder="Write your caption here..."
       />
       {showStoryCaptionWarning ? (
         <FieldDescription>
-          Story menolak caption — teks di atas TIDAK akan ikut terpublish ke
-          Instagram/Facebook.
+          Story does not accept a caption — the text above will NOT be published
+          to Instagram/Facebook.
         </FieldDescription>
       ) : null}
     </div>

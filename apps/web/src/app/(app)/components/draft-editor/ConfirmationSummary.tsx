@@ -52,19 +52,19 @@ export function ConfirmationSummary({
         </Alert>
       ) : null}
       <dl
-        aria-label="Ringkasan konfirmasi"
+        aria-label="Confirmation summary"
         className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card text-sm"
       >
         {/* eslint-disable-next-line no-restricted-syntax -- T-205: baris dua kolom ringkasan, murni Tailwind grid. */}
         <div className="flex gap-3 px-4 py-3.5">
           <dt className="w-24 shrink-0 text-muted-foreground">Caption</dt>
           <dd className="min-w-0 flex-1 break-words whitespace-pre-wrap">
-            {caption || "(kosong)"}
+            {caption || "(empty)"}
           </dd>
         </div>
         {/* eslint-disable-next-line no-restricted-syntax -- T-205: baris dua kolom ringkasan, murni Tailwind grid. */}
         <div className="flex gap-3 px-4 py-3.5">
-          <dt className="w-24 shrink-0 text-muted-foreground">Akun</dt>
+          <dt className="w-24 shrink-0 text-muted-foreground">Accounts</dt>
           <dd className="flex min-w-0 flex-1 flex-col gap-1">
             {selectedAccounts.map((account) => (
               // eslint-disable-next-line no-restricted-syntax -- T-205: baris akun, murni Tailwind flex.
@@ -90,17 +90,17 @@ export function ConfirmationSummary({
         </div>
         {/* eslint-disable-next-line no-restricted-syntax -- T-205: baris dua kolom ringkasan, murni Tailwind grid. */}
         <div className="flex gap-3 px-4 py-3.5">
-          <dt className="w-24 shrink-0 text-muted-foreground">Waktu</dt>
+          <dt className="w-24 shrink-0 text-muted-foreground">Time</dt>
           <dd className="min-w-0 flex-1 font-medium">
             {pendingAction === "publish-now"
-              ? "Sekarang"
+              ? "Now"
               : formatScheduleSummary(scheduleDate, scheduleTime, timeZone)}
           </dd>
         </div>
       </dl>
       {pendingAction === "publish-now" ? (
         <p className="text-xs text-muted-foreground">
-          Publish Now tayang langsung ke semua akun di atas.
+          Publish Now goes live immediately on all the accounts above.
         </p>
       ) : null}
     </div>

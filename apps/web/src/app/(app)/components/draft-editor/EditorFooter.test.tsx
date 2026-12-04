@@ -91,7 +91,7 @@ const button = (name: RegExp | string) => screen.getByRole("button", { name });
 describe("EditorFooter: tombol dan label jadwal", () => {
   it("tanpa jadwal tombol berbunyi Atur jadwal dan Schedule nonaktif", () => {
     render(<Harness isReadyToSchedule={false} />);
-    expect(button(/^Jadwal: Atur jadwal$/)).toBeTruthy();
+    expect(button(/^Schedule: Set schedule$/)).toBeTruthy();
     expect(button("Schedule")).toHaveProperty("disabled", true);
     expect(button("Publish Now")).toHaveProperty("disabled", false);
     expect(button("Save as Draft")).toHaveProperty("disabled", false);
@@ -99,7 +99,7 @@ describe("EditorFooter: tombol dan label jadwal", () => {
 
   it("jadwal terisi tampil di tombol seperti rancangan", () => {
     render(<Harness initialDate="2026-11-04" initialTime="10:00" />);
-    expect(button("Jadwal: Rab, 4 Nov · 10:00 WIB")).toBeTruthy();
+    expect(button("Schedule: Wed, 4 Nov · 10:00 WIB")).toBeTruthy();
     expect(button("Schedule")).toHaveProperty("disabled", false);
   });
 
@@ -109,10 +109,12 @@ describe("EditorFooter: tombol dan label jadwal", () => {
         initialDate="2020-01-01"
         initialTime="10:00"
         isReadyToSchedule={false}
-        scheduleTimeMessage="Waktu yang dipilih sudah lewat."
+        scheduleTimeMessage="The selected time has already passed."
       />,
     );
-    expect(screen.getByText("Waktu yang dipilih sudah lewat.")).toBeTruthy();
+    expect(
+      screen.getByText("The selected time has already passed."),
+    ).toBeTruthy();
     expect(button("Schedule")).toHaveProperty("disabled", true);
     // T-250: pesan jadwal destructive memakai ikon peringatan.
     const alert = screen.getByTestId("schedule-message");
@@ -122,7 +124,7 @@ describe("EditorFooter: tombol dan label jadwal", () => {
 
   it("teks bantuan menampilkan jumlah akun dan peringatan", () => {
     render(<Harness selectedAccountCount={3} warningCount={2} />);
-    expect(screen.getByText("3 akun · 2 peringatan")).toBeTruthy();
+    expect(screen.getByText("3 accounts · 2 warnings")).toBeTruthy();
   });
 
   it("tombol memanggil handler masing-masing", async () => {
@@ -148,7 +150,7 @@ describe("EditorFooter: popover Atur jadwal", () => {
   async function openPopover() {
     const user = userEvent.setup();
     const view = render(<Harness />);
-    await user.click(button(/^Jadwal:/));
+    await user.click(button(/^Schedule:/));
     const dialog = await screen.findByRole("dialog");
     return { user, dialog, view };
   }
@@ -156,14 +158,16 @@ describe("EditorFooter: popover Atur jadwal", () => {
   it("menampilkan penjelasan zona dan batas 30 hari", async () => {
     const { dialog } = await openPopover();
     expect(
-      within(dialog).getByText("Waktu dibaca di zona waktu Anda: WIB (UTC+7)."),
+      within(dialog).getByText(
+        "Times are read in your time zone: WIB (UTC+7).",
+      ),
     ).toBeTruthy();
     expect(within(dialog).queryByText(/Asia\/Jakarta/)).toBeNull();
     // Baris Jam hanya memuat singkatan zona setelah input.
     expect(within(dialog).getByText("WIB")).toBeTruthy();
     expect(
       within(dialog).getByText(
-        "Jadwal maksimal 30 hari ke depan: tanggal setelah 3 Des 2026 dinonaktifkan. Hari ini Sel, 3 Nov, 14:20 WIB.",
+        "Schedules can be up to 30 days ahead: dates after 3 Dec 2026 are disabled. Today is Tue, 3 Nov, 14:20 WIB.",
       ),
     ).toBeTruthy();
   });
@@ -180,32 +184,34 @@ describe("EditorFooter: popover Atur jadwal", () => {
     expect(day("3 November 2026").disabled).toBe(false);
     expect(day("4 November 2026").disabled).toBe(false);
     // Batas: 3 Des 2026 (hari ini + 30) aktif, 4 Des 2026 nonaktif.
-    expect(day("3 Desember 2026").disabled).toBe(false);
-    expect(day("4 Desember 2026").disabled).toBe(true);
+    expect(day("3 December 2026").disabled).toBe(false);
+    expect(day("4 December 2026").disabled).toBe(true);
   });
 
   it("memilih tanggal mengisi label tombol dengan jam bawaan 10:00; jam bisa diubah", async () => {
     const { user, dialog } = await openPopover();
     await user.click(
-      within(dialog).getByRole("button", { name: /Kamis, 5 November 2026$/ }),
+      within(dialog).getByRole("button", {
+        name: /Thursday, 5 November 2026$/,
+      }),
     );
-    expect(button("Jadwal: Kam, 5 Nov · 10:00 WIB")).toBeTruthy();
+    expect(button("Schedule: Thu, 5 Nov · 10:00 WIB")).toBeTruthy();
 
-    const timeInput = within(dialog).getByLabelText("Jam");
+    const timeInput = within(dialog).getByLabelText("Time");
     await user.clear(timeInput);
     await user.type(timeInput, "1530");
-    expect(button("Jadwal: Kam, 5 Nov · 15:30 WIB")).toBeTruthy();
+    expect(button("Schedule: Thu, 5 Nov · 15:30 WIB")).toBeTruthy();
   });
 
-  it("Hapus jadwal mengosongkan tanggal dan jam", async () => {
+  it("Clear schedule mengosongkan tanggal dan jam", async () => {
     const user = userEvent.setup();
     render(<Harness initialDate="2026-11-05" initialTime="09:00" />);
-    await user.click(button(/^Jadwal:/));
+    await user.click(button(/^Schedule:/));
     const dialog = await screen.findByRole("dialog");
     await user.click(
-      within(dialog).getByRole("button", { name: "Hapus jadwal" }),
+      within(dialog).getByRole("button", { name: "Clear schedule" }),
     );
-    expect(button("Jadwal: Atur jadwal")).toBeTruthy();
+    expect(button("Schedule: Set schedule")).toBeTruthy();
   });
 
   it("tidak ada Next Available di footer maupun popover (ADR-155)", async () => {
@@ -216,14 +222,14 @@ describe("EditorFooter: popover Atur jadwal", () => {
 });
 
 describe("EditorFooter: Ajukan Review per status (T-296)", () => {
-  const AWAITING = "Menunggu review · Tandai Ready di Publish > Approvals";
+  const AWAITING = "Waiting for review · Mark Ready in Publish > Approvals";
 
   it("Draft: Ajukan Review tampil dan memanggil handler; Schedule dan Publish Now tetap ada", async () => {
     const onSubmitForReview = vi.fn();
     render(
       <Harness status={ContentStatus.Draft} handlers={{ onSubmitForReview }} />,
     );
-    await userEvent.click(button("Ajukan Review"));
+    await userEvent.click(button("Submit for Review"));
     expect(onSubmitForReview).toHaveBeenCalledTimes(1);
     expect(button("Save as Draft")).toBeTruthy();
     expect(screen.queryByText(AWAITING)).toBeNull();
@@ -231,9 +237,11 @@ describe("EditorFooter: Ajukan Review per status (T-296)", () => {
 
   it("In Review: tanpa Ajukan Review, catatan menunggu review, Simpan, Schedule dan Publish Now aktif", () => {
     render(<Harness status={ContentStatus.InReview} />);
-    expect(screen.queryByRole("button", { name: "Ajukan Review" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Submit for Review" }),
+    ).toBeNull();
     expect(screen.getByText(AWAITING)).toBeTruthy();
-    expect(button("Simpan")).toHaveProperty("disabled", false);
+    expect(button("Save")).toHaveProperty("disabled", false);
     expect(screen.queryByRole("button", { name: "Save as Draft" })).toBeNull();
     expect(button("Schedule")).toHaveProperty("disabled", false);
     expect(button("Publish Now")).toHaveProperty("disabled", false);
@@ -242,13 +250,15 @@ describe("EditorFooter: Ajukan Review per status (T-296)", () => {
   it("In Review di layar sempit: catatan disembunyikan seperti bantuan footer", () => {
     render(<Harness status={ContentStatus.InReview} isNarrow />);
     expect(screen.queryByText(AWAITING)).toBeNull();
-    expect(button("Simpan")).toBeTruthy();
+    expect(button("Save")).toBeTruthy();
   });
 
   it("Ready to Schedule: tanpa Ajukan Review dan tanpa catatan, label Simpan", () => {
     render(<Harness status={ContentStatus.ReadyToSchedule} />);
-    expect(screen.queryByRole("button", { name: "Ajukan Review" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Submit for Review" }),
+    ).toBeNull();
     expect(screen.queryByText(AWAITING)).toBeNull();
-    expect(button("Simpan")).toBeTruthy();
+    expect(button("Save")).toBeTruthy();
   });
 });

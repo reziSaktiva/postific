@@ -14,7 +14,7 @@ export function formatPublishDateTime(
   month: "short" | "long" = "short",
 ): string {
   const day = getZonedFormatter(
-    "id-ID",
+    "en-GB",
     { day: "numeric", month, year: "numeric" },
     timeZone,
   ).format(date);

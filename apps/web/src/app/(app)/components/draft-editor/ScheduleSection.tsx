@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 import { Calendar03Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { id as idLocale } from "react-day-picker/locale";
+import { enGB } from "react-day-picker/locale";
 
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -33,7 +33,7 @@ import {
 } from "./schedule-label";
 
 /**
- * Tombol "Atur jadwal" di footer dan popover-nya (T-205.1, ADR-155 addendum):
+ * Tombol "Set schedule" di footer dan popover-nya (T-205.1, ADR-155 addendum):
  * Calendar (hari lampau dan hari di atas 30 hari nonaktif), input jam, label
  * zona waktu, dan penjelasan batas. Nilai jadwal tetap string "YYYY-MM-DD" dan
  * "HH:mm" di zona pengguna (ADR-146); pesan validasinya tampil di footer.
@@ -101,7 +101,7 @@ export function ScheduleSection({
           variant="outline"
           className={triggerClassName}
           disabled={disabled}
-          aria-label={`Jadwal: ${label}`}
+          aria-label={`Schedule: ${label}`}
         >
           <HugeiconsIcon icon={Calendar03Icon} strokeWidth={2} />
           {label}
@@ -114,15 +114,15 @@ export function ScheduleSection({
         className="w-84 max-w-(--radix-popover-content-available-width)"
       >
         <PopoverHeader>
-          <PopoverTitle>Jadwal publish</PopoverTitle>
+          <PopoverTitle>Publish schedule</PopoverTitle>
           <PopoverDescription>
-            Waktu dibaca di zona waktu Anda:{" "}
+            Times are read in your time zone:{" "}
             {formatZoneWithOffset(timeZone, zoneAt)}.
           </PopoverDescription>
         </PopoverHeader>
         <Calendar
           mode="single"
-          locale={idLocale}
+          locale={enGB}
           selected={selectedDate}
           defaultMonth={selectedDate ?? minDate}
           today={minDate}
@@ -135,7 +135,7 @@ export function ScheduleSection({
           }
           onSelect={(date) => {
             // Klik hari yang sudah terpilih mengirim `undefined`; jadwal
-            // dihapus lewat "Hapus jadwal", bukan lewat klik ulang.
+            // dihapus lewat "Clear schedule", bukan lewat klik ulang.
             if (!date) {
               return;
             }
@@ -149,7 +149,7 @@ export function ScheduleSection({
         />
         {/* eslint-disable-next-line no-restricted-syntax -- T-205: baris jam popover, murni Tailwind flex. */}
         <div className="flex items-center gap-2">
-          <Label htmlFor="draft-schedule-time">Jam</Label>
+          <Label htmlFor="draft-schedule-time">Time</Label>
           <Input
             id="draft-schedule-time"
             type="time"
@@ -181,10 +181,10 @@ export function ScheduleSection({
               onScheduleTimeChange(undefined);
             }}
           >
-            Hapus jadwal
+            Clear schedule
           </Button>
           <Button type="button" size="sm" onClick={() => setIsOpen(false)}>
-            Selesai
+            Done
           </Button>
         </div>
       </PopoverContent>

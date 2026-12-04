@@ -82,7 +82,7 @@ export type PostCreationSource =
       clientName?: string | null;
     };
 
-/** Akun tujuan sebuah draft/post, cukup untuk mengisi ulang Account Selector. */
+/** Destination accounts sebuah draft/post, cukup untuk mengisi ulang Account Selector. */
 export interface DraftTargetRecord {
   connectedAccountId: ConnectedAccountId;
   platform: SocialPlatform;
@@ -302,7 +302,7 @@ export interface HistoryItemRecord extends PostSourceFields {
   failedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
-  /** Media post asli (KI-082) — satu set per post (ADR-107, sama `PublishingPostRecord.mediaIds`), dipakai untuk resolve thumbnail "Hasil per Akun" di History Detail (`HistoryDetail.tsx`). */
+  /** Media post asli (KI-082) — satu set per post (ADR-107, sama `PublishingPostRecord.mediaIds`), dipakai untuk resolve thumbnail "Results per Account" di History Detail (`HistoryDetail.tsx`). */
   mediaIds: MediaId[];
   /**
    * Penulis post (T-121, menutup KI-050) — `PublishingPost.authorId` apa

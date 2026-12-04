@@ -520,7 +520,7 @@ describe("get_analytics", () => {
       publishing: {
         ...fakeServices().services.publishing,
         getHistoryById: async () => {
-          throw new NotFoundError("Riwayat post tidak ditemukan.");
+          throw new NotFoundError("Post history not found.");
         },
       },
     });

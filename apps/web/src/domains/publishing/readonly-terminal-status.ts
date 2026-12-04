@@ -51,11 +51,11 @@ export const SCHEDULE_AND_PUBLISH_SOURCE_STATUSES: readonly ContentStatus[] = [
 
 /** Pesan saat posting `Scheduled` diminta di-Schedule/Publish Now lagi. */
 export const NOT_SCHEDULABLE_CONFLICT_MESSAGE =
-  "Post ini sudah dijadwalkan. Batalkan jadwalnya dulu bila ingin menjadwalkan ulang atau mempublikasikan sekarang.";
+  "This post is already scheduled. Cancel its schedule first if you want to reschedule it or publish it now.";
 
 /** Satu pesan untuk setiap aksi mutasi user terhadap post terminal. */
 export const READONLY_TERMINAL_CONFLICT_MESSAGE =
-  "Post berstatus Published, Failed, atau Imported bersifat read-only dan tidak bisa diubah, dihapus, dijadwalkan, atau dibatalkan.";
+  "A post with status Published, Failed, or Imported is read-only and can't be changed, deleted, scheduled, or canceled.";
 
 /**
  * Code review PR #163 — satu titik guard dipakai oleh

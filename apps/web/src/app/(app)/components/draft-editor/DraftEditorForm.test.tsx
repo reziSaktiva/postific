@@ -100,15 +100,13 @@ describe("DraftEditorForm: Confirmation Summary dengan Pratinjau (T-205.5)", () 
     });
     renderEditForm();
 
-    await screen.findByLabelText("Ringkasan konfirmasi");
-    expect(
-      screen.getByRole("complementary", { name: "Pratinjau" }),
-    ).toBeTruthy();
+    await screen.findByLabelText("Confirmation summary");
+    expect(screen.getByRole("complementary", { name: "Preview" })).toBeTruthy();
     // Footer ringkasan: konfirmasi dan batal; kontrol jadwal tidak ikut tampil.
     expect(
-      screen.getByRole("button", { name: "Konfirmasi & Publish" }),
+      screen.getByRole("button", { name: "Confirm & Publish" }),
     ).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /^Jadwal:/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Schedule:/ })).toBeNull();
   });
 
   it("Batal kembali ke form dengan kontrol jadwal di footer dan Pratinjau tetap ada", async () => {
@@ -127,18 +125,16 @@ describe("DraftEditorForm: Confirmation Summary dengan Pratinjau (T-205.5)", () 
       ],
     });
     renderEditForm();
-    await screen.findByLabelText("Ringkasan konfirmasi");
-    await user.click(screen.getByRole("button", { name: "Batal" }));
+    await screen.findByLabelText("Confirmation summary");
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
 
     await waitFor(() =>
       expect(
-        screen.getByRole("button", { name: "Jadwal: Atur jadwal" }),
+        screen.getByRole("button", { name: "Schedule: Set schedule" }),
       ).toBeTruthy(),
     );
-    expect(
-      screen.getByRole("complementary", { name: "Pratinjau" }),
-    ).toBeTruthy();
-    expect(screen.queryByLabelText("Ringkasan konfirmasi")).toBeNull();
+    expect(screen.getByRole("complementary", { name: "Preview" })).toBeTruthy();
+    expect(screen.queryByLabelText("Confirmation summary")).toBeNull();
   });
 });
 
@@ -179,11 +175,9 @@ describe("DraftEditorForm: varian layar (T-206)", () => {
       </TooltipProvider>,
     );
     await screen.findByRole("button", { name: "Fullscreen" });
-    expect(screen.getByRole("button", { name: "Pratinjau" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Preview" })).toBeTruthy();
     expect(screen.queryByRole("tab", { name: "Editor" })).toBeNull();
-    expect(
-      screen.getByRole("complementary", { name: "Pratinjau" }),
-    ).toBeTruthy();
+    expect(screen.getByRole("complementary", { name: "Preview" })).toBeTruthy();
   });
 
   it("layar sempit: toggle disembunyikan, tab Pratinjau menampilkan panel penuh", async () => {
@@ -206,25 +200,21 @@ describe("DraftEditorForm: varian layar (T-206)", () => {
         </Dialog>
       </TooltipProvider>,
     );
-    const previewTab = await screen.findByRole("tab", { name: "Pratinjau" });
+    const previewTab = await screen.findByRole("tab", { name: "Preview" });
     expect(screen.getByRole("tab", { name: "Editor" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Fullscreen" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Pratinjau" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Preview" })).toBeNull();
     // Tab Editor aktif: kolom Pratinjau belum dirender.
-    expect(
-      screen.queryByRole("complementary", { name: "Pratinjau" }),
-    ).toBeNull();
+    expect(screen.queryByRole("complementary", { name: "Preview" })).toBeNull();
 
     await user.click(previewTab);
-    expect(
-      screen.getByRole("complementary", { name: "Pratinjau" }),
-    ).toBeTruthy();
+    expect(screen.getByRole("complementary", { name: "Preview" })).toBeTruthy();
   });
 
   it("layar sempit pada konfirmasi: tanpa tab Editor|Pratinjau", async () => {
     actionMocks.getDraftAction.mockResolvedValue(EMPTY_DRAFT);
     renderEditForm({ isNarrow: true });
-    await screen.findByLabelText("Ringkasan konfirmasi");
+    await screen.findByLabelText("Confirmation summary");
     expect(screen.queryByRole("tab", { name: "Editor" })).toBeNull();
   });
 });

@@ -119,7 +119,7 @@ export function PreviewPanel({
 
   return (
     <aside
-      aria-label="Pratinjau"
+      aria-label="Preview"
       className={cn(
         "flex min-h-0 flex-col bg-muted/30",
         placement === "side"
@@ -129,7 +129,7 @@ export function PreviewPanel({
     >
       <header className="flex flex-col gap-2 px-4 pt-3.5 pb-2.5">
         <span className="flex items-baseline justify-between gap-2">
-          <h3 className="font-heading text-sm font-semibold">Pratinjau</h3>
+          <h3 className="font-heading text-sm font-semibold">Preview</h3>
           {activeAccount && activeFormat ? (
             <span className="text-xs text-muted-foreground">
               {PLATFORM_LABEL[activeAccount.platform]} ·{" "}
@@ -141,7 +141,7 @@ export function PreviewPanel({
           <Select value={activeId} onValueChange={setRequestedAccountId}>
             <SelectTrigger
               className="w-full"
-              aria-label={`Akun yang dipratinjau: ${
+              aria-label={`Previewing account: ${
                 activeAccount
                   ? `${PLATFORM_LABEL[activeAccount.platform]} ${activeAccount.handle}`
                   : ""
@@ -186,8 +186,8 @@ export function PreviewPanel({
               })}
             />
             <p className="max-w-80 text-center text-xs text-muted-foreground">
-              Pratinjau perkiraan. Tampilan asli di{" "}
-              {PLATFORM_LABEL[activeAccount.platform]} bisa berbeda sedikit.
+              Approximate preview. How it looks on{" "}
+              {PLATFORM_LABEL[activeAccount.platform]} may differ slightly.
             </p>
           </>
         ) : (
@@ -196,10 +196,10 @@ export function PreviewPanel({
               <EmptyMedia variant="icon">
                 <HugeiconsIcon icon={ViewIcon} strokeWidth={2} />
               </EmptyMedia>
-              <EmptyTitle>Pratinjau tampil di sini</EmptyTitle>
+              <EmptyTitle>Preview appears here</EmptyTitle>
               <EmptyDescription>
-                Pilih akun tujuan dan tulis caption untuk melihat tampilan post
-                di tiap jaringan.
+                Choose a destination account and write a caption to see how the
+                post looks on each network.
               </EmptyDescription>
             </EmptyHeader>
           </Empty>

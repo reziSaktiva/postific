@@ -237,7 +237,7 @@ export type PublishListTabCounts = Record<PublishListTab, number>;
  * chain — Real `OutstandAdapter` T-025 belum ada) TETAP disertakan di hasil
  * `getPostPerformance`, bukan di-skip. `null` berarti belum ada baris
  * `AnalyticsPostMetric` untuk kombinasi post × akun ini — caller
- * (`AnalyzeDashboard.tsx`) merender "Belum ada data" untuk baris ini, BUKAN
+ * (`AnalyzeDashboard.tsx`) merender "No data yet" untuk baris ini, BUKAN
  * memperlakukannya sebagai 0.
  */
 export interface PostPerformanceRow {
@@ -447,7 +447,7 @@ export const HISTORY_TERMINAL_STATUSES: readonly ContentStatus[] = [
 ];
 
 const DELETE_NON_DRAFT_CONFLICT_MESSAGE =
-  "Hanya post berstatus Draft, In Review, atau Ready to Schedule yang bisa dihapus. Batalkan jadwal (Cancel Schedule) dulu untuk post yang sudah dijadwalkan, baru bisa dihapus dari Drafts.";
+  "Only posts with status Draft, In Review, or Ready to Schedule can be deleted. Cancel the schedule (Cancel Schedule) first for a scheduled post, then it can be deleted from Drafts.";
 
 /** T-091.1 — pesan read-only untuk status terminal; status non-Draft lain tetap pesan Draft-only. */
 function deleteConflictMessage(status: ContentStatus): string {
@@ -629,7 +629,7 @@ export class PublishingService {
       userId,
     );
     if (!post) {
-      throw new NotFoundError("Draft tidak ditemukan.");
+      throw new NotFoundError("Draft not found.");
     }
     return post;
   }
@@ -677,7 +677,7 @@ export class PublishingService {
       // cancelSchedule/schedulePost/publishNow yang melempar ConflictError
       // untuk balapan serupa.
       throw new ConflictError(
-        "Post tidak bisa diperbarui — tidak ditemukan atau statusnya bukan Draft, In Review, atau Ready to Schedule.",
+        "The post can't be updated — it was not found or its status is not Draft, In Review, or Ready to Schedule.",
       );
     }
     return post;
@@ -730,7 +730,7 @@ export class PublishingService {
       userId,
     );
     if (!existing) {
-      throw new NotFoundError("Post tidak ditemukan.");
+      throw new NotFoundError("Post not found.");
     }
     if (!canSaveOrDeleteInStatus(existing.status)) {
       throw new ConflictError(deleteConflictMessage(existing.status));
@@ -752,9 +752,7 @@ export class PublishingService {
       if (recheck && !canSaveOrDeleteInStatus(recheck.status)) {
         throw new ConflictError(deleteConflictMessage(recheck.status));
       }
-      throw new NotFoundError(
-        "Post tidak ditemukan atau sudah dihapus sebelumnya.",
-      );
+      throw new NotFoundError("Post not found or already deleted.");
     }
     return post;
   }
@@ -1292,11 +1290,11 @@ export class PublishingService {
       userId,
     );
     if (!found) {
-      throw new NotFoundError("Riwayat post tidak ditemukan.");
+      throw new NotFoundError("Post history not found.");
     }
     const [post] = await this.withClientNames(workspaceId, [found]);
     if (!post) {
-      throw new NotFoundError("Riwayat post tidak ditemukan.");
+      throw new NotFoundError("Post history not found.");
     }
 
     return this.toHistoryDetail(post, userId);
@@ -1384,7 +1382,7 @@ export class PublishingService {
    * sudah memproses post ini. Baris dibentuk dari `post.targets` (bukan
    * dari metrik), jadi setiap target akun selalu menghasilkan satu baris;
    * `reach`/`engagementRate` diisi `null` kalau metriknya belum ada —
-   * caller merender "Belum ada data" (T-043.4), bukan 0.
+   * caller merender "No data yet" (T-043.4), bukan 0.
    *
    * **`asOf` (T-045.1, opsional)** — titik akhir rentang, diteruskan
    * langsung ke `resolvePostPerformancePeriodRange` sebagai `now`. Dipakai
@@ -1467,7 +1465,7 @@ export class PublishingService {
         // Target-level "failed" (partial failure — post tetap Published
         // kalau minimal satu target sukses) di-skip: target ini TIDAK
         // PERNAH akan punya AnalyticsPostMetric, beda dari target
-        // published yang belum ter-ingest (reach: null, "Belum ada data").
+        // published yang belum ter-ingest (reach: null, "No data yet").
         // Guard sama seperti `target.status === "published"` di
         // HistoryDetail.tsx.
         if (target.status !== "published") {

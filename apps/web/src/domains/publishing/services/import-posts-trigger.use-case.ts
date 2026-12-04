@@ -525,7 +525,7 @@ export class ImportPostsTriggerUseCase {
       return {
         outcome: "rejected_cap",
         message:
-          "Workspace ini sudah memakai jatah sinkronisasi impor manual minggu ini. Coba lagi minggu depan.",
+          "This workspace has used its manual import sync allowance for this week. Try again next week.",
       };
     }
 
@@ -537,7 +537,7 @@ export class ImportPostsTriggerUseCase {
         );
         return {
           outcome: "rejected_cooldown",
-          message: `Akun ini baru saja disinkronkan. Coba lagi setelah ${retryAt.toISOString()}.`,
+          message: `This account was just synced. Try again after ${retryAt.toISOString()}.`,
         };
       }
     }
@@ -673,7 +673,7 @@ export class ImportPostsTriggerUseCase {
       return {
         outcome: "rejected_concurrent",
         message:
-          "Sinkronisasi impor untuk akun ini sedang berjalan — coba lagi setelah selesai.",
+          "An import sync for this account is already running — try again when it finishes.",
       };
     }
 
@@ -700,7 +700,7 @@ export class ImportPostsTriggerUseCase {
         return {
           outcome: "rejected_concurrent",
           message:
-            "Sinkronisasi impor untuk akun ini sedang berjalan — coba lagi setelah selesai.",
+            "An import sync for this account is already running — try again when it finishes.",
         };
       }
       throw error;
@@ -781,7 +781,7 @@ export class ImportPostsTriggerUseCase {
       );
 
       if (jobOutcome.status === "pending" && options.keepPendingForRetry) {
-        const message = `Import masih diproses di Outstand (job ${importJobId}); dilanjutkan pada retry runner berikutnya tanpa memulai import baru (T-310).`;
+        const message = `The import is still being processed at Outstand (job ${importJobId}); it will continue on the next retry runner without starting a new import (T-310).`;
         await this.importJobs.markImportSyncJobStatus(
           job.id,
           "running",
@@ -810,9 +810,9 @@ export class ImportPostsTriggerUseCase {
         // dengan guard cooldown yang sungguhan berlaku.
         const message =
           jobOutcome.status === "pending"
-            ? "Import masih diproses di Outstand setelah menunggu 25 detik. Job ini ditandai gagal untuk sementara di sisi kita, tapi proses di Outstand TIDAK dibatalkan — coba Sync Now lagi nanti (jatah cooldown akun ini tetap berlaku seperti biasa)."
+            ? "The import is still being processed at Outstand after waiting 25 seconds. This job is temporarily marked failed on our side, but the process at Outstand was NOT canceled — try Sync Now again later (this account's cooldown still applies as usual)."
             : (jobOutcome.error ??
-              `Import job berstatus "${jobOutcome.status}".`);
+              `Import job has status "${jobOutcome.status}".`);
         await this.importJobs.markImportSyncJobStatus(
           job.id,
           "failed",

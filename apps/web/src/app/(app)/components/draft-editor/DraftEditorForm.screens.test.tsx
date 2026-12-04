@@ -134,12 +134,12 @@ async function renderCreate(
       </Dialog>
     </TooltipProvider>,
   );
-  await screen.findByRole("button", { name: /Channels|Tambah akun/ });
+  await screen.findByRole("button", { name: /Channels|Add account/ });
   return user;
 }
 
 const chips = () => screen.queryAllByTestId("channel-chip");
-const preview = () => screen.getByRole("complementary", { name: "Pratinjau" });
+const preview = () => screen.getByRole("complementary", { name: "Preview" });
 // Pemicu akordeon: tombol ber-aria-expanded tanpa aria-haspopup (pemicu popover
 // membawa aria-haspopup="dialog", jadi tidak ikut terhitung).
 const accordionTriggers = () =>
@@ -152,7 +152,7 @@ const accordionTriggers = () =>
 
 async function openChannels(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("button", { name: "Channels" }));
-  return screen.findByRole("dialog", { name: "Pilih akun tujuan" });
+  return screen.findByRole("dialog", { name: "Choose destination accounts" });
 }
 
 async function pickAccounts(
@@ -167,62 +167,62 @@ async function pickAccounts(
 }
 
 describe("Baris channel (T-201)", () => {
-  it("T-201.1 popover: pencarian, Pilih semua, daftar dengan status koneksi, tautan Hubungkan akun", async () => {
+  it("T-201.1 popover: pencarian, Pilih semua, daftar dengan status koneksi, tautan Connect account", async () => {
     const user = await renderCreate();
     const popover = await openChannels(user);
 
-    const list = within(popover).getByRole("list", { name: "Daftar akun" });
+    const list = within(popover).getByRole("list", { name: "Account list" });
     const rows = within(list).getAllByRole("listitem");
     expect(rows).toHaveLength(4);
     // Tiap baris: platform dan status koneksi terlihat.
     expect(within(rows[0]!).getByText("kopi_ig")).toBeTruthy();
-    expect(within(rows[0]!).getByText("Terhubung")).toBeTruthy();
-    expect(within(popover).getByText("Pilih semua (3)")).toBeTruthy();
+    expect(within(rows[0]!).getByText("Connected")).toBeTruthy();
+    expect(within(popover).getByText("Select all (3)")).toBeTruthy();
     expect(
       within(popover)
-        .getByRole("link", { name: "Hubungkan akun" })
+        .getByRole("link", { name: "Connect account" })
         .getAttribute("href"),
     ).toBe("/settings/connected-accounts");
 
     // Pencarian menyaring daftar menurut handle atau nama platform.
-    await user.type(within(popover).getByLabelText("Cari akun"), "pin");
+    await user.type(within(popover).getByLabelText("Search accounts"), "pin");
     expect(within(list).getAllByRole("listitem")).toHaveLength(1);
     expect(within(list).getByText("kopi-pin")).toBeTruthy();
-    await user.clear(within(popover).getByLabelText("Cari akun"));
+    await user.clear(within(popover).getByLabelText("Search accounts"));
     await user.type(
-      within(popover).getByLabelText("Cari akun"),
+      within(popover).getByLabelText("Search accounts"),
       "tidak-ada-akun-ini",
     );
-    expect(
-      within(popover).getByText("Tidak ada akun yang cocok."),
-    ).toBeTruthy();
+    expect(within(popover).getByText("No matching accounts.")).toBeTruthy();
   });
 
   it("T-201.1 Pilih semua mencentang akun terhubung saja dan bisa dibatalkan", async () => {
     const user = await renderCreate();
     const popover = await openChannels(user);
     const selectAll = within(popover).getByRole("checkbox", {
-      name: /Pilih semua/,
+      name: /Select all/,
     });
     await user.click(selectAll);
 
-    expect(within(popover).getByText("3 dipilih")).toBeTruthy();
+    expect(within(popover).getByText("3 selected")).toBeTruthy();
     expect(
       within(popover)
-        .getByRole("checkbox", { name: "Pilih Facebook toko-fb-lama" })
+        .getByRole("checkbox", { name: "Choose Facebook toko-fb-lama" })
         .getAttribute("aria-checked"),
     ).toBe("false");
     await user.keyboard("{Escape}");
     expect(chips()).toHaveLength(3);
 
     const popoverAgain = await screen
-      .findByRole("button", { name: "Tambah akun" })
+      .findByRole("button", { name: "Add account" })
       .then(async (button) => {
         await user.click(button);
-        return screen.findByRole("dialog", { name: "Pilih akun tujuan" });
+        return screen.findByRole("dialog", {
+          name: "Choose destination accounts",
+        });
       });
     await user.click(
-      within(popoverAgain).getByRole("checkbox", { name: /Pilih semua/ }),
+      within(popoverAgain).getByRole("checkbox", { name: /Select all/ }),
     );
     await user.keyboard("{Escape}");
     expect(chips()).toHaveLength(0);
@@ -235,7 +235,7 @@ describe("Baris channel (T-201)", () => {
     const lastUsed = await screen.findByRole("button", {
       name: "Terakhir dipakai (2)",
     });
-    expect(screen.getByRole("button", { name: "Semua (3)" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "All (3)" })).toBeTruthy();
     await user.click(lastUsed);
 
     expect(chips().map((chip) => chip.textContent)).toEqual([
@@ -252,8 +252,8 @@ describe("Baris channel (T-201)", () => {
     const user = await renderCreate();
     await pickAccounts(
       user,
-      "Pilih Instagram kopi_ig",
-      "Pilih Facebook kopi-fb",
+      "Choose Instagram kopi_ig",
+      "Choose Facebook kopi-fb",
     );
     const callsAfterSelect = Object.values(actionMocks).reduce(
       (sum, mock) => sum + mock.mock.calls.length,
@@ -261,15 +261,15 @@ describe("Baris channel (T-201)", () => {
     );
 
     expect(chips()).toHaveLength(2);
-    expect(screen.getByRole("button", { name: "Tambah akun" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Add account" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Channels" })).toBeNull();
 
     await user.click(
-      screen.getByRole("button", { name: "Hapus Instagram kopi_ig" }),
+      screen.getByRole("button", { name: "Remove Instagram kopi_ig" }),
     );
     expect(chips()).toHaveLength(1);
     await user.click(
-      screen.getByRole("button", { name: "Hapus Facebook kopi-fb" }),
+      screen.getByRole("button", { name: "Remove Facebook kopi-fb" }),
     );
     expect(chips()).toHaveLength(0);
     expect(screen.getByRole("button", { name: "Channels" })).toBeTruthy();
@@ -295,18 +295,18 @@ describe("Baris channel (T-201)", () => {
         .getAttribute("href"),
     ).toBe("/settings/connected-accounts");
     const checkbox = within(row!).getByRole("checkbox", {
-      name: "Pilih Facebook toko-fb-lama",
+      name: "Choose Facebook toko-fb-lama",
     });
     expect((checkbox as HTMLButtonElement).disabled).toBe(false);
     await user.click(checkbox);
     await user.keyboard("{Escape}");
 
     // Chip memberi peringatan; blok jaringan menawarkan Reconnect.
-    expect(within(chips()[0]!).getByText("Akun terputus")).toBeTruthy();
-    expect(screen.getByText("Akun ini terputus.")).toBeTruthy();
+    expect(within(chips()[0]!).getByText("Account disconnected")).toBeTruthy();
+    expect(screen.getByText("This account is disconnected.")).toBeTruthy();
     // T-250 (opsi A): akun terputus adalah peringatan (kuning) dengan ikon, bukan destructive.
     const disconnected = screen
-      .getByText("Akun ini terputus.")
+      .getByText("This account is disconnected.")
       .closest('[data-slot="alert"]');
     expect(disconnected?.getAttribute("data-variant")).toBe("warning");
     expect(disconnected?.querySelector("svg")).not.toBeNull();
@@ -355,7 +355,7 @@ describe("Baris channel (T-201)", () => {
 });
 
 describe("Editor, media, dan blok jaringan (T-202)", () => {
-  it("T-202.1 caption, area media, dan toolbar hanya Lampirkan media; unggahan menjadi thumbnail", async () => {
+  it("T-202.1 caption, area media, dan toolbar hanya Attach media; unggahan menjadi thumbnail", async () => {
     actionMocks.uploadMediaAction.mockResolvedValue({
       media: {
         id: "m1",
@@ -367,11 +367,9 @@ describe("Editor, media, dan blok jaringan (T-202)", () => {
     const user = await renderCreate();
     expect(screen.getByLabelText("Caption")).toBeTruthy();
     expect(
-      screen.getByText("Tarik file ke sini atau klik untuk memilih"),
+      screen.getByText("Drag a file here or click to choose"),
     ).toBeTruthy();
-    expect(
-      screen.getByRole("button", { name: "Lampirkan media" }),
-    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Attach media" })).toBeTruthy();
     // Tanpa emoji dan hashtag di toolbar.
     expect(screen.queryByRole("button", { name: /emoji|hashtag/i })).toBeNull();
 
@@ -383,20 +381,20 @@ describe("Editor, media, dan blok jaringan (T-202)", () => {
     );
     expect(
       await screen.findByRole("button", {
-        name: "Hapus kopi.png secara permanen",
+        name: "Permanently delete kopi.png",
       }),
     ).toBeTruthy();
     expect(screen.getByText("1/10 media")).toBeTruthy();
     expect(
       screen.getByRole("button", {
-        name: "Tambah media: tarik file ke sini atau klik untuk memilih",
+        name: "Add media: drag a file here or click to choose",
       }),
     ).toBeTruthy();
   });
 
   it("T-202.2 satu akun: blok langsung terbuka tanpa akordeon", async () => {
     const user = await renderCreate();
-    await pickAccounts(user, "Pilih Instagram kopi_ig");
+    await pickAccounts(user, "Choose Instagram kopi_ig");
 
     expect(screen.getByRole("radiogroup", { name: "Format" })).toBeTruthy();
     // Akordeon memakai tombol pemicu ber-aria-expanded; satu akun tidak punya.
@@ -407,8 +405,8 @@ describe("Editor, media, dan blok jaringan (T-202)", () => {
     const user = await renderCreate();
     await pickAccounts(
       user,
-      "Pilih Instagram kopi_ig",
-      "Pilih Facebook kopi-fb",
+      "Choose Instagram kopi_ig",
+      "Choose Facebook kopi-fb",
     );
 
     const triggers = accordionTriggers;
@@ -436,7 +434,7 @@ describe("Editor, media, dan blok jaringan (T-202)", () => {
 
   it("T-202.4 field Pinterest: judul, link, dan board tersimpan sebagai opsi target, tanpa format Post/Reel/Story", async () => {
     const user = await renderCreate();
-    await pickAccounts(user, "Pilih Pinterest kopi-pin");
+    await pickAccounts(user, "Choose Pinterest kopi-pin");
 
     expect(screen.queryByRole("radiogroup", { name: "Format" })).toBeNull();
     expect(screen.getByText("Format: Pin")).toBeTruthy();
@@ -472,11 +470,11 @@ describe("Editor, media, dan blok jaringan (T-202)", () => {
 
   it("T-202.5 banner per jaringan di dalam blok: Instagram tanpa media dan Pinterest tanpa board", async () => {
     const user = await renderCreate();
-    await pickAccounts(user, "Pilih Instagram kopi_ig");
+    await pickAccounts(user, "Choose Instagram kopi_ig");
     await user.type(screen.getByLabelText("Caption"), "Halo");
 
     const banner = screen.getByText(
-      /Instagram tidak bisa dipublish tanpa media/,
+      /Instagram can't be published without media/,
     );
     // Banner satu wadah dengan pilihan Format (blok jaringan), tanpa mengandalkan
     // kedalaman DOM: wadah bersama terdekat tidak memuat editor Caption.
@@ -488,13 +486,13 @@ describe("Editor, media, dan blok jaringan (T-202)", () => {
     expect(shared!.contains(screen.getByLabelText("Caption"))).toBe(false);
     // Dalam blok, bukan di atas editor: bagian atas tidak memuat banner itu.
     expect(
-      screen.getAllByText(/Instagram tidak bisa dipublish tanpa media/),
+      screen.getAllByText(/Instagram can't be published without media/),
     ).toHaveLength(1);
 
     await user.click(
-      screen.getByRole("button", { name: "Hapus Instagram kopi_ig" }),
+      screen.getByRole("button", { name: "Remove Instagram kopi_ig" }),
     );
-    await pickAccounts(user, "Pilih Pinterest kopi-pin");
+    await pickAccounts(user, "Choose Pinterest kopi-pin");
     await waitFor(() =>
       expect(
         screen.getByText(/board/i, { selector: "[role=status] *" }),
@@ -518,7 +516,7 @@ describe("Editor, media, dan blok jaringan (T-202)", () => {
       },
     });
     const user = await renderCreate();
-    await pickAccounts(user, "Pilih Instagram kopi_ig");
+    await pickAccounts(user, "Choose Instagram kopi_ig");
     await user.upload(
       screen.getByLabelText<HTMLInputElement>("Media", {
         selector: "input[type=file]",
@@ -526,7 +524,7 @@ describe("Editor, media, dan blok jaringan (T-202)", () => {
       new File(["x"], "kopi.png", { type: "image/png" }),
     );
     await screen.findByRole("button", {
-      name: "Hapus kopi.png secara permanen",
+      name: "Permanently delete kopi.png",
     });
 
     const reel = screen.getByRole("radio", { name: "Reel" });
@@ -535,7 +533,7 @@ describe("Editor, media, dan blok jaringan (T-202)", () => {
       screen.getByRole("radio", {
         name: "Reel",
         description:
-          "Reel nonaktif karena media berupa gambar. Reel membutuhkan video.",
+          "Reel is disabled because the media is an image. Reel needs a video.",
       }),
     ).toBe(reel);
     // Radio lain tidak membawa deskripsi itu.
@@ -556,7 +554,7 @@ describe("Editor, media, dan blok jaringan (T-202)", () => {
       },
     });
     const user = await renderCreate();
-    await pickAccounts(user, "Pilih Instagram kopi_ig");
+    await pickAccounts(user, "Choose Instagram kopi_ig");
     await user.click(screen.getByRole("radio", { name: "Reel" }));
     await user.upload(
       screen.getByLabelText<HTMLInputElement>("Media", {
@@ -566,7 +564,7 @@ describe("Editor, media, dan blok jaringan (T-202)", () => {
     );
     expect(
       await screen.findByText(
-        "Reel membutuhkan satu video. Ganti media dengan video, atau pilih format Post atau Story.",
+        "Reel needs exactly one video. Replace the media with a video, or choose the Post or Story format.",
       ),
     ).toBeTruthy();
     // Teks bantuan tidak diulang saat Reel terpilih (pesan sama sebagai banner).
@@ -583,11 +581,11 @@ describe("Editor, media, dan blok jaringan (T-202)", () => {
       },
     });
     const user = await renderCreate();
-    await pickAccounts(user, "Pilih Instagram kopi_ig");
+    await pickAccounts(user, "Choose Instagram kopi_ig");
 
     // Tanpa media: banner "tanpa media" adalah peringatan, bukan merah.
     const warning = (
-      await screen.findByText(/tidak bisa dipublish tanpa media/)
+      await screen.findByText(/can't be published without media/)
     ).closest('[data-slot="alert"]');
     expect(warning?.getAttribute("data-variant")).toBe("warning");
 
@@ -599,7 +597,7 @@ describe("Editor, media, dan blok jaringan (T-202)", () => {
       new File(["x"], "kopi.png", { type: "image/png" }),
     );
     const destructive = (
-      await screen.findByText(/^Reel membutuhkan satu video/)
+      await screen.findByText(/^Reel needs exactly one video/)
     ).closest('[data-slot="alert"]');
     expect(destructive?.getAttribute("data-variant")).toBe("destructive");
   });
@@ -608,7 +606,7 @@ describe("Editor, media, dan blok jaringan (T-202)", () => {
     await renderCreate();
     expect(
       screen.getByText(
-        "Maks. 10 media untuk format yang sedang dipilih — 50MB per file.",
+        "Max. 10 media for the selected format — 50MB per file.",
       ),
     ).toBeTruthy();
     expect(screen.queryByText(/ADR-/)).toBeNull();
@@ -629,24 +627,24 @@ describe("Editor, media, dan blok jaringan (T-202)", () => {
     const user = await renderCreate();
     await pickAccounts(
       user,
-      "Pilih Pinterest kopi-pin",
-      "Pilih Pinterest kopi-pin-dua",
+      "Choose Pinterest kopi-pin",
+      "Choose Pinterest kopi-pin-dua",
     );
     const alerts = () =>
       screen.queryAllByRole("status").filter((el) => !preview().contains(el));
     await waitFor(() =>
       expect(
         alerts().some((el) =>
-          /satu akun Pinterest/i.test(el.textContent ?? ""),
+          /one Pinterest account/i.test(el.textContent ?? ""),
         ),
       ).toBe(true),
     );
-    // Banner lintas jaringan ada sebelum judul "Pengaturan per jaringan".
+    // Banner lintas jaringan ada sebelum judul "Settings per network".
     const banner = alerts().find((el) =>
-      /satu akun Pinterest/i.test(el.textContent ?? ""),
+      /one Pinterest account/i.test(el.textContent ?? ""),
     )!;
     const heading = screen.getByRole("heading", {
-      name: "Pengaturan per jaringan",
+      name: "Settings per network",
     });
     expect(
       banner.compareDocumentPosition(heading) &
@@ -658,28 +656,24 @@ describe("Editor, media, dan blok jaringan (T-202)", () => {
 describe("Pratinjau live (T-203)", () => {
   it("T-203.1/.2 kerangka panel dan keadaan kosong sebelum ada akun; toggle di header menyembunyikannya", async () => {
     const user = await renderCreate();
+    expect(within(preview()).getByText("Preview appears here")).toBeTruthy();
     expect(
-      within(preview()).getByText("Pratinjau tampil di sini"),
-    ).toBeTruthy();
-    expect(
-      within(preview()).getByText(/Pilih akun tujuan dan tulis caption/),
+      within(preview()).getByText(
+        /Choose a destination account and write a caption/,
+      ),
     ).toBeTruthy();
 
-    await user.click(screen.getByRole("button", { name: "Pratinjau" }));
-    expect(
-      screen.queryByRole("complementary", { name: "Pratinjau" }),
-    ).toBeNull();
-    await user.click(screen.getByRole("button", { name: "Pratinjau" }));
+    await user.click(screen.getByRole("button", { name: "Preview" }));
+    expect(screen.queryByRole("complementary", { name: "Preview" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Preview" }));
     expect(preview()).toBeTruthy();
   });
 
   it("T-203.2 akun tanpa isi: kartu tampil dengan placeholder caption", async () => {
     const user = await renderCreate();
-    await pickAccounts(user, "Pilih Facebook kopi-fb");
-    expect(
-      within(preview()).queryByText("Pratinjau tampil di sini"),
-    ).toBeNull();
-    const card = within(preview()).getByLabelText("Pratinjau Facebook Post");
+    await pickAccounts(user, "Choose Facebook kopi-fb");
+    expect(within(preview()).queryByText("Preview appears here")).toBeNull();
+    const card = within(preview()).getByLabelText("Facebook post preview");
     expect(within(card).getByText("kopi-fb")).toBeTruthy();
     // Belum ada caption: kartu memakai placeholder, lalu diganti teks yang diketik.
     await user.type(screen.getByLabelText("Caption"), "Mulai menulis");
@@ -688,9 +682,9 @@ describe("Pratinjau live (T-203)", () => {
 
   it("T-203.3 Pratinjau Facebook memuat nama akun dan caption yang diketik", async () => {
     const user = await renderCreate();
-    await pickAccounts(user, "Pilih Facebook kopi-fb");
+    await pickAccounts(user, "Choose Facebook kopi-fb");
     await user.type(screen.getByLabelText("Caption"), "Diskon kopi 20%");
-    const card = within(preview()).getByLabelText("Pratinjau Facebook Post");
+    const card = within(preview()).getByLabelText("Facebook post preview");
     expect(within(card).getByText("kopi-fb")).toBeTruthy();
     expect(within(card).getByText("Diskon kopi 20%")).toBeTruthy();
   });
@@ -699,18 +693,18 @@ describe("Pratinjau live (T-203)", () => {
     const user = await renderCreate();
     await pickAccounts(
       user,
-      "Pilih Instagram kopi_ig",
-      "Pilih Facebook kopi-fb",
+      "Choose Instagram kopi_ig",
+      "Choose Facebook kopi-fb",
     );
     await user.type(screen.getByLabelText("Caption"), "Satu caption");
     expect(
-      within(preview()).getByLabelText("Pratinjau Instagram Post"),
+      within(preview()).getByLabelText("Instagram post preview"),
     ).toBeTruthy();
 
     // Radix Select membuka lewat keyboard di jsdom (tanpa pointer capture).
     fireEvent.keyDown(
       within(preview()).getByRole("combobox", {
-        name: /^Akun yang dipratinjau/,
+        name: /^Previewing account/,
       }),
       { key: "Enter" },
     );
@@ -718,37 +712,37 @@ describe("Pratinjau live (T-203)", () => {
       await screen.findByRole("option", { name: "Facebook kopi-fb" }),
     );
     expect(
-      within(preview()).getByLabelText("Pratinjau Facebook Post"),
+      within(preview()).getByLabelText("Facebook post preview"),
     ).toBeTruthy();
     expect(
-      within(preview()).queryByLabelText("Pratinjau Instagram Post"),
+      within(preview()).queryByLabelText("Instagram post preview"),
     ).toBeNull();
 
     // Melepas akun aktif: pratinjau jatuh ke akun terpilih yang tersisa.
     await user.click(
-      screen.getByRole("button", { name: "Hapus Facebook kopi-fb" }),
+      screen.getByRole("button", { name: "Remove Facebook kopi-fb" }),
     );
     expect(
-      within(preview()).getByLabelText("Pratinjau Instagram Post"),
+      within(preview()).getByLabelText("Instagram post preview"),
     ).toBeTruthy();
   });
 
   it("T-203.4 Pratinjau Instagram mengikuti format yang dipilih (Post, Story, Reel)", async () => {
     const user = await renderCreate();
-    await pickAccounts(user, "Pilih Instagram kopi_ig");
+    await pickAccounts(user, "Choose Instagram kopi_ig");
     await user.type(screen.getByLabelText("Caption"), "Caption IG");
     expect(
-      within(preview()).getByLabelText("Pratinjau Instagram Post"),
+      within(preview()).getByLabelText("Instagram post preview"),
     ).toBeTruthy();
     expect(within(preview()).getByText("Instagram · Post")).toBeTruthy();
 
     await user.click(screen.getByRole("radio", { name: "Story" }));
     expect(
-      within(preview()).getByLabelText("Pratinjau Instagram Story"),
+      within(preview()).getByLabelText("Instagram Story preview"),
     ).toBeTruthy();
     expect(within(preview()).getByText("Instagram · Story")).toBeTruthy();
     expect(
-      within(preview()).queryByLabelText("Pratinjau Instagram Post"),
+      within(preview()).queryByLabelText("Instagram post preview"),
     ).toBeNull();
 
     await user.click(screen.getByRole("radio", { name: "Reel" }));
@@ -765,7 +759,7 @@ describe("Pratinjau live (T-203)", () => {
       },
     });
     const user = await renderCreate();
-    await pickAccounts(user, "Pilih Instagram kopi_ig");
+    await pickAccounts(user, "Choose Instagram kopi_ig");
     await user.upload(
       screen.getByLabelText<HTMLInputElement>("Media", {
         selector: "input[type=file]",
@@ -773,7 +767,7 @@ describe("Pratinjau live (T-203)", () => {
       new File(["x"], "kopi.png", { type: "image/png" }),
     );
     await screen.findByRole("button", {
-      name: "Hapus kopi.png secara permanen",
+      name: "Permanently delete kopi.png",
     });
     const callsBefore = Object.values(actionMocks).reduce(
       (sum, mock) => sum + mock.mock.calls.length,
@@ -796,12 +790,12 @@ describe("Pratinjau live (T-203)", () => {
 describe("Footer dan jadwal (T-205)", () => {
   it("T-205.2 jadwal di masa lalu: pesan muncul di footer dan Schedule tertahan", async () => {
     const user = await renderCreate();
-    await pickAccounts(user, "Pilih Facebook kopi-fb");
+    await pickAccounts(user, "Choose Facebook kopi-fb");
     await user.type(screen.getByLabelText("Caption"), "Jadwal uji");
 
-    await user.click(screen.getByRole("button", { name: /^Jadwal:/ }));
+    await user.click(screen.getByRole("button", { name: /^Schedule:/ }));
     // Hari ini (zona pengguna) dengan jam 00:00 selalu sudah lewat.
-    const todayLabel = new Intl.DateTimeFormat("id-ID", {
+    const todayLabel = new Intl.DateTimeFormat("en-GB", {
       weekday: "long",
       day: "numeric",
       month: "long",
@@ -810,13 +804,13 @@ describe("Footer dan jadwal (T-205)", () => {
     }).format(new Date());
     await user.click(
       await screen.findByRole("button", {
-        name: new RegExp(`${todayLabel}(, dipilih)?$`),
+        name: new RegExp(`${todayLabel}(, selected)?$`),
       }),
     );
-    const hour = screen.getByLabelText("Jam");
+    const hour = screen.getByLabelText("Time");
     await user.clear(hour);
     await user.type(hour, "00:00");
-    await user.click(screen.getByRole("button", { name: "Selesai" }));
+    await user.click(screen.getByRole("button", { name: "Done" }));
 
     expect(
       (screen.getByRole("button", { name: "Schedule" }) as HTMLButtonElement)
@@ -824,7 +818,7 @@ describe("Footer dan jadwal (T-205)", () => {
     ).toBe(true);
     // Pesan duduk di footer, satu wadah dengan tombol aksi.
     const message = screen.getByRole("alert");
-    expect(message.textContent).toMatch(/sudah lewat/i);
+    expect(message.textContent).toMatch(/already passed/i);
     // Wadah bersama terdekat pesan dan tombol tidak memuat editor Caption.
     let shared: HTMLElement | null = screen.getByRole("button", {
       name: "Save as Draft",
@@ -852,13 +846,13 @@ describe("Footer dan jadwal (T-205)", () => {
     const publish = () =>
       screen.getByRole("button", { name: "Publish Now" }) as HTMLButtonElement;
     expect(publish().disabled).toBe(true); // belum ada akun
-    await pickAccounts(user, "Pilih Instagram kopi_ig");
+    await pickAccounts(user, "Choose Instagram kopi_ig");
     await user.type(screen.getByLabelText("Caption"), "Isi");
     expect(publish().disabled).toBe(true); // Instagram tanpa media
     await user.click(
-      screen.getByRole("button", { name: "Hapus Instagram kopi_ig" }),
+      screen.getByRole("button", { name: "Remove Instagram kopi_ig" }),
     );
-    await pickAccounts(user, "Pilih Facebook kopi-fb");
+    await pickAccounts(user, "Choose Facebook kopi-fb");
     expect(publish().disabled).toBe(false); // Facebook Post cukup caption
     await user.clear(screen.getByLabelText("Caption"));
     expect(publish().disabled).toBe(true); // caption kosong

@@ -39,7 +39,7 @@ export const supabaseMediaStorageAdapter: IMediaStorageAdapter = {
 
     if (uploadError) {
       throw new ExternalServiceError(
-        `Gagal upload media: ${uploadError.message}`,
+        `Media upload failed: ${uploadError.message}`,
       );
     }
 
@@ -74,7 +74,7 @@ export const supabaseMediaStorageAdapter: IMediaStorageAdapter = {
 
     if (error || !data) {
       throw new ExternalServiceError(
-        `Gagal mengunduh media dari Storage: ${error?.message ?? "empty response"}`,
+        `Could not download the media from Storage: ${error?.message ?? "empty response"}`,
       );
     }
 
@@ -89,7 +89,7 @@ export const supabaseMediaStorageAdapter: IMediaStorageAdapter = {
 
     if (error || !data) {
       throw new ExternalServiceError(
-        `Gagal generate signed URL: ${error?.message ?? "empty response"}`,
+        `Could not generate a signed URL: ${error?.message ?? "empty response"}`,
       );
     }
 

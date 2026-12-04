@@ -23,16 +23,16 @@ describe("formatScheduleTriggerLabel", () => {
   it("menampilkan hari, tanggal, jam, dan zona seperti rancangan", () => {
     // 4 Nov 2026 jatuh pada hari Rabu.
     expect(formatScheduleTriggerLabel("2026-11-04", "10:00", WIB)).toBe(
-      "Rab, 4 Nov · 10:00 WIB",
+      "Wed, 4 Nov · 10:00 WIB",
     );
   });
 
   it("memakai singkatan bulan dan hari bahasa Indonesia", () => {
     expect(formatScheduleTriggerLabel("2026-08-17", "07:05", WIB)).toBe(
-      "Sen, 17 Agu · 07:05 WIB",
+      "Mon, 17 Aug · 07:05 WIB",
     );
     expect(formatScheduleTriggerLabel("2026-12-06", "23:59", WIB)).toBe(
-      "Min, 6 Des · 23:59 WIB",
+      "Sun, 6 Dec · 23:59 WIB",
     );
   });
 
@@ -41,45 +41,45 @@ describe("formatScheduleTriggerLabel", () => {
       SCHEDULE_TRIGGER_EMPTY_LABEL,
     );
     expect(formatScheduleTriggerLabel(undefined, "10:00", WIB)).toBe(
-      "Atur jadwal",
+      "Set schedule",
     );
   });
 
   it("hanya tanggal: meminta jam", () => {
     expect(formatScheduleTriggerLabel("2026-11-04", undefined, WIB)).toBe(
-      "Rab, 4 Nov · pilih jam",
+      "Wed, 4 Nov · choose a time",
     );
     expect(formatScheduleTriggerLabel("2026-11-04", "", WIB)).toBe(
-      "Rab, 4 Nov · pilih jam",
+      "Wed, 4 Nov · choose a time",
     );
   });
 
   it("tanggal yang tidak ada diperlakukan seperti kosong", () => {
     expect(formatScheduleTriggerLabel("2026-02-30", "10:00", WIB)).toBe(
-      "Atur jadwal",
+      "Set schedule",
     );
     expect(formatScheduleTriggerLabel("bukan-tanggal", "10:00", WIB)).toBe(
-      "Atur jadwal",
+      "Set schedule",
     );
   });
 
   it("label zona mengikuti zona pengguna, bukan selalu WIB (ADR-146)", () => {
     expect(
       formatScheduleTriggerLabel("2026-11-04", "10:00", "Asia/Makassar"),
-    ).toBe("Rab, 4 Nov · 10:00 WITA");
+    ).toBe("Wed, 4 Nov · 10:00 WITA");
     expect(
       formatScheduleTriggerLabel("2026-11-04", "10:00", "Asia/Jayapura"),
-    ).toBe("Rab, 4 Nov · 10:00 WIT");
+    ).toBe("Wed, 4 Nov · 10:00 WIT");
     expect(
       formatScheduleTriggerLabel("2026-11-04", "10:00", "America/New_York"),
-    ).toMatch(/^Rab, 4 Nov · 10:00 (EST|GMT-5)$/);
+    ).toMatch(/^Wed, 4 Nov · 10:00 (EST|GMT-5)$/);
   });
 });
 
 describe("formatScheduleSummary", () => {
   it("memuat tahun untuk Confirmation Summary", () => {
     expect(formatScheduleSummary("2026-11-04", "10:00", WIB)).toBe(
-      "Rab, 4 Nov 2026 · 10:00 WIB",
+      "Wed, 4 Nov 2026 · 10:00 WIB",
     );
   });
 
@@ -165,7 +165,7 @@ describe("label zona popover jadwal (T-212.2)", () => {
 
   it("teks batas memuat tanggal batas dan hari ini lengkap dengan jam", () => {
     expect(formatScheduleLimitText(AT, WIB, 30)).toBe(
-      "Jadwal maksimal 30 hari ke depan: tanggal setelah 3 Des 2026 dinonaktifkan. Hari ini Sel, 3 Nov, 14:20 WIB.",
+      "Schedules can be up to 30 days ahead: dates after 3 Dec 2026 are disabled. Today is Tue, 3 Nov, 14:20 WIB.",
     );
   });
 });
@@ -237,7 +237,7 @@ describe("label zona: zona negatif, DST, dan zona tak valid (T-213.1, T-213.2, T
     // 03:00Z = 20:00 PDT 27 Sep; batas 30 hari = 27 Okt.
     const at = new Date("2026-09-28T03:00:00Z");
     expect(formatScheduleLimitText(at, "America/Los_Angeles", 30)).toBe(
-      "Jadwal maksimal 30 hari ke depan: tanggal setelah 27 Okt 2026 dinonaktifkan. Hari ini Min, 27 Sep, 20:00 PDT.",
+      "Schedules can be up to 30 days ahead: dates after 27 Oct 2026 are disabled. Today is Sun, 27 Sept, 20:00 PDT.",
     );
   });
 });

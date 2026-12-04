@@ -2,7 +2,7 @@ import { formatUtcDateKeyHeading } from "@/lib/utils";
 
 import { formatPublishTime } from "../date-time-format";
 
-const DAY_HEADING_FORMATTER = new Intl.DateTimeFormat("id-ID", {
+const DAY_HEADING_FORMATTER = new Intl.DateTimeFormat("en-GB", {
   weekday: "long",
   day: "numeric",
   month: "long",

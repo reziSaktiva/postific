@@ -111,7 +111,7 @@ export function ListPostCard({
   // the popover trigger.
   const captionText = (
     <Text variant="p" className="line-clamp-3 text-sm">
-      {caption || "(Tanpa caption)"}
+      {caption || "(No caption)"}
     </Text>
   );
   const openButton =

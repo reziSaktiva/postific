@@ -64,7 +64,7 @@ export function NetworkBlockSummary({
   const trimmed = caption.trim();
   const snippet =
     trimmed.length === 0
-      ? "(caption kosong)"
+      ? "(caption empty)"
       : trimmed.length > 60
         ? `${trimmed.slice(0, 60)}…`
         : trimmed;
@@ -109,7 +109,7 @@ export function NetworkBlockSummary({
             size={18}
             aria-hidden
           />
-          {showPreview ? null : <span className="sr-only">Ada peringatan</span>}
+          {showPreview ? null : <span className="sr-only">Has a warning</span>}
         </span>
       ) : null}
     </span>
@@ -171,8 +171,8 @@ export function NetworkBlockBody({
   // Sebab datang sebagai kode dari `getFormatOptionState` (T-213.6).
   const reelDisabledText =
     reelState?.reasonCode === "reel-non-video-media"
-      ? "Reel nonaktif karena media berupa gambar. Reel membutuhkan video."
-      : `Reel nonaktif. ${reelState?.reason}`;
+      ? "Reel is disabled because the media is an image. Reel needs a video."
+      : `Reel is disabled. ${reelState?.reason}`;
 
   return (
     // eslint-disable-next-line no-restricted-syntax -- T-102: padanan Astryx VStack, murni Tailwind flex.
@@ -180,9 +180,9 @@ export function NetworkBlockBody({
       {isAccountDisconnected(account) ? (
         <Alert variant="warning" data-variant="warning">
           <HugeiconsIcon icon={Alert02Icon} strokeWidth={2} />
-          <AlertTitle>Akun ini terputus.</AlertTitle>
+          <AlertTitle>This account is disconnected.</AlertTitle>
           <AlertDescription>
-            Sambungkan ulang agar post bisa terkirim.{" "}
+            Reconnect it so the post can be sent.{" "}
             <NextLink href={CONNECTED_ACCOUNTS_HREF} className="underline">
               Reconnect
             </NextLink>

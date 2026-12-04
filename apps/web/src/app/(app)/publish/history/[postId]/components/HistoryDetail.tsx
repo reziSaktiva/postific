@@ -73,10 +73,10 @@ function formatWhenLabel(item: HistoryItemRecord, timeZone: string): string {
     item.status === ContentStatus.Imported
   ) {
     const date = item.publishedAt ?? item.updatedAt;
-    return `Dipublikasikan ${formatter.format(date)}`;
+    return `Published ${formatter.format(date)}`;
   }
   if (item.scheduledAt) {
-    return `Dijadwalkan ${formatter.format(item.scheduledAt)}`;
+    return `Scheduled ${formatter.format(item.scheduledAt)}`;
   }
   // T-288: the preview opens a post in any status; one that was never
   // given a date (Draft, In Review, Ready to Schedule) has none to show.
@@ -85,13 +85,13 @@ function formatWhenLabel(item: HistoryItemRecord, timeZone: string): string {
     item.status === ContentStatus.InReview ||
     item.status === ContentStatus.ReadyToSchedule
   ) {
-    return "Tanpa tanggal";
+    return "No date";
   }
-  return `Percobaan publish ${formatter.format(item.updatedAt)}`;
+  return `Publish attempt ${formatter.format(item.updatedAt)}`;
 }
 
 /**
- * Link "Lihat post asli" (T-034.3) — kalau `platformPostUrl` kosong
+ * Link "View original post" (T-034.3) — kalau `platformPostUrl` kosong
  * (Published tapi Fake OutstandAdapter, ADR-059, belum tentu mengisi URL
  * nyata), King Rezi mengonfirmasi (2026-09-08) link tetap TAMPIL tapi
  * disabled/non-interaktif — bukan disembunyikan, bukan link mati yang bisa
@@ -102,7 +102,7 @@ function ViewOriginalPostLink({ url }: { url: string | null }) {
     return (
       <a href={url} target="_blank" rel="noopener noreferrer">
         <Button type="button" variant="link" size="sm" className="px-0">
-          Lihat post asli
+          View original post
         </Button>
       </a>
     );
@@ -119,11 +119,11 @@ function ViewOriginalPostLink({ url }: { url: string | null }) {
             className="px-0"
             disabled
           >
-            Lihat post asli
+            View original post
           </Button>
         </span>
       </TooltipTrigger>
-      <TooltipContent>URL post asli belum tersedia</TooltipContent>
+      <TooltipContent>Original post URL is not available yet</TooltipContent>
     </Tooltip>
   );
 }
@@ -135,13 +135,13 @@ function ViewOriginalPostLink({ url }: { url: string | null }) {
  * kalau `item.metrics` (array) tidak punya baris untuk `connectedAccountId`
  * target ini — post Published tapi belum ada `AnalyticsPostMetric`
  * ter-ingest untuk akun spesifik ini (pola sama T-043.4 di
- * `AnalyzeDashboard.tsx`: "Belum ada data", bukan nol).
+ * `AnalyzeDashboard.tsx`: "No data yet", bukan nol).
  */
 function TargetMetrics({ metric }: { metric: PostMetricsRecord | null }) {
   if (!metric) {
     return (
       <Text variant="muted" as="span" className="text-xs">
-        Belum ada data
+        No data yet
       </Text>
     );
   }
@@ -185,7 +185,7 @@ export interface HistoryDetailProps {
  * ADA footer terpisah — dua area scroll dalam satu dialog dibatalkan
  * King Rezi di iterasi sebelumnya): header = judul "Dipublikasikan
  * <tanggal>" + status chip; body = SATU scroll area berurutan caption
- * (linkify) → media natural-size → divider → "Hasil per Akun" (tiap baris
+ * (linkify) → media natural-size → divider → "Results per Account" (tiap baris
  * `ChannelAvatarBadge` sendiri, menggantikan `PlatformGlyph` generik).
  *
  * **Dialog dibuka `open` (bukan `isOpen` state lokal) + `onOpenChange`
@@ -213,7 +213,7 @@ export interface HistoryDetailProps {
  *
  * **Gap baru (T-111.2):** `HistoryItemTargetRecord` tidak membawa
  * `avatarUrl` akun (hanya `accountHandle`) — `ChannelAvatarBadge` per
- * baris "Hasil per Akun" karena itu SELALU jatuh ke `AvatarFallback`
+ * baris "Results per Account" karena itu SELALU jatuh ke `AvatarFallback`
  * (inisial), tidak pernah menampilkan foto profil asli. Ini bukan
  * keputusan diam-diam: menambah `avatarUrl` ke `HistoryItemTargetRecord`
  * adalah perubahan repository/service (join ke data akun), di luar scope
@@ -263,7 +263,7 @@ export function HistoryDetail({
         </DialogHeader>
 
         {/* Satu-satunya scroll area di dalam Dialog (LOCKED PATTERN
-            T-111.1) — caption, media, divider, "Hasil per Akun" semua di
+            T-111.1) — caption, media, divider, "Results per Account" semua di
             sini, bukan dipecah jadi beberapa area scroll. `*:shrink-0`:
             isi modal menggulung, bukan menyusut; anak ber-`overflow-hidden`
             (wrapper media) kalau tidak akan menyusut dan terpotong jadi
@@ -276,10 +276,10 @@ export function HistoryDetail({
               variant="p"
               className="mt-0! text-sm break-words whitespace-pre-wrap"
             >
-              {item.caption ? linkifyCaption(item.caption) : "(Tanpa caption)"}
+              {item.caption ? linkifyCaption(item.caption) : "(No caption)"}
             </Text>
             <Text variant="muted" as="span" className="text-xs">
-              Dibuat {formatRelativeTime(item.createdAt, timeZone)}
+              Created {formatRelativeTime(item.createdAt, timeZone)}
             </Text>
             {authorLabel ? (
               <Text variant="muted" as="span" className="text-xs">
@@ -294,7 +294,7 @@ export function HistoryDetail({
               <MediaThumbnail
                 url={thumbnail.url}
                 type={thumbnail.type}
-                alt="Media post asal"
+                alt="Source post media"
                 fit="natural"
               />
             </div>
@@ -302,7 +302,7 @@ export function HistoryDetail({
 
           {viaPlatforms.length > 0 ? (
             <Text variant="muted" as="span" className="text-xs">
-              Dipublikasikan via{" "}
+              Published via{" "}
               {viaPlatforms
                 .map((platform) => PLATFORM_ICON[platform].label)
                 .join(", ")}
@@ -316,7 +316,7 @@ export function HistoryDetail({
               {/* eslint-disable-next-line no-restricted-syntax -- layout-only */}
               <div className="flex flex-col gap-3">
                 <Text variant="h4" as="h2" className="mt-0!">
-                  Hasil per Akun
+                  Results per Account
                 </Text>
 
                 {/* eslint-disable-next-line no-restricted-syntax -- layout-only */}
@@ -380,7 +380,7 @@ export function HistoryDetail({
                               as="span"
                               className="min-w-0 flex-1 text-xs break-words text-destructive"
                             >
-                              {target.error ?? "Gagal dipublikasikan."}
+                              {target.error ?? "Failed to publish."}
                             </Text>
                             <RetryTargetButton
                               postId={item.id}

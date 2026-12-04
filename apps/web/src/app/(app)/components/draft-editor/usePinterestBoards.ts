@@ -22,7 +22,7 @@ export function usePinterestBoards() {
   const requestSeq = useRef<Record<string, number>>({});
 
   /** Fetch daftar board Pinterest asli (KI-072) — dipanggil saat akun
-   * Pinterest dicentang, dan sebagai retry manual dari tombol "Coba lagi"
+   * Pinterest dicentang, dan sebagai retry manual dari tombol "Try again"
    * pada state error. */
   function fetchPinterestBoards(connectedAccountId: string) {
     const seq = (requestSeq.current[connectedAccountId] ?? 0) + 1;
@@ -52,7 +52,7 @@ export function usePinterestBoards() {
             message:
               error instanceof Error
                 ? error.message
-                : "Gagal memuat daftar board.",
+                : "Couldn't load the boards.",
           },
         }));
       });

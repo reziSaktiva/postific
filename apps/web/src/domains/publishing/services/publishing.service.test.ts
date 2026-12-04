@@ -2846,7 +2846,7 @@ describe("PublishingService.deletePost", () => {
         );
 
       expect(error).toBeInstanceOf(ConflictError);
-      expect((error as Error).message).toMatch(/Hanya post berstatus Draft/);
+      expect((error as Error).message).toMatch(/Only posts with status Draft/);
       expect(softDeleteCalls).toBe(0);
     },
   );
