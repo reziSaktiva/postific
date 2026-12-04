@@ -15,14 +15,14 @@ import { PreviewAvatar } from "./preview-shared";
 type TikTokModel = Extract<PostPreviewModel, { kind: "tiktok" }>;
 
 /**
- * Pratinjau TikTok (9:16, rel aksi di kanan, tab "Untuk Anda"), dirakit dari
+ * Pratinjau TikTok (9:16, rel aksi di kanan, tab "For You"), dirakit dari
  * token Postific; bukan aset atau markup TikTok. Teks di atas media memakai
  * token media-foreground/media-scrim (sama untuk mode terang dan gelap).
  */
 export function TikTokPreview({ model }: { model: TikTokModel }) {
   return (
     <article
-      aria-label="Pratinjau TikTok"
+      aria-label="TikTok preview"
       className="relative aspect-9/16 w-63 overflow-hidden rounded-3xl bg-media-scrim text-media-foreground ring-1 ring-border"
     >
       {model.media.first ? (
@@ -40,7 +40,7 @@ export function TikTokPreview({ model }: { model: TikTokModel }) {
             strokeWidth={2}
             className="size-6"
           />
-          TikTok membutuhkan media
+          TikTok needs media
         </span>
       )}
       <span
@@ -48,9 +48,9 @@ export function TikTokPreview({ model }: { model: TikTokModel }) {
         className="absolute inset-0 bg-linear-to-b from-media-scrim/45 via-transparent via-25% to-media-scrim/65"
       />
       <header className="absolute inset-x-0 top-0 flex justify-center gap-4 px-3 py-2.5 text-sm font-semibold">
-        <span className="text-media-foreground/65">Mengikuti</span>
+        <span className="text-media-foreground/65">Following</span>
         <span className="border-b-2 border-media-foreground pb-0.5">
-          Untuk Anda
+          For You
         </span>
       </header>
       <span className="absolute right-2 bottom-20 flex flex-col items-center gap-3.5 text-xs">
@@ -73,7 +73,7 @@ export function TikTokPreview({ model }: { model: TikTokModel }) {
             strokeWidth={2}
             className="size-3.5 shrink-0"
           />
-          <span className="truncate">suara asli - {model.displayName}</span>
+          <span className="truncate">original sound - {model.displayName}</span>
         </span>
       </footer>
     </article>

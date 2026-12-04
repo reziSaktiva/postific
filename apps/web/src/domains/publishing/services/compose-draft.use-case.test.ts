@@ -350,7 +350,7 @@ describe("ComposeDraftUseCase.createDraft", () => {
         ],
         source: SOURCE,
       }),
-    ).rejects.toThrow(/lebih dari sekali/);
+    ).rejects.toThrow(/more than once/);
     expect(listConnectedAccounts).not.toHaveBeenCalled();
   });
 
@@ -379,7 +379,7 @@ describe("ComposeDraftUseCase.createDraft", () => {
 
     await expect(
       useCase.createDraft({ ...base, mediaIds: [MEDIA_A, MEDIA_A] }),
-    ).rejects.toThrow(/lebih dari sekali/);
+    ).rejects.toThrow(/more than once/);
     await expect(
       useCase.createDraft({
         ...base,
@@ -551,8 +551,8 @@ describe("ComposeDraftUseCase.updateDraft", () => {
       .catch((e: unknown) => e);
 
     expect(error).toBeInstanceOf(ConflictError);
-    expect((error as Error).message).toMatch(/sudah dijadwalkan/);
-    expect((error as Error).message).toMatch(/Batalkan jadwal/);
+    expect((error as Error).message).toMatch(/already scheduled/);
+    expect((error as Error).message).toMatch(/Cancel its schedule/);
     expect(updateDraftCaption).not.toHaveBeenCalled();
   });
 

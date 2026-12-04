@@ -73,7 +73,7 @@ export function DraftsList({
     (draft) => deletePostAction(draft.id),
     (draft) => {
       list.remove(draft.id);
-      toast("Draft berhasil dihapus");
+      toast("Draft deleted");
     },
   );
   // Source comes from the List Filter popover in the toolbar (S-008 design
@@ -105,9 +105,9 @@ export function DraftsList({
             ) : (
               <Empty>
                 <EmptyHeader>
-                  <EmptyTitle>Belum ada draft</EmptyTitle>
+                  <EmptyTitle>No drafts yet</EmptyTitle>
                   <EmptyDescription>
-                    Draft yang belum terjadwal akan muncul di sini.
+                    Drafts that are not scheduled yet will appear here.
                   </EmptyDescription>
                 </EmptyHeader>
               </Empty>
@@ -130,7 +130,7 @@ export function DraftsList({
               meta={
                 <>
                   <Text variant="muted" as="span" className="text-xs">
-                    Diedit {formatRelativeTime(draft.updatedAt, timeZone)}
+                    Edited {formatRelativeTime(draft.updatedAt, timeZone)}
                   </Text>
                   <McpSourceBadge
                     createdVia={draft.createdVia}
@@ -145,7 +145,7 @@ export function DraftsList({
                       type="button"
                       variant="ghost"
                       size="icon-sm"
-                      aria-label="Hapus draft"
+                      aria-label="Delete draft"
                       onClick={() => deleteConfirm.open(draft)}
                     >
                       <HugeiconsIcon icon={Delete02Icon} />
@@ -171,9 +171,9 @@ export function DraftsList({
       <ConfirmActionDialog
         isOpen={deleteConfirm.isOpen}
         onClose={deleteConfirm.close}
-        title="Hapus draft ini?"
-        description="Tindakan ini tidak bisa dibatalkan — draft akan hilang permanen dari daftar."
-        confirmLabel="Hapus Draft"
+        title="Delete this draft?"
+        description="This can't be undone — the draft will be permanently removed from the list."
+        confirmLabel="Delete Draft"
         isLoading={deleteConfirm.isLoading}
         error={deleteConfirm.error}
         onConfirm={() => void deleteConfirm.confirm()}

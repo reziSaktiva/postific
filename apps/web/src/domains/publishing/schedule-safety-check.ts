@@ -37,7 +37,7 @@ import {
  * bersama `useDraftEditorForm.ts` (T-192.1).
  */
 export const PINTEREST_VIA_MCP_MESSAGE =
-  "Akun Pinterest belum bisa dijadwalkan lewat MCP karena board Pinterest belum bisa dipilih di sini. Jadwalkan akun Pinterest di aplikasi Postific.";
+  "Pinterest accounts can't be scheduled through MCP yet because a Pinterest board can't be chosen here. Schedule Pinterest accounts in the Postific app.";
 
 export interface ScheduleSafetyCheckInput {
   caption: string;
@@ -57,7 +57,7 @@ export function assertScheduleSafetyCheck(
   input: ScheduleSafetyCheckInput,
 ): void {
   if (Number.isNaN(input.scheduledAt.getTime())) {
-    throw new PublishingDomainError("Waktu jadwal tidak valid.");
+    throw new PublishingDomainError("The schedule time is not valid.");
   }
   assertScheduledAtAllowed(input.scheduledAt, input.now);
 

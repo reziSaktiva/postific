@@ -59,21 +59,21 @@ export function EditorHeader({
     >
       <DialogTitle className="text-lg">
         {pendingAction === "schedule"
-          ? "Konfirmasi Jadwal"
+          ? "Confirm Schedule"
           : pendingAction === "publish-now"
-            ? "Konfirmasi Publish"
+            ? "Confirm Publish"
             : isEdit
               ? "Edit Draft"
               : "New Post"}
       </DialogTitle>
       <DialogDescription className="sr-only">
         {pendingAction === "schedule"
-          ? "Tinjau jadwal sebelum konfirmasi."
+          ? "Review the schedule before confirming."
           : pendingAction === "publish-now"
-            ? "Tinjau detail sebelum konfirmasi publish."
+            ? "Review the details before confirming the publish."
             : isEdit
-              ? "Edit caption, akun, dan jadwal draft ini."
-              : "Tulis caption, pilih akun, dan atur jadwal post baru."}
+              ? "Edit the caption, accounts, and schedule of this draft."
+              : "Write a caption, choose accounts, and set the schedule for a new post."}
       </DialogDescription>
       {/* eslint-disable-next-line no-restricted-syntax -- T-100.1: baris aksi header (status chip + toggle Fullscreen/Standard ADR-065 + tombol close) tidak punya padanan primitive shadcn, murni Tailwind. */}
       <div className="flex items-center gap-2">
@@ -98,7 +98,7 @@ export function EditorHeader({
                   strokeWidth={2}
                   data-icon="inline-start"
                 />
-                Pratinjau
+                Preview
               </Button>
             ) : null}
             {showVariantToggle ? (

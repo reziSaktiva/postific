@@ -329,7 +329,7 @@ export async function updateDraftAction(
 }
 
 /**
- * "Ajukan Review" (T-296, S-008): Draft -> In Review. Wiring only (hard rule
+ * "Submit for Review" (T-296, S-008): Draft -> In Review. Wiring only (hard rule
  * 3): the editor saves the post first (`saveDraftAction`/`updateDraftAction`),
  * then calls this; `ChangeContentStatusUseCase` checks RBAC (all roles), the
  * source status, and writes with compare-and-set.
@@ -468,7 +468,7 @@ export async function uploadMediaAction(
 
   const file = formData.get("file");
   if (!(file instanceof File)) {
-    return { error: "File tidak valid." };
+    return { error: "Invalid file." };
   }
 
   const fileBuffer = Buffer.from(await file.arrayBuffer());

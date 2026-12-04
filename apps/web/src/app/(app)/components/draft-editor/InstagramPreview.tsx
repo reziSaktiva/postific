@@ -23,7 +23,7 @@ type InstagramPostModel = Extract<PostPreviewModel, { kind: "instagram-post" }>;
 export function InstagramPreview({ model }: { model: InstagramPostModel }) {
   return (
     <article
-      aria-label="Pratinjau Instagram Post"
+      aria-label="Instagram post preview"
       className="w-full max-w-sm overflow-hidden rounded-2xl bg-card text-sm text-card-foreground ring-1 ring-border"
     >
       <header className="flex items-center gap-2.5 p-3">
@@ -40,7 +40,7 @@ export function InstagramPreview({ model }: { model: InstagramPostModel }) {
       <PreviewMediaBox
         media={model.media}
         aspectClassName="aspect-square"
-        emptyText="Instagram membutuhkan media"
+        emptyText="Instagram needs media"
       />
       {model.media.count > 1 ? (
         <span aria-hidden="true" className="flex justify-center gap-1 pt-1.5">
@@ -82,7 +82,7 @@ export function InstagramPreview({ model }: { model: InstagramPostModel }) {
               <PreviewCaptionText segments={model.captionSegments} />
             </span>
             {model.isCaptionLong ? (
-              <span className="text-muted-foreground">selengkapnya</span>
+              <span className="text-muted-foreground">more</span>
             ) : null}
           </>
         ) : (
@@ -90,7 +90,7 @@ export function InstagramPreview({ model }: { model: InstagramPostModel }) {
         )}
       </span>
       <p className="px-3 pb-3 text-xs text-muted-foreground uppercase">
-        Baru saja
+        Just now
       </p>
     </article>
   );

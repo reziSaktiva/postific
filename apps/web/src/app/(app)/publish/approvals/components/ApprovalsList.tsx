@@ -59,7 +59,7 @@ import {
 /**
  * List · Approvals (T-289, S-008): `In Review` content grouped by the day of
  * its last change, with the AI-client badge. A click opens the Draft Editor
- * directly (ADR-165 decision 6). Card actions as `ScreenPublishRedesain`:
+ * directly (ADR-165 decision 6). Card actions as `ScreenPublishRedesign`:
  * Back to Draft (In Review -> Draft), Mark Ready (In Review -> Ready to
  * Schedule) and a more-actions menu; both go through
  * `ChangeContentStatusUseCase`. Nothing waits for approval: any role can
@@ -127,9 +127,9 @@ export function ApprovalsList({
           ) : (
             <Empty>
               <EmptyHeader>
-                <EmptyTitle>Tidak ada yang menunggu ditinjau</EmptyTitle>
+                <EmptyTitle>Nothing is waiting for review</EmptyTitle>
                 <EmptyDescription>
-                  Konten berstatus In Review muncul di sini.
+                  Content with status In Review appears here.
                 </EmptyDescription>
               </EmptyHeader>
             </Empty>
@@ -162,7 +162,7 @@ export function ApprovalsList({
             meta={
               <>
                 <Text variant="muted" as="span" className="text-xs">
-                  Diajukan {formatRelativeTime(item.updatedAt, timeZone)}
+                  Submitted {formatRelativeTime(item.updatedAt, timeZone)}
                 </Text>
                 <McpSourceBadge
                   createdVia={item.createdVia}
@@ -181,12 +181,12 @@ export function ApprovalsList({
                     changeStatus(
                       item.id,
                       backToDraftAction,
-                      "Dikembalikan ke Draft",
+                      "Returned to Draft",
                     )
                   }
                 >
                   <HugeiconsIcon icon={ArrowTurnBackwardIcon} />
-                  Kembalikan ke Draft
+                  Return to Draft
                 </Button>
                 <Button
                   type="button"
@@ -196,12 +196,12 @@ export function ApprovalsList({
                     changeStatus(
                       item.id,
                       markReadyToScheduleAction,
-                      "Ditandai Ready to Schedule",
+                      "Marked Ready to Schedule",
                     )
                   }
                 >
                   <HugeiconsIcon icon={Tick02Icon} />
-                  Tandai Ready
+                  Mark Ready
                 </Button>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -209,7 +209,7 @@ export function ApprovalsList({
                       type="button"
                       size="icon-sm"
                       variant="outline"
-                      aria-label="Aksi lain"
+                      aria-label="More actions"
                     >
                       <HugeiconsIcon icon={MoreHorizontalIcon} />
                     </Button>

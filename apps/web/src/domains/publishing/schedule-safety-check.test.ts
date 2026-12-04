@@ -25,7 +25,7 @@ describe("assertScheduleSafetyCheck", () => {
 
   it("rejects an Instagram Post without media (ADR-154)", () => {
     expect(() => assertScheduleSafetyCheck({ ...ok, mediaCount: 0 })).toThrow(
-      /Instagram tidak bisa dipublish tanpa media/,
+      /Instagram can't be published without media/,
     );
   });
 
@@ -50,7 +50,7 @@ describe("assertScheduleSafetyCheck", () => {
         ...ok,
         scheduledAt: new Date(NOW.getTime() + 31 * 24 * 60 * 60 * 1000),
       }),
-    ).toThrow(/Jadwal maksimal 30 hari/);
+    ).toThrow(/Schedules can be at most 30 days/);
   });
 
   it("rejects an invalid date", () => {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { id as idLocale } from "react-day-picker/locale";
+import { enGB } from "react-day-picker/locale";
 
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -62,8 +62,8 @@ import { useCalendarPeriodState } from "../hooks/useCalendarPeriodState";
 import { addDays, addMonths } from "./calendar-grid-shared";
 
 const VIEW_OPTIONS: { value: CalendarViewMode; label: string }[] = [
-  { value: "month", label: "Bulan" },
-  { value: "week", label: "Minggu" },
+  { value: "month", label: "Month" },
+  { value: "week", label: "Week" },
 ];
 
 /** Statuses that have a date, so they can sit on the Calendar (KSP-02-F02). */
@@ -74,14 +74,14 @@ export const CALENDAR_FILTER_STATUSES = [
 ] as const;
 
 const dayOnlyFormatter = (timeZone: string) =>
-  getZonedFormatter("id-ID", { day: "numeric" }, timeZone);
+  getZonedFormatter("en-GB", { day: "numeric" }, timeZone);
 const dayMonthFormatter = (timeZone: string) =>
-  getZonedFormatter("id-ID", { day: "numeric", month: "short" }, timeZone);
+  getZonedFormatter("en-GB", { day: "numeric", month: "short" }, timeZone);
 const monthYearFormatter = (timeZone: string) =>
-  getZonedFormatter("id-ID", { month: "long", year: "numeric" }, timeZone);
+  getZonedFormatter("en-GB", { month: "long", year: "numeric" }, timeZone);
 const longDayFormatter = (timeZone: string) =>
   getZonedFormatter(
-    "id-ID",
+    "en-GB",
     { weekday: "short", day: "numeric", month: "long" },
     timeZone,
   );
@@ -111,7 +111,7 @@ function ThreeDayDatePicker({
           type="button"
           variant="ghost"
           className="px-1 text-base font-semibold"
-          aria-label={`Pilih tanggal, ${longDayFormatter(timeZone).format(date)}`}
+          aria-label={`Choose date, ${longDayFormatter(timeZone).format(date)}`}
         >
           {longDayFormatter(timeZone).format(date)}
           <HugeiconsIcon icon={ArrowDown01Icon} strokeWidth={2} />
@@ -120,7 +120,7 @@ function ThreeDayDatePicker({
       <PopoverContent align="start" className="w-auto p-0">
         <Calendar
           mode="single"
-          locale={idLocale}
+          locale={enGB}
           weekStartsOn={1}
           selected={selected}
           defaultMonth={selected}
@@ -205,8 +205,8 @@ export function CalendarToolbar({
           ? addMonths(date, direction, timeZone)
           : addDays(date, 7 * direction, timeZone),
     });
-  const prevLabel = view === "month" ? "Bulan sebelumnya" : "Minggu sebelumnya";
-  const nextLabel = view === "month" ? "Bulan berikutnya" : "Minggu berikutnya";
+  const prevLabel = view === "month" ? "Previous month" : "Previous week";
+  const nextLabel = view === "month" ? "Next month" : "Next week";
   const activeFilters = statuses.length + connectedAccountIds.length;
 
   return (
@@ -264,11 +264,7 @@ export function CalendarToolbar({
             setPeriod({ view: value as CalendarViewMode })
           }
         >
-          <SelectTrigger
-            size="sm"
-            aria-label="Tampilan Calendar"
-            className="w-28"
-          >
+          <SelectTrigger size="sm" aria-label="Calendar view" className="w-28">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -303,7 +299,7 @@ export function CalendarToolbar({
                 </legend>
                 {accounts.length === 0 ? (
                   <span className="text-sm text-muted-foreground">
-                    Belum ada akun terhubung.
+                    No connected accounts yet.
                   </span>
                 ) : (
                   accounts.map((account) => {
@@ -380,7 +376,11 @@ export function CalendarToolbar({
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="icon-sm" aria-label="Opsi Calendar">
+            <Button
+              variant="outline"
+              size="icon-sm"
+              aria-label="Calendar options"
+            >
               <HugeiconsIcon icon={Settings02Icon} strokeWidth={2} />
             </Button>
           </DropdownMenuTrigger>
@@ -391,7 +391,7 @@ export function CalendarToolbar({
                 onShowImportedChange(checked === true)
               }
             >
-              Tampilkan posting impor
+              Show imported posts
             </DropdownMenuCheckboxItem>
           </DropdownMenuContent>
         </DropdownMenu>

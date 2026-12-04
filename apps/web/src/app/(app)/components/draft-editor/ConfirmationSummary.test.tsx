@@ -46,22 +46,24 @@ function renderSummary(
 describe("ConfirmationSummary", () => {
   it("Schedule: caption, akun dengan format, dan waktu berzona", () => {
     renderSummary();
-    const summary = screen.getByLabelText("Ringkasan konfirmasi");
+    const summary = screen.getByLabelText("Confirmation summary");
     expect(within(summary).getByText("Promo kopi susu")).toBeTruthy();
     expect(within(summary).getByText("Instagram @kopi")).toBeTruthy();
     // Format terpilih Reel; akun tanpa pilihan memakai format bawaan platform.
     expect(within(summary).getByText("Reel")).toBeTruthy();
     expect(within(summary).getByText("Pin")).toBeTruthy();
     expect(
-      within(summary).getByText("Rab, 4 Nov 2026 · 10:00 WIB"),
+      within(summary).getByText("Wed, 4 Nov 2026 · 10:00 WIB"),
     ).toBeTruthy();
   });
 
   it("Publish Now: waktu Sekarang dan catatan tayang langsung", () => {
     renderSummary({ pendingAction: "publish-now" });
-    expect(screen.getByText("Sekarang")).toBeTruthy();
-    expect(screen.getByText(/tayang langsung ke semua akun/)).toBeTruthy();
-    expect(screen.queryByText(/Rab, 4 Nov/)).toBeNull();
+    expect(screen.getByText("Now")).toBeTruthy();
+    expect(
+      screen.getByText(/goes live immediately on all the accounts/),
+    ).toBeTruthy();
+    expect(screen.queryByText(/Wed, 4 Nov/)).toBeNull();
   });
 
   it("caption kosong ditandai dan galat aksi ditampilkan", () => {
@@ -69,7 +71,7 @@ describe("ConfirmationSummary", () => {
       caption: "",
       notice: { status: "error", title: "Gagal menjadwalkan" },
     });
-    expect(screen.getByText("(kosong)")).toBeTruthy();
+    expect(screen.getByText("(empty)")).toBeTruthy();
     expect(screen.getByText("Gagal menjadwalkan")).toBeTruthy();
     // T-250: galat ringkasan adalah destructive dengan ikon peringatan.
     const alert = screen

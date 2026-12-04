@@ -386,12 +386,14 @@ describe("ScheduleContentsUseCase", () => {
     expect(outcomes[0]).toMatchObject({
       status: "failed",
       kind: "invalid",
-      message: expect.stringContaining("melebihi jumlah akun terhubung"),
+      message: expect.stringContaining(
+        "exceed the number of connected accounts",
+      ),
     });
     expect(outcomes[1]).toMatchObject({
       status: "failed",
       kind: "invalid",
-      message: expect.stringContaining("lebih dari sekali"),
+      message: expect.stringContaining("more than once"),
     });
     expect(w.posts.size).toBe(0);
   });
@@ -413,12 +415,12 @@ describe("ScheduleContentsUseCase", () => {
     expect(outcomes[0]).toMatchObject({
       status: "failed",
       kind: "invalid",
-      message: expect.stringContaining("tidak diizinkan"),
+      message: expect.stringContaining("is not allowed"),
     });
     expect(outcomes[1]).toMatchObject({
       status: "failed",
       kind: "invalid",
-      message: expect.stringContaining("tidak dikenal"),
+      message: expect.stringContaining("is not recognized"),
     });
     expect(w.posts.size).toBe(0);
   });
@@ -644,7 +646,7 @@ describe("ScheduleContentsUseCase", () => {
       expect(outcome).toMatchObject({
         status: "failed",
         kind: "invalid",
-        message: expect.stringContaining("bukan milik workspace"),
+        message: expect.stringContaining("does not belong to this workspace"),
       });
       expect(reserve).not.toHaveBeenCalled();
       expect(w.posts.size).toBe(0);
@@ -666,11 +668,11 @@ describe("ScheduleContentsUseCase", () => {
     });
 
     it.each([
-      ["status is not active", { status: "disconnected" }, /tidak aktif/],
+      ["status is not active", { status: "disconnected" }, /is not active/],
       [
         "it needs reconnecting",
         { reconnectRequired: true },
-        /perlu dihubungkan ulang/,
+        /needs to be reconnected/,
       ],
     ])(
       "rejects an account whose %s, per content, before quota",
@@ -773,7 +775,7 @@ describe("ScheduleContentsUseCase", () => {
   });
 
   it("refuses an empty batch", async () => {
-    await expect(run(world(), [])).rejects.toThrow(/minimal satu konten/);
+    await expect(run(world(), [])).rejects.toThrow(/at least one content item/);
   });
 
   it("passes the requested media to the post and echoes them back", async () => {
@@ -800,13 +802,13 @@ describe("ScheduleContentsUseCase", () => {
       [
         "a time that is already past",
         content({ scheduledAt: new Date("2026-11-02T02:59:59.000Z") }),
-        /sudah lewat/,
+        /already passed/,
       ],
-      ["the current second", content({ scheduledAt: NOW }), /sudah lewat/],
+      ["the current second", content({ scheduledAt: NOW }), /already passed/],
       [
         "an empty caption on a non-Story target",
         content({ caption: "   " }),
-        /Caption wajib/,
+        /A caption is required/,
       ],
       [
         "a Story combined with another target while the caption is filled",
@@ -814,12 +816,12 @@ describe("ScheduleContentsUseCase", () => {
           mediaIds: [MEDIA],
           targets: [story(IG), post(FB)],
         }),
-        /Story tidak bisa digabung/,
+        /A Story can't be combined/,
       ],
       [
         "a Story without media",
         content({ caption: "", mediaIds: undefined, targets: [story()] }),
-        /tanpa media/,
+        /without media/,
       ],
       [
         "a Reel without media",
@@ -829,7 +831,7 @@ describe("ScheduleContentsUseCase", () => {
             { connectedAccountId: IG, contentFormat: ContentFormat.Reel },
           ],
         }),
-        /tanpa media/,
+        /without media/,
       ],
       [
         "more media than a Reel allows",
@@ -839,7 +841,7 @@ describe("ScheduleContentsUseCase", () => {
             { connectedAccountId: IG, contentFormat: ContentFormat.Reel },
           ],
         }),
-        /melebihi batas maksimum 1/,
+        /exceeds the maximum of 1/,
       ],
       [
         "a Pinterest target, since the board cannot be set through MCP",
@@ -849,7 +851,7 @@ describe("ScheduleContentsUseCase", () => {
             { connectedAccountId: PIN, contentFormat: ContentFormat.Pin },
           ],
         }),
-        /Pinterest belum bisa dijadwalkan lewat MCP/,
+        /Pinterest accounts can't be scheduled through MCP/,
       ],
     ];
 
@@ -944,7 +946,7 @@ describe("ScheduleContentsUseCase", () => {
       connectedAccountId: id,
       contentFormat: ContentFormat.Reel,
     });
-    const REEL_MESSAGE = /Reel membutuhkan satu video/;
+    const REEL_MESSAGE = /Reel needs exactly one video/;
 
     describe.each([
       ["Instagram", IG],
@@ -1010,7 +1012,7 @@ describe("ScheduleContentsUseCase", () => {
         expect(outcome).toMatchObject({
           status: "failed",
           message:
-            "Reel membutuhkan satu video. Ganti media dengan video, atau pilih format Post atau Story.",
+            "Reel needs exactly one video. Replace the media with a video, or choose the Post or Story format.",
         });
       });
 

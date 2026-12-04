@@ -163,10 +163,9 @@ export function QueueList({
             ) : (
               <Empty>
                 <EmptyHeader>
-                  <EmptyTitle>Belum ada jadwal</EmptyTitle>
+                  <EmptyTitle>No scheduled posts yet</EmptyTitle>
                   <EmptyDescription>
-                    Post yang dijadwalkan akan muncul di sini, dikelompokkan per
-                    tanggal.
+                    Scheduled posts will appear here, grouped by date.
                   </EmptyDescription>
                 </EmptyHeader>
                 <EmptyContent>
@@ -204,7 +203,7 @@ export function QueueList({
               meta={
                 <>
                   <Text variant="muted" as="span" className="text-xs">
-                    Dibuat {formatRelativeTime(item.createdAt, timeZone)}
+                    Created {formatRelativeTime(item.createdAt, timeZone)}
                   </Text>
                   <McpSourceBadge
                     createdVia={item.createdVia}

@@ -36,7 +36,7 @@ const TAB_LABEL: Record<PublishListTab, string> = {
 };
 
 /**
- * Toolbar row of the Publish page (T-286, `ScreenPublishRedesain`). List:
+ * Toolbar row of the Publish page (T-286, `ScreenPublishRedesign`). List:
  * the tabs Queue · Drafts · Approvals · History (line tabs that navigate; a
  * dropdown with the same tabs and counts below `sm`, T-292), then on the
  * right the Filter popover (S-008 design gap 4) and the display time zone
@@ -100,7 +100,7 @@ export function PublishToolbar({
               if (next !== tab) router.push(tabHref(next as PublishListTab));
             }}
           >
-            <SelectTrigger size="sm" aria-label="Daftar" className="sm:hidden">
+            <SelectTrigger size="sm" aria-label="List" className="sm:hidden">
               <SelectValue />
             </SelectTrigger>
             <SelectContent position="popper" align="start">
@@ -119,7 +119,7 @@ export function PublishToolbar({
         ) : null}
         {view === "list" ? (
           <Tabs value={tab} activationMode="manual" className="max-sm:hidden">
-            <TabsList variant="line" aria-label="Daftar">
+            <TabsList variant="line" aria-label="List">
               {PUBLISH_LIST_TABS.map((value) => (
                 <TabsTrigger key={value} value={value} asChild>
                   <Link href={tabHref(value)}>

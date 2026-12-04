@@ -177,7 +177,7 @@ export function CalendarMonthGrid({
                       variant="ghost"
                       size="icon-xs"
                       className="opacity-0 transition-opacity group-focus-within/day:opacity-100 group-hover/day:opacity-100 pointer-coarse:opacity-100"
-                      aria-label={`Jadwalkan posting untuk ${day.dateKey}`}
+                      aria-label={`Schedule a post for ${day.dateKey}`}
                       onClick={() =>
                         openNewPost({ date: day.dateKey, timeZone })
                       }
@@ -205,10 +205,10 @@ export function CalendarMonthGrid({
                           variant="ghost"
                           size="xs"
                           className="justify-start text-muted-foreground max-lg:size-8 max-lg:justify-center max-lg:rounded-lg max-lg:border max-lg:border-border max-lg:bg-card max-lg:p-0"
-                          aria-label={`Lihat semua ${entries.length} posting ${day.dateKey}`}
+                          aria-label={`View all ${entries.length} posts on ${day.dateKey}`}
                         >
                           +{rest}
-                          <span className="max-lg:hidden">lainnya</span>
+                          <span className="max-lg:hidden">more</span>
                         </Button>
                       </PopoverTrigger>
                       <PopoverContent align="start" className="w-72">

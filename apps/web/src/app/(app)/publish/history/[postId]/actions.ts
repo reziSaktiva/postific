@@ -13,7 +13,7 @@ import { createPostMediaLookup } from "@/lib/adapters/media-storage/post-media-l
 import { publishingRepository } from "@/lib/repositories/publishing";
 
 /**
- * Retry manual (T-034.4, ADR-092) — dipanggil dari tombol "Coba Lagi" di
+ * Retry manual (T-034.4, ADR-092) — dipanggil dari tombol "Try Again" di
  * halaman detail History (`components/HistoryDetail.tsx`) untuk satu
  * target yang berstatus `failed`. Business logic (RBAC, guard status
  * target, pola delete-lalu-create-ulang, recompute status post) hidup di
@@ -51,6 +51,6 @@ export async function retryFailedTargetAction(
 
   revalidatePath("/publish"); // T-286: History detail lives on the single Publish page
   return result.status === "failed"
-    ? { error: result.error ?? "Retry gagal — silakan coba lagi." }
+    ? { error: result.error ?? "Retry failed — please try again." }
     : {};
 }

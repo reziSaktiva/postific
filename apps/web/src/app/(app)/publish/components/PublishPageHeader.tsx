@@ -38,7 +38,7 @@ const VIEW_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 /**
  * Header of the single Publish page (T-286, S-008, design
- * `ScreenPublishRedesain`): title, the view switcher Calendar · List · Board
+ * `ScreenPublishRedesign`): title, the view switcher Calendar · List · Board
  * (shadcn `ToggleGroup`, outline, as the design) and "+ New Post", which
  * opens the Draft Editor as before. Replaces the route tabbar
  * Calendar / Queue / Drafts / History.
@@ -88,7 +88,7 @@ export function PublishPageHeader({
           variant="outline"
           size="sm"
           value={view}
-          aria-label="Tampilan"
+          aria-label="View"
           onValueChange={(next) => {
             if (!isPublishView(next) || next === view) return;
             router.push(

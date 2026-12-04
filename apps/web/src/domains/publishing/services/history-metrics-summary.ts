@@ -11,7 +11,7 @@ export interface HistoryMetricsSummary {
 /**
  * One line of metrics for a History card: counts are summed over the post's
  * targets, the engagement rate is the mean. `null` when no target has stored
- * metrics yet, so the card shows "Belum ada data" rather than zeros.
+ * metrics yet, so the card shows "No data yet" rather than zeros.
  */
 export function summarizeHistoryMetrics(
   metrics: PostMetricsRecord[] | null | undefined,

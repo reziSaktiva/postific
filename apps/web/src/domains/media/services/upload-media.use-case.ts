@@ -48,12 +48,12 @@ export class UploadMediaUseCase {
   async execute(input: UploadMediaUseCaseInput): Promise<MediaItemRecord> {
     const meta = ALLOWED_MEDIA_MIME_TYPES[input.mimeType];
     if (!meta) {
-      throw new ValidationError(`Tipe file tidak didukung: ${input.mimeType}.`);
+      throw new ValidationError(`Unsupported file type: ${input.mimeType}.`);
     }
 
     if (input.fileBuffer.byteLength > MAX_MEDIA_FILE_SIZE_BYTES) {
       throw new ValidationError(
-        `Ukuran file (${input.fileBuffer.byteLength} bytes) melebihi batas maksimum ${MAX_MEDIA_FILE_SIZE_BYTES} bytes (50 MB).`,
+        `File size (${input.fileBuffer.byteLength} bytes) exceeds the maximum of ${MAX_MEDIA_FILE_SIZE_BYTES} bytes (50 MB).`,
       );
     }
 

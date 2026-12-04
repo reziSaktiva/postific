@@ -79,7 +79,7 @@ function compareQueueItems(a: QueueItemRecord, b: QueueItemRecord): number {
  *
  * Copy dialog final dari mockup Claude Design (T-032.0, dikonfirmasi via
  * DesignSync): warning "Post kembali menjadi Draft dan tidak akan
- * dipublikasikan otomatis" + tombol aksi "Batalkan Jadwal" (danger).
+ * dipublikasikan otomatis" + tombol aksi "Cancel Schedule" (danger).
  *
  * T-101.2: migrasi Astryx `AlertDialog`/`Banner`/`VStack` ke shadcn
  * `AlertDialog` (pola `AlertDialogAction` + `e.preventDefault()` supaya
@@ -144,7 +144,7 @@ export function QueueScreen({
     cancelScheduleAction,
     (postId) => {
       list.remove(postId);
-      toast("Jadwal dibatalkan — post kembali ke Drafts");
+      toast("Schedule canceled — post moved back to Drafts");
     },
   );
   // Day groups over every loaded item, so a day split across two pages
@@ -179,14 +179,14 @@ export function QueueScreen({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Batalkan jadwal ini?</AlertDialogTitle>
+            <AlertDialogTitle>Cancel this schedule?</AlertDialogTitle>
             <AlertDialogDescription>
-              Post kembali menjadi Draft dan tidak akan dipublikasikan otomatis.
+              The post goes back to Draft and will not publish automatically.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={cancelConfirm.isLoading}>
-              Batal
+              Cancel
             </AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
@@ -197,7 +197,7 @@ export function QueueScreen({
               }}
             >
               {cancelConfirm.isLoading ? <Spinner /> : null}
-              Batalkan Jadwal
+              Cancel Schedule
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

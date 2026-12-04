@@ -11,9 +11,9 @@ describe("Publish date and time format", () => {
   });
 
   it("puts the HH:mm time after the Indonesian date, never 'pukul 13.05'", () => {
-    expect(formatPublishDateTime(at, "Asia/Jakarta")).toBe("12 Des 2026 13:05");
+    expect(formatPublishDateTime(at, "Asia/Jakarta")).toBe("12 Dec 2026 13:05");
     expect(formatPublishDateTime(at, "Asia/Jakarta", "long")).toBe(
-      "12 Desember 2026 13:05",
+      "12 December 2026 13:05",
     );
   });
 });

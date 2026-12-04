@@ -93,7 +93,7 @@ export function DisplayTimeZoneSelect() {
     >
       <SelectTrigger
         size="sm"
-        aria-label="Zona waktu tampilan"
+        aria-label="Display time zone"
         className="max-sm:hidden"
       >
         <HugeiconsIcon icon={Globe02Icon} strokeWidth={2} />

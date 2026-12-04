@@ -86,9 +86,9 @@ export type ScheduleContentOutcome =
     };
 
 const SCHEDULE_FAILED_MESSAGE =
-  "Penyedia sosial menolak jadwal ini. Post ditandai gagal; cek di Publish > History atau coba jadwalkan ulang.";
+  "The social provider rejected this schedule. The post was marked failed; check Publish > History or try scheduling again.";
 const INTERNAL_MESSAGE =
-  "Terjadi kesalahan saat menjadwalkan konten ini. Coba lagi nanti.";
+  "Something went wrong while scheduling this content. Try again later.";
 
 interface ContentPlan {
   index: number;
@@ -142,7 +142,7 @@ export class ScheduleContentsUseCase {
     assertActorCanSchedule(input.actorRole);
 
     if (input.contents.length === 0) {
-      throw new ValidationError("Isi minimal satu konten untuk dijadwalkan.");
+      throw new ValidationError("Add at least one content item to schedule.");
     }
 
     const accounts = await this.accounts.listConnectedAccounts(
@@ -295,7 +295,7 @@ export class ScheduleContentsUseCase {
         requested.length
       ) {
         throw new ValidationError(
-          "Media yang sama dipilih lebih dari sekali. Satu media cukup satu kali.",
+          "The same media was selected more than once. Each media can be used only once.",
         );
       }
       const mediaIds = requested.map((id) => asMediaId(id));
@@ -367,19 +367,19 @@ function resolveTargets(
 ): SchedulePostsTargetInput[] {
   if (requests.length === 0) {
     throw new ValidationError(
-      "Pilih minimal satu akun tujuan. Konten tanpa target tidak bisa dijadwalkan.",
+      "Choose at least one destination account. Content without a target can't be scheduled.",
     );
   }
   if (requests.length > accounts.length) {
     throw new ValidationError(
-      `Target (${requests.length}) melebihi jumlah akun terhubung di workspace ini (${accounts.length}).`,
+      `Targets (${requests.length}) exceed the number of connected accounts in this workspace (${accounts.length}).`,
     );
   }
   const seen = new Set<string>();
   for (const request of requests) {
     if (seen.has(request.connectedAccountId.toLowerCase())) {
       throw new ValidationError(
-        "Akun yang sama dipilih lebih dari sekali. Satu akun cukup satu target.",
+        "The same account was selected more than once. Each account can be a target only once.",
       );
     }
     seen.add(request.connectedAccountId.toLowerCase());
@@ -396,7 +396,7 @@ function resolveTargets(
     const account = byId.get(target.connectedAccountId);
     if (account && !isAccountUsable(account)) {
       throw new ValidationError(
-        `Akun ${account.handle} (${target.platform}) tidak aktif${account.reconnectRequired ? " dan perlu dihubungkan ulang" : ""}. Hubungkan ulang di Settings > Connected Accounts, lalu jadwalkan lagi.`,
+        `Account ${account.handle} (${target.platform}) is not active${account.reconnectRequired ? " and needs to be reconnected" : ""}. Reconnect it in Settings > Connected Accounts, then schedule again.`,
       );
     }
   }

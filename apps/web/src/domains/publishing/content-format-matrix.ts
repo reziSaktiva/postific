@@ -52,8 +52,8 @@ export function assertContentFormatAllowed(
   const allowed = allowedFormatsFor(platform);
   if (!allowed.includes(format)) {
     throw new PublishingDomainError(
-      `Content format "${format}" tidak diizinkan untuk platform "${platform}". ` +
-        `Format yang diizinkan: ${allowed.join(", ")}.`,
+      `Content format "${format}" is not allowed for platform "${platform}". ` +
+        `Allowed formats: ${allowed.join(", ")}.`,
     );
   }
 }
@@ -114,7 +114,7 @@ export function assertMediaCountWithinLimit(
   const max = maxMediaCountForFormats(formats);
   if (mediaCount > max) {
     throw new PublishingDomainError(
-      `Jumlah media (${mediaCount}) melebihi batas maksimum ${max} untuk format yang sedang dipilih.`,
+      `Media count (${mediaCount}) exceeds the maximum of ${max} for the selected format.`,
     );
   }
 }
@@ -208,7 +208,7 @@ function joinLabels(labels: string[]): string {
   if (labels.length <= 1) {
     return labels.join("");
   }
-  return `${labels.slice(0, -1).join(", ")} dan ${labels[labels.length - 1]}`;
+  return `${labels.slice(0, -1).join(", ")} and ${labels[labels.length - 1]}`;
 }
 
 /**
@@ -230,7 +230,7 @@ export function minMediaCountConstraintMessage(
   const labels = [
     ...new Set(targets.filter(targetRequiresMedia).map(mediaTargetLabel)),
   ];
-  return `${joinLabels(labels)} tidak bisa dipublish tanpa media. Tambahkan minimal ${min} gambar atau video.`;
+  return `${joinLabels(labels)} can't be published without media. Add at least ${min} image or video.`;
 }
 
 /**
@@ -253,7 +253,7 @@ export function assertMediaCountMeetsMinimum(
  * server supaya tidak bisa berbeda.
  */
 export const REEL_REQUIRES_VIDEO_MESSAGE =
-  "Reel membutuhkan satu video. Ganti media dengan video, atau pilih format Post atau Story.";
+  "Reel needs exactly one video. Replace the media with a video, or choose the Post or Story format.";
 
 /**
  * Platform yang format `Reel`-nya wajib satu video. Facebook: dokumen

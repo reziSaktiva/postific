@@ -97,7 +97,7 @@ describe("batas jadwal 30 hari (ADR-154, T-198)", () => {
       "Asia/Jakarta",
     );
     expect(message).toBe(
-      "Jadwal maksimal 30 hari dari sekarang. Pilih waktu paling lambat 28 Oct 2026 18:48 (Asia/Jakarta).",
+      "Schedules can be at most 30 days from now. Choose a time no later than 28 Oct 2026 18:48 (Asia/Jakarta).",
     );
   });
 

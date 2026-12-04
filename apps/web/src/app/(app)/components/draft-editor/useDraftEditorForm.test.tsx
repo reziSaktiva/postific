@@ -149,7 +149,7 @@ describe("useDraftEditorForm: jadwal di footer (T-205)", () => {
       result.current.setScheduleDate("2020-01-01");
       result.current.setScheduleTime("10:00");
     });
-    expect(result.current.scheduleTimeMessage).toMatch(/sudah lewat/);
+    expect(result.current.scheduleTimeMessage).toMatch(/already passed/);
     expect(result.current.isReadyToSchedule).toBe(false);
     expect(result.current.isReadyToPublishNow).toBe(true);
   });
@@ -160,7 +160,7 @@ describe("useDraftEditorForm: jadwal di footer (T-205)", () => {
       result.current.setScheduleDate(futureDate(45));
       result.current.setScheduleTime("10:00");
     });
-    expect(result.current.scheduleTimeMessage).toMatch(/maksimal 30 hari/);
+    expect(result.current.scheduleTimeMessage).toMatch(/at most 30 days/);
     expect(result.current.isReadyToSchedule).toBe(false);
   });
 

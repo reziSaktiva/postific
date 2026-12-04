@@ -23,7 +23,7 @@ import {
  * sumber pesan yang sama untuk keduanya).
  */
 export const SCHEDULE_TIME_IN_PAST_MESSAGE =
-  "Waktu yang dipilih sudah lewat. Pilih tanggal atau jam yang akan datang.";
+  "The selected time has already passed. Choose a future date or time.";
 
 /**
  * ADR-154 (KI-105): Outstand menolak `scheduledAt` lebih dari 30 hari ke
@@ -96,7 +96,7 @@ export function scheduleTimeConstraintMessage(
   }
   const limit = scheduleLatestAllowed(now);
   if (scheduledAtSeconds > Math.floor(limit.getTime() / 1000)) {
-    return `Jadwal maksimal ${SCHEDULE_MAX_DAYS_AHEAD} hari dari sekarang. Pilih waktu paling lambat ${formatLimit(limit, timeZone)}.`;
+    return `Schedules can be at most ${SCHEDULE_MAX_DAYS_AHEAD} days from now. Choose a time no later than ${formatLimit(limit, timeZone)}.`;
   }
   return null;
 }

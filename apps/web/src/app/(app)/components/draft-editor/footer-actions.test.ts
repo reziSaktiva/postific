@@ -98,7 +98,7 @@ describe("getFooterReviewControls (T-296)", () => {
     expect(getFooterReviewControls(ContentStatus.InReview)).toEqual({
       showSubmitReview: false,
       awaitingReviewNote: AWAITING_REVIEW_NOTE,
-      saveLabel: "Simpan",
+      saveLabel: "Save",
     });
   });
 
@@ -106,7 +106,7 @@ describe("getFooterReviewControls (T-296)", () => {
     expect(getFooterReviewControls(ContentStatus.ReadyToSchedule)).toEqual({
       showSubmitReview: false,
       awaitingReviewNote: null,
-      saveLabel: "Simpan",
+      saveLabel: "Save",
     });
   });
 
@@ -150,7 +150,7 @@ describe("countFooterWarnings dan getFooterHelpText", () => {
 
   it("teks bantuan: ajakan memilih akun, jumlah akun, atau jumlah peringatan", () => {
     expect(getFooterHelpText(0, 3)).toBe(FOOTER_HELP_NO_ACCOUNT);
-    expect(getFooterHelpText(2, 0)).toBe("2 akun");
-    expect(getFooterHelpText(3, 2)).toBe("3 akun · 2 peringatan");
+    expect(getFooterHelpText(2, 0)).toBe("2 accounts");
+    expect(getFooterHelpText(3, 2)).toBe("3 accounts · 2 warnings");
   });
 });

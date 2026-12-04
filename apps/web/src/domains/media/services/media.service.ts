@@ -147,7 +147,7 @@ export class MediaService {
   ): Promise<MediaItemRecord> {
     const item = await this.repository.findById(input, userId);
     if (!item) {
-      throw new NotFoundError("Media tidak ditemukan.");
+      throw new NotFoundError("Media not found.");
     }
     const [fresh] = await this.withFreshUrls([item]);
     return fresh;
@@ -292,7 +292,7 @@ export class MediaService {
   ): Promise<MediaItemRecord> {
     const deleted = await this.repository.delete(input, userId);
     if (!deleted) {
-      throw new NotFoundError("Media tidak ditemukan.");
+      throw new NotFoundError("Media not found.");
     }
     return deleted;
   }

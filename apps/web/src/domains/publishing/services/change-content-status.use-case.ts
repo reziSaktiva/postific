@@ -13,7 +13,7 @@ import type {
 
 /** User-facing message when the post is not in the one allowed source status. */
 export const CONTENT_STATUS_TRANSITION_CONFLICT_MESSAGE =
-  "Status konten sudah berubah, jadi aksi ini tidak bisa dijalankan. Muat ulang halaman lalu coba lagi.";
+  "The content status has changed, so this action can't be performed. Reload the page and try again.";
 
 /**
  * Change the coordination status of a post (T-289, S-008): Draft -> In
@@ -41,7 +41,7 @@ export class ChangeContentStatusUseCase {
       input.actingUserId,
     );
     if (!existing) {
-      throw new NotFoundError("Konten tidak ditemukan.");
+      throw new NotFoundError("Content not found.");
     }
     if (!isAllowedContentStatusTransition(existing.status, input.to)) {
       throw new ConflictError(CONTENT_STATUS_TRANSITION_CONFLICT_MESSAGE);

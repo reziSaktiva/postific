@@ -94,9 +94,9 @@ function usePostPreviewData(postId: string): LoadState {
 }
 
 const HEADLINE_PREFIX = {
-  published: "Dipublikasikan",
-  failed: "Gagal",
-  scheduled: "Dijadwalkan",
+  published: "Published",
+  failed: "Failed",
+  scheduled: "Scheduled",
 } as const;
 
 function PopoverBody({
@@ -137,7 +137,7 @@ function PopoverBody({
       <div className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-2 text-sm">
         <b className="min-w-0 truncate">
           {when.kind === "none"
-            ? "Tanpa tanggal"
+            ? "No date"
             : `${HEADLINE_PREFIX[when.kind]} ${formatPublishDateTime(when.date, timeZone)}`}
         </b>
         {target ? (
@@ -150,7 +150,7 @@ function PopoverBody({
           variant="ghost"
           size="icon-sm"
           className="ml-auto"
-          aria-label="Perbesar"
+          aria-label="Enlarge"
           onClick={onExpand}
         >
           <HugeiconsIcon icon={ArrowExpand01Icon} strokeWidth={2} />
@@ -178,7 +178,7 @@ function PopoverBody({
         {thumbnail && thumbnail.type === MediaType.Video && isPlaying ? (
           <>
             <p className="line-clamp-2 text-sm break-words whitespace-pre-wrap">
-              {item.caption || "(Tanpa caption)"}
+              {item.caption || "(No caption)"}
             </p>
             {/* eslint-disable-next-line no-restricted-syntax -- T-288: the video plays inline in the popover */}
             <div className="flex justify-center">
@@ -197,13 +197,13 @@ function PopoverBody({
           // eslint-disable-next-line no-restricted-syntax -- T-288: Tailwind layout (ADR-097)
           <div className="flex items-start gap-3">
             <p className="line-clamp-4 min-w-0 flex-1 text-sm break-words whitespace-pre-wrap">
-              {item.caption || "(Tanpa caption)"}
+              {item.caption || "(No caption)"}
             </p>
             {thumbnail ? (
               thumbnail.type === MediaType.Video ? (
                 <button
                   type="button"
-                  aria-label="Putar video"
+                  aria-label="Play video"
                   onClick={() => setIsPlaying(true)}
                   className="relative h-45 w-30 shrink-0 overflow-hidden rounded-lg border border-border bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
@@ -233,16 +233,16 @@ function PopoverBody({
 
         {item.status === ContentStatus.Failed ? (
           <Alert variant="destructive">
-            <AlertTitle>Publish gagal</AlertTitle>
+            <AlertTitle>Publish failed</AlertTitle>
             <AlertDescription>
-              {(retryTarget ?? target)?.error ?? "Gagal dipublikasikan."}
+              {(retryTarget ?? target)?.error ?? "Failed to publish."}
             </AlertDescription>
           </Alert>
         ) : null}
         {item.status === ContentStatus.Scheduled &&
         when.kind === "scheduled" ? (
           <p className="text-xs text-muted-foreground">
-            Akan dipublikasikan otomatis{" "}
+            Will publish automatically{" "}
             {formatPublishDateTime(when.date, timeZone)}.
           </p>
         ) : null}
@@ -273,14 +273,14 @@ function PopoverBody({
             </div>
           ) : (
             <span className="flex-1 text-xs text-muted-foreground">
-              Belum ada data
+              No data yet
             </span>
           )}
           <Button
             asChild
             variant="outline"
             size="icon-sm"
-            aria-label="Lihat insight posting"
+            aria-label="View post insights"
           >
             <Link href="/analyze" onClick={onClose}>
               <HugeiconsIcon icon={Analytics01Icon} strokeWidth={2} />
@@ -324,7 +324,7 @@ function PopoverBody({
         ) : null}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon-sm" aria-label="Aksi lainnya">
+            <Button variant="ghost" size="icon-sm" aria-label="More actions">
               <HugeiconsIcon icon={MoreHorizontalIcon} strokeWidth={2} />
             </Button>
           </DropdownMenuTrigger>
@@ -333,11 +333,11 @@ function PopoverBody({
               onSelect={() => {
                 void navigator.clipboard
                   .writeText(item.caption)
-                  .then(() => toast("Caption disalin"))
-                  .catch(() => toast.error("Caption tidak bisa disalin"));
+                  .then(() => toast("Caption copied"))
+                  .catch(() => toast.error("Couldn't copy the caption"));
               }}
             >
-              Salin caption
+              Copy caption
             </DropdownMenuItem>
             {item.status === ContentStatus.Scheduled && onCancelSchedule ? (
               <DropdownMenuItem
@@ -347,7 +347,7 @@ function PopoverBody({
                   onCancelSchedule(item.id);
                 }}
               >
-                Batalkan jadwal
+                Cancel schedule
               </DropdownMenuItem>
             ) : null}
           </DropdownMenuContent>
@@ -362,10 +362,10 @@ function LoadingBody({ missing }: { missing: boolean }) {
     // eslint-disable-next-line no-restricted-syntax -- T-288: Tailwind layout (ADR-097)
     <div className="flex items-center justify-center gap-2 p-6 text-sm text-muted-foreground">
       {missing ? (
-        "Posting tidak ditemukan."
+        "Post not found."
       ) : (
         <>
-          <Spinner /> Memuat
+          <Spinner /> Loading
         </>
       )}
     </div>
@@ -441,7 +441,7 @@ export function PostPreviewPopover({
           collisionPadding={12}
           // eslint-disable-next-line tailwindcss/no-arbitrary-value -- T-288: design width 400 px, capped to the viewport; the height is capped to the room Radix measures on screen
           className="max-h-(--radix-popover-content-available-height) w-100 max-w-[calc(100vw-1.5rem)] gap-0 overflow-hidden p-0"
-          aria-label="Pratinjau posting"
+          aria-label="Post preview"
         >
           <PopoverContentBody
             postId={postId}
@@ -514,7 +514,7 @@ function PostPreviewDialogContent({
       <DialogContent className="sm:max-w-sm">
         <DialogTitle className="sr-only">Detail posting</DialogTitle>
         <DialogDescription className="sr-only">
-          Pratinjau posting, hasil per akun, dan media.
+          Post preview, results per account, and media.
         </DialogDescription>
         <LoadingBody missing={state.status === "missing"} />
       </DialogContent>
