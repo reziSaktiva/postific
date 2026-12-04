@@ -5,7 +5,7 @@ import { McpAccessDeniedError } from "@/domains/mcp-access";
 
 import type { McpClaims } from "./claims";
 import type { McpGateDeps } from "./run-tool";
-import { createMcpServer } from "./server";
+import { MCP_SERVER_INSTRUCTIONS, createMcpServer } from "./server";
 import { fakeIdentity } from "./test-support";
 
 const WS = asWorkspaceId("ws-1");
@@ -91,8 +91,29 @@ describe("createMcpServer over Streamable HTTP", () => {
     const createDraft = body.result.tools.find(
       (tool: { name: string }) => tool.name === "create_draft",
     );
-    expect(createDraft.annotations.readOnlyHint).toBe(false);
+    expect(createDraft.annotations).toEqual({
+      readOnlyHint: false,
+      destructiveHint: false,
+    });
+    expect(body.result.tools[0].annotations).toEqual({ readOnlyHint: true });
     expect(createDraft.inputSchema.required).toEqual(["caption"]);
+  });
+
+  it("sends the server instructions at initialize (T-336.3)", async () => {
+    const { value } = deps();
+    const body = await rpc(value, {
+      jsonrpc: "2.0",
+      id: 10,
+      method: "initialize",
+      params: {
+        protocolVersion: "2025-03-26",
+        capabilities: {},
+        clientInfo: { name: "test", version: "1.0.0" },
+      },
+    });
+    expect(body.result.instructions).toBe(MCP_SERVER_INSTRUCTIONS);
+    expect(body.result.instructions).toContain("get_workspace");
+    expect(body.result.instructions).toContain("list_accounts");
   });
 
   it("calls get_workspace end to end, with the workspace taken from the claims", async () => {
@@ -144,6 +165,10 @@ describe("createMcpServer over Streamable HTTP", () => {
       params: { name: "delete_everything", arguments: {} },
     });
     expect(body.result.isError).toBe(true);
+    // English, and tells the client which tools exist.
+    expect(JSON.parse(body.result.content[0].text).error.message).toMatch(
+      /Unknown tool "delete_everything"\. Available tools: get_workspace/,
+    );
     expect(access.authorizeCall).not.toHaveBeenCalled();
   });
 });

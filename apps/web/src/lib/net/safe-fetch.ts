@@ -47,19 +47,30 @@ export type SafeFetchErrorCode =
   | "empty_body"
   | "busy";
 
+/**
+ * Shown to AI clients through `upload_media` (T-336.2): English, and each one
+ * says what to change. `network_error` and `blocked_destination` stay
+ * identical on purpose (no DNS oracle, see `upload_media`).
+ */
 const MESSAGES: Record<SafeFetchErrorCode, string> = {
-  invalid_url: "URL tidak valid. Gunakan URL https tanpa kredensial dan port.",
+  invalid_url:
+    'The "url" is not valid. Use a public https URL without credentials or a custom port, e.g. https://example.com/images/menu.jpg.',
   blocked_destination:
-    "Alamat tujuan tidak diizinkan atau tidak dapat dijangkau.",
-  too_many_redirects: "Terlalu banyak pengalihan (redirect) saat mengunduh.",
-  timeout: "Pengunduhan melewati batas waktu.",
-  too_large: "Ukuran file melebihi batas maksimum 50 MB.",
-  bad_status: "Server asal tidak mengembalikan file (status bukan sukses).",
+    "The address is not allowed or cannot be reached. Use a public https URL that is reachable from the internet.",
+  too_many_redirects:
+    "The URL redirected too many times (at most 3 are followed). Use the final file URL.",
+  timeout:
+    "The download took too long. Retry later, or use a smaller file or a faster host.",
+  too_large:
+    "The file is larger than the 50 MB limit. Use a smaller or compressed file.",
+  bad_status:
+    "The source server did not return the file (it answered with an error status). Check that the URL opens the file directly.",
   unsupported_encoding:
-    "Server asal memakai encoding respons yang tidak didukung.",
-  network_error: "Alamat tujuan tidak diizinkan atau tidak dapat dijangkau.",
-  empty_body: "File yang diunduh kosong.",
-  busy: "Server sedang sibuk mengunduh file lain. Coba lagi sebentar.",
+    "The source server uses a response encoding that is not supported. Host the file somewhere that serves it without special encoding.",
+  network_error:
+    "The address is not allowed or cannot be reached. Use a public https URL that is reachable from the internet.",
+  empty_body: "The downloaded file is empty. Check the URL.",
+  busy: "The server is busy downloading other files. Retry in a few seconds.",
 };
 
 export class SafeFetchError extends Error {

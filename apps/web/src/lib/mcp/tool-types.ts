@@ -1,10 +1,10 @@
 import type { MemberRole, UserId, WorkspaceId } from "@postific/shared";
 import type { McpQuotaKind, McpScope } from "@/domains/mcp-access";
-import type { AnalyticsService } from "@/domains/analytics";
 import type { EngagementService } from "@/domains/engagement";
 import type { IdentityService } from "@/domains/identity";
 import type { MediaService, UploadMediaUseCase } from "@/domains/media";
 import type {
+  AnalyzeRangeService,
   ComposeDraftUseCase,
   PublishingService,
   ScheduleContentsUseCase,
@@ -27,7 +27,12 @@ export interface McpToolServices {
     PublishingService,
     "listDrafts" | "listQueue" | "listHistory" | "getHistoryById"
   >;
-  analytics: Pick<AnalyticsService, "getDashboardSummary">;
+  /**
+   * `get_analytics` (T-337, S-011): the same range read model the Analyze page
+   * calls (`AnalyzeRangeService`, T-321), so the tool and `/analyze` give the
+   * same numbers for the same range and channels.
+   */
+  analyzeRange: Pick<AnalyzeRangeService, "getAnalyzeRange">;
   /** Zona waktu pemilik koneksi (`User.timeZone`, T-168); dibaca `runMcpTool` tiap panggilan. */
   identity: Pick<IdentityService, "getProfile">;
   /** Dirakit malas di composition root (butuh `OUTSTAND_API_KEY`); hanya disentuh `list_comments`. */
@@ -90,6 +95,8 @@ export interface McpJsonSchema {
   properties: Record<string, unknown>;
   required?: readonly string[];
   additionalProperties: false;
+  /** Example inputs shown to AI clients (JSON Schema `examples`, T-336.1). */
+  examples?: readonly Record<string, unknown>[];
 }
 
 export interface McpToolDefinition {

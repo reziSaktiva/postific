@@ -2,8 +2,12 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import {
   McpAccessDeniedError,
   McpRateLimitExceededError,
+  toMcpWireScope,
   type McpAccessService,
   type McpAuditStatus,
+  type McpDenialReason,
+  type McpQuotaKind,
+  type McpScope,
 } from "@/domains/mcp-access";
 import { PublishingDomainError } from "@/domains/publishing";
 import {
@@ -15,6 +19,7 @@ import {
 
 import type { McpClaims } from "./claims";
 import { McpInvalidCursorError } from "./cursor";
+import { translateDomainMessage } from "./domain-messages";
 import { McpToolInputError, McpToolTemporaryError } from "./tool-input";
 import type { McpToolServices, McpToolDefinition } from "./tool-types";
 import { resolveUserTimeZone } from "./user-time-zone";
@@ -117,10 +122,49 @@ interface Failure {
   details?: McpRateLimitedDetails;
 }
 
+/** English quota names for the message AI clients read (the domain text is not shown to them). */
+const QUOTA_TEXT: Readonly<
+  Record<McpQuotaKind, { name: string; per: string }>
+> = {
+  calls: { name: "tool calls", per: "minute" },
+  write_actions: {
+    name: "write actions (create_draft, update_draft, upload_media, schedule_posts)",
+    per: "hour",
+  },
+  scheduled_contents: { name: "scheduled posts", per: "day" },
+};
+
+function rateLimitMessage(error: McpRateLimitExceededError): string {
+  const quota = QUOTA_TEXT[error.quota];
+  return `Rate limit reached: this workspace allows ${error.limit} ${quota.name} per ${quota.per}. Wait ${error.retryAfterSeconds} seconds (see retryAfterSeconds), then retry. Do not retry sooner.`;
+}
+
+/**
+ * Client-facing text of an access denial: names the scope the tool needs and
+ * what to ask the user, instead of the bare domain reason.
+ */
+export function denialMessage(
+  reason: McpDenialReason,
+  toolName: string,
+  scope: McpScope,
+): string {
+  const wire = toMcpWireScope(scope);
+  switch (reason) {
+    case "no_active_grant":
+      return `This AI client has no active access to the workspace: it was revoked or never approved. Ask the user to connect the client again and approve access in Postific.`;
+    case "token_scope_insufficient":
+      return `The access token does not include the "${wire}" scope that ${toolName} needs. Ask the user to reconnect the client and approve the "${wire}" scope.`;
+    case "grant_scope_insufficient":
+      return `This connection is not allowed to use the "${wire}" scope that ${toolName} needs. Ask the user to allow "${wire}" for this client in Postific (Settings, AI clients) or to reconnect it with that scope.`;
+    case "not_workspace_member":
+      return `The user is no longer an active member of this workspace. Ask the user to rejoin it, or to connect the client to another workspace.`;
+  }
+}
+
 function rateLimitFailure(error: McpRateLimitExceededError): Failure {
   return {
     code: "rate_limited",
-    message: error.message,
+    message: rateLimitMessage(error),
     status: "denied",
     details: {
       retryAfterSeconds: error.retryAfterSeconds,
@@ -148,7 +192,11 @@ function classify(error: unknown): Failure | null {
     return { code: "invalid_cursor", message: error.message, status: "error" };
   }
   if (error instanceof NotFoundError) {
-    return { code: "not_found", message: error.message, status: "error" };
+    return {
+      code: "not_found",
+      message: translateDomainMessage(error.message),
+      status: "error",
+    };
   }
   // Aturan domain tulis (T-152): input tidak valid menurut matriks format,
   // batas media, kepemilikan akun/media, dsb. Pesannya aman dan memang untuk
@@ -157,7 +205,11 @@ function classify(error: unknown): Failure | null {
     error instanceof ValidationError ||
     error instanceof PublishingDomainError
   ) {
-    return { code: "invalid_input", message: error.message, status: "error" };
+    return {
+      code: "invalid_input",
+      message: translateDomainMessage(error.message),
+      status: "error",
+    };
   }
   // RBAC dan aturan izin domain (ADR-138, ADR-074; T-252): aksi ditolak, bukan
   // galat internal. Kode `not_permitted` netral: berlaku untuk setiap
@@ -165,12 +217,16 @@ function classify(error: unknown): Failure | null {
   if (error instanceof AuthorizationError) {
     return {
       code: "not_permitted",
-      message: error.message,
+      message: translateDomainMessage(error.message),
       status: "denied",
     };
   }
   if (error instanceof ConflictError) {
-    return { code: "conflict", message: error.message, status: "error" };
+    return {
+      code: "conflict",
+      message: translateDomainMessage(error.message),
+      status: "error",
+    };
   }
   return null;
 }
@@ -246,7 +302,10 @@ export async function runMcpTool(
         status: "denied",
         errorCode: error.code,
       });
-      return mcpErrorResult(error.code, error.message);
+      return mcpErrorResult(
+        error.code,
+        denialMessage(error.reason, tool.name, tool.scope),
+      );
     }
     if (error instanceof McpRateLimitExceededError) {
       const failure = rateLimitFailure(error);
@@ -271,7 +330,7 @@ export async function runMcpTool(
     await audit({ status: "error", errorCode: "internal_error" });
     return mcpErrorResult(
       "internal_error",
-      "Otorisasi tidak dapat diselesaikan. Coba lagi nanti.",
+      "Authorization could not be completed because of a server problem. The call was not run. Retry in a minute; if it keeps failing, tell the user.",
     );
   }
 
@@ -319,7 +378,7 @@ export async function runMcpTool(
     });
     return mcpErrorResult(
       "internal_error",
-      "Terjadi kesalahan saat memproses permintaan. Coba lagi nanti.",
+      "The server failed while handling this call. Retry once after a short wait; if it fails again, tell the user. Check list_drafts or list_scheduled_posts before repeating a write.",
     );
   }
 }

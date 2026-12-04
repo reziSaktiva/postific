@@ -15,7 +15,7 @@ describe("array size caps (enforced before elements are processed)", () => {
     const oversized = Array.from({ length: MAX_UUID_ARRAY_ITEMS + 1 }, () => 1);
     expect(() =>
       readOptionalUuidArray({ mediaIds: oversized }, "mediaIds"),
-    ).toThrow(/maksimum 10 item/);
+    ).toThrow(/at most 10 items/);
   });
 
   it("accepts exactly the cap", () => {

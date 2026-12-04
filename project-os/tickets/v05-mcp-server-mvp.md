@@ -430,6 +430,56 @@ Rapikan temuan pertimbangan dari review gelombang B yang sengaja tidak dikerjaka
 
 **Not yet proven (T-192):** semuanya hanya teruji unit dengan port palsu: tidak ada query nyata ke Postgres (pencocokan uuid tanpa peka huruf mengandalkan kolom uuid yang mengembalikan id kanonik), tidak ada klien MCP nyata (E2E golden path sudah hijau di staging lewat T-153.4, tetapi memakai klien Playwright). `Modal.tsx` tidak dilihat di browser: teks pesan Story campuran identik, tetapi render UI tidak diverifikasi. Pembacaan profil per panggilan (T-192.3) belum diukur.
 
+## S-011 · MCP user friendly (ADR-170, spec [`../specs/S-011.md`](../specs/S-011.md))
+
+### T-336 · MCP tool text for AI clients: English, examples, actionable errors, server instructions
+
+`🟡 In Progress` · **Mode** AFK · **Domain** mcp-access · **ADR** ADR-170, ADR-133 · **Depends** none (T-189 is not a blocker)
+
+**Read first:** `specs/S-011.md` · `apps/web/src/lib/mcp/tools/*.ts` · `run-tool.ts` · `server.ts`
+
+- [x] **T-336.1** `✅ Done (code, 2026-12-03)` Rewrite every tool description and schema description in English (when to use, returns, limits); add input examples. Names and output fields unchanged. **Result:** all 12 tools, `examples` on every input schema (`McpJsonSchema.examples`), untrusted marker renamed to `<untrusted_external_data>` (content, not a field). Proven by unit tests (`tool-text.test.ts`); not yet seen by a real AI client.
+- [x] **T-336.2** `✅ Done (code, 2026-12-03)` Make every error message English and actionable (field, rule, what to change; scope errors name the missing scope; rate-limit errors say when to retry). **Result:** errors `lib/mcp` and `mcp-access` own are English (input, time, cursor, unknown tool, scope and rate-limit errors built in `run-tool.ts` from the error fields, `upload_media` download errors, HTTP 403/503 bodies). Domain errors that pass through (King Rezi, 2026-12-03: map at the MCP boundary only; domain and UI text untouched) go through `lib/mcp/domain-messages.ts` (`translateDomainMessage`, applied in `run-tool.ts` `classify` and to the per-content failures of `schedule_posts`): Safety Check, content-format and media limits, Pinterest, roles, drafts, scheduling, not-found, upload. The domains only carry a message, so entries match the message (exported constants are matched through the constant); a message with no entry is returned unchanged. `domain-messages.test.ts` runs the real domain assertions and scans the reachable domain files so a new unmapped message fails a test. Proven by unit tests only; messages of domain paths the tests cannot reach (for example a repository-level safety net) fall back to the original text, and no real AI client has seen them.
+- [x] **T-336.3** `✅ Done (code, 2026-12-03)` Send server instructions at initialize and add read-only and non-destructive hints to tools. **Result:** `MCP_SERVER_INSTRUCTIONS` in `server.ts` (checked over a real `initialize` request in `server.test.ts`); read tools `readOnlyHint: true`, write tools `readOnlyHint: false, destructiveHint: false`.
+- [x] **T-336.4** `✅ Done (code, 2026-12-03)` Unit tests: no Indonesian tool-facing text left, hints present, instructions returned; update existing tests that assert the old strings. **Result:** `lib/mcp/tool-text.test.ts` plus updated assertions. The Indonesian check covers descriptions, schema descriptions and `lib/mcp` errors only (see T-336.2 for the pass-through domain messages).
+
+### T-337 · `get_analytics` mirrors Analyze v1
+
+`🟡 In Progress` · **Mode** AFK · **Domain** mcp-access · analytics · **ADR** ADR-170, ADR-169, ADR-146 · **Depends** T-321, T-323 to T-326, T-330 to T-332 (all done)
+
+**Read first:** `specs/S-011.md` § `get_analytics` · `specs/S-010.md` · `apps/web/src/domains/analytics/` (range read model)
+
+- [x] **T-337.1** `✅ Done (code, 2026-12-03)` New input (`range`, `from`, `to`, `accountIds`, `postId`; `period` kept as alias) and handler that calls the analytics service public API; no business logic in the handler. **Result:** the handler calls `AnalyzeRangeService.getAnalyzeRange` (the service `/analyze` calls; `McpToolServices.analyzeRange`, wired in `get-mcp-tool-services.ts`). `rankTopPosts` moved from the Analyze page folder into the `publishing` domain and the page re-exports it; `checkCustomDateRange` added to `analyze-range.ts` so custom-range errors are explained instead of silently falling back.
+- [x] **T-337.2** `✅ Done (code, 2026-12-03)` Output: ranges in the user's time zone, summary with change against previous range, per-channel rows, top posts by reactions and comments, followers and Instagram extras when present. **Result:** `tools/analytics-format.ts` (pure mapping). Followers and Instagram are absent, not 0, without data. The follower chart series and Instagram follower growth days are not exposed (chart data).
+- [ ] **T-337.3** `🟡 Partly done (code, 2026-12-03)` Parity test with the Analyze page for the same range and channels; E2E step in `mcp.e2e.ts` (ADR-149). **Done:** parity unit test in `tools/analytics-tool.test.ts` (real `AnalyzeRangeService` with local fakes: tool output equals the service answer the page reads, and every MCP range equals `resolvePresetRange`). **Not proven:** the E2E step (valid `range: 7d`, bad custom range error) is written in `e2e/mcp.e2e.ts` scenario (a) but was NOT run (no E2E against staging in this session), and no number was compared with a real `/analyze` page.
+
+### T-338 · Consent screen wording (HITL design gate, then AFK)
+
+`⏳ Not started` · **Mode** HITL · **Domain** mcp-access · UI · **ADR** ADR-170, ADR-139, ADR-097 · **Depends** T-151
+
+**English only (King Rezi, 2026-12-03, hard rule):** all copy in this screen and its design is English; no Bahasa Indonesia. The label is "AI clients". Plain-language scope descriptions on `/consent`. **Gate:** Neymar updates `ScreenOauthConsent` in the Postific artifact, King Rezi confirms in Postific Design Review, then code. Read `apps/web/.claude/CLAUDE.md` first. Locked patterns of T-151 do not change.
+
+### T-339 · Settings → AI clients: last used and plain-language scopes (HITL design gate, then AFK)
+
+`⏳ Not started` · **Mode** HITL · **Domain** mcp-access · UI · **ADR** ADR-170, ADR-139 · **Depends** T-156, T-149 (`lastUsedAt` decision)
+
+**English only (King Rezi, 2026-12-03, hard rule):** all copy in this screen and its design is English; no Bahasa Indonesia. The label is "AI clients". Show when each client last connected or was used. **Gate:** design in `ScreenSettingsAiClients` first, King Rezi confirms.
+
+### T-340 · "Connect your AI" setup guide (HITL design gate, then AFK)
+
+`⏳ Not started (design confirmed 2026-12-03)` · **Mode** HITL · **Domain** mcp-access · UI · **ADR** ADR-170, ADR-097 · **Depends** T-156
+
+**English only (King Rezi, 2026-12-03, hard rule):** all copy in this screen and its design is English; no Bahasa Indonesia. The label is "AI clients". Gallery entry now sits in the Settings section, confirmed 2026-12-03. MCP URL with Copy and short steps for Claude, ChatGPT and Cursor. **Gate:** no design exists. STOP: Neymar designs it (location decided with King Rezi), King Rezi confirms in Postific Design Review, then code.
+
+**Design status (2026-12-03): CONFIRMED by King Rezi in Postific Design Review ("Connect your AI (T-340, S-011)", in-Settings version, review-work 2026-12-03); the code gate is open.** Still open before or during code: menu label and copy language ("Klien AI" vs "AI clients"), per-app steps (Claude, ChatGPT, Cursor) checked against each app, the MCP URL read from configuration. History: first review was CHANGE, then approved after the redraw. Earlier note: DRAFT, waiting for King Rezi. Card `ScreenConnectAiGuide` in the Postific artifact (https://claude.ai/artifact/FdRNU4gnxgAGY3zmBxNfR3) and gallery entry "Connect your AI (T-340, S-011)" in Postific Design Review (https://claude.ai/artifact/4BJCWNsCwubLd7SFwRtree). King Rezi's review: CHANGE. Placement decided: a section inside Settings → Account → AI clients (no separate page, no new menu item). The card was redrawn inside the real Settings page layout (no client connected: replaces the empty state; clients connected: under the list as "Connect another AI client", always visible). Still DRAFT: waiting for King Rezi's confirmation in the gallery. Open: menu label ("AI clients" vs "Klien AI"), and the Claude, ChatGPT and Cursor steps are not verified against those apps. No code until confirmed.
+
+### T-341 · S-011 QA, E2E and staging verification (HITL)
+
+`⏳ Not started` · **Mode** HITL · **ADR** ADR-149, ADR-153, ADR-161 · **Depends** T-336 to T-340
+
+E2E in `mcp.e2e.ts`, Ridwan review, Najwa QA, then Verified (staging) with a real client (Claude Code or Cursor).
+
+
 ## Tiket lama yang dibatalkan (ADR-138)
 
 Status `⛔ Dibatalkan` berarti tidak akan dikerjakan dan bukan bagian antrian.

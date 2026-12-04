@@ -11,7 +11,9 @@ const CURSOR_VERSION = 1;
 
 export class McpInvalidCursorError extends Error {
   constructor() {
-    super("Cursor tidak valid atau kedaluwarsa. Ulangi dari halaman pertama.");
+    super(
+      "The cursor is invalid, expired, or belongs to a different filter. Call the tool again without cursor to restart from the first page.",
+    );
     this.name = "McpInvalidCursorError";
   }
 }

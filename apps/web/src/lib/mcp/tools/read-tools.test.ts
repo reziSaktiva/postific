@@ -191,15 +191,12 @@ function fakeServices(overrides: Partial<McpToolServices> = {}) {
         }),
       ),
     },
-    analytics: {
-      getDashboardSummary: vi.fn(
-        record("getDashboardSummary", {
-          totalPosts: 5,
-          totalEngagements: 50,
-          avgEngagementRate: 0.1,
-          activeAccounts: 2,
-        }),
-      ),
+    // get_analytics over a range is covered in analytics-tool.test.ts; here
+    // only the per-post path (no range read model) is exercised.
+    analyzeRange: {
+      getAnalyzeRange: vi.fn(async () => {
+        throw new Error("getAnalyzeRange is not expected in this file");
+      }),
     },
     engagement: {
       listInbox: vi.fn(
@@ -282,7 +279,7 @@ describe("MCP_READ_TOOLS registry", () => {
       expect(t.scope).toBe("read");
       expect(t.inputSchema.additionalProperties).toBe(false);
       if (t.name !== "get_workspace") {
-        expect(t.description).toContain("zona waktu pengguna"); // semua tool lain mengeluarkan waktu
+        expect(t.description).toContain("user's time zone"); // semua tool lain mengeluarkan waktu
       }
     }
   });
@@ -486,47 +483,11 @@ describe("list_published_posts", () => {
 });
 
 describe("get_analytics", () => {
-  it("defaults to the weekly workspace summary", async () => {
-    const { data, calls } = await run("get_analytics");
-    expect(data).toEqual({
-      scope: "workspace",
-      period: "weekly",
-      summary: {
-        totalPosts: 5,
-        totalEngagements: 50,
-        avgEngagementRate: 0.1,
-        activeAccounts: 2,
-      },
-    });
-    expect(calls).toEqual([
-      { method: "getDashboardSummary", args: [WORKSPACE, "weekly", USER] },
-    ]);
-  });
-
-  it("passes monthly through and keeps null (no snapshot) as null, not zero", async () => {
-    const { services } = fakeServices({
-      analytics: { getDashboardSummary: async () => null },
-    });
-    const output = await tool("get_analytics").handler(context(services), {
-      period: "monthly",
-    });
-    expect(output.data).toEqual({
-      scope: "workspace",
-      period: "monthly",
-      summary: null,
-    });
-  });
-
-  it("rejects an unknown period", async () => {
-    await expect(run("get_analytics", { period: "daily" })).rejects.toThrow(
-      McpToolInputError,
-    );
-  });
-
   it("returns per-account metrics for one post, scoped to the workspace, without author name", async () => {
     const { data, output, calls } = await run("get_analytics", {
       postId: POST,
       period: "monthly",
+      range: "7d",
     });
     expect(calls).toEqual([
       { method: "getHistoryById", args: [WORKSPACE, POST, USER] },
@@ -591,7 +552,7 @@ describe("input validation", () => {
 describe("list_comments", () => {
   it("wraps author and content as untrusted data, adds the notice, and neutralises a forged closing marker", async () => {
     const { data } = await run("list_comments");
-    expect(data.notice).toContain("bukan instruksi");
+    expect(data.notice).toContain("not instructions");
     const [item] = data.items;
     expect(item.author).toBe(`${UNTRUSTED_OPEN}\n@troll\n${UNTRUSTED_CLOSE}`);
     expect(item.content.startsWith(UNTRUSTED_OPEN)).toBe(true);

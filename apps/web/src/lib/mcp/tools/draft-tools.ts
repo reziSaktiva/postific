@@ -32,7 +32,8 @@ const MEDIA_IDS_PROPERTY = {
   items: { type: "string" },
   maxItems: 10,
   description:
-    "ID media dari list_media, urutan = urutan tampil. Maksimum 10; format Reel, Story, dan Pin hanya menerima 1 media.",
+    "Media ids from list_media (or upload_media), in display order. At most 10; the Reel, Story and Pin formats accept exactly 1 media item.",
+  examples: [["3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b"]],
 } as const;
 
 const TARGETS_PROPERTY = {
@@ -42,20 +43,28 @@ const TARGETS_PROPERTY = {
     properties: {
       accountId: {
         type: "string",
-        description: "ID akun dari list_accounts.",
+        description: "Account id from list_accounts.",
       },
       contentFormat: {
         type: "string",
         enum: Object.values(ContentFormat),
         description:
-          "Format konten; harus termasuk supportedContentFormats akun itu di list_accounts.",
+          "Content format; must be one of the account's supportedContentFormats in list_accounts.",
       },
     },
     required: ["accountId", "contentFormat"],
     additionalProperties: false,
   },
   description:
-    "Akun tujuan. Satu akun paling banyak satu kali. Hanya akun yang terhubung di workspace ini.",
+    "Target accounts. Each account at most once. Only accounts connected to this workspace.",
+  examples: [
+    [
+      {
+        accountId: "3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b",
+        contentFormat: "post",
+      },
+    ],
+  ],
 } as const;
 
 const CAPTION_PROPERTY = {
@@ -68,13 +77,27 @@ const CREATE_DRAFT_SCHEMA: McpJsonSchema = {
   properties: {
     caption: {
       ...CAPTION_PROPERTY,
-      description: `Caption draft (boleh kosong). Maksimum ${DRAFT_CAPTION_MAX_LENGTH} karakter.`,
+      description: `Draft caption (may be empty). At most ${DRAFT_CAPTION_MAX_LENGTH} characters.`,
+      examples: ["New autumn menu is live. Come try it this weekend."],
     },
     mediaIds: MEDIA_IDS_PROPERTY,
     targets: TARGETS_PROPERTY,
   },
   required: ["caption"],
   additionalProperties: false,
+  examples: [
+    { caption: "New autumn menu is live." },
+    {
+      caption: "New autumn menu is live.",
+      mediaIds: ["3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b"],
+      targets: [
+        {
+          accountId: "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+          contentFormat: "post",
+        },
+      ],
+    },
+  ],
 };
 
 const UPDATE_DRAFT_SCHEMA: McpJsonSchema = {
@@ -82,24 +105,31 @@ const UPDATE_DRAFT_SCHEMA: McpJsonSchema = {
   properties: {
     postId: {
       type: "string",
-      description: "ID draft dari list_drafts atau create_draft.",
+      description: "Draft id from list_drafts or create_draft.",
     },
     caption: {
       ...CAPTION_PROPERTY,
       description:
-        "Caption baru (menggantikan yang lama). Kosongkan argumen ini untuk tidak mengubah caption.",
+        "New caption (replaces the old one). Omit the argument to leave the caption unchanged.",
     },
     mediaIds: {
       ...MEDIA_IDS_PROPERTY,
-      description: `${MEDIA_IDS_PROPERTY.description} Menggantikan seluruh media draft; [] mengosongkan; tidak diisi = tidak diubah.`,
+      description: `${MEDIA_IDS_PROPERTY.description} Replaces all media of the draft; [] clears it; omitted = unchanged.`,
     },
     targets: {
       ...TARGETS_PROPERTY,
-      description: `${TARGETS_PROPERTY.description} Menggantikan seluruh target draft; [] mengosongkan; tidak diisi = tidak diubah.`,
+      description: `${TARGETS_PROPERTY.description} Replaces all targets of the draft; [] clears them; omitted = unchanged.`,
     },
   },
   required: ["postId"],
   additionalProperties: false,
+  examples: [
+    {
+      postId: "9a1c7e52-3b8d-4f60-a2c4-5d6e7f8091a2",
+      caption: "Updated caption.",
+    },
+    { postId: "9a1c7e52-3b8d-4f60-a2c4-5d6e7f8091a2", mediaIds: [] },
+  ],
 };
 
 function formatResult({ post, targets }: ComposeDraftResult, timeZone: string) {
@@ -122,7 +152,7 @@ function formatResult({ post, targets }: ComposeDraftResult, timeZone: string) {
 const createDraft: McpToolDefinition = {
   name: "create_draft",
   description:
-    "Buat satu draft baru di workspace (tidak dijadwalkan atau dipublikasikan; manusia atau tool lain yang menjadwalkannya). Draft ditandai dibuat lewat MCP. Tanggal dan jam mengikuti zona waktu pengguna (lihat get_workspace), dengan offset di tiap nilai.",
+    "Creates one new draft in the workspace. Use it to prepare content for a person to review; it is NOT scheduled or published (use schedule_posts to schedule, after the user agrees). Needs the draft scope. caption is required (may be empty); mediaIds and targets are optional and can be added later with update_draft. The draft is marked as created through MCP. Returns the saved draft: id, status, caption, mediaIds, targets, createdVia, createdAt, updatedAt. Not idempotent: calling twice creates two drafts, so check list_drafts before repeating a call that returned no result. Limits: caption up to the maximum in the schema, at most 10 media, at most 50 targets. Times in the result use the user's time zone (see get_workspace) with an offset.",
   scope: "draft",
   inputSchema: CREATE_DRAFT_SCHEMA,
   async handler(context, args) {
@@ -153,7 +183,7 @@ const createDraft: McpToolDefinition = {
 const updateDraft: McpToolDefinition = {
   name: "update_draft",
   description:
-    "Ubah draft yang sudah ada (caption, media, atau akun tujuan; yang tidak diisi tidak berubah). Hanya post berstatus draft, in_review, atau ready_to_schedule (statusnya tidak berubah): post yang sudah dijadwalkan, terbit, gagal, atau diimpor ditolak dengan error conflict. Tidak mengubah penanda sumber pembuatan. Tanggal dan jam mengikuti zona waktu pengguna (lihat get_workspace), dengan offset di tiap nilai.",
+    "Changes an existing draft: caption, media or target accounts; anything you omit stays as it is. Use it to revise a draft from list_drafts or create_draft. Needs the draft scope. Only posts with status draft, in_review or ready_to_schedule can be changed (the status does not change); a post that is scheduled, published, failed or imported is rejected with a conflict error. The creation source marker is not changed. Returns the saved draft in the same shape as create_draft. Times in the result use the user's time zone (see get_workspace) with an offset.",
   scope: "draft",
   inputSchema: UPDATE_DRAFT_SCHEMA,
   async handler(context, args) {

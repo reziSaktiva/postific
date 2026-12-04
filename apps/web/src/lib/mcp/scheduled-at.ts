@@ -30,7 +30,7 @@ function parseScheduledAtCore(
   timeZone: string,
   label: string,
 ): Date {
-  const hint = `${label}: scheduledAt harus berupa waktu ISO 8601, mis. 2026-11-10T09:00:00 (jam di zona waktu pengguna) atau 2026-11-10T09:00:00+07:00.`;
+  const hint = `${label}: scheduledAt must be an ISO 8601 time, e.g. 2026-11-10T09:00:00 (wall-clock time in the user's time zone) or 2026-11-10T09:00:00+07:00 (explicit offset).`;
   if (typeof value !== "string") {
     throw new McpToolInputError(hint);
   }
@@ -53,7 +53,7 @@ function parseScheduledAtCore(
     calendar.getUTCDate() === day;
   if (!validCalendar || hour > 23 || minute > 59 || second > 59) {
     throw new McpToolInputError(
-      `${label}: scheduledAt bukan tanggal atau jam yang valid.`,
+      `${label}: scheduledAt is not a real date or time (got "${String(value).slice(0, 40)}"). Check the month length, hour (0-23) and minute (0-59).`,
     );
   }
 
@@ -64,7 +64,7 @@ function parseScheduledAtCore(
     const utc = zonedLocalToUtc(date, time, timeZone);
     if (Number.isNaN(utc.getTime())) {
       throw new McpToolInputError(
-        `${label}: scheduledAt bukan tanggal atau jam yang valid.`,
+        `${label}: scheduledAt is not a real date or time in ${timeZone}. Pick another time or send an explicit offset.`,
       );
     }
     // Jam yang tidak ada (DST spring-forward) tidak bisa kembali ke jam dinding
@@ -72,7 +72,7 @@ function parseScheduledAtCore(
     const wall = new Date(utc.getTime() + getTimeZoneOffsetMs(utc, timeZone));
     if (wall.toISOString().slice(0, 19) !== `${date}T${time}`) {
       throw new McpToolInputError(
-        `${label}: jam ${h}:${mi} tanggal ${date} tidak ada di zona waktu ${timeZone} (perpindahan DST). Kirim offset eksplisit (mis. +02:00) atau pilih jam lain.`,
+        `${label}: ${h}:${mi} on ${date} does not exist in time zone ${timeZone} (daylight saving change). Send an explicit offset (e.g. +02:00) or pick another time.`,
       );
     }
     return utc;
@@ -90,7 +90,7 @@ function parseScheduledAtCore(
     Number(digits.slice(2)) > 59
   ) {
     throw new McpToolInputError(
-      `${label}: offset waktu pada scheduledAt tidak valid.`,
+      `${label}: the UTC offset in scheduledAt is not valid. Use Z or an offset between -14:00 and +14:00, e.g. +07:00.`,
     );
   }
   return new Date(
@@ -111,7 +111,7 @@ export function parseScheduledAt(
   limit.setUTCFullYear(limit.getUTCFullYear() + MAX_YEARS_AHEAD);
   if (parsed.getTime() > limit.getTime()) {
     throw new McpToolInputError(
-      `${label}: scheduledAt terlalu jauh di masa depan (maksimum ${MAX_YEARS_AHEAD} tahun dari sekarang).`,
+      `${label}: scheduledAt is too far in the future (at most ${MAX_YEARS_AHEAD} years from now). Choose an earlier time.`,
     );
   }
   return parsed;

@@ -12,7 +12,7 @@ A code change in `apps/` and `packages/` must have a ticket here, in a release f
 
 1. Pick one ID from the table below.
 2. Open **one** file named by the File column and jump to that ticket's heading. Release tickets live in `tickets/vXX-*.md`. Tickets born from a Known Issue live in `tickets/known-issues.md` (ADR-134). S-004 tickets live in `tickets/s004-orchestration-language.md` and S-007 tickets in `tickets/s007-documentation-language.md`. Follow the **Docs** / **Read first** field. Do not sweep the `tickets/` folder.
-3. If the work spans several sessions and no spec exists yet, write `specs/S-NNN.md` first. Existing specs: S-001 (MCP Server MVP), S-002 (QA E2E Playwright), S-003 (wave-based AI orchestration), S-004 (AI orchestration language, decision 2026-11-11, T-234 to T-246), S-005 (Draft Editor redesign in the Buffer pattern, Stage 1), S-006 (per-post Engage in the Buffer pattern), S-007 (layer 3 document language, draft 2026-11-12), S-008 (Publish redesign in the Buffer pattern, ADR-165, 2026-11-24, T-286 to T-295), S-009 (infinite scroll for long lists, ADR-166, 2026-11-25, T-301 to T-305), S-010 (Analyze redesign in the Buffer Insights pattern, ADR-169, 2026-12-01, T-320 to T-333).
+3. If the work spans several sessions and no spec exists yet, write `specs/S-NNN.md` first. Existing specs: S-001 (MCP Server MVP), S-002 (QA E2E Playwright), S-003 (wave-based AI orchestration), S-004 (AI orchestration language, decision 2026-11-11, T-234 to T-246), S-005 (Draft Editor redesign in the Buffer pattern, Stage 1), S-006 (per-post Engage in the Buffer pattern), S-007 (layer 3 document language, draft 2026-11-12), S-008 (Publish redesign in the Buffer pattern, ADR-165, 2026-11-24, T-286 to T-295), S-009 (infinite scroll for long lists, ADR-166, 2026-11-25, T-301 to T-305), S-010 (Analyze redesign in the Buffer Insights pattern, ADR-169, 2026-12-01, T-320 to T-333), S-011 (MCP user friendly, ADR-170, 2026-12-03, T-336 to T-341), S-012 (product UI in English, ADR-171, 2026-12-03, T-342 to T-351).
 4. When done: status ✅ in its ticket file, and its row is removed from this table. Do not add session notes.
 
 Phase and blockers are in [`PROJECT_STATE.md`](PROJECT_STATE.md). An open Known Issue has a row in that file's KI table, and its ticket is here.
@@ -25,7 +25,7 @@ Phase and blockers are in [`PROJECT_STATE.md`](PROJECT_STATE.md). An open Known 
 
 ✅ tickets are at Done (code); staging items move to the wave verification ticket, with no intermediate status (ADR-161, amending ADR-153). Old 🟡 rows with that wording are evaluated in T-247.5.
 
-Global ticket ID, never recycled. Next: **T-336**. Next spec: **S-011**.
+Global ticket ID, never recycled. Next: **T-352**. Next spec: **S-013**.
 
 ---
 
@@ -115,6 +115,22 @@ Global ticket ID, never recycled. Next: **T-336**. Next spec: **S-011**.
 | T-317 | ✅ | Done (code) 2026-12-03. E2E: Publish History infinite-scroll test cannot reach the end of a very long list. Printed total 2,159; the old loop stopped at 1,200. The 1,000+ scroll is still unproven. AFK | [v0.1](tickets/v01-foundation.md) |
 | T-318 | ✅ | Done (code) 2026-12-03. E2E: Engage T-230 thumbnail test. The three images are the thumbnail, the platform icon, and the account avatar. AFK | [v0.1](tickets/v01-foundation.md) |
 | T-319 | ✅ | E2E: Engage "filter Status" test is flaky (failed 3 of 4 after T-315, passed 2 of 2 before; not settled). AFK | [v0.1](tickets/v01-foundation.md) |
+| T-342 | ⏳ | Rename Indonesian artifact names and gallery ids to English (S-012) | [v0.1](tickets/v01-foundation.md) |
+| T-343 | ⏳ | Align `04-ux/` and `design-tokens.md` copy to the English artifact (S-012) | [v0.1](tickets/v01-foundation.md) |
+| T-344 | ⏳ | App copy in English: Auth, onboarding, accept-invite (S-012) | [v0.1](tickets/v01-foundation.md) |
+| T-345 | ⏳ | App copy in English: Publish (S-012) | [v0.1](tickets/v01-foundation.md) |
+| T-346 | ⏳ | App copy in English: Draft Editor (S-012) | [v0.1](tickets/v01-foundation.md) |
+| T-347 | ⏳ | App copy in English: Engage (S-012) | [v0.1](tickets/v01-foundation.md) |
+| T-348 | ⏳ | App copy in English: Settings screens (S-012) | [v0.1](tickets/v01-foundation.md) |
+| T-349 | ⏳ | App copy in English: Start Page (S-012) | [v0.1](tickets/v01-foundation.md) |
+| T-350 | ⏳ | App copy in English: navigation, notifications, shared primitives, Server Action messages (S-012) | [v0.1](tickets/v01-foundation.md) |
+| T-351 | ⏳ | S-012 guard, E2E update and staging verification (HITL) (S-012) | [v0.1](tickets/v01-foundation.md) |
+| T-336 | 🟡 | MCP tool text for AI clients: English, examples, actionable errors, server instructions (S-011, AFK) | [v0.5](tickets/v05-mcp-server-mvp.md) |
+| T-337 | 🟡 | MCP `get_analytics` mirrors Analyze v1 (S-011, AFK) | [v0.5](tickets/v05-mcp-server-mvp.md) |
+| T-338 | ⏳ | Consent screen wording (S-011, HITL design gate). Depends T-151 | [v0.5](tickets/v05-mcp-server-mvp.md) |
+| T-339 | ⏳ | Settings → AI clients: last used and plain-language scopes (S-011, HITL design gate). Depends T-156 | [v0.5](tickets/v05-mcp-server-mvp.md) |
+| T-340 | ⏳ | "Connect your AI" setup guide, no design yet (S-011, HITL design gate). Depends T-156 | [v0.5](tickets/v05-mcp-server-mvp.md) |
+| T-341 | ⏳ | S-011 QA, E2E and staging verification (S-011, HITL). Depends T-336 to T-340 | [v0.5](tickets/v05-mcp-server-mvp.md) |
 | T-335 | ✅ | Done (code) 2026-12-03, Verified (staging) on the deploy of #337. The Status filter reads "Status: Selesai", hides the other comments on the post, and keeps the just-resolved row while the save is held and after it lands. AFK | [v0.1](tickets/v01-foundation.md) |
 | T-334 | ✅ | Done (code) 2026-12-02, Verified (staging) in T-329. Engage deep link: open one post's comments from `/engage?postId=` (S-010 follow-up, AFK, design check for the empty state). Depends T-323 | [v0.3](tickets/v03-analytics-mvp.md) |
 | T-329 | 🟡 | In progress 2026-12-03: Playwright passed on staging, DB checks and manual pass open. Analyze redesign: E2E and staging verification of the wave (S-010, HITL). Depends T-322 to T-327 | [v0.3](tickets/v03-analytics-mvp.md) |

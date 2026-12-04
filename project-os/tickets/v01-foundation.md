@@ -1159,6 +1159,56 @@ King Rezi's rule: skip only when the change is docs only. A commit that mixes do
 ---
 
 
+## S-012 · Product UI in English (ADR-171, spec [`../specs/S-012.md`](../specs/S-012.md))
+
+### T-342 · Rename Indonesian artifact names and gallery ids to English
+
+`⏳ Not started` · **Mode** AFK · **ADR** ADR-171, ADR-140 · Design only (Neymar)
+
+Rename `ScreenPublishRedesain`, `ScreenDraftEditorRedesain`, `ScreenPlatformIconsResmi` and the gallery ids `publish-redesain`, `draft-editor-redesain`, `platform-icons-resmi`; fix every pointer in the repo (`context/ctx-design.md`, tickets, specs).
+
+### T-343 · Align `product-discovery/04-ux/` and `design-tokens.md` copy to the English artifact
+
+`⏳ Not started` · **Mode** AFK · **ADR** ADR-171 · Docs only
+
+Labels and screen names (for example "AI clients", "Revoke", "OAuth consent") follow the artifact. Rule 14 order; no meaning changes.
+
+### T-344 · App copy in English: Auth, onboarding, accept-invite
+
+`⏳ Not started` · **Mode** AFK · UI copy only · **ADR** ADR-171, ADR-097 · **Depends** T-342
+
+Rule 10 applies: the English design exists in the artifact; no layout change. Update the tests that assert the old strings.
+
+### T-345 · App copy in English: Publish (Calendar, List, Board, popovers, empty states)
+
+`⏳ Not started` · **Mode** AFK · UI copy only · **Depends** T-342
+
+### T-346 · App copy in English: Draft Editor (validation, confirm step, Submit for Review)
+
+`⏳ Not started` · **Mode** AFK · UI copy only · **Depends** T-342
+
+### T-347 · App copy in English: Engage (inbox and per-post)
+
+`⏳ Not started` · **Mode** AFK · UI copy only · **Depends** T-342
+
+### T-348 · App copy in English: Settings screens
+
+`⏳ Not started` · **Mode** AFK · UI copy only. Members, General, Connected Accounts, Connect Facebook Pages, Profile, Workspaces, Notifications, Preferences. AI clients and consent are in T-338 and T-339.
+
+### T-349 · App copy in English: Start Page editor and public pages
+
+`⏳ Not started` · **Mode** AFK · UI copy only
+
+### T-350 · App copy in English: navigation, notifications, shared primitives and Server Action messages
+
+`⏳ Not started` · **Mode** AFK · UI copy only. Includes AlertDialog, Dialog, Field, Empty, Toaster, Tooltip text and aria-labels such as "Open menu".
+
+### T-351 · S-012 guard, E2E update and staging verification
+
+`⏳ Not started` · **Mode** HITL · **ADR** ADR-149, ADR-153 · **Depends** T-344 to T-350
+
+Guard script for leftover Indonesian words in user-facing strings, E2E strings updated, Verified (staging).
+
 ## Dari Known Issue
 
 Tiket yang lahir sebagai pelacak Known Issue ada di [`known-issues.md`](known-issues.md) (ADR-134); daftar lengkapnya hanya di file itu, tidak disalin ke sini. KI-027 tetap di T-008 di file ini.

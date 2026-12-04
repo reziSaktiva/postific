@@ -65,6 +65,6 @@ describe("markUntrusted", () => {
     expect(wrapped.split(UNTRUSTED_CLOSE)).toHaveLength(2);
     expect(wrapped.split(UNTRUSTED_OPEN)).toHaveLength(2);
     expect(wrapped.endsWith(UNTRUSTED_CLOSE)).toBe(true);
-    expect(wrapped).toContain("[penanda dihapus]");
+    expect(wrapped).toContain("[marker removed]");
   });
 });

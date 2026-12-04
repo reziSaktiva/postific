@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   bucketPostsByDay,
+  checkCustomDateRange,
   computeEngagementRateChange,
   computeRelativeChange,
   countRangeDays,
@@ -457,5 +458,30 @@ describe("resolveAnalyzeViewState (URL state)", () => {
         { ...context, ownedChannelIds: [] },
       ).channelIds,
     ).toEqual([]);
+  });
+});
+
+describe("checkCustomDateRange", () => {
+  it.each([
+    ["2026-11-01", "2026-11-30", null],
+    ["2026-11-01", "2026-11-01", null],
+    [undefined, "2026-11-30", "malformed"],
+    ["2026-11-01", undefined, "malformed"],
+    ["2026-02-30", "2026-03-01", "malformed"],
+    ["11/01/2026", "2026-11-30", "malformed"],
+    ["2026-11-30", "2026-11-01", "reversed"],
+    ["1999-12-31", "2000-01-02", "too_early"],
+    ["2026-01-01", "2027-01-02", "too_long"],
+    ["2026-01-01", "2026-12-31", null],
+  ] as const)("%s to %s -> %s", (start, end, problem) => {
+    expect(checkCustomDateRange(start, end)).toBe(problem);
+  });
+
+  it("agrees with the silent fallback the Analyze page keeps", () => {
+    const view = resolveAnalyzeViewState(
+      { dateRange: "custom", start: "2026-11-30", end: "2026-11-01" },
+      { now: NOW, timeZone: JAKARTA, ownedChannelIds: [] },
+    );
+    expect(view.preset).toBe("30d");
   });
 });

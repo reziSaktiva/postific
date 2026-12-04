@@ -225,7 +225,11 @@ describe("runMcpTool (scripted access)", () => {
 
       expect(result.isError).toBe(true);
       expect(parse(result).error.code).toBe(reason);
-      expect(parse(result).error.message).toEqual(expect.any(String));
+      // English and actionable: says what to ask the user; scope errors name the scope.
+      expect(parse(result).error.message).toMatch(/Ask the user/);
+      if (reason.endsWith("scope_insufficient")) {
+        expect(parse(result).error.message).toContain(`"mcp:${tool.scope}"`);
+      }
       expect(tool.handler).not.toHaveBeenCalled();
       expect(access.recordAudit).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -297,9 +301,10 @@ describe("runMcpTool (scripted access)", () => {
     ],
     [new McpInvalidCursorError(), "invalid_cursor", undefined],
     [
+      // Mapped to English at the boundary (T-336.2).
       new NotFoundError("Post tidak ditemukan."),
       "not_found",
-      "Post tidak ditemukan.",
+      "Post not found. Use a postId from the list tools that belongs to this workspace.",
     ],
     [
       new ValidationError("Salah satu akun tidak ditemukan."),

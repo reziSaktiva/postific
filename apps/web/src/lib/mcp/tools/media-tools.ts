@@ -54,7 +54,7 @@ function filenameFromUrl(url: URL): string | null {
 const uploadMedia: McpToolDefinition = {
   name: "upload_media",
   description:
-    "Unggah satu file gambar/video ke Media Library workspace dari URL https publik (satu URL per panggilan, maksimum 50 MB). Hanya JPEG, PNG, WebP, GIF, MP4, dan MOV; tipe ditentukan dari isi file, bukan header server. Pengalihan (redirect) maksimum 3 kali; alamat internal ditolak. Pakai id hasilnya di mediaIds create_draft/update_draft.",
+    "Downloads one image or video from a public https URL into the workspace Media Library. Use it when the media you need is not in list_media yet. Needs the draft scope. One URL per call, at most 50 MB. Only JPEG, PNG, WebP, GIF, MP4 and MOV are accepted; the type is detected from the file content, not from the server's headers. At most 3 redirects are followed; internal or private addresses are rejected. Returns the media item: id (use it in mediaIds of create_draft, update_draft and schedule_posts), filename, type, mimeType, sizeBytes, createdAt. Slow or busy sources return a temporarily_unavailable error that is safe to retry later.",
   scope: "draft",
   inputSchema: {
     type: "object",
@@ -62,30 +62,40 @@ const uploadMedia: McpToolDefinition = {
       url: {
         type: "string",
         maxLength: MAX_URL_LENGTH,
-        description: "URL https publik file media (tanpa kredensial dan port).",
+        description:
+          "Public https URL of the media file (no credentials, no custom port).",
+        examples: ["https://example.com/images/menu.jpg"],
       },
       filename: {
         type: "string",
         maxLength: MAX_FILENAME_LENGTH,
         description:
-          "Nama file opsional untuk Media Library. Bawaan: dari URL.",
+          "Optional file name for the Media Library. Default: taken from the URL.",
+        examples: ["autumn-menu.jpg"],
       },
     },
     required: ["url"],
     additionalProperties: false,
+    examples: [
+      { url: "https://example.com/images/menu.jpg" },
+      {
+        url: "https://example.com/video/teaser.mp4",
+        filename: "teaser.mp4",
+      },
+    ],
   },
   async handler(context, args) {
     assertKnownArgs(args, ["url", "filename"]);
     const url = readRequiredText(args, "url").trim();
     if (url === "" || url.length > MAX_URL_LENGTH) {
       throw new McpToolInputError(
-        `Argumen "url" wajib diisi, maksimum ${MAX_URL_LENGTH} karakter.`,
+        `Argument "url" is required and may be at most ${MAX_URL_LENGTH} characters. Send the full public https URL of the file.`,
       );
     }
     const filenameArg = readOptionalString(args, "filename");
     if (filenameArg !== undefined && filenameArg.length > MAX_FILENAME_LENGTH) {
       throw new McpToolInputError(
-        `Argumen "filename" maksimum ${MAX_FILENAME_LENGTH} karakter.`,
+        `Argument "filename" may be at most ${MAX_FILENAME_LENGTH} characters (got ${filenameArg.length}). Shorten it or omit it to use the name from the URL.`,
       );
     }
 
@@ -110,7 +120,7 @@ const uploadMedia: McpToolDefinition = {
     const meta = mimeType ? ALLOWED_MEDIA_MIME_TYPES[mimeType] : undefined;
     if (!mimeType || !meta) {
       throw new ValidationError(
-        "Isi file bukan tipe yang didukung (JPEG, PNG, WebP, GIF, MP4, MOV).",
+        "The file content is not a supported type. Only JPEG, PNG, WebP, GIF, MP4 and MOV are accepted; check that the URL points to the media file itself, not to a web page.",
       );
     }
 

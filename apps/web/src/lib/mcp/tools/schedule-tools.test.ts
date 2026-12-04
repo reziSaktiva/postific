@@ -25,7 +25,6 @@ import {
 import {
   maxMediaCountForFormat,
   minMediaCountForFormat,
-  REEL_REQUIRES_VIDEO_MESSAGE,
   type ScheduleContentOutcome,
   ScheduleContentsUseCase,
 } from "@/domains/publishing";
@@ -139,11 +138,11 @@ describe("schedule_posts definition", () => {
 describe("schedule_posts description (contract for the AI client)", () => {
   it("warns about missing idempotency, says rejected contents cost no quota while later failures do, and that one bad scheduledAt fails the call", () => {
     const text = schedulePosts.description;
-    expect(text).toMatch(/idempotensi/);
+    expect(text).toMatch(/no idempotency key/);
     expect(text).toContain("list_scheduled_posts");
-    expect(text).toMatch(/tidak memakai kuota/);
-    expect(text).toMatch(/tetap memakai kuota/);
-    expect(text).toMatch(/SELURUH panggilan.*invalid_input/);
+    expect(text).toMatch(/does not use quota/);
+    expect(text).toMatch(/still uses quota/);
+    expect(text).toMatch(/WHOLE call as invalid_input/);
   });
 });
 
@@ -158,9 +157,9 @@ describe("schedule_posts media rules (derived from the format matrix, T-192.4)",
 
     expect(maxItems).toBe(maxMediaCountForFormat(ContentFormat.Post));
     expect(description).toContain(
-      `Post boleh ${minMediaCountForFormat(ContentFormat.Post)} sampai ${maxMediaCountForFormat(ContentFormat.Post)}`,
+      `Post allows ${minMediaCountForFormat(ContentFormat.Post)} to ${maxMediaCountForFormat(ContentFormat.Post)} media`,
     );
-    expect(description).toMatch(/Reel, Story, dan Pin wajib tepat 1 media/);
+    expect(description).toMatch(/Reel, Story and Pin require exactly 1 media/);
   });
 
   it("tells the AI client that a Reel on Facebook and Instagram needs exactly one video, in the tool and in mediaIds (T-200)", () => {
@@ -168,9 +167,11 @@ describe("schedule_posts media rules (derived from the format matrix, T-192.4)",
       items: { properties: { mediaIds: { description: string } } };
     };
 
-    expect(schedulePosts.description).toContain(REEL_REQUIRES_VIDEO_MESSAGE);
+    expect(schedulePosts.description).toMatch(
+      /A Reel on Facebook or Instagram needs exactly one video/,
+    );
     expect(posts.items.properties.mediaIds.description).toMatch(
-      /Reel di Facebook dan Instagram, medianya wajib satu video/,
+      /Reel on Facebook and Instagram the media must be one video/,
     );
   });
 });
@@ -339,7 +340,7 @@ describe("schedule_posts handler", () => {
     );
 
     await expect(run).rejects.toThrow(McpToolInputError);
-    await expect(run).rejects.toThrow(/Kurangi jumlah konten/);
+    await expect(run).rejects.toThrow(/Send fewer contents per call/);
   });
 
   it("rejects bad batches before touching the use-case: none, too many, not a list, unknown argument", async () => {
@@ -350,12 +351,12 @@ describe("schedule_posts handler", () => {
     await expect(run({ posts: [] })).rejects.toThrow(McpToolInputError);
     await expect(
       run({ posts: Array.from({ length: 11 }, () => content()) }),
-    ).rejects.toThrow(/maksimum 10 konten/);
+    ).rejects.toThrow(/at most 10 contents/);
     await expect(run({ posts: "x" })).rejects.toThrow(McpToolInputError);
     await expect(run({})).rejects.toThrow(McpToolInputError);
     await expect(
       run({ posts: [content()], workspaceId: "ws-x" }),
-    ).rejects.toThrow(/tidak dikenal/);
+    ).rejects.toThrow(/Unknown argument/);
     expect(execute).not.toHaveBeenCalled();
   });
 
@@ -391,9 +392,7 @@ describe("schedule_posts handler", () => {
     await expect(run([content({ extra: 1 })])).rejects.toThrow(
       /posts\[0\]: .*"extra"/,
     );
-    await expect(run(["teks"])).rejects.toThrow(
-      /posts\[0\] harus berupa objek/,
-    );
+    await expect(run(["teks"])).rejects.toThrow(/posts\[0\] must be an object/);
     expect(execute).not.toHaveBeenCalled();
   });
 });

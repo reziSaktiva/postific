@@ -30,7 +30,11 @@ export function assertKnownArgs(
 ): void {
   for (const key of Object.keys(args)) {
     if (!allowed.includes(key)) {
-      throw new McpToolInputError(`Argumen "${key}" tidak dikenal.`);
+      throw new McpToolInputError(
+        `Unknown argument "${key}". Remove it. Allowed arguments: ${
+          allowed.length > 0 ? allowed.join(", ") : "none"
+        }.`,
+      );
     }
   }
 }
@@ -45,7 +49,7 @@ export function readOptionalString(
   }
   if (typeof value !== "string" || value.trim() === "") {
     throw new McpToolInputError(
-      `Argumen "${key}" harus berupa teks tidak kosong.`,
+      `Argument "${key}" must be a non-empty string. Send a value or omit the argument.`,
     );
   }
   return value;
@@ -62,7 +66,7 @@ export function readOptionalEnum<T extends string>(
   }
   if (!(allowed as readonly string[]).includes(value)) {
     throw new McpToolInputError(
-      `Argumen "${key}" harus salah satu dari: ${allowed.join(", ")}.`,
+      `Argument "${key}" must be one of: ${allowed.join(", ")} (got "${value.slice(0, 40)}"). Change it to one of those values.`,
     );
   }
   return value as T;
@@ -79,7 +83,9 @@ export function readOptionalUuid(
 ): string | undefined {
   const value = readOptionalString(args, key);
   if (value !== undefined && !UUID_PATTERN.test(value)) {
-    throw new McpToolInputError(`Argumen "${key}" harus berupa UUID.`);
+    throw new McpToolInputError(
+      `Argument "${key}" must be a UUID such as 3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b. Copy ids exactly as returned by the list tools (list_accounts, list_media, list_drafts, ...).`,
+    );
   }
   return value;
 }
@@ -91,7 +97,9 @@ export function readRequiredUuid(
 ): string {
   const value = readOptionalUuid(args, key);
   if (value === undefined) {
-    throw new McpToolInputError(`Argumen "${key}" wajib diisi.`);
+    throw new McpToolInputError(
+      `Argument "${key}" is required. Add it to the call.`,
+    );
   }
   return value;
 }
@@ -111,7 +119,9 @@ export function readOptionalText(
     return undefined;
   }
   if (typeof value !== "string") {
-    throw new McpToolInputError(`Argumen "${key}" harus berupa teks.`);
+    throw new McpToolInputError(
+      `Argument "${key}" must be a string (it may be empty).`,
+    );
   }
   return value;
 }
@@ -122,7 +132,9 @@ export function readRequiredText(
 ): string {
   const value = readOptionalText(args, key);
   if (value === undefined) {
-    throw new McpToolInputError(`Argumen "${key}" wajib diisi.`);
+    throw new McpToolInputError(
+      `Argument "${key}" is required. Add it to the call (an empty string is allowed).`,
+    );
   }
   return value;
 }
@@ -142,17 +154,19 @@ export function readOptionalUuidArray(
     return undefined;
   }
   if (!Array.isArray(value)) {
-    throw new McpToolInputError(`Argumen "${key}" harus berupa daftar UUID.`);
+    throw new McpToolInputError(
+      `Argument "${key}" must be a list of UUID strings, e.g. ["3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b"]. Use [] for none.`,
+    );
   }
   if (value.length > maxItems) {
     throw new McpToolInputError(
-      `Argumen "${key}" maksimum ${maxItems} item (dapat ${value.length}).`,
+      `Argument "${key}" allows at most ${maxItems} items (got ${value.length}). Remove ${value.length - maxItems}.`,
     );
   }
   return value.map((item, index) => {
     if (typeof item !== "string" || !UUID_PATTERN.test(item)) {
       throw new McpToolInputError(
-        `Argumen "${key}" item ke-${index + 1} harus berupa UUID.`,
+        `Argument "${key}" item ${index + 1} must be a UUID. Copy ids exactly as returned by the list tools.`,
       );
     }
     return item;
@@ -179,36 +193,40 @@ export function readOptionalDraftTargets(
   }
   if (!Array.isArray(value)) {
     throw new McpToolInputError(
-      `Argumen "${key}" harus berupa daftar { accountId, contentFormat }.`,
+      `Argument "${key}" must be a list of { accountId, contentFormat }, e.g. [{"accountId":"<id from list_accounts>","contentFormat":"post"}]. Use [] for none.`,
     );
   }
   if (value.length > MAX_DRAFT_TARGET_ITEMS) {
     throw new McpToolInputError(
-      `Argumen "${key}" maksimum ${MAX_DRAFT_TARGET_ITEMS} item (dapat ${value.length}).`,
+      `Argument "${key}" allows at most ${MAX_DRAFT_TARGET_ITEMS} items (got ${value.length}). Remove ${value.length - MAX_DRAFT_TARGET_ITEMS}.`,
     );
   }
   return value.map((item, index) => {
-    const label = `Argumen "${key}" item ke-${index + 1}`;
+    const label = `Argument "${key}" item ${index + 1}`;
     if (item === null || typeof item !== "object" || Array.isArray(item)) {
       throw new McpToolInputError(
-        `${label} harus berupa objek { accountId, contentFormat }.`,
+        `${label} must be an object { accountId, contentFormat }.`,
       );
     }
     const record = item as Record<string, unknown>;
     for (const field of Object.keys(record)) {
       if (field !== "accountId" && field !== "contentFormat") {
         throw new McpToolInputError(
-          `${label}: kolom "${field}" tidak dikenal.`,
+          `${label}: unknown field "${field}". Allowed fields: accountId, contentFormat.`,
         );
       }
     }
     const accountId = record.accountId;
     if (typeof accountId !== "string" || !UUID_PATTERN.test(accountId)) {
-      throw new McpToolInputError(`${label}: accountId harus berupa UUID.`);
+      throw new McpToolInputError(
+        `${label}: accountId must be a UUID from list_accounts.`,
+      );
     }
     const contentFormat = record.contentFormat;
     if (typeof contentFormat !== "string" || contentFormat === "") {
-      throw new McpToolInputError(`${label}: contentFormat wajib diisi.`);
+      throw new McpToolInputError(
+        `${label}: contentFormat is required. Use one of the account's supportedContentFormats from list_accounts.`,
+      );
     }
     return { connectedAccountId: accountId, contentFormat };
   });
