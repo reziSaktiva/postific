@@ -463,7 +463,7 @@ describe("ImportPostsTriggerUseCase — polling fetchImportJobStatus (bug fix 20
         async (): Promise<ImportJobOutcome> => ({
           status: "completed",
           posts: [],
-          error: "1 dari 3 post gagal diimport.",
+          error: "1 of 3 posts failed to import.",
         }),
       );
       const outstandAdapter = createFakeOutstandAdapter({
@@ -495,14 +495,14 @@ describe("ImportPostsTriggerUseCase — polling fetchImportJobStatus (bug fix 20
       expect(result.outcome).toBe("triggered");
       expect(result.importedCount).toBe(2);
       // But the partial-failure summary must now reach the caller...
-      expect(result.message).toBe("1 dari 3 post gagal diimport.");
+      expect(result.message).toBe("1 of 3 posts failed to import.");
       // ...and be persisted as `lastError` on the job record, even though
       // the job's own status stays "done" (not "failed" — the posts that
       // succeeded genuinely succeeded).
       expect(importJobs.markImportSyncJobStatus).toHaveBeenCalledWith(
         expect.any(String),
         "done",
-        "1 dari 3 post gagal diimport.",
+        "1 of 3 posts failed to import.",
         expect.objectContaining({ fetchedPosts: expect.any(Number) }),
       );
     },

@@ -68,7 +68,7 @@ describe("AiClientsView", () => {
       <AiClientsView clients={[client({ lastUsedAt })]} mcpUrl={MCP_URL} />,
     );
     expect(screen.getByText(/Last used 3 hours ago/)).toBeTruthy();
-    expect(screen.getByText(/Tersambung 2 Okt 2026/)).toBeTruthy();
+    expect(screen.getByText(/Tersambung 2 Oct 2026/)).toBeTruthy();
   });
 
   it("dialog untuk workspace tak tersedia memakai 'workspace ini'", async () => {

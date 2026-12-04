@@ -171,8 +171,8 @@ describe("StartPageEditor — analytics (T-074)", () => {
   it("normal: full numbers < 10.000 for visits and clicks", () => {
     const html = render(makePage());
     expect(html).toContain("Total visits since published");
-    expect(html).toContain(">1.842<");
-    expect(html).toContain("1.842 visits");
+    expect(html).toContain(">1,842<");
+    expect(html).toContain("1,842 visits");
     expect(html).toContain("128 clicks");
     expect(html).not.toContain("No visits yet");
     expect(html).not.toContain(
@@ -208,12 +208,12 @@ describe("StartPageEditor — analytics (T-074)", () => {
       }),
     );
     const plain = html.replace(/ /g, " ");
-    expect(plain).toContain('<span aria-hidden="true">2,4 jt</span>');
-    expect(plain).toContain('<span class="sr-only">2.431.870 visits</span>');
-    expect(plain).toContain('title="2.431.870 visits"');
-    expect(plain).toContain('<span aria-hidden="true">12,5 rb clicks</span>');
-    expect(plain).toContain('<span class="sr-only">12.480 clicks</span>');
-    expect(plain).toContain('<span aria-hidden="true">1,2 jt clicks</span>');
+    expect(plain).toContain('<span aria-hidden="true">2.4m</span>');
+    expect(plain).toContain('<span class="sr-only">2,431,870 visits</span>');
+    expect(plain).toContain('title="2,431,870 visits"');
+    expect(plain).toContain('<span aria-hidden="true">12.5k clicks</span>');
+    expect(plain).toContain('<span class="sr-only">12,480 clicks</span>');
+    expect(plain).toContain('<span aria-hidden="true">1.2m clicks</span>');
     expect(plain).toContain('<span aria-hidden="true">987 clicks</span>');
   });
 

@@ -1921,7 +1921,7 @@ export function createRealOutstandAdapter(
         return {
           status: "completed",
           posts,
-          error: `${failed} dari ${total} post gagal diimport.`,
+          error: `${failed} of ${total} posts failed to import.`,
           counts,
         };
       }

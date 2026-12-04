@@ -926,7 +926,7 @@ export class WorkspaceService {
 
     const email = input.email.trim().toLowerCase();
     if (!email) {
-      throw new ValidationError("Email wajib diisi.");
+      throw new ValidationError("Email is required.");
     }
     if (!EMAIL_PATTERN.test(email)) {
       throw new ValidationError("Invalid email format.");

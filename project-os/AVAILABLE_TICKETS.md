@@ -115,15 +115,15 @@ Global ticket ID, never recycled. Next: **T-352**. Next spec: **S-013**.
 | T-317 | ✅ | Done (code) 2026-12-03. E2E: Publish History infinite-scroll test cannot reach the end of a very long list. Printed total 2,159; the old loop stopped at 1,200. The 1,000+ scroll is still unproven. AFK | [v0.1](tickets/v01-foundation.md) |
 | T-318 | ✅ | Done (code) 2026-12-03. E2E: Engage T-230 thumbnail test. The three images are the thumbnail, the platform icon, and the account avatar. AFK | [v0.1](tickets/v01-foundation.md) |
 | T-319 | ✅ | E2E: Engage "filter Status" test is flaky (failed 3 of 4 after T-315, passed 2 of 2 before; not settled). AFK | [v0.1](tickets/v01-foundation.md) |
-| T-342 | ⏳ | Rename Indonesian artifact names and gallery ids to English (S-012) | [v0.1](tickets/v01-foundation.md) |
-| T-343 | ⏳ | Align `04-ux/` and `design-tokens.md` copy to the English artifact (S-012) | [v0.1](tickets/v01-foundation.md) |
-| T-344 | ⏳ | App copy in English: Auth, onboarding, accept-invite (S-012) | [v0.1](tickets/v01-foundation.md) |
-| T-345 | ⏳ | App copy in English: Publish (S-012) | [v0.1](tickets/v01-foundation.md) |
-| T-346 | ⏳ | App copy in English: Draft Editor (S-012) | [v0.1](tickets/v01-foundation.md) |
-| T-347 | ⏳ | App copy in English: Engage (S-012) | [v0.1](tickets/v01-foundation.md) |
-| T-348 | ⏳ | App copy in English: Settings screens (S-012) | [v0.1](tickets/v01-foundation.md) |
-| T-349 | ⏳ | App copy in English: Start Page (S-012) | [v0.1](tickets/v01-foundation.md) |
-| T-350 | ⏳ | App copy in English: navigation, notifications, shared primitives, Server Action messages (S-012) | [v0.1](tickets/v01-foundation.md) |
+| T-342 | ✅ | Rename Indonesian artifact names and gallery ids to English (S-012) | [v0.1](tickets/v01-foundation.md) |
+| T-343 | ✅ | Align `04-ux/` and `design-tokens.md` copy to the English artifact (S-012) | [v0.1](tickets/v01-foundation.md) |
+| T-344 | ✅ | App copy in English: Auth, onboarding, accept-invite (S-012) | [v0.1](tickets/v01-foundation.md) |
+| T-345 | ✅ | App copy in English: Publish (S-012) | [v0.1](tickets/v01-foundation.md) |
+| T-346 | ✅ | App copy in English: Draft Editor (S-012) | [v0.1](tickets/v01-foundation.md) |
+| T-347 | ✅ | App copy in English: Engage (S-012) | [v0.1](tickets/v01-foundation.md) |
+| T-348 | ✅ | App copy in English: Settings screens (S-012) | [v0.1](tickets/v01-foundation.md) |
+| T-349 | ✅ | App copy in English: Start Page (S-012) | [v0.1](tickets/v01-foundation.md) |
+| T-350 | ✅ | App copy in English: navigation, notifications, shared primitives, Server Action messages (S-012) | [v0.1](tickets/v01-foundation.md) |
 | T-351 | ⏳ | S-012 guard, E2E update and staging verification (HITL) (S-012) | [v0.1](tickets/v01-foundation.md) |
 | T-336 | 🟡 | MCP tool text for AI clients: English, examples, actionable errors, server instructions (S-011, AFK) | [v0.5](tickets/v05-mcp-server-mvp.md) |
 | T-337 | 🟡 | MCP `get_analytics` mirrors Analyze v1 (S-011, AFK) | [v0.5](tickets/v05-mcp-server-mvp.md) |

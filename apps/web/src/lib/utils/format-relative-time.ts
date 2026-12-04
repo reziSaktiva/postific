@@ -33,7 +33,7 @@ export function formatRelativeTime(
     return `${days} days ago`;
   }
 
-  return date.toLocaleDateString("id-ID", {
+  return date.toLocaleDateString("en-GB", {
     timeZone,
     day: "numeric",
     month: "short",

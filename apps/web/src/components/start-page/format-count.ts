@@ -6,8 +6,8 @@
  */
 export const COMPACT_COUNT_THRESHOLD = 10_000;
 
-const fullFormatter = new Intl.NumberFormat("id-ID");
-const compactFormatter = new Intl.NumberFormat("id-ID", {
+const fullFormatter = new Intl.NumberFormat("en-GB");
+const compactFormatter = new Intl.NumberFormat("en-GB", {
   notation: "compact",
   maximumFractionDigits: 1,
 });

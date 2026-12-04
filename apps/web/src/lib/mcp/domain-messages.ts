@@ -125,7 +125,7 @@ const PATTERNS: readonly (readonly [RegExp, Rewrite])[] = [
     "Only an Owner or Admin can run a manual import sync (Sync Now).",
   ],
   [
-    /^Anda bukan anggota aktif workspace ini\.$/,
+    /^You are not an active member of this workspace\.$/,
     "You are not an active member of this workspace.",
   ],
   // Drafts (compose-draft, resolve-draft-media-ids)
@@ -221,7 +221,7 @@ const PATTERNS: readonly (readonly [RegExp, Rewrite])[] = [
   ],
   [/^Media not found\.$/, "Media not found. Use an id from list_media."],
   [
-    /^Workspace tidak ditemukan\.$/,
+    /^Workspace not found\.$/,
     "Workspace not found. The connection may point to a deleted workspace; ask the user to reconnect the client.",
   ],
   // Media upload

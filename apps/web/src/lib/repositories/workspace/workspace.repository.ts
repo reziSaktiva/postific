@@ -841,7 +841,7 @@ export const workspaceRepository: IWorkspaceRepository = {
       );
     } catch (error) {
       if (isRecordNotFound(error)) {
-        throw new NotFoundError("Workspace tidak ditemukan.");
+        throw new NotFoundError("Workspace not found.");
       }
       throw error;
     }
@@ -857,7 +857,7 @@ export const workspaceRepository: IWorkspaceRepository = {
       );
     } catch (error) {
       if (isRecordNotFound(error)) {
-        throw new NotFoundError("Workspace tidak ditemukan.");
+        throw new NotFoundError("Workspace not found.");
       }
       throw error;
     }
@@ -873,7 +873,7 @@ export const workspaceRepository: IWorkspaceRepository = {
       );
     } catch (error) {
       if (isRecordNotFound(error)) {
-        throw new NotFoundError("Workspace tidak ditemukan.");
+        throw new NotFoundError("Workspace not found.");
       }
       throw error;
     }
@@ -936,7 +936,7 @@ export const workspaceRepository: IWorkspaceRepository = {
       };
     } catch (error) {
       if (isRecordNotFound(error)) {
-        throw new NotFoundError("Workspace tidak ditemukan.");
+        throw new NotFoundError("Workspace not found.");
       }
       throw error;
     }

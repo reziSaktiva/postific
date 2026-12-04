@@ -202,10 +202,9 @@ describe("literal messages of the draft, schedule and upload use-cases", () => {
     "Post not found.",
     "Post history not found.",
     "Media not found.",
-    "Workspace tidak ditemukan.",
+    "Workspace not found.",
     "Unsupported file type: application/pdf.",
     "File size (60000000 bytes) exceeds the maximum of 52428800 bytes (50 MB).",
-    "Anda bukan anggota aktif workspace ini.",
   ];
 
   it.each(samples)("%s", (original) => {

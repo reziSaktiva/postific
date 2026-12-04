@@ -47,7 +47,7 @@ import { useEngageInbox } from "./useEngageInbox";
 
 /** Jam + singkatan zona pengguna dari Intl ("10.30 WIB", "05.30 GMT-4") — T-147. */
 function formatUpdatedAtLabel(date: Date, timeZone: string): string {
-  return date.toLocaleTimeString("id-ID", {
+  return date.toLocaleTimeString("en-GB", {
     hour: "2-digit",
     minute: "2-digit",
     timeZone,
