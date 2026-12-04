@@ -16,9 +16,9 @@ export default function LoginPage() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Masuk</CardTitle>
+        <CardTitle>Sign in</CardTitle>
         <CardDescription>
-          Kelola konten dan jadwal publikasi workspace Anda
+          Manage your workspace&apos;s content and publishing schedule
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
@@ -32,15 +32,15 @@ export default function LoginPage() {
             href="/forgot-password"
             className="text-sm font-medium text-primary underline-offset-4 hover:underline"
           >
-            Lupa password?
+            Forgot password?
           </Link>
           <Text variant="muted">
-            Belum punya akun?{" "}
+            Don&apos;t have an account?{" "}
             <Link
               href="/register"
               className="font-medium text-primary underline-offset-4 hover:underline"
             >
-              Daftar
+              Sign up
             </Link>
           </Text>
         </div>

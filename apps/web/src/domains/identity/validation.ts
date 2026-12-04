@@ -31,7 +31,7 @@ export function parseTimeZone(input: unknown): string {
   const canonical =
     typeof input === "string" ? canonicalizeTimeZone(input) : null;
   if (canonical === null) {
-    throw new ValidationError("Zona waktu tidak valid.");
+    throw new ValidationError("Invalid time zone.");
   }
   return canonical;
 }
@@ -52,7 +52,7 @@ export function parseNotificationPreferences(
   input: unknown,
 ): NotificationPreferencesRecord {
   if (input === null || typeof input !== "object") {
-    throw new ValidationError("Preferensi notifikasi tidak valid.");
+    throw new ValidationError("Invalid notification preferences.");
   }
 
   const record = input as Record<string, unknown>;
@@ -61,7 +61,7 @@ export function parseNotificationPreferences(
   for (const key of NOTIFICATION_PREFERENCE_KEYS) {
     const value = record[key];
     if (typeof value !== "boolean") {
-      throw new ValidationError("Preferensi notifikasi tidak valid.");
+      throw new ValidationError("Invalid notification preferences.");
     }
     parsed[key] = value;
   }

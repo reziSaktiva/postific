@@ -190,12 +190,12 @@ export function WorkspaceGeneralSettings({
             ) : null}
             {nameSuccess ? (
               <Alert>
-                <AlertTitle>Nama workspace berhasil disimpan.</AlertTitle>
+                <AlertTitle>Workspace name saved.</AlertTitle>
               </Alert>
             ) : null}
 
             <Field>
-              <FieldLabel htmlFor="workspace-name">Nama Workspace</FieldLabel>
+              <FieldLabel htmlFor="workspace-name">Workspace name</FieldLabel>
               <Input
                 id="workspace-name"
                 type="text"
@@ -207,8 +207,8 @@ export function WorkspaceGeneralSettings({
                 }}
               />
               <FieldDescription>
-                Nama ini tampil di seluruh workspace dan email notifikasi
-                anggota.
+                This name appears across the workspace and in member
+                notification emails.
               </FieldDescription>
             </Field>
 
@@ -219,7 +219,7 @@ export function WorkspaceGeneralSettings({
                 onClick={handleSaveName}
               >
                 {isSavingName ? <Spinner /> : null}
-                Simpan
+                Save
               </Button>
             </Field>
           </FieldGroup>
@@ -234,8 +234,7 @@ export function WorkspaceGeneralSettings({
               <Alert variant="destructive">
                 <AlertTitle>Danger Zone</AlertTitle>
                 <AlertDescription>
-                  Tindakan di bawah ini berdampak permanen pada seluruh
-                  workspace.
+                  The actions below permanently affect the entire workspace.
                 </AlertDescription>
               </Alert>
 
@@ -249,8 +248,8 @@ export function WorkspaceGeneralSettings({
                 // eslint-disable-next-line no-restricted-syntax -- T-099.1, sama seperti di atas
                 <div className="flex items-center justify-between gap-4 rounded-lg border border-border bg-muted/50 px-4 py-3">
                   <Text variant="small">
-                    Menunggu persetujuan {pendingName}. Danger Zone terkunci
-                    sampai transfer diterima atau ditolak.
+                    Waiting for {pendingName} to approve. The Danger Zone is
+                    locked until the transfer is accepted or declined.
                   </Text>
                   <Button
                     type="button"
@@ -260,7 +259,7 @@ export function WorkspaceGeneralSettings({
                     onClick={handleCancelPending}
                   >
                     {isCancelingPending ? <Spinner /> : null}
-                    Batalkan Permintaan
+                    Cancel request
                   </Button>
                 </div>
               ) : null}
@@ -271,9 +270,8 @@ export function WorkspaceGeneralSettings({
                 <div className="flex flex-col gap-1">
                   <Text variant="small">Transfer Ownership</Text>
                   <Text variant="muted">
-                    Serahkan kendali penuh workspace ini ke Admin lain. Admin
-                    target harus menyetujui sebelum kepemilikan benar-benar
-                    berpindah.
+                    Hand full control of this workspace to another Admin. The
+                    target Admin must approve before ownership actually changes.
                   </Text>
                 </div>
                 {admins.length === 0 || isPending ? (
@@ -292,8 +290,8 @@ export function WorkspaceGeneralSettings({
                     </TooltipTrigger>
                     <TooltipContent>
                       {admins.length === 0
-                        ? "Belum ada Admin aktif untuk dijadikan target."
-                        : "Danger Zone terkunci selama transfer pending."}
+                        ? "There is no active Admin to transfer to."
+                        : "The Danger Zone is locked while a transfer is pending."}
                     </TooltipContent>
                   </Tooltip>
                 ) : (
@@ -311,11 +309,11 @@ export function WorkspaceGeneralSettings({
               <div className="flex items-center justify-between gap-4">
                 {/* eslint-disable-next-line no-restricted-syntax -- T-099.1, sama seperti di atas */}
                 <div className="flex flex-col gap-1">
-                  <Text variant="small">Hapus Workspace</Text>
+                  <Text variant="small">Delete workspace</Text>
                   <Text variant="muted">
-                    Menghapus seluruh data workspace ini secara permanen — post,
-                    draft, akun terhubung, anggota, riwayat. Tidak bisa
-                    dibatalkan.
+                    Permanently deletes all data in this workspace: posts,
+                    drafts, connected accounts, members, and history. This
+                    cannot be undone.
                   </Text>
                 </div>
                 {isPending ? (
@@ -328,12 +326,12 @@ export function WorkspaceGeneralSettings({
                           disabled
                           className="pointer-events-none"
                         >
-                          Hapus Workspace
+                          Delete workspace
                         </Button>
                       </span>
                     </TooltipTrigger>
                     <TooltipContent>
-                      Danger Zone terkunci selama transfer pending.
+                      The Danger Zone is locked while a transfer is pending.
                     </TooltipContent>
                   </Tooltip>
                 ) : (
@@ -342,7 +340,7 @@ export function WorkspaceGeneralSettings({
                     variant="destructive"
                     onClick={() => setIsDeleteDialogOpen(true)}
                   >
-                    Hapus Workspace
+                    Delete workspace
                   </Button>
                 )}
               </div>
@@ -360,24 +358,23 @@ export function WorkspaceGeneralSettings({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Transfer Ownership workspace ini?</DialogTitle>
+            <DialogTitle>Transfer ownership of this workspace?</DialogTitle>
             <DialogDescription>
-              Admin target harus menyetujui sebelum kepemilikan benar-benar
-              berpindah.
+              The target Admin must approve before ownership actually changes.
             </DialogDescription>
           </DialogHeader>
 
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="transfer-target-admin">
-                Pilih Admin target
+                Choose target Admin
               </FieldLabel>
               <Select
                 value={selectedAdminId}
                 onValueChange={setSelectedAdminId}
               >
                 <SelectTrigger id="transfer-target-admin" className="w-full">
-                  <SelectValue placeholder="Pilih Admin" />
+                  <SelectValue placeholder="Choose an Admin" />
                 </SelectTrigger>
                 <SelectContent>
                   {admins.map((admin) => (
@@ -390,7 +387,7 @@ export function WorkspaceGeneralSettings({
             </Field>
             <Field>
               <FieldLabel htmlFor="transfer-confirm-text">
-                Ketik {savedName} untuk konfirmasi
+                Type {savedName} to confirm
               </FieldLabel>
               <Input
                 id="transfer-confirm-text"
@@ -408,7 +405,7 @@ export function WorkspaceGeneralSettings({
               variant="secondary"
               onClick={() => setIsTransferDialogOpen(false)}
             >
-              Batal
+              Cancel
             </Button>
             <Button
               type="button"
@@ -436,16 +433,16 @@ export function WorkspaceGeneralSettings({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Hapus workspace ini?</DialogTitle>
+            <DialogTitle>Delete this workspace?</DialogTitle>
             <DialogDescription>
-              Seluruh data — post, draft, akun terhubung, anggota, riwayat —
-              dihapus permanen dan tidak bisa dikembalikan.
+              All data (posts, drafts, connected accounts, members, and history)
+              is permanently deleted and cannot be restored.
             </DialogDescription>
           </DialogHeader>
 
           <Field>
             <FieldLabel htmlFor="delete-confirm-text">
-              Ketik {savedName} untuk konfirmasi
+              Type {savedName} to confirm
             </FieldLabel>
             <Input
               id="delete-confirm-text"
@@ -462,7 +459,7 @@ export function WorkspaceGeneralSettings({
               variant="secondary"
               onClick={() => setIsDeleteDialogOpen(false)}
             >
-              Batal
+              Cancel
             </Button>
             <Button
               type="button"
@@ -471,7 +468,7 @@ export function WorkspaceGeneralSettings({
               onClick={handleConfirmDelete}
             >
               {isDeleting ? <Spinner /> : null}
-              Hapus Workspace
+              Delete workspace
             </Button>
           </DialogFooter>
         </DialogContent>

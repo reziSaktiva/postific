@@ -94,7 +94,7 @@ export async function acceptInviteAction(
   const session = await getCachedSession();
   if (!session) {
     return {
-      error: "Sesi tidak ditemukan. Coba masuk/buat akun lagi.",
+      error: "Session not found. Try signing in or creating an account again.",
     };
   }
 

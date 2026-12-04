@@ -147,7 +147,11 @@ export function FacebookPagesPickerDialog({
         setConfirmError(result.error);
         return;
       }
-      toast(`${result.connectedCount ?? 0} Page terhubung`);
+      toast(
+        `${result.connectedCount ?? 0} ${
+          result.connectedCount === 1 ? "Page" : "Pages"
+        } connected`,
+      );
       onOpenChange(false);
     });
   }
@@ -186,9 +190,9 @@ export function FacebookPagesPickerDialog({
     >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Hubungkan Facebook Page</DialogTitle>
+          <DialogTitle>Connect Facebook Page</DialogTitle>
           <DialogDescription>
-            Pilih Page yang ingin dihubungkan ke workspace ini.
+            Choose the Pages you want to connect to this workspace.
           </DialogDescription>
         </DialogHeader>
 
@@ -216,11 +220,11 @@ export function FacebookPagesPickerDialog({
         ) : isEmpty ? (
           <Empty>
             <EmptyHeader>
-              <EmptyTitle>Tidak ada Page ditemukan</EmptyTitle>
+              <EmptyTitle>No Pages found</EmptyTitle>
               <EmptyDescription>
-                Tidak ada Facebook Page yang bisa dihubungkan dari login ini.
-                Pastikan Anda memiliki akses admin ke minimal satu Page, lalu
-                login ulang.
+                There are no Facebook Pages that can be connected from this
+                login. Make sure you have admin access to at least one Page,
+                then log in again.
               </EmptyDescription>
             </EmptyHeader>
             <Button
@@ -228,7 +232,7 @@ export function FacebookPagesPickerDialog({
               onClick={handleRestartConnect}
               disabled={isRestarting}
             >
-              Login Ulang dengan Facebook
+              Log in with Facebook again
             </Button>
           </Empty>
         ) : (
@@ -294,8 +298,10 @@ export function FacebookPagesPickerDialog({
               onClick={handleConfirm}
             >
               {selectedCount > 0
-                ? `Hubungkan ${selectedCount} Page Terpilih`
-                : "Hubungkan Page Terpilih"}
+                ? `Connect ${selectedCount} selected ${
+                    selectedCount === 1 ? "Page" : "Pages"
+                  }`
+                : "Connect selected Pages"}
             </Button>
           </DialogFooter>
         ) : null}

@@ -51,17 +51,17 @@ describe("updateProfileAction", () => {
 
   it("meneruskan pesan ValidationError ke form", async () => {
     vi.spyOn(IdentityService.prototype, "updateProfile").mockRejectedValue(
-      new ValidationError("Nama wajib diisi."),
+      new ValidationError("Name is required."),
     );
 
     const result = await updateProfileAction(profileForm("   "));
 
-    expect(result).toEqual({ ok: false, error: "Nama wajib diisi." });
+    expect(result).toEqual({ ok: false, error: "Name is required." });
   });
 
   it("menyembunyikan teks provider dari ExternalServiceError", async () => {
     vi.spyOn(IdentityService.prototype, "updateProfile").mockRejectedValue(
-      new ExternalServiceError("Gagal upload avatar.", {
+      new ExternalServiceError("Avatar upload failed.", {
         cause: { message: "bucket not found" },
       }),
     );
@@ -70,7 +70,7 @@ describe("updateProfileAction", () => {
 
     expect(result).toEqual({
       ok: false,
-      error: "Gagal menyimpan profil. Coba lagi.",
+      error: "Could not save your profile. Try again.",
     });
     if ("error" in result) {
       expect(result.error).not.toContain("bucket not found");
@@ -86,7 +86,7 @@ describe("updateProfileAction", () => {
 
     expect(result).toEqual({
       ok: false,
-      error: "Gagal menyimpan profil. Coba lagi.",
+      error: "Could not save your profile. Try again.",
     });
   });
 });
@@ -137,11 +137,11 @@ describe("detectTimeZoneAction (T-147)", () => {
     vi.spyOn(
       IdentityService.prototype,
       "applyDetectedTimeZone",
-    ).mockRejectedValue(new ValidationError("Zona waktu tidak valid."));
+    ).mockRejectedValue(new ValidationError("Invalid time zone."));
 
     const result = await detectTimeZoneAction("Bukan/Zona");
 
-    expect(result).toEqual({ ok: false, error: "Zona waktu tidak valid." });
+    expect(result).toEqual({ ok: false, error: "Invalid time zone." });
     expect(revalidatePathMock).not.toHaveBeenCalled();
   });
 

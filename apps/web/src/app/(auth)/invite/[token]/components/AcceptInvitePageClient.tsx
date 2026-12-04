@@ -44,7 +44,7 @@ const SUCCESS_REDIRECT_DELAY_MS = 1500;
  * ULANG saat refresh itu, hasilnya SELALU "invalid" tepat setelah accept
  * berhasil (invitation sudah pindah dari `pending` ke `accepted`) —
  * menggantikan `<AcceptInviteForm>` (yang sedang menampilkan state
- * "Success") dengan EmptyState "Link Undangan Tidak Valid" sebelum sempat
+ * "Success") dengan EmptyState "Invalid invitation link" sebelum sempat
  * kebaca sama sekali, padahal backend-nya sudah benar (workspace_members
  * sudah ke-insert). Ditemukan dengan mengecek DB langsung — commit
  * transaksinya sukses, tapi UI keburu di-unmount oleh refresh.
@@ -103,9 +103,9 @@ export function AcceptInvitePageClient({
               aria-hidden="true"
             />
           </EmptyMedia>
-          <EmptyTitle>Berhasil Bergabung!</EmptyTitle>
+          <EmptyTitle>You joined the workspace!</EmptyTitle>
           <EmptyDescription>
-            Anda akan diarahkan ke workspace sebentar lagi.
+            You will be redirected to the workspace shortly.
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
@@ -123,17 +123,17 @@ export function AcceptInvitePageClient({
               aria-hidden="true"
             />
           </EmptyMedia>
-          <EmptyTitle>Undangan Kedaluwarsa</EmptyTitle>
+          <EmptyTitle>Invitation expired</EmptyTitle>
           <EmptyDescription>
-            Link undangan ini sudah lewat 7 hari sejak dibuat. Minta Owner atau
-            Admin workspace untuk mengirim undangan baru.
+            This invitation link was created more than 7 days ago. Ask a
+            workspace Owner or Admin to send a new invitation.
           </EmptyDescription>
         </EmptyHeader>
         <Link
           href="/login"
           className="text-sm font-medium text-primary underline-offset-4 hover:underline"
         >
-          Kembali ke halaman login
+          Back to sign in
         </Link>
       </Empty>
     );
@@ -150,17 +150,17 @@ export function AcceptInvitePageClient({
               aria-hidden="true"
             />
           </EmptyMedia>
-          <EmptyTitle>Link Undangan Tidak Valid</EmptyTitle>
+          <EmptyTitle>Invalid invitation link</EmptyTitle>
           <EmptyDescription>
-            Link ini rusak, sudah pernah dipakai, atau sudah dibatalkan. Minta
-            Owner atau Admin workspace untuk mengirim undangan baru.
+            This link is broken, has already been used, or was canceled. Ask a
+            workspace Owner or Admin to send a new invitation.
           </EmptyDescription>
         </EmptyHeader>
         <Link
           href="/login"
           className="text-sm font-medium text-primary underline-offset-4 hover:underline"
         >
-          Kembali ke halaman login
+          Back to sign in
         </Link>
       </Empty>
     );
@@ -175,10 +175,10 @@ export function AcceptInvitePageClient({
     <div className="flex flex-col gap-6">
       {/* eslint-disable-next-line no-restricted-syntax -- T-097.3, sama seperti di atas */}
       <div className="flex flex-col gap-1">
-        <Text variant="h3">Undangan Bergabung</Text>
+        <Text variant="h3">Workspace invitation</Text>
         <Text variant="muted">
-          <strong>{details.invitedByName}</strong> mengundang Anda bergabung ke
-          workspace <strong>{details.workspaceName}</strong> sebagai{" "}
+          <strong>{details.invitedByName}</strong> invited you to join the
+          workspace <strong>{details.workspaceName}</strong> as{" "}
           <strong>{MEMBER_ROLE_LABEL[details.role]}</strong>.
         </Text>
       </div>
@@ -191,12 +191,12 @@ export function AcceptInvitePageClient({
       />
 
       <Text variant="muted">
-        Bukan Anda yang dimaksud?{" "}
+        Not the person this was meant for?{" "}
         <Link
           href="/login"
           className="font-medium text-primary underline-offset-4 hover:underline"
         >
-          Kembali ke login
+          Back to sign in
         </Link>
       </Text>
     </div>

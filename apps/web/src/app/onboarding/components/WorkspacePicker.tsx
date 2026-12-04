@@ -64,7 +64,7 @@ export function WorkspacePicker({ workspaces }: Props) {
               key={workspace.id}
               name={workspace.name}
               role={workspace.role}
-              pendingLabel={isSelecting ? "Memilih workspace ini..." : null}
+              pendingLabel={isSelecting ? "Selecting this workspace..." : null}
               disabled={isPending}
               onClick={() => handleSelect(workspace.id)}
             />

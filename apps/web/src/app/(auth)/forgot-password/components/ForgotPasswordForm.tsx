@@ -26,7 +26,7 @@ export function ForgotPasswordForm() {
 
     if (requestError) {
       setError(
-        requestError.message ?? "Gagal mengirim tautan reset. Coba lagi.",
+        requestError.message ?? "Could not send the reset link. Try again.",
       );
       return false;
     }
@@ -56,15 +56,15 @@ export function ForgotPasswordForm() {
          sudah dimigrasi ke komposisi Tailwind shadcn (ADR-097), bukan lagi
          VStack Astryx. */
       <div className="flex flex-col items-center gap-3 text-center">
-        <Text variant="h3">Cek Email Anda</Text>
+        <Text variant="h3">Check your email</Text>
         <Text variant="muted">
-          Tautan reset password sudah dikirim ke{" "}
-          <span className="font-semibold text-primary">{sentTo}</span>. Tautan
-          berlaku selama 1 jam.
+          A password reset link was sent to{" "}
+          <span className="font-semibold text-primary">{sentTo}</span>. The link
+          is valid for 1 hour.
         </Text>
         <Button variant="ghost" disabled={isResending} onClick={handleResend}>
           {isResending ? <Spinner /> : null}
-          Kirim Ulang
+          Resend
         </Button>
       </div>
     );
@@ -74,9 +74,9 @@ export function ForgotPasswordForm() {
     <FieldGroup>
       {/* eslint-disable-next-line no-restricted-syntax -- T-097.2, sama seperti di atas */}
       <div className="flex flex-col gap-1">
-        <Text variant="h3">Lupa Password</Text>
+        <Text variant="h3">Forgot password</Text>
         <Text variant="muted">
-          Masukkan email akun Anda, kami akan mengirim tautan reset password
+          Enter your account email and we will send you a password reset link
         </Text>
       </div>
 
@@ -102,7 +102,7 @@ export function ForgotPasswordForm() {
           <Field>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? <Spinner /> : null}
-              Kirim Tautan Reset
+              Send reset link
             </Button>
           </Field>
         </FieldGroup>

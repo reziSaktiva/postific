@@ -25,20 +25,20 @@ export default async function VerifyEmailPage({
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Tautan Tidak Valid</CardTitle>
+          <CardTitle>Invalid link</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <Alert variant="destructive">
-            <AlertTitle>Email tidak ditemukan.</AlertTitle>
+            <AlertTitle>Email not found.</AlertTitle>
             <AlertDescription>
-              Daftar ulang untuk mendapatkan tautan verifikasi baru.
+              Sign up again to get a new verification link.
             </AlertDescription>
           </Alert>
           <Link
             href="/register"
             className="text-sm font-medium text-primary underline-offset-4 hover:underline"
           >
-            Kembali ke pendaftaran
+            Back to sign up
           </Link>
         </CardContent>
       </Card>
