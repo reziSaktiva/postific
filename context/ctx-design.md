@@ -43,7 +43,7 @@ Replaces the standalone Claude Design project and the `DesignSync` tool (standal
 
 **Draft Editor banner name map (artifact → code, T-250):** the name in the artifact is not the same as the name in code; match through this table before interpreting a request.
 
-| Name in artifact (`ScreenDraftEditorRedesain`) | Content                                                                                    | Code (`apps/web/src/app/(app)/components/draft-editor/`)                        | Variant                                                   |
+| Name in artifact (`ScreenDraftEditorRedesign`) | Content                                                                                    | Code (`apps/web/src/app/(app)/components/draft-editor/`)                        | Variant                                                   |
 | ---------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | `globalMsgs`                                   | cross-network violations (e.g. Story with mixed captions, more than one Pinterest account) | `FormAlerts.tsx`, `crossNetworkIssues` through `ValidationBanner`               | destructive, icon                                         |
 | `pinBoard`                                     | Pinterest board not yet chosen                                                             | `NetworkBlock.tsx`, issue `pinterest-board-required` through `ValidationBanner` | destructive, icon                                         |

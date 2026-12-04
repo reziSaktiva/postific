@@ -457,19 +457,19 @@ Rapikan temuan pertimbangan dari review gelombang B yang sengaja tidak dikerjaka
 
 `⏳ Not started` · **Mode** HITL · **Domain** mcp-access · UI · **ADR** ADR-170, ADR-139, ADR-097 · **Depends** T-151
 
-Plain-language scope descriptions on `/consent`. **Gate:** Neymar updates `ScreenOauthConsent` in the Postific artifact, King Rezi confirms in Postific Design Review, then code. Read `apps/web/.claude/CLAUDE.md` first. Locked patterns of T-151 do not change.
+**English only (King Rezi, 2026-12-03, hard rule):** all copy in this screen and its design is English; no Bahasa Indonesia. The label is "AI clients". Plain-language scope descriptions on `/consent`. **Gate:** Neymar updates `ScreenOauthConsent` in the Postific artifact, King Rezi confirms in Postific Design Review, then code. Read `apps/web/.claude/CLAUDE.md` first. Locked patterns of T-151 do not change.
 
 ### T-339 · Settings → AI clients: last used and plain-language scopes (HITL design gate, then AFK)
 
 `⏳ Not started` · **Mode** HITL · **Domain** mcp-access · UI · **ADR** ADR-170, ADR-139 · **Depends** T-156, T-149 (`lastUsedAt` decision)
 
-Show when each client last connected or was used. **Gate:** design in `ScreenSettingsAiClients` first, King Rezi confirms.
+**English only (King Rezi, 2026-12-03, hard rule):** all copy in this screen and its design is English; no Bahasa Indonesia. The label is "AI clients". Show when each client last connected or was used. **Gate:** design in `ScreenSettingsAiClients` first, King Rezi confirms.
 
 ### T-340 · "Connect your AI" setup guide (HITL design gate, then AFK)
 
 `⏳ Not started (design confirmed 2026-12-03)` · **Mode** HITL · **Domain** mcp-access · UI · **ADR** ADR-170, ADR-097 · **Depends** T-156
 
-MCP URL with Copy and short steps for Claude, ChatGPT and Cursor. **Gate:** no design exists. STOP: Neymar designs it (location decided with King Rezi), King Rezi confirms in Postific Design Review, then code.
+**English only (King Rezi, 2026-12-03, hard rule):** all copy in this screen and its design is English; no Bahasa Indonesia. The label is "AI clients". Gallery entry now sits in the Settings section, confirmed 2026-12-03. MCP URL with Copy and short steps for Claude, ChatGPT and Cursor. **Gate:** no design exists. STOP: Neymar designs it (location decided with King Rezi), King Rezi confirms in Postific Design Review, then code.
 
 **Design status (2026-12-03): CONFIRMED by King Rezi in Postific Design Review ("Connect your AI (T-340, S-011)", in-Settings version, review-work 2026-12-03); the code gate is open.** Still open before or during code: menu label and copy language ("Klien AI" vs "AI clients"), per-app steps (Claude, ChatGPT, Cursor) checked against each app, the MCP URL read from configuration. History: first review was CHANGE, then approved after the redraw. Earlier note: DRAFT, waiting for King Rezi. Card `ScreenConnectAiGuide` in the Postific artifact (https://claude.ai/artifact/FdRNU4gnxgAGY3zmBxNfR3) and gallery entry "Connect your AI (T-340, S-011)" in Postific Design Review (https://claude.ai/artifact/4BJCWNsCwubLd7SFwRtree). King Rezi's review: CHANGE. Placement decided: a section inside Settings → Account → AI clients (no separate page, no new menu item). The card was redrawn inside the real Settings page layout (no client connected: replaces the empty state; clients connected: under the list as "Connect another AI client", always visible). Still DRAFT: waiting for King Rezi's confirmation in the gallery. Open: menu label ("AI clients" vs "Klien AI"), and the Claude, ChatGPT and Cursor steps are not verified against those apps. No code until confirmed.
 
