@@ -404,6 +404,8 @@ Gelombang tiket T-216 sampai T-222 dan T-224, plus T-223 Deferred. ADR-157 **Acc
 
 ### T-222 · Engage by post: QA and verification
 
+> **Tracker:** GitHub issue #356 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
 | Field | Value |
 | --- | --- |
 | **Status** | 🟡 In Progress (E2E, review, dan QA selesai; T-222.1/.2 belum dicentang; Verified (staging) menunggu HITL) |
@@ -477,6 +479,8 @@ Gelombang tiket T-216 sampai T-222 dan T-224, plus T-223 Deferred. ADR-157 **Acc
 ---
 
 ### T-226 · Engage E2E: harden selectors and cover card height on narrow screens (S-006 g3 retro follow-up)
+
+> **Tracker:** GitHub issue #357 (ADR-172). Update status there; this section is frozen until the ticket closes.
 
 | Field | Value |
 | --- | --- |

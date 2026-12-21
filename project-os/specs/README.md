@@ -11,6 +11,8 @@ The home of the **spec** layer (ADR-131). Not the home of docs, not the home of 
 | Ticket | `tickets/vXX-*.md`, `tickets/known-issues.md` for tickets born from a Known Issue (ADR-134), `tickets/s004-orchestration-language.md` for S-004 (ADR-159), or `tickets/s007-documentation-language.md` for S-007 (ADR-164) | After a task ID is chosen from `AVAILABLE_TICKETS.md` |
 | Implement | code and tests | When the ticket is worked. The result is a commit, not a new paragraph in the ticket |
 
+Since ADR-172, active specs and open tickets are GitHub Issues; finished ones stay as files.
+
 Work that fits one session does not get a spec. The ticket points to the applicable docs and is implemented directly.
 
 ## When to write a spec

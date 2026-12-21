@@ -91,12 +91,13 @@ A document that is actively updated every session — the only document type tha
 Includes:
 
 - `PROJECT_STATE.md` — source of truth for **phase, milestone (M0–M9), overall progress, Active Conversation Mode, Known Issues, and Blockers**.
-- `AVAILABLE_TICKETS.md` — the queue of tasks that are not finished yet (ADR-131).
+- GitHub Issues — open tickets and active specs (ADR-172).
+- `AVAILABLE_TICKETS.md` — legacy queue, no longer extended once rows are in Issues (ADR-172); it keeps the next free T-NNN ID (ADR-131).
 - `tickets/vXX-*.md` — release tickets, including finished ones (ADR-062, ADR-131).
 - `tickets/known-issues.md` — tickets born from a Known Issue (ADR-134).
 - `specs/` — specs for work that spans more than one session (ADR-131).
 
-The division is firm: the status of the _project phase_ belongs to `PROJECT_STATE.md`; the status of a _task_ belongs to `AVAILABLE_TICKETS.md` (open ones) and `tickets/` (all tickets). `PROJECT_STATE.md` only names the ID + a short title and points to `AVAILABLE_TICKETS.md`.
+The division is firm: the status of the _project phase_ belongs to `PROJECT_STATE.md`; the status of a _task_ belongs to GitHub Issues (open ones, ADR-172), `AVAILABLE_TICKETS.md` (legacy open rows) and `tickets/` (all file tickets). `PROJECT_STATE.md` only names the ID + a short title and points to the issue or `AVAILABLE_TICKETS.md`.
 
 **Append-Only**
 
@@ -117,7 +118,7 @@ Includes:
 
 - A README **must not** contain status (✅ ⏳ 🟡), progress (%), or the active phase.
 - Folder status, milestone, and phase may be shown only in `PROJECT_STATE.md`.
-- **Exception (ADR-062, ADR-131, ADR-134):** per-task status is shown in `AVAILABLE_TICKETS.md` (unfinished ones), `tickets/vXX-*.md` (release tickets), and `tickets/known-issues.md` (tickets from a Known Issue). This exception does **not** extend to phase, milestone, or overall progress — those three remain exclusive to `PROJECT_STATE.md`, and remain forbidden in a README and in any other Static Reference document.
+- **Exception (ADR-062, ADR-131, ADR-134):** per-task status is shown in GitHub Issues (open tickets and active specs, ADR-172), `AVAILABLE_TICKETS.md` (unfinished legacy rows), `tickets/vXX-*.md` (release tickets), and `tickets/known-issues.md` (tickets from a Known Issue). This exception does **not** extend to phase, milestone, or overall progress — those three remain exclusive to `PROJECT_STATE.md`, and remain forbidden in a README and in any other Static Reference document.
 - **Known Issues (ADR-066, ADR-067, ADR-131, ADR-132):** every KI uses an ID `KI-XXX` that is not recycled. An open KI has a ticket. Its row in `PROJECT_STATE.md` points to that ticket. A KI leaves the list when its closing ticket is finished.
 - Every structural change to a Static Reference document must be recorded as an ADR or in the related ticket.
 
@@ -128,7 +129,7 @@ So that `PROJECT_STATE.md` does not swell again, this is checked as part of the 
 - The `PROJECT_STATE.md` section "Completed (Summary)" is kept at **≤ 5 items** (a rolling window of the newest items — a binding rule, see `.claude/skills/project-os-navigator/SKILL.md` § "3. New Work / Document Creation"); "Recent Decisions (Summary)" is kept at ≤ ~10 items. Items pushed out stay in the `tickets/` tickets and in `DECISIONS.md`.
 - `AVAILABLE_TICKETS.md` contains only tasks that are not finished. Looking up the queue stops at that file (ADR-131).
 - Release tickets, including finished ones (✅), stay in `tickets/vXX-*.md`. Tickets born from a Known Issue are in `tickets/known-issues.md` (ADR-134). The AI opens that file only after the ID is chosen, and only that ticket's section.
-- A new ticket follows the shape in `specs/README.md`: what to build, acceptance, blocked by, a spec link or "none — fits in one session". Do not write session stories into a ticket. Session history is in git.
+- A new ticket is a GitHub Issue (ADR-172) and follows the shape in `specs/README.md`: what to build, acceptance, blocked by, a spec link or "none — fits in one session". Do not write session stories into a ticket. Session history is in git.
 
 ---
 
@@ -222,7 +223,7 @@ A milestone is considered finished when:
 - Important decisions have been recorded in `DECISIONS.md`.
 - There are no unresolved blockers.
 - `PROJECT_STATE.md` has been updated.
-- The ticket status in `tickets/vXX-*.md` or `tickets/known-issues.md` has been updated, and the finished task row has left `AVAILABLE_TICKETS.md` (ADR-131, ADR-134). A milestone must not be declared finished while the queue is still stale.
+- The ticket issue is closed by the PR (ADR-172); for a legacy ticket, the status in `tickets/vXX-*.md` or `tickets/known-issues.md` has been updated and the finished task row has left `AVAILABLE_TICKETS.md` (ADR-131, ADR-134). A milestone must not be declared finished while the queue is still stale.
 - The document size guardrail (see **Documentation Governance**) has been checked — rotate the `PROJECT_STATE.md` summaries if needed.
 
 ---

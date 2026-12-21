@@ -358,6 +358,8 @@ Menampung temuan review Ridwan, QA Najwa, dan catatan penulis gelombang 1 yang t
 
 ### T-189 · Wave A staging verification
 
+> **Tracker:** GitHub issue #345 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
 `🟡 In Progress (2026-11-03)` · **Mode** HITL (T-189.9) · **Domain** mcp-access, QA · **ADR** ADR-152 (Accepted), ADR-153 (Accepted) · **Spec** S-003 · **Terkait** T-151, T-152, T-154, T-155, T-156, T-157, T-180 · **Depends** deploy `e3c973a1` (PR 227, live 2026-10-30)
 
 **Read first:** `project-os/specs/S-003.md` § Behavior 1 · bagian "Not yet proven" di tiket yang dirujuk
@@ -384,6 +386,8 @@ Satu verifikasi untuk seluruh gelombang 1 dan A (S-003). Tiket yang dirujuk dian
 - **Sisa uji E2E Sandbox (run 41577113844, opt-in tulis; belum dibersihkan, King Rezi membersihkan manual):** post `[e2e] schedule_posts` terjadwal dan MediaItem `e2e-upload-*` menumpuk lagi.
 
 ### T-193 · Fix hydration races in `mcp.e2e.ts` consent steps
+
+> **Tracker:** GitHub issue #346 (ADR-172). Update status there; this section is frozen until the ticket closes.
 
 `🟡 Done (code) (2026-11-02), sisa T-193.4` (bukti: run staging hijau tanpa retry, lihat T-193.3 dan T-189; penyebab belum direproduksi dan tes pencabut-read belum ada, lihat T-193.4) · **Mode** AFK · **Domain** QA, mcp-access · **ADR** ADR-149 · **Terkait** T-178, T-189.8 · **Depends** —
 
@@ -434,6 +438,8 @@ Rapikan temuan pertimbangan dari review gelombang B yang sengaja tidak dikerjaka
 
 ### T-336 · MCP tool text for AI clients: English, examples, actionable errors, server instructions
 
+> **Tracker:** GitHub issue #362 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
 `🟡 In Progress` · **Mode** AFK · **Domain** mcp-access · **ADR** ADR-170, ADR-133 · **Depends** none (T-189 is not a blocker)
 
 **Read first:** `specs/S-011.md` · `apps/web/src/lib/mcp/tools/*.ts` · `run-tool.ts` · `server.ts`
@@ -445,6 +451,8 @@ Rapikan temuan pertimbangan dari review gelombang B yang sengaja tidak dikerjaka
 
 ### T-337 · `get_analytics` mirrors Analyze v1
 
+> **Tracker:** GitHub issue #363 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
 `🟡 In Progress` · **Mode** AFK · **Domain** mcp-access · analytics · **ADR** ADR-170, ADR-169, ADR-146 · **Depends** T-321, T-323 to T-326, T-330 to T-332 (all done)
 
 **Read first:** `specs/S-011.md` § `get_analytics` · `specs/S-010.md` · `apps/web/src/domains/analytics/` (range read model)
@@ -455,17 +463,23 @@ Rapikan temuan pertimbangan dari review gelombang B yang sengaja tidak dikerjaka
 
 ### T-338 · Consent screen wording (HITL design gate, then AFK)
 
+> **Tracker:** GitHub issue #364 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
 `⏳ Not started` · **Mode** HITL · **Domain** mcp-access · UI · **ADR** ADR-170, ADR-139, ADR-097 · **Depends** T-151
 
 **English only (King Rezi, 2026-12-03, hard rule):** all copy in this screen and its design is English; no Bahasa Indonesia. The label is "AI clients". Plain-language scope descriptions on `/consent`. **Gate:** Neymar updates `ScreenOauthConsent` in the Postific artifact, King Rezi confirms in Postific Design Review, then code. Read `apps/web/.claude/CLAUDE.md` first. Locked patterns of T-151 do not change.
 
 ### T-339 · Settings → AI clients: last used and plain-language scopes (HITL design gate, then AFK)
 
+> **Tracker:** GitHub issue #365 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
 `⏳ Not started` · **Mode** HITL · **Domain** mcp-access · UI · **ADR** ADR-170, ADR-139 · **Depends** T-156, T-149 (`lastUsedAt` decision)
 
 **English only (King Rezi, 2026-12-03, hard rule):** all copy in this screen and its design is English; no Bahasa Indonesia. The label is "AI clients". Show when each client last connected or was used. **Gate:** design in `ScreenSettingsAiClients` first, King Rezi confirms.
 
 ### T-340 · "Connect your AI" setup guide (HITL design gate, then AFK)
+
+> **Tracker:** GitHub issue #366 (ADR-172). Update status there; this section is frozen until the ticket closes.
 
 `⏳ Not started (design confirmed 2026-12-03)` · **Mode** HITL · **Domain** mcp-access · UI · **ADR** ADR-170, ADR-097 · **Depends** T-156
 
@@ -474,6 +488,8 @@ Rapikan temuan pertimbangan dari review gelombang B yang sengaja tidak dikerjaka
 **Design status (2026-12-03): CONFIRMED by King Rezi in Postific Design Review ("Connect your AI (T-340, S-011)", in-Settings version, review-work 2026-12-03); the code gate is open.** Still open before or during code: menu label and copy language ("Klien AI" vs "AI clients"), per-app steps (Claude, ChatGPT, Cursor) checked against each app, the MCP URL read from configuration. History: first review was CHANGE, then approved after the redraw. Earlier note: DRAFT, waiting for King Rezi. Card `ScreenConnectAiGuide` in the Postific artifact (https://claude.ai/artifact/FdRNU4gnxgAGY3zmBxNfR3) and gallery entry "Connect your AI (T-340, S-011)" in Postific Design Review (https://claude.ai/artifact/4BJCWNsCwubLd7SFwRtree). King Rezi's review: CHANGE. Placement decided: a section inside Settings → Account → AI clients (no separate page, no new menu item). The card was redrawn inside the real Settings page layout (no client connected: replaces the empty state; clients connected: under the list as "Connect another AI client", always visible). Still DRAFT: waiting for King Rezi's confirmation in the gallery. Open: menu label ("AI clients" vs "Klien AI"), and the Claude, ChatGPT and Cursor steps are not verified against those apps. No code until confirmed.
 
 ### T-341 · S-011 QA, E2E and staging verification (HITL)
+
+> **Tracker:** GitHub issue #367 (ADR-172). Update status there; this section is frozen until the ticket closes.
 
 `⏳ Not started` · **Mode** HITL · **ADR** ADR-149, ADR-153, ADR-161 · **Depends** T-336 to T-340
 

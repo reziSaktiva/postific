@@ -4,10 +4,10 @@
 
 - **Phase / Milestone:** Phase 6 — Implementation · M8 — Development (Sprint 5) · Overall: M7 100%, M8 in progress
 - **Active Mode:** Ready for Development — implement product features according to the Architecture & Engineering Baseline
-- **Top Next Tasks:** S-009 infinite scroll is Verified (staging) (T-305, 2026-11-26; S-009 closed). T-307 (token economy) PR to `staging`. Follow-up T-308 Verified (staging) 2026-11-26: deleted posts leave Publish List tabs, and the staging E2E run is fully green (88 passed). S-010 Analyze redesign: wave 2 (T-322 page frame) is merged; wave 3 (T-323 to T-326) is merged; wave 4 (T-327 CSV export) is Done (code) 2026-12-02, PR to `staging`; next T-329 verification on staging; T-334 Engage deep link (needs an empty-state design) and the Phase B tickets follow. Then T-299. Older open work: T-037, T-115, T-013, T-171.
+- **Top Next Tasks:** Open tickets are tracked as GitHub Issues #341 to #371 (ADR-172, 2026-12-21); status lives in the issue. In progress: T-329 (S-010 staging verification, #368), T-336 and T-337 (S-011, #362, #363), T-351 (S-012, #361). Stay in files: T-119 and T-158 (King Rezi manual steps), T-312 (KI-110, security). Earlier text (S-009/S-010 wave narrative, to 2026-12-02) is in "Snapshot history".
 - **Blocker:** 1 active blocker — KI-015 (Google OAuth). The T-051 migration and the remaining KI-025 follow-ups are verified closed on staging (2026-10-13). Details in the **Blockers** section.
-- **Active specs:** S-008 Publish redesign (ADR-165). S-009 infinite scroll (ADR-166) closed 2026-11-26. S-010 Analyze redesign following Buffer Insights (ADR-169; design confirmed 2026-12-01, [`specs/S-010.md`](specs/S-010.md); T-320 data check and the first wave, T-321 range read model and T-333 Facebook engagement, are Done (code) 2026-12-01; T-322 page frame is Done (code) 2026-12-02 (wave 2); T-323 to T-326 are next as parallel lanes; Phase B scope is set by the ADR-169 addendum). Earlier context per spec is in "Snapshot history" at the end of this file (not read at session start).
-- **Task queue:** [`AVAILABLE_TICKETS.md`](AVAILABLE_TICKETS.md). Tickets, including finished ones, are in `tickets/`. Do not look for task details in this file.
+- **Active specs:** S-010 Analyze redesign (ADR-169, issue #369, [`specs/S-010.md`](specs/S-010.md)), S-011 MCP user friendly (ADR-170, issue #370, [`specs/S-011.md`](specs/S-011.md)), S-012 Product UI in English (ADR-171, issue #371, [`specs/S-012.md`](specs/S-012.md)). The spec files stay the design source; progress is tracked in the issues (ADR-172). Earlier context per spec is in "Snapshot history" at the end of this file (not read at session start).
+- **Task queue:** [`AVAILABLE_TICKETS.md`](AVAILABLE_TICKETS.md) (rows not yet moved) plus open GitHub Issues #341 to #371 (ADR-172). Tickets, including finished ones, are in `tickets/`. Do not look for task details in this file.
 - Phase/mode/issue details are in the sections below. Finished tickets are in `tickets/`. Decisions are in `DECISIONS.md`.
 
 ---
@@ -16,9 +16,9 @@
 
 | Field | Value |
 | --- | --- |
-| Version | 1.1.11 |
+| Version | 1.1.12 |
 | Status | Active |
-| Last Updated | 2026-12-02 |
+| Last Updated | 2026-12-21 |
 
 ---
 
@@ -129,11 +129,11 @@ task list/details here** (ADR-062, ADR-131).
 | KI-015 | Partly Resolved — remaining: Google OAuth env not yet filled in | [T-119](tickets/known-issues.md) |
 | KI-028 | Open — production environment does not exist yet | [T-088](tickets/v10-public-launch.md) |
 | KI-103 | Open — the old Claude Design project is not yet detached and its contents are not yet verified (deadline 2026-12-14) | [T-158](tickets/known-issues.md) |
-| KI-105 | Open — scheduling fails with HTTP 400 and one post published immediately but recorded as `failed` | [T-195](tickets/known-issues.md) |
+| KI-105 | Open — scheduling fails with HTTP 400 and one post published immediately but recorded as `failed` | [T-195](tickets/known-issues.md), issue #347 |
 | KI-107 | Open — Instagram and other platforms can be scheduled/published without media | [T-197](tickets/known-issues.md) |
-| KI-108 | Open — Save as Draft from the Queue does not move to Drafts (a Realtime server action makes the redirect fail) | [T-208](tickets/known-issues.md) |
+| KI-108 | Open — Save as Draft from the Queue does not move to Drafts (a Realtime server action makes the redirect fail) | [T-208](tickets/known-issues.md), issue #348 |
 | KI-110 | Open — public roles can call eight SECURITY DEFINER functions through the Data API | [T-312](tickets/known-issues.md) |
-| KI-112 | Open — Instagram and Facebook Stories never reach Postific, old or new (Instagram imports also stalled by T-310) | [T-314](tickets/known-issues.md) |
+| KI-112 | Open — Instagram and Facebook Stories never reach Postific, old or new (Instagram imports also stalled by T-310) | [T-314](tickets/known-issues.md), issue #360 |
 
 KI-111 (T-313), KI-109 (T-311), and KI-106 (T-196) removed 2026-11-27. KI-104 (T-177) removed 2026-11-02. KIs whose tickets are finished were removed from this list on 2026-10-16 (ADR-132): KI-044 (T-108), KI-046 (T-007.7), KI-049 and KI-063 (T-107), KI-058 (T-109), KI-086 (ADR-127), KI-088 (T-090), KI-090 (T-113). On 2026-10-19: KI-027 (T-008), KI-033 (T-120), KI-050 (T-121), KI-089 (T-123), KI-091 (T-124). On 2026-10-21: KI-098 (T-138, Resolved — HTML escape fix implemented + review + QA PASS). On 2026-10-22: KI-097 (T-137, Resolved — staging SMTP adapter finished, Railway staging env filled in by King Rezi & e2e verification PASS); KI-094 (T-134, Resolved — E2E disconnect→recompute verification PASS with a real account, YouTube `@cookitrealgood` intentionally left disconnected); KI-095 (T-135, Resolved — calendar month window verification PASS via SQL query with a real account). On 2026-10-23 (tickets Done): KI-084 (T-123, along with KI-089), KI-092 (T-127), KI-093 (T-130), KI-096 (T-136), KI-099 (T-139), KI-100 (T-140), KI-101 (T-141). On 2026-10-23: KI-102 (T-143, Resolved on King Rezi's statement; evidence of the 2026-10-24 cron cycle was not yet visible in the DB when checked, reopen if the result differs). On 2026-10-23: KI-053 (T-122, Resolved on King Rezi's statement after a manual test of email A vs email B; no automated evidence was verified).
 
@@ -234,3 +234,7 @@ Moved out of the Snapshot on 2026-11-25 (T-307) so the session-start read stays 
 - **Publish redesign following the Buffer pattern (2026-11-24, ADR-165 Accepted, spec S-008):** design `ScreenPublishRedesign` confirmed by King Rezi in the gallery; tickets **T-286 to T-298** in [`tickets/v02-publishing-mvp.md`](tickets/v02-publishing-mvp.md). **S-008 wave (2026-11-24 to 2026-11-25):** T-286 to T-294, T-296, T-297 Done (code), merged to `staging` in PR 298 (staging E2E test fixes in PR 299); **T-295 Verified (staging) 2026-11-25** (King Rezi's checks on staging, E2E run 45543186017 green). Next: S-009 (infinite scroll, split from T-298) and T-299 (imported Reels play inline, starts with an Outstand data check). Per-ticket status is in `AVAILABLE_TICKETS.md`. Spec: [`specs/S-008.md`](specs/S-008.md).
 - **Infinite scroll for long lists (2026-11-25, ADR-166 Accepted, spec S-009):** split from T-298 during `wave-plan`; tickets **T-301 to T-305** in [`tickets/v02-publishing-mvp.md`](tickets/v02-publishing-mvp.md). Gates in order: the list-state design confirmed in the gallery (done 2026-11-25), the shared hook (T-301 ✅ Done (code) 2026-11-25), then Publish, Engage, and Notifications (T-302 to T-304 ✅ Done (code) 2026-11-25, integration branch `feature/s009-infinite-scroll`), then Verified (staging) (T-305). Per-ticket status is in `AVAILABLE_TICKETS.md`. Spec: [`specs/S-009.md`](specs/S-009.md).
 - **KI-073–080 Resolved (2026-09-26)** — 4 Instagram publish bugs (caption required for Story, Story publish without media, media upload >1MB fails, account avatar not shown in the sidebar) fixed + verified live against real Instagram/Facebook accounts (ADR-120). 2 derived bugs found during verification (a `disconnected` account cannot reconnect; the OAuth callback silently succeeds on a genuine conflict) fixed via **ADR-122**. Plus **KI-080** (new and immediately Resolved) — the Railway staging build failed (`next.config.ts` could not resolve the workspace import `@social/shared`), fixed in a separate branch before the KI-078/079 fixes went in.
+
+- **Replaced 2026-12-21 (ADR-172), text unchanged — Top Next Tasks:** S-009 infinite scroll is Verified (staging) (T-305, 2026-11-26; S-009 closed). T-307 (token economy) PR to `staging`. Follow-up T-308 Verified (staging) 2026-11-26: deleted posts leave Publish List tabs, and the staging E2E run is fully green (88 passed). S-010 Analyze redesign: wave 2 (T-322 page frame) is merged; wave 3 (T-323 to T-326) is merged; wave 4 (T-327 CSV export) is Done (code) 2026-12-02, PR to `staging`; next T-329 verification on staging; T-334 Engage deep link (needs an empty-state design) and the Phase B tickets follow. Then T-299. Older open work: T-037, T-115, T-013, T-171.
+
+- **Replaced 2026-12-21 (ADR-172), text unchanged — Active specs:** S-008 Publish redesign (ADR-165). S-009 infinite scroll (ADR-166) closed 2026-11-26. S-010 Analyze redesign following Buffer Insights (ADR-169; design confirmed 2026-12-01, [`specs/S-010.md`](specs/S-010.md); T-320 data check and the first wave, T-321 range read model and T-333 Facebook engagement, are Done (code) 2026-12-01; T-322 page frame is Done (code) 2026-12-02 (wave 2); T-323 to T-326 are next as parallel lanes; Phase B scope is set by the ADR-169 addendum). Earlier context per spec is in "Snapshot history" at the end of this file (not read at session start).

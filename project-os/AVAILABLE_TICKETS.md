@@ -2,7 +2,9 @@
 
 Queue of unfinished tickets. ADR-131, ADR-132.
 
-The search for available work stops at this file. ✅ and ⏸️ tickets live in `tickets/vXX-*.md`. Tickets born from a Known Issue live in `tickets/known-issues.md` (ADR-134). S-004 tickets live in `tickets/s004-orchestration-language.md` and S-007 tickets in `tickets/s007-documentation-language.md`. Open that file only after the ID is chosen, and only that ticket's section.
+> ADR-172 (2026-12-21): open tickets and active specs S-010 to S-012 now live as GitHub Issues #341 to #371 on `reziSaktiva/postific` (the title starts with the T-NNN id). Their rows below carry an issue link and are frozen history until the ticket finishes; edit the issue, not the row. Not moved: T-119, T-158 (King Rezi manual steps) and T-312 (KI-110, security); they stay in files.
+
+The search for available work stops at this file for tickets not yet moved; for the rest, search GitHub Issues. ✅ and ⏸️ tickets live in `tickets/vXX-*.md`. Tickets born from a Known Issue live in `tickets/known-issues.md` (ADR-134). S-004 tickets live in `tickets/s004-orchestration-language.md` and S-007 tickets in `tickets/s007-documentation-language.md`. Open that file only after the ID is chosen, and only that ticket's section.
 
 A code change in `apps/` and `packages/` must have a ticket here, in a release file, or in `tickets/known-issues.md`. Description: docs → spec → ticket → implement. The shape is in [`specs/README.md`](specs/README.md).
 
@@ -10,10 +12,10 @@ A code change in `apps/` and `packages/` must have a ticket here, in a release f
 
 ## How to use
 
-1. Pick one ID from the table below.
+1. Pick one ID from the table below, or one open issue on GitHub (ADR-172).
 2. Open **one** file named by the File column and jump to that ticket's heading. Release tickets live in `tickets/vXX-*.md`. Tickets born from a Known Issue live in `tickets/known-issues.md` (ADR-134). S-004 tickets live in `tickets/s004-orchestration-language.md` and S-007 tickets in `tickets/s007-documentation-language.md`. Follow the **Docs** / **Read first** field. Do not sweep the `tickets/` folder.
-3. If the work spans several sessions and no spec exists yet, write `specs/S-NNN.md` first. Existing specs: S-001 (MCP Server MVP), S-002 (QA E2E Playwright), S-003 (wave-based AI orchestration), S-004 (AI orchestration language, decision 2026-11-11, T-234 to T-246), S-005 (Draft Editor redesign in the Buffer pattern, Stage 1), S-006 (per-post Engage in the Buffer pattern), S-007 (layer 3 document language, draft 2026-11-12), S-008 (Publish redesign in the Buffer pattern, ADR-165, 2026-11-24, T-286 to T-295), S-009 (infinite scroll for long lists, ADR-166, 2026-11-25, T-301 to T-305), S-010 (Analyze redesign in the Buffer Insights pattern, ADR-169, 2026-12-01, T-320 to T-333), S-011 (MCP user friendly, ADR-170, 2026-12-03, T-336 to T-341), S-012 (product UI in English, ADR-171, 2026-12-03, T-342 to T-352).
-4. When done: status ✅ in its ticket file, and its row is removed from this table. Do not add session notes.
+3. If the work spans several sessions and no spec exists yet, write `specs/S-NNN.md` first. Existing specs: S-001 (MCP Server MVP), S-002 (QA E2E Playwright), S-003 (wave-based AI orchestration, superseded by ADR-172), S-004 (AI orchestration language, decision 2026-11-11, T-234 to T-246), S-005 (Draft Editor redesign in the Buffer pattern, Stage 1), S-006 (per-post Engage in the Buffer pattern), S-007 (layer 3 document language, draft 2026-11-12), S-008 (Publish redesign in the Buffer pattern, ADR-165, 2026-11-24, T-286 to T-295), S-009 (infinite scroll for long lists, ADR-166, 2026-11-25, T-301 to T-305), S-010 (Analyze redesign in the Buffer Insights pattern, ADR-169, 2026-12-01, T-320 to T-333, issue #369), S-011 (MCP user friendly, ADR-170, 2026-12-03, T-336 to T-341, issue #370), S-012 (product UI in English, ADR-171, 2026-12-03, T-342 to T-352, issue #371).
+4. When done: status ✅ in its ticket file, and its row is removed from this table. A moved ticket is closed by its PR on GitHub; on close, remove its row here and set the status in its ticket file. Do not add session notes.
 
 Phase and blockers are in [`PROJECT_STATE.md`](PROJECT_STATE.md). An open Known Issue has a row in that file's KI table, and its ticket is here.
 
@@ -25,7 +27,7 @@ Phase and blockers are in [`PROJECT_STATE.md`](PROJECT_STATE.md). An open Known 
 
 ✅ tickets are at Done (code); staging items move to the wave verification ticket, with no intermediate status (ADR-161, amending ADR-153). Old 🟡 rows with that wording are evaluated in T-247.5.
 
-Global ticket ID, never recycled. Next: **T-353**. Next spec: **S-013**.
+Global ticket ID, never recycled. Next: **T-353**. Next spec: **S-013**. New tickets are GitHub issues; take the ID from here and bump it (ADR-172 item 1).
 
 ---
 
@@ -33,26 +35,25 @@ Global ticket ID, never recycled. Next: **T-353**. Next spec: **S-013**.
 
 | ID | Status | Judul | File |
 | --- | --- | --- | --- |
-| T-037 | 🟡 | Enrich the coding rules in `context/ctx-development.md` | [v0.2](tickets/v02-publishing-mvp.md) |
-| T-115 | 🟡 | Wire up the daily Import Posts cron. Remaining: native Facebook posts | [v0.2](tickets/v02-publishing-mvp.md) |
-| T-013 | 🟡 | Connect account. Remaining: T-013.4 BYOK X | [v0.1](tickets/v01-foundation.md) |
+| T-037 | 🟡 | Enrich the coding rules in `context/ctx-development.md` · [#341](https://github.com/reziSaktiva/postific/issues/341) | [v0.2](tickets/v02-publishing-mvp.md) |
+| T-115 | 🟡 | Wire up the daily Import Posts cron. Remaining: native Facebook posts · [#342](https://github.com/reziSaktiva/postific/issues/342) | [v0.2](tickets/v02-publishing-mvp.md) |
+| T-013 | 🟡 | Connect account. Remaining: T-013.4 BYOK X · [#343](https://github.com/reziSaktiva/postific/issues/343) | [v0.1](tickets/v01-foundation.md) |
 | T-119 | 🚫 | Fill in the Google OAuth env. KI-015. King Rezi fills in the secrets | [KI](tickets/known-issues.md) |
 | T-158 | 🚫 | Detach the old Claude Design project and verify its contents against the artifact. KI-103. Before 2026-12-14. Manual step for King Rezi | [KI](tickets/known-issues.md) |
-| T-171 | 🟡 | Watch the Start Page view/click ratio after release (T-171.1, remainder of T-164.6). T-171.2 (real Safari) ✅ closed with an iPhone iOS 18 result; the remainder of T-171.1 needs real production traffic | [v0.6](tickets/v06-start-page-mvp.md) |
-| T-185 | ⏳ | Dry-run `wave-plan` and `wave-work` on the next real wave (S-003, depends T-183, T-184, T-190) | [v0.1](tickets/v01-foundation.md) |
-| T-189 | 🟡 | Wave A staging verification (T-151, T-152, T-154 to T-157, T-180; S-003) | [v0.5](tickets/v05-mcp-server-mvp.md) |
-| T-193 | 🟡 | Fix hydration races in `mcp.e2e.ts` consent steps (Done (code), staging run green; remainder of T-193.4: the revoke-read test and reproducing the cause) | [v0.5](tickets/v05-mcp-server-mvp.md) |
-| T-195 | 🟡 | Scheduling fails with Outstand HTTP 400 and one post published immediately while recorded as `failed` (KI-105). Read-only investigation and an Outstand write test are recorded in the ticket; the cause of the 400 is not yet proven, not finished. Do not test Scheduled posts on a real account before this is done | [KI](tickets/known-issues.md) |
-| T-208 | 🟡 | Save as Draft from the Queue does not move to Drafts: a Realtime server action makes `router.push` fail (KI-108, ADR-054). The fix is already on `staging`; remaining proof: the router mechanism and Schedule/Publish Now in the browser (T-208.1 `[~]`), staging verification in T-249 | [KI](tickets/known-issues.md) |
-| T-202 | 🟡 | Draft Editor: editor, media, and network blocks (accordion, format, Pinterest field, validation banner). Depends T-199, T-200, T-201 | [v0.2](tickets/v02-publishing-mvp.md) |
+| T-171 | 🟡 | Watch the Start Page view/click ratio after release (T-171.1, remainder of T-164.6). T-171.2 (real Safari) ✅ closed with an iPhone iOS 18 result; the remainder of T-171.1 needs real production traffic · [#344](https://github.com/reziSaktiva/postific/issues/344) | [v0.6](tickets/v06-start-page-mvp.md) |
+| T-189 | 🟡 | Wave A staging verification (T-151, T-152, T-154 to T-157, T-180; S-003) · [#345](https://github.com/reziSaktiva/postific/issues/345) | [v0.5](tickets/v05-mcp-server-mvp.md) |
+| T-193 | 🟡 | Fix hydration races in `mcp.e2e.ts` consent steps (Done (code), staging run green; remainder of T-193.4: the revoke-read test and reproducing the cause) · [#346](https://github.com/reziSaktiva/postific/issues/346) | [v0.5](tickets/v05-mcp-server-mvp.md) |
+| T-195 | 🟡 | Scheduling fails with Outstand HTTP 400 and one post published immediately while recorded as `failed` (KI-105). Read-only investigation and an Outstand write test are recorded in the ticket; the cause of the 400 is not yet proven, not finished. Do not test Scheduled posts on a real account before this is done · [#347](https://github.com/reziSaktiva/postific/issues/347) | [KI](tickets/known-issues.md) |
+| T-208 | 🟡 | Save as Draft from the Queue does not move to Drafts: a Realtime server action makes `router.push` fail (KI-108, ADR-054). The fix is already on `staging`; remaining proof: the router mechanism and Schedule/Publish Now in the browser (T-208.1 `[~]`), staging verification in T-249 · [#348](https://github.com/reziSaktiva/postific/issues/348) | [KI](tickets/known-issues.md) |
+| T-202 | 🟡 | Draft Editor: editor, media, and network blocks (accordion, format, Pinterest field, validation banner). Depends T-199, T-200, T-201 · [#349](https://github.com/reziSaktiva/postific/issues/349) | [v0.2](tickets/v02-publishing-mvp.md) |
 | T-204 | ✅ | Draft Editor: TikTok and Pinterest previews, generic card, brand guideline check of logos and badges (HITL). Depends T-203 | [v0.2](tickets/v02-publishing-mvp.md) |
 | T-205 | ✅ | Draft Editor: footer and schedule (Set schedule popover, Save as Draft, Schedule, Publish Now, Confirmation Summary with Preview). Depends T-199, T-202 | [v0.2](tickets/v02-publishing-mvp.md) |
 | T-207 | ✅ | Draft Editor: QA and verification (E2E, review, QA, Done (code), Verified (staging), HITL). Depends T-206 | [v0.2](tickets/v02-publishing-mvp.md) |
-| T-209 | ⏳ | Replace platform icons with the official logo files from the brand kit (follow-up to T-204.4, HITL: King Rezi's download and permission). Depends T-204 | [v0.2](tickets/v02-publishing-mvp.md) |
-| T-249 | ⏳ | Staging verification of the S-005 wave (Draft Editor and KI-108). HITL. Depends on the wave 10 integration PR being merged | [v0.2](tickets/v02-publishing-mvp.md) |
+| T-209 | ⏳ | Replace platform icons with the official logo files from the brand kit (follow-up to T-204.4, HITL: King Rezi's download and permission). Depends T-204 · [#350](https://github.com/reziSaktiva/postific/issues/350) | [v0.2](tickets/v02-publishing-mvp.md) |
+| T-249 | ⏳ | Staging verification of the S-005 wave (Draft Editor and KI-108). HITL. Depends on the wave 10 integration PR being merged · [#351](https://github.com/reziSaktiva/postific/issues/351) | [v0.2](tickets/v02-publishing-mvp.md) |
 | T-251 | ✅ | Schedule: server-side role check like Publish Now (decision T-205.4). Done (code); the MCP-path gap is closed in T-252. AFK. Depends T-205 | [v0.2](tickets/v02-publishing-mvp.md) |
 | T-252 | ✅ | MCP `schedule_posts`: server-side role check. Done (code): `actorRole` in `SchedulePostsUseCase` and `ScheduleContentsUseCase`, role from `authorizeCall`. AFK. Depends T-251 | [v0.2](tickets/v02-publishing-mvp.md) |
-| T-253 | 🟡 | Channels popover: spacing from "Select all" to the search field and checkbox contrast in light mode (King Rezi's finding in T-249.3). HITL (design check). Depends T-201 | [v0.2](tickets/v02-publishing-mvp.md) |
+| T-253 | 🟡 | Channels popover: spacing from "Select all" to the search field and checkbox contrast in light mode (King Rezi's finding in T-249.3). HITL (design check). Depends T-201 · [#352](https://github.com/reziSaktiva/postific/issues/352) | [v0.2](tickets/v02-publishing-mvp.md) |
 | T-286 | ✅ | Publish page shell: Calendar · List · Board switcher, old routes, view-only timezone (S-008, AFK) | [v0.2](tickets/v02-publishing-mvp.md) |
 | T-287 | ✅ | Publish Calendar: month and week in the new layout, "+N lainnya", schedule on a day, No date panel (S-008, AFK). Depends T-286 | [v0.2](tickets/v02-publishing-mvp.md) |
 | T-288 | ✅ | Post preview popover and expanded dialog with inline video (S-008, AFK). Depends T-287 | [v0.2](tickets/v02-publishing-mvp.md) |
@@ -67,11 +68,11 @@ Global ticket ID, never recycled. Next: **T-353**. Next spec: **S-013**.
 | T-297 | ✅ | Draft Editor save and delete for In Review and Ready to Schedule posts (S-008, AFK). Depends T-289 | [v0.2](tickets/v02-publishing-mvp.md) |
 | T-305 | ✅ | S-009 wave verification on staging (S-009, HITL). Depends T-302 to T-304 and the wave merged to staging | [v0.2](tickets/v02-publishing-mvp.md) |
 | T-308 | ✅ | Deleted post stays in a Publish List tab; staging E2E failures after S-009 (S-009 follow-up, AFK) | [v0.2](tickets/v02-publishing-mvp.md) |
-| T-299 | ⏳ | Imported Reels and videos play inline in the post preview (T-295 follow-up; HITL data check and design gate, then AFK). Blocked by its own Outstand data check | [v0.2](tickets/v02-publishing-mvp.md) |
+| T-299 | ⏳ | Imported Reels and videos play inline in the post preview (T-295 follow-up; HITL data check and design gate, then AFK). Blocked by its own Outstand data check · [#353](https://github.com/reziSaktiva/postific/issues/353) | [v0.2](tickets/v02-publishing-mvp.md) |
 | T-300 | ✅ | Board on a phone gets stuck after scrolling to a column with cards (S-008 follow-up, AFK, found by King Rezi on staging) | [v0.2](tickets/v02-publishing-mvp.md) |
-| T-309 | 🟡 | Thumbnails for every imported post: refresh expired media links on re-import, one-off full re-import of Cook It Real Good (AFK code, HITL staging run) | [v0.2](tickets/v02-publishing-mvp.md) |
+| T-309 | 🟡 | Thumbnails for every imported post: refresh expired media links on re-import, one-off full re-import of Cook It Real Good (AFK code, HITL staging run) · [#354](https://github.com/reziSaktiva/postific/issues/354) | [v0.2](tickets/v02-publishing-mvp.md) |
 | T-310 | ✅ | Daily import resumes a slow Outstand import instead of failing after 25 seconds (T-309 follow-up, AFK) | [v0.2](tickets/v02-publishing-mvp.md) |
-| T-281 | ⏳ | Align the UX baselines (KSP-05, KSP-D02, NP-D11) with the shipped Draft Editor through an ADR-155 addendum (T-207.7 follow-up, HITL). Depends T-207 | [v0.2](tickets/v02-publishing-mvp.md) |
+| T-281 | ⏳ | Align the UX baselines (KSP-05, KSP-D02, NP-D11) with the shipped Draft Editor through an ADR-155 addendum (T-207.7 follow-up, HITL). Depends T-207 · [#355](https://github.com/reziSaktiva/postific/issues/355) | [v0.2](tickets/v02-publishing-mvp.md) |
 | T-254 | ✅ | Record the decision to translate the eight `.claude/agents/` files and amend ADR-160 (S-004, HITL) Done (code), ADR-162 Accepted |
 | T-255 | ✅ | Translate the agents README (S-004, AFK). Depends T-254 |
 | T-256 | ✅ | Translate prabowo-feature-engineer (S-004, AFK). Depends T-254 |
@@ -98,10 +99,10 @@ Global ticket ID, never recycled. Next: **T-353**. Next spec: **S-013**.
 | T-275 | ✅ | Translate AVAILABLE_TICKETS.md and PROJECT_STATE.md (S-007, AFK). Done (code) |
 | T-276 | ✅ | Replace the document keywords in the history files (S-007, AFK). Done (code) |
 | T-277 | ✅ | Close S-007: language audit across layer 3 (S-007, AFK). Done (code) |
-| T-222 | 🟡 | Per-post Engage: QA and verification. E2E green on `local`, Ridwan review, Najwa QA, `/code-review` done (2026-11-06); T-222.1-.3 not yet checked (real replies not covered, open findings); Verified (staging) T-222.4 waiting for HITL. Depends T-219, T-220, T-224 | [v0.4](tickets/v04-engagement-mvp.md) |
-| T-226 | ⏳ | Engage E2E: harden selectors and cover card height on narrow screens (follow-up from the S-006 g3 retro). AFK. Depends T-222 | [v0.4](tickets/v04-engagement-mvp.md) |
-| T-088.1 | ⏳ | Make the staging E2E check a required check for `main` (from T-175.3, ADR-151). Deferred: the AI must remind King Rezi when v1.0 / MVP public launch starts | [v1.0](tickets/v10-public-launch.md) |
-| T-280 | 🟡 | Skip Railway deployments when a push only changes docs (`railway*.json` watch paths done; open: staging proof T-280.5 and the T-280.6 CI path) | [v0.1](tickets/v01-foundation.md) |
+| T-222 | 🟡 | Per-post Engage: QA and verification. E2E green on `local`, Ridwan review, Najwa QA, `/code-review` done (2026-11-06); T-222.1-.3 not yet checked (real replies not covered, open findings); Verified (staging) T-222.4 waiting for HITL. Depends T-219, T-220, T-224 · [#356](https://github.com/reziSaktiva/postific/issues/356) | [v0.4](tickets/v04-engagement-mvp.md) |
+| T-226 | ⏳ | Engage E2E: harden selectors and cover card height on narrow screens (follow-up from the S-006 g3 retro). AFK. Depends T-222 · [#357](https://github.com/reziSaktiva/postific/issues/357) | [v0.4](tickets/v04-engagement-mvp.md) |
+| T-088.1 | ⏳ | Make the staging E2E check a required check for `main` (from T-175.3, ADR-151). Deferred: the AI must remind King Rezi when v1.0 / MVP public launch starts · [#358](https://github.com/reziSaktiva/postific/issues/358) | [v1.0](tickets/v10-public-launch.md) |
+| T-280 | 🟡 | Skip Railway deployments when a push only changes docs (`railway*.json` watch paths done; open: staging proof T-280.5 and the T-280.6 CI path) · [#359](https://github.com/reziSaktiva/postific/issues/359) | [v0.1](tickets/v01-foundation.md) |
 | T-282 | ✅ | Lane brief: stale-text check in the definition of done (wave 12 retro, S-003, AFK) | [v0.1](tickets/v01-foundation.md) |
 | T-283 | ✅ | Lane brief: lane commit rule and worktree-base check (wave 12 retro, S-003, AFK) | [v0.1](tickets/v01-foundation.md) |
 | T-284 | ✅ | docs:where: show open-item counts per ticket (wave 12 retro, S-003, AFK) | [v0.1](tickets/v01-foundation.md) |
@@ -109,7 +110,7 @@ Global ticket ID, never recycled. Next: **T-353**. Next spec: **S-013**.
 | T-311 | ✅ | Outstand webhooks to staging (KI-109). Done (docs), Verified (staging) 2026-11-27: webhook registered, signed test 200, a real `post.published` processed (T-311.2, T-313), registration steps in the deploy docs (T-311.4). T-311.3 (health-check fallback) closed as not needed. Not yet seen: a real `account.token_expired` or `post.error` | [KI](tickets/known-issues.md) |
 | T-312 | 🟡 | Public roles can call eight SECURITY DEFINER functions through the Data API (KI-110, advisor lints 0028/0029, found after T-196). T-312.1 and T-312.2 done (callers mapped, decision taken 2026-11-30); migration applied to staging by hand 2026-11-30 (King Rezi approved the SQL) and recorded by the PR 319 deploy; existing-session pages load; open: fresh sign-in, invitation, Realtime delivery, cron and webhook checks on staging (T-312.3) | [KI](tickets/known-issues.md) |
 | T-313 | ✅ | Real `post.published` webhooks fail to parse: parser reads `data.id`, Outstand sends `data.postId` (KI-111). Done (code), Verified (staging) 2026-11-27. AFK | [KI](tickets/known-issues.md) |
-| T-314 | 🟡 | Instagram and Facebook Stories never reach Postific, old or new (KI-112). Postific still holds 0 Stories for Cook It Real Good. Instagram imports resumed 2026-11-28 (T-310), but the probe (T-314.3) cannot tell "no Story posted" from "Outstand did not return it". Open: Outstand's answer (T-314.2) and a native Story posted by King Rezi, then the decision T-314.4. HITL | [KI](tickets/known-issues.md) |
+| T-314 | 🟡 | Instagram and Facebook Stories never reach Postific, old or new (KI-112). Postific still holds 0 Stories for Cook It Real Good. Instagram imports resumed 2026-11-28 (T-310), but the probe (T-314.3) cannot tell "no Story posted" from "Outstand did not return it". Open: Outstand's answer (T-314.2) and a native Story posted by King Rezi, then the decision T-314.4. HITL · [#360](https://github.com/reziSaktiva/postific/issues/360) | [KI](tickets/known-issues.md) |
 | T-315 | ✅ | Make Publish the default page and remove the Home screen (ADR-168). Done (code) 2026-11-30, Verified (staging) 2026-12-01: `/` lands on `/publish`, nav without Home at three widths. E2E problems found on the way are T-316 to T-319. HITL | [v0.3](tickets/v03-analytics-mvp.md) |
 | T-316 | ✅ | E2E: Draft Editor S11 golden path times out after 120 seconds and S12 to S18 never run. Fails the same before T-315. AFK | [v0.1](tickets/v01-foundation.md) |
 | T-317 | ✅ | Done (code) 2026-12-03. E2E: Publish History infinite-scroll test cannot reach the end of a very long list. Printed total 2,159; the old loop stopped at 1,200. The 1,000+ scroll is still unproven. AFK | [v0.1](tickets/v01-foundation.md) |
@@ -125,16 +126,16 @@ Global ticket ID, never recycled. Next: **T-353**. Next spec: **S-013**.
 | T-349 | ✅ | App copy in English: Start Page (S-012) | [v0.1](tickets/v01-foundation.md) |
 | T-350 | ✅ | App copy in English: navigation, notifications, shared primitives, Server Action messages (S-012) | [v0.1](tickets/v01-foundation.md) |
 | T-352 | ✅ | App copy in English: transactional emails (S-012) | [v0.1](tickets/v01-foundation.md) |
-| T-351 | 🟡 | S-012 guard, E2E update and staging verification (HITL) (S-012) | [v0.1](tickets/v01-foundation.md) |
-| T-336 | 🟡 | MCP tool text for AI clients: English, examples, actionable errors, server instructions (S-011, AFK) | [v0.5](tickets/v05-mcp-server-mvp.md) |
-| T-337 | 🟡 | MCP `get_analytics` mirrors Analyze v1 (S-011, AFK) | [v0.5](tickets/v05-mcp-server-mvp.md) |
-| T-338 | ⏳ | Consent screen wording (S-011, HITL design gate). Depends T-151 | [v0.5](tickets/v05-mcp-server-mvp.md) |
-| T-339 | ⏳ | Settings → AI clients: last used and plain-language scopes (S-011, HITL design gate). Depends T-156 | [v0.5](tickets/v05-mcp-server-mvp.md) |
-| T-340 | ⏳ | "Connect your AI" setup guide, no design yet (S-011, HITL design gate). Depends T-156 | [v0.5](tickets/v05-mcp-server-mvp.md) |
-| T-341 | ⏳ | S-011 QA, E2E and staging verification (S-011, HITL). Depends T-336 to T-340 | [v0.5](tickets/v05-mcp-server-mvp.md) |
+| T-351 | 🟡 | S-012 guard, E2E update and staging verification (HITL) (S-012) · [#361](https://github.com/reziSaktiva/postific/issues/361) | [v0.1](tickets/v01-foundation.md) |
+| T-336 | 🟡 | MCP tool text for AI clients: English, examples, actionable errors, server instructions (S-011, AFK) · [#362](https://github.com/reziSaktiva/postific/issues/362) | [v0.5](tickets/v05-mcp-server-mvp.md) |
+| T-337 | 🟡 | MCP `get_analytics` mirrors Analyze v1 (S-011, AFK) · [#363](https://github.com/reziSaktiva/postific/issues/363) | [v0.5](tickets/v05-mcp-server-mvp.md) |
+| T-338 | ⏳ | Consent screen wording (S-011, HITL design gate). Depends T-151 · [#364](https://github.com/reziSaktiva/postific/issues/364) | [v0.5](tickets/v05-mcp-server-mvp.md) |
+| T-339 | ⏳ | Settings → AI clients: last used and plain-language scopes (S-011, HITL design gate). Depends T-156 · [#365](https://github.com/reziSaktiva/postific/issues/365) | [v0.5](tickets/v05-mcp-server-mvp.md) |
+| T-340 | ⏳ | "Connect your AI" setup guide, no design yet (S-011, HITL design gate). Depends T-156 · [#366](https://github.com/reziSaktiva/postific/issues/366) | [v0.5](tickets/v05-mcp-server-mvp.md) |
+| T-341 | ⏳ | S-011 QA, E2E and staging verification (S-011, HITL). Depends T-336 to T-340 · [#367](https://github.com/reziSaktiva/postific/issues/367) | [v0.5](tickets/v05-mcp-server-mvp.md) |
 | T-335 | ✅ | Done (code) 2026-12-03, Verified (staging) on the deploy of #337. The Status filter reads "Status: Selesai", hides the other comments on the post, and keeps the just-resolved row while the save is held and after it lands. AFK | [v0.1](tickets/v01-foundation.md) |
 | T-334 | ✅ | Done (code) 2026-12-02, Verified (staging) in T-329. Engage deep link: open one post's comments from `/engage?postId=` (S-010 follow-up, AFK, design check for the empty state). Depends T-323 | [v0.3](tickets/v03-analytics-mvp.md) |
-| T-329 | 🟡 | In progress 2026-12-03: Playwright passed on staging, DB checks and manual pass open. Analyze redesign: E2E and staging verification of the wave (S-010, HITL). Depends T-322 to T-327 | [v0.3](tickets/v03-analytics-mvp.md) |
+| T-329 | 🟡 | In progress 2026-12-03: Playwright passed on staging, DB checks and manual pass open. Analyze redesign: E2E and staging verification of the wave (S-010, HITL). Depends T-322 to T-327 · [#368](https://github.com/reziSaktiva/postific/issues/368) | [v0.3](tickets/v03-analytics-mvp.md) |
 | T-330 | ✅ | Done (code) 2026-12-02, Verified (staging) in T-329. Analyze Phase B: daily follower capture, table, adapter and sync (S-010, HITL migration review) | [v0.3](tickets/v03-analytics-mvp.md) |
 | T-331 | ✅ | Done (code) 2026-12-02, Verified (staging) in T-329. Analyze Followers tile and section, Growth for Instagram only (S-010, HITL design check). Depends T-322, T-330 | [v0.3](tickets/v03-analytics-mvp.md) |
 | T-332 | ✅ | Done (code) 2026-12-02, Verified (staging) in T-329. Analyze Instagram extras for a single-channel view (S-010, HITL). Depends T-322, T-323 | [v0.3](tickets/v03-analytics-mvp.md) |

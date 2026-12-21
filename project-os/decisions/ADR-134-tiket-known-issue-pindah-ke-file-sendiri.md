@@ -6,7 +6,7 @@ Tiket yang lahir dari Known Issue pindah ke `tickets/known-issues.md` (amandemen
 
 ### Status
 
-Accepted — Amended by ADR-159 (2026-11-11)
+Accepted — Amended by ADR-159 (2026-11-11), ADR-172 (2026-12-21)
 
 ### Date
 

@@ -6,7 +6,7 @@ Folder proses kerja menjadi `project-os/`, rumah kerja menjadi tiket, dan tiga a
 
 ### Status
 
-Accepted
+Accepted — Amended by ADR-172 (2026-12-21)
 
 ### Date
 

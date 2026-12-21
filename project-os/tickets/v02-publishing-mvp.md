@@ -1212,6 +1212,8 @@ controlled) benar-benar menutup panel (`sheet-content` hilang dari DOM).
 
 ### T-037 · Perkaya aturan coding di `context/ctx-development.md`
 
+> **Tracker:** GitHub issue #341 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
 | Field | Value |
 | --- | --- |
 | **Status** | 🟡 In Progress — kontinu by design, snapshot kedua (T-037.4–.6) sudah dicatat 2026-10-13 |
@@ -1706,6 +1708,8 @@ menjangkau seluruh post, data-nya saja yang kosong.
 ---
 
 ### T-115 · Wiring cron harian Import Posts Trigger periodik (`triggerPeriodicForAccounts`) ke job runner produksi
+
+> **Tracker:** GitHub issue #342 (ADR-172). Update status there; this section is frozen until the ticket closes.
 
 | Field | Value |
 | --- | --- |
@@ -3003,6 +3007,8 @@ Rancangan dikonfirmasi King Rezi 2026-11-03 di galeri Postific Design Review. Ur
 
 ### T-202 · Draft Editor: editor, media, and per-network blocks (format, Pinterest fields, validation banners)
 
+> **Tracker:** GitHub issue #349 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
 | Field | Value |
 | --- | --- |
 | **Status** | 🟡 In Progress (merged ke staging lewat PR 253; butir `[~]` belum terbukti tes) |
@@ -3298,6 +3304,8 @@ Rancangan dikonfirmasi King Rezi 2026-11-03 di galeri Postific Design Review. Ur
 
 ### T-209 · Replace platform icons with official brand logo files (T-204.4 follow-up)
 
+> **Tracker:** GitHub issue #350 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
 | Field | Value |
 | --- | --- |
 | **Status** | 🟡 In Progress (T-209.3 selesai; T-209.1 sebagian, T-209.2 terbuka, T-209.5 sebagian) |
@@ -3552,6 +3560,8 @@ Alasan A: pemilih ini hanya mengganti kartu yang ditampilkan, bukan berpindah an
 
 ### T-249 · S-005 wave verification (Draft Editor redesign and KI-108)
 
+> **Tracker:** GitHub issue #351 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
 | Field | Value |
 | --- | --- |
 | **Status** | ⏳ Not started (menunggu PR integrasi gelombang 10 ter-merge dan deploy staging sukses) |
@@ -3627,6 +3637,8 @@ Jalur MCP `schedule_posts` (`ScheduleContentsUseCase` memanggil `SchedulePostsUs
 
 ### T-253 · Channels popover: spacing of the select-all row and light-mode checkbox visibility
 
+> **Tracker:** GitHub issue #352 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
 | Field | Value |
 | --- | --- |
 | **Status** | 🟡 In Progress (T-253.1 to T-253.3 done; T-253.4 browser check open) |
@@ -3644,6 +3656,8 @@ Ditemukan King Rezi saat memeriksa popover Channels di browser Claude (lokal): (
 ---
 
 ### T-281 · Align the UX baselines with the shipped Draft Editor (T-207.7 follow-up)
+
+> **Tracker:** GitHub issue #355 (ADR-172). Update status there; this section is frozen until the ticket closes.
 
 | Field | Value |
 | --- | --- |
@@ -4118,6 +4132,8 @@ Not yet proven: item 4 (browser at 768 and 390 px, light and dark) was not obser
 
 ### T-299 · Imported Reels and videos play inline in the post preview
 
+> **Tracker:** GitHub issue #353 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
 | Field | Value |
 | --- | --- |
 | **Status** | ⏳ Not Started |
@@ -4355,6 +4371,8 @@ Not yet proven: item 4 (browser at 768 and 390 px, light and dark) was not obser
 ---
 
 ### T-309 · Thumbnails for every imported post: refresh expired media links on re-import, one-off full re-import of Cook It Real Good
+
+> **Tracker:** GitHub issue #354 (ADR-172). Update status there; this section is frozen until the ticket closes.
 
 | Field | Value |
 | --- | --- |
