@@ -1479,6 +1479,8 @@ pilihan tema Light/Dark eksplisit pengguna (cookie `theme` sudah benar).
 
 ### T-195 · Scheduling fails with Outstand HTTP 400 and one post published immediately while recorded as `failed` (KI-105)
 
+> **Tracker:** GitHub issue #347 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
 | Field | Value |
 | --- | --- |
 | **Status** | 🟡 In Progress |
@@ -1769,6 +1771,8 @@ T-195; belum terbukti sampai pesan 400 terbaca (T-195.1 di staging).
 
 ### T-208 · Save as Draft from Queue can leave the user on Queue because a Realtime server action cancels the redirect (KI-108)
 
+> **Tracker:** GitHub issue #348 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
 | Field | Value |
 | --- | --- |
 | **Status** | 🟡 Perbaikan di `staging`; bukti browser Realtime aktif untuk Queue, Calendar, dan Drafts (3 run hijau, gelombang 9). Mekanisme router Next dibaca sebagian (sebab macetnya belum terbukti) dan Schedule/Publish Now hanya tes unit, jadi belum ✅; Verified (staging) ikut gelombang S-005 |
@@ -1948,6 +1952,8 @@ Options to list for T-312.2 (decision for King Rezi, not taken here):
 ---
 
 ### T-314 · Instagram and Facebook Stories never reach Postific, old or new (KI-112)
+
+> **Tracker:** GitHub issue #360 (ADR-172). Update status there; this section is frozen until the ticket closes.
 
 | Field | Value |
 | --- | --- |

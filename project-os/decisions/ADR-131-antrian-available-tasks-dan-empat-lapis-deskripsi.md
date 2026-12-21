@@ -6,7 +6,7 @@ Antrian kerja pindah ke `AVAILABLE_TICKETS.md`, `COMPLETE_TASK.md` dihapus, desk
 
 ### Status
 
-Accepted — Amended by ADR-132 (2026-10-16), ADR-134 (2026-10-19), ADR-159 (2026-11-11)
+Accepted — Amended by ADR-132 (2026-10-16), ADR-134 (2026-10-19), ADR-159 (2026-11-11), ADR-172 (2026-12-21)
 
 ### Date
 

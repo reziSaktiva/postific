@@ -48,10 +48,10 @@ context/
 
 ## How to use (agent)
 
-1. Read `../AGENTS.md` and the Snapshot in `../project-os/PROJECT_STATE.md` first. If you are going to work a task: continue to `../project-os/AVAILABLE_TICKETS.md` and stop there to choose an ID, then open only that ticket's section in `tickets/vXX-*.md`.
+1. Read `../AGENTS.md` and the Snapshot in `../project-os/PROJECT_STATE.md` first. If you are going to work a task: pick an open GitHub Issue (ADR-172); for a legacy row, continue to `../project-os/AVAILABLE_TICKETS.md` and stop there to choose an ID, then open only that ticket's section in `tickets/vXX-*.md`.
 2. Open **one or two** `ctx-*` files relevant to the task (see the mapping table in `.claude/skills/project-os-navigator/SKILL.md`).
 3. Follow the links to the baseline; read the source document before changing code or making a material decision.
-4. Do not duplicate progress status (% / ✅ / phase) in `context/` files — it lives only in `PROJECT_STATE.md`, except task status, whose home is `AVAILABLE_TICKETS.md` + `tickets/` (ADR-062, ADR-131).
+4. Do not duplicate progress status (% / ✅ / phase) in `context/` files — it lives only in `PROJECT_STATE.md`, except task status, whose home is GitHub Issues (open) + `tickets/` (finished) (ADR-062, ADR-131, ADR-172).
 
 ---
 

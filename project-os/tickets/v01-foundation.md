@@ -260,6 +260,8 @@ Quick-glance daftar akun terhubung di sidebar: avatar bulat + badge logo brand o
 
 ### T-013 · Connect account via Outstand OAuth redirect
 
+> **Tracker:** GitHub issue #343 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
 | Field | Value |
 | --- | --- |
 | **Status** | 🟡 In Progress — T-013.1/2/3 selesai (2026-09-11): T-013.1/2 diselesaikan lewat Fake adapter (ADR-105, ADR-059 pattern) tanpa menunggu T-025 (Real OutstandAdapter, kredensial Outstand belum ada), sekaligus menyelesaikan rangkaian T-015 (reconnect flow); T-013.3 (UI Connected Accounts) sudah selesai sebelumnya. Satu-satunya sisa scope: **T-013.4** (operasional BYOK X), murni operasional, belum ada tindakan |
@@ -892,7 +894,7 @@ Skill eksekusi gelombang (langkah 2 sampai 11 di S-003 § Behavior 2): alur gelo
 
 ### T-185 · Dry-run `wave-plan` and `wave-work` on the next real wave
 
-`⏳ Not Started` · **Mode** HITL · **Domain** project-os, agen · **ADR** ADR-153 · **Spec** S-003 · **Depends** T-183, T-184, T-190
+`✅ Closed as obsolete (ADR-172, 2026-12-21)`: the wave skills (`wave-plan`, `wave-work`) were replaced by ADR-172, so there is nothing left to dry-run. · **Mode** HITL · **Domain** project-os, agen · **ADR** ADR-153 · **Spec** S-003 · **Depends** T-183, T-184, T-190
 **Read first:** `project-os/specs/S-003.md` § Jahitan tes
 
 - [ ] **T-185.1** Gelombang untuk dry-run: gelombang B MCP, T-153 dan T-168 (keputusan King Rezi 2026-11-02), setelah King Rezi memutuskan T-152.4 dan T-154.5.
@@ -1004,6 +1006,8 @@ Tindak lanjut T-247.5: tiket di luar daftar yang disetujui King Rezi (2026-11-12
 **Blocked by:** T-247
 
 ### T-280 · Skip Railway deployments when a push only changes docs
+
+> **Tracker:** GitHub issue #359 (ADR-172). Update status there; this section is frozen until the ticket closes.
 
 `🟡 In progress` · **Mode** AFK · **Verification** staging · **Domain** deploy, project-os · **ADR** — · **Spec** — · **Depends** —
 **Read first:** `railway.json` · `railway.cron.json` · `railway.cron.analytics.json` · `product-discovery/06-engineering/cicd-pipeline.md` (CI-D04, Railway CD) · Railway docs "Configure watch paths"
@@ -1226,6 +1230,8 @@ Password reset, email verification, accept-invite code and member invitation ema
 **Not yet proven:** real delivery on staging and the leftover-word guard; see T-351.
 
 ### T-351 · S-012 guard, E2E update and staging verification
+
+> **Tracker:** GitHub issue #361 (ADR-172). Update status there; this section is frozen until the ticket closes.
 
 `🟡 Done (code, 2026-12-04); staging run pending` · **Mode** HITL · **ADR** ADR-149, ADR-153 · **Depends** T-344 to T-350
 

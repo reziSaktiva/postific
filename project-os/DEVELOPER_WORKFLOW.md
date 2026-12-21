@@ -22,7 +22,7 @@ Code in `apps/` and `packages/` starts only after its ticket exists (ADR-132).
 
 ```mermaid
 flowchart TD
-  A[New need, or pick one ID<br/>from AVAILABLE_TICKETS.md] --> B{Does product truth change?}
+  A["New need, or pick one open issue<br/>(GitHub Issues, ADR-172)"] --> B{Does product truth change?}
 
   B -->|Yes| C[Write product-discovery/ first]
   C --> C2{Does the context/ pointer change?}
@@ -33,12 +33,12 @@ flowchart TD
 
   B -->|No| E{Spans more than one session?}
 
-  E -->|Yes| F[Write specs/S-NNN.md<br/>behavior, test seams, out of scope]
+  E -->|Yes| F["Write the spec as a GitHub Issue<br/>(active) or specs/S-NNN.md (finished history)<br/>behavior, test seams, out of scope"]
   F --> Q
   E -->|No, no spec| Q{Changes code<br/>in apps/ or packages/?}
 
   Q -->|No| L
-  Q -->|Yes| G[Ticket in tickets/vXX-*.md<br/>or tickets/known-issues.md<br/>exists before the first line of code<br/>points to docs or spec]
+  Q -->|Yes| G["Ticket (GitHub Issue; legacy: tickets/*.md)<br/>exists before the first line of code<br/>points to docs or spec"]
 
   G --> R[Read the relevant context/ctx-*.md]
   R --> H{Touches UI?}
@@ -49,7 +49,7 @@ flowchart TD
   I -->|Yes| J[Read apps/web/.claude/CLAUDE.md<br/>then the shadcn CLI/MCP]
   J --> K[Domain, job, or API code]
 
-  K --> L[When a ticket is worked: status ✅<br/>row leaves AVAILABLE_TICKETS<br/>no session story]
+  K --> L["When a ticket is worked: issue closed by the PR (Closes #N)<br/>no session story"]
   L --> M{Does phase, milestone, KI,<br/>or nearest focus change?}
   M -->|Yes| P[Update PROJECT_STATE.md]
   M -->|No| O[Done]
@@ -157,8 +157,9 @@ queue until the account reconnects.
 - `../AGENTS.md` — agent entry point, hard rules
 - `../context/README.md` — index of AI Context per domain
 - `PROJECT_STATE.md` — phase, milestone, Known Issues, blockers
-- `AVAILABLE_TICKETS.md` — queue of unfinished tickets; release tickets in `tickets/vXX-*.md`, Known Issue tickets in `tickets/known-issues.md` (ADR-134)
-- `specs/README.md` — spec shape for work that spans more than one session (ADR-131)
+- GitHub Issues — open tickets and active specs (ADR-172)
+- `AVAILABLE_TICKETS.md` — legacy queue, no longer extended (ADR-172); release tickets in `tickets/vXX-*.md`, Known Issue tickets in `tickets/known-issues.md` (ADR-134)
+- `specs/README.md` — spec shape (finished specs stay as files) for work that spans more than one session (ADR-131)
 - `DECISIONS.md` — ADR index; full text in `decisions/`
 - `../product-discovery/04-ux/user-flows.md` — full flows (UF-01 through UF-06)
 - `../product-discovery/02-product/roles-permissions.md` — roles & content status

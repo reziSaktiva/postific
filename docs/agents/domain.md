@@ -18,7 +18,7 @@ If a file does not exist, **proceed silently**. Do not flag its absence and do n
 
 ## Use the glossary's vocabulary
 
-When your output names a domain concept (in an issue title, a refactor proposal, a test name), use the term as defined in `GLOSSARY.md` Where a word is not in the glossary yet, use the project's own words from `product-discovery/` and `project-os/`, including the canonical personas (Raka, Maya, Sinta, Dimas, Lara).
+When your output names a domain concept (in an issue title, a refactor proposal, a test name), use the term as defined in `GLOSSARY.md`. Where a word is not in the glossary yet, use the project's own words from `product-discovery/` and `project-os/`, including the canonical personas (Raka, Maya, Sinta, Dimas, Lara).
 
 ## Flag ADR conflicts
 

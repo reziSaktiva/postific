@@ -197,7 +197,7 @@ The rules below complement the hard rules in [`../AGENTS.md`](../AGENTS.md). Arc
 - [ ] If adding/changing a shadcn component: UI smoke test + dark mode +
       Tailwind cascade layer + Next.js production build green
 - [ ] Ticket status updated in `tickets/vXX-*.md`, and its row in
-      `AVAILABLE_TICKETS.md` removed if already ✅ (ADR-131).
+      `AVAILABLE_TICKETS.md` removed if already ✅ (ADR-131). If the ticket is a GitHub Issue, it is closed by the PR (`Closes #N`, ADR-172) instead.
       `PROJECT_STATE.md` updated if phase/milestone/Known Issues change
 
 ---

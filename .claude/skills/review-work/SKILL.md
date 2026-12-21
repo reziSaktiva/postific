@@ -36,8 +36,8 @@ ADR-149, ADR-153 (the status ladder is not changed here).
 
 1. **Detect the scope** from three sources together:
    - **Session:** what was done in this conversation.
-   - **Git:** `git status` and `git diff staging...HEAD` (use the integration branch for a wave).
-   - **Ticket:** find the ticket ID from the branch, commits, or the conversation; read its item checkboxes (`- [ ]` / `- [x]`) with `offset`/`limit`, not the whole ticket file.
+   - **Git:** `git status` and `git diff staging...HEAD` (use the integration branch for a spec run by `implement-spec`).
+   - **Ticket:** find the ticket ID from the branch, commits, or the conversation; read its item checkboxes (`- [ ]` / `- [x]`) with `offset`/`limit`, not the whole ticket file. If the ticket is a GitHub Issue (ADR-172): `gh issue view <N>` and read its acceptance checkboxes.
    Keep only the UI and Design changes. If there are none, say so in one line and stop. If the sources disagree or no scope can be found, ask once with `AskUserQuestion` (recommended scope first), then continue.
 2. **Build the review list.** Group related changes into one item per screen or flow. Order by risk: flows that change data first, then user-visible layout, then polish. Cap at about **7 items**; if more remain, review the riskiest 7 and offer the rest as an optional second batch. Say the scope and the item count in one line before starting. For every item, name **what King Rezi is being asked to judge** in one sentence; if you cannot, the item is not ready to show.
 3. **Show each item, then ask (step 4):**
