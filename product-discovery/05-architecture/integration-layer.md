@@ -308,6 +308,8 @@ Request comes in
 | `post.error` | All targets failed after Outstand retries; the ACL maps the per-account outcome to the domain status `failed` | Publishing BC, Notification BC |
 | `account.token_expired` | The account token expired; the ACL maps the account to `error` and requires a reconnect | Workspace BC, Notification BC |
 
+Vendor event names are not domain enums or statuses; the ACL maps them.
+
 The events `comment.received`, `message.received`, mention, and other engagement webhooks are **not part of the MVP contract**. Note (2026-11-06): the vendor documentation as of 2026-11-05 does include `comment.received` and `message.received`; both are available but **not used** by the MVP (ADR-040, ADR-157). The "reason" column of ADR-040 stating that comment webhooks do not exist is a historical note on the documentation at the time.
 
 ## Webhook Processing Flow
@@ -472,7 +474,7 @@ The internal domain **never** sees Outstand HTTP error codes directly.
 |----|-------|-----------|
 | IL-D01 | ACL Pattern | Anti-Corruption Layer via `OutstandAdapter` — the only point of interaction with the Outstand API |
 | IL-D02 | Token Management | The OAuth access token is not stored in the internal database — managed entirely by Outstand |
-| IL-D03 | Webhook Security | HMAC-SHA256 verified over the raw body before parse/persist |
+| IL-D03 | Webhook Security | Ingest sequence: HMAC-SHA256 over the raw body before parse/persist, idempotent durable receipt, enqueue JOB-01, ACK `2xx` |
 | IL-D04 | Webhook Response | Durable-before-ACK: the idempotent receipt is stored and JOB-01 scheduled before the `2xx` response |
 | IL-D05 | Webhook Idempotency | Vendor event ID or SHA-256 raw body fingerprint on `outstand_webhook_events`; the domain handler stays idempotent |
 | IL-D06 | Analytics Strategy | Periodic pull-based polling — there is no webhook from Outstand for metrics |

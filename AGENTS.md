@@ -47,13 +47,9 @@ referenced document wins.
 6. Supabase JS client: **only** Realtime + Storage. CRUD goes through Prisma.
 7. Progress status (% / ✅ / active phase / milestone) lives **only** in
    `PROJECT_STATE.md` — do not put it in the README or a baseline. **One
-   exception (ADR-062, ADR-131):** per-ticket status lives in
-   GitHub Issues (open tickets and active specs, ADR-172),
-   `project-os/AVAILABLE_TICKETS.md` (legacy rows not yet moved to Issues),
-   `project-os/tickets/vXX-*.md` (release tickets, including finished ones),
-   `project-os/tickets/known-issues.md` (tickets born from a Known Issue, ADR-134),
-   `project-os/tickets/s004-orchestration-language.md` (S-004 tickets, ADR-159), and
-   `project-os/tickets/s007-documentation-language.md` (S-007 tickets, ADR-164).
+   exception (ADR-062, ADR-131, ADR-172):** per-ticket status lives in its
+   own homes — see `project-os/PROJECT_RULES.md` § Documentation Governance
+   ("Ticket-status homes").
 8. Canonical personas: Raka, Maya, Sinta, Dimas, Lara. The default language for conversation and work reports is **English**. King Rezi may request another language. The live layers (`project-os/`, `product-discovery/`, `context/`, new specs, tickets, and ADRs) are English (S-007 finished 2026-11-13; ADR-163, ADR-165). Only history keeps Bahasa Indonesia prose (ADRs before ADR-165, finished tickets and specs, `CONVERSATIONS.md`), apart from the one-time replacement of its document keywords. The rule text for language lives only in this rule (ADR-160, ADR-163, ADR-165).
 9. Do not commit / push unless King Rezi asks explicitly. Do not commit secrets (`.env.local`, credentials). Before commit/push: if HEAD is on `main` **or** `staging`, create a new branch first (`feature/<name>` or `fix/<name>`) — never commit directly to either of those two branches (CI-D03 flow: `feature/* → PR → staging → PR → main`).
 10. **Product UI uses shadcn/ui** (ADR-097). **Every task King Rezi orders must

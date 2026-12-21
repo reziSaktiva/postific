@@ -56,7 +56,7 @@ Includes:
 * Calendar
 * Publishing History
 
-Supported social platforms (ADR-037; the list is written only here): Instagram, Facebook, X, LinkedIn, TikTok, YouTube, Threads, Pinterest.
+Supported social platforms (ADR-037; the product list; the diagram in integration-layer.md and the SocialPlatform enum in domain-model.md repeat it as a model): Instagram, Facebook, X, LinkedIn, TikTok, YouTube, Threads, Pinterest.
 
 ---
 

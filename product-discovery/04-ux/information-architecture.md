@@ -143,7 +143,7 @@ Publish                       — one page with a view switcher Calendar · List
 │   ├── Live Preview          — per-platform preview in the right panel (ADR-155)
 │   ├── Schedule Picker       — set the publish time
 │   ├── Publish Now           — publish immediately without a schedule, all roles (Account Owner/Admin/Creator, ADR-047/ADR-074)
-│   └── Status Indicator      — draft / in review / ready to schedule / scheduled / published / failed
+│   └── Status Indicator      — canonical set: ../02-product/roles-permissions.md
 └── Post Detail               — the expanded Post Preview: per-account results + basic performance (old `/publish/history/[postId]` links land here)
 ```
 

@@ -129,7 +129,7 @@ pending → running → done
 }
 ```
 
-**Handler:** Loads the raw payload of the receipt that has passed HMAC from `outstand_webhook_events`, marks it `processing`, then calls `WebhookProcessor`. Official MVP events and the ACL mapping to domain statuses are defined in `integration-layer.md` § Webhook Event List and IL-D11.
+**Handler:** Loads the raw payload of the receipt that has passed HMAC from `outstand_webhook_events`, marks it `processing`, then calls `WebhookProcessor`. Official MVP events and the ACL mapping to domain statuses are defined in `integration-layer.md` § Webhook Event List.
 
 **Retry:** Maximum 3 times. Interval: 5 minutes, 15 minutes, 60 minutes (exponential backoff).
 
@@ -165,7 +165,7 @@ pending → running → done
 
 ## JOB-03 — Engagement Sync
 
-**Trigger:** Railway Cron (periodic, every 30 minutes — the one place the Engagement sync interval is defined; other documents say "periodic pull").
+**Trigger:** Railway Cron (periodic, every 30 minutes — defined here (see also the cron diagram below); other documents say "periodic pull").
 
 **Type:** `engagement.sync`
 

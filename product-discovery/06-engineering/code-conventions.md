@@ -201,7 +201,7 @@ mock and not a real database.
   (DO-D06).
 - A test added must be relevant to the behavior that changed; do not stub
   without value.
-- CC-D07 records an existing convention moved here from `context/ctx-development.md` (rules 16 and 17): a relocation, not a new decision.
+- CC-D07 records an existing convention moved here from `context/ctx-development.md` (former rules 16 and 17, now rules 14 and 15): a relocation, not a new decision.
 
 ---
 

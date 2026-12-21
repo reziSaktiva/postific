@@ -9,7 +9,7 @@ import { seedDbSkipReason } from "./support/seed-db";
  *
  * Notifications belong to the signed-in user (not to a workspace), so the
  * panel on Cook It Real Good shows every notification of the E2E account.
- * Read only (context/ctx-development.md rules 21a/22): the test reads the
+ * Read only (product-discovery/06-engineering/dx-tooling.md DX-D08): the test reads the
  * count first, then only opens the panel and scrolls. It never creates,
  * fakes, marks read or deletes a notification. With LIST_PAGE_SIZE (20) or
  * fewer notifications there is no second page to scroll to, so the test
