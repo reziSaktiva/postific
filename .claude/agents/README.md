@@ -103,8 +103,8 @@ verify `Artifact` loads there, then continue.
   - A re-review runs only after a **hard violation** was fixed; the main session
     checks fixed considerations itself, one command per fact.
 - Multi-session waves involving many lanes (integration branch, integration PR,
-  staging verification): the `wave-work` skill (S-003). Preparing the wave
-  list: the `wave-plan` skill.
+  staging verification): the `implement-spec` skill (Matt Pocock's set,
+  replaced `wave-work` and `wave-plan`). A single ticket: the `implement` skill.
 
 ---
 

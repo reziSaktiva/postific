@@ -320,10 +320,13 @@ A long vendor guide file inside a skill (e.g. the full rules) is named
 into every message, so that name is reserved for the repo entry point at the
 root (T-116).
 
-**Multi-session work waves (S-003, ADR-153):** running an approved wave uses
-the `wave-work` skill; it is called only when King Rezi asks for it.
-Preparing the wave list (reads documents only, stops at King Rezi's approval)
-uses the `wave-plan` skill; it is safe to call at any time.
+**Implementing a spec or ticket:** a whole spec with its ticket graph uses the
+`implement-spec` skill, and a single ticket uses the `implement` skill (Matt
+Pocock's set, which replaced `wave-plan` and `wave-work`). Both are called only
+when King Rezi asks for them. They bring their own `tdd` and `code-review`
+skills. Pocock's skills have no migration or staging gate: the shared-DB
+migration (ADR-081) and the merge to staging still need King Rezi's direct
+permission.
 
 **Subagent delegation (ADR-063):** a trivial change — one file, no domain
 boundary, no UI surface (examples: renaming a file, a one-line fix in a
