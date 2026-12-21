@@ -88,8 +88,9 @@ Check across the documents in scope for the following categories:
 1. **Status/progress drift** — the status of an open task in
    `AVAILABLE_TICKETS.md` differs from the ticket in `tickets/vXX-*.md` or
    `tickets/known-issues.md`, or a ✅ task is still left in the queue.
-2. **Queue drift** — `AVAILABLE_TICKETS.md` contains a ✅ task, or a
-   ⏳/🟡/🚫 task that is in a ticket file does not appear in the queue.
+2. **Legacy row drift** — `AVAILABLE_TICKETS.md` contains a ✅ row, or a
+   ⏳/🟡/🚫 legacy ticket in a ticket file has no row there (open tickets
+   themselves are GitHub Issues, ADR-172).
 3. **Amended ADR not reflected** — a new ADR changes/amends an older ADR, but
    other documents that refer to the old decision (a `product-discovery/`
    baseline, `context/ctx-*.md`, or another task) have not been updated to

@@ -499,7 +499,9 @@ function checkStaleTickets(root: string, docs: Doc[]): Finding[] {
   for (const doc of docs.filter((d) => inPointerScope(d.path))) {
     if (doc.path === "project-os/AVAILABLE_TICKETS.md") continue;
     doc.text.split("\n").forEach((text, index) => {
-      if (!LEGACY_HOME.test(text) || !OPEN_WORK.test(text)) return;
+      // A link target alone (`[T-088](tickets/v10-...md)`) is a reference, not a pointer.
+      const visible = text.replace(/\]\([^)]*\)/g, "]");
+      if (!LEGACY_HOME.test(visible) || !OPEN_WORK.test(text)) return;
       if (ISSUES_HOME.test(text)) return;
       const hit = unused.findIndex(
         (entry) => entry.path === doc.path && text.includes(entry.text),
