@@ -117,8 +117,8 @@ notifications
 |------|---------|----------|-------|
 | `post_published` | JOB-01 processes `post.published` | Post owner (the Creator who made it) | Yes |
 | `post_failed` | JOB-01 maps the vendor event `post.error` to the domain status `failed` | Post owner | Yes |
-| `account_reconnect_required` | JOB-01 maps `account.token_expired` to the account status `error` | Account Owner, Admin | Yes |
-| `engagement_new` | JOB-03/manual sync finds new comments | Creator, Admin, Account Owner | No (badge only) |
+| `account_reconnect_required` | JOB-01 maps `account.token_expired` to the account status `error` | Owner, Admin | Yes |
+| `engagement_new` | JOB-03/manual sync finds new comments | Creator, Admin, Owner | No (badge only) |
 | `post_scheduled_reminder` | A post will go live within 1 hour | Post owner | No |
 
 **Notes:**

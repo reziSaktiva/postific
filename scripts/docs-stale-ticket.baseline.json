@@ -1,20 +1,5 @@
 [
   {
-    "path": ".claude/agents/gibran-project-manager.md",
-    "text": "the queue of unfinished work is in `AVAILABLE_TICKETS.md`, release tickets in `tickets/",
-    "reason": "Static reference agent definition: read-only, changed only on King Rezi's explicit request (AGENTS.md)"
-  },
-  {
-    "path": ".claude/agents/gibran-project-manager.md",
-    "text": "2. `AVAILABLE_TICKETS.md` — tasks that became ✅ leave the queue table.",
-    "reason": "Static reference agent definition: read-only, changed only on King Rezi's explicit request (AGENTS.md)"
-  },
-  {
-    "path": ".claude/agents/gibran-project-manager.md",
-    "text": "- `AVAILABLE_TICKETS.md` contains only unfinished tasks.",
-    "reason": "Static reference agent definition: read-only, changed only on King Rezi's explicit request (AGENTS.md)"
-  },
-  {
     "path": "project-os/PROJECT_STATE.md",
     "text": "waits for production traffic) in `AVAILABLE_TICKETS.md`; a finding from that verification",
     "reason": "Quoted history: frozen Snapshot history section of PROJECT_STATE.md, text unchanged by decision (T-307, ADR-172)"

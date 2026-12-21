@@ -22,7 +22,7 @@ Pointer to the **Postific design artifact** (artifact in Claude, ADR-140) and to
 
 ### Postific design artifact (visual reference, ADR-140)
 
-Replaces the standalone Claude Design project and the `DesignSync` tool (standalone shuts down 2026-12-14).
+Replaces the standalone Claude Design project and the `DesignSync` tool.
 
 | Field                  | Value                                                                                                                                                                                                                                                                                     |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -30,28 +30,12 @@ Replaces the standalone Claude Design project and the `DesignSync` tool (standal
 | Postific Design Review | https://claude.ai/artifact/4BJCWNsCwubLd7SFwRtree — gallery of all screens with a side menu; where King Rezi reviews and confirms designs                                                                                                                                                 |
 | Access                 | claude.ai (log in with the same account). Read and written through the `Artifact` tool (actions `read` and `publish`)                                                                                                                                                                     |
 | Sync                   | Manual/on-request, not automatic (ADR-140 point 8). There is no `DesignSync` for writing                                                                                                                                                                                                  |
-| Old project            | Claude Design `84aded99-bb23-49b1-be9f-dd8f21c6873e`: read-only, released before 2026-12-14. The "Modernist" project on the same account is **not** this product's                                                                                                                        |
 
 **How to read:** `Artifact` action `read` with the artifact `url` and the file `path` (e.g. `project/components/ScreenPublishHistory/preview.html`). The file that is read is saved locally; do not change the artifact without reading the latest version.
 
 **How to change:** follow the artifact type's rules (read first, change only what is needed, republish with `files`, the `project/design-system.json` index last). A changed screen is republished to Postific Design Review and its card is updated in the Postific artifact. A new design must be confirmed by King Rezi in the gallery before code is written.
 
-**Draft Editor banner name map (artifact → code, T-250):** the name in the artifact is not the same as the name in code; match through this table before interpreting a request.
-
-| Name in artifact (`ScreenDraftEditorRedesign`) | Content                                                                                    | Code (`apps/web/src/app/(app)/components/draft-editor/`)                        | Variant                                                   |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `globalMsgs`                                   | cross-network violations (e.g. Story with mixed captions, more than one Pinterest account) | `FormAlerts.tsx`, `crossNetworkIssues` through `ValidationBanner`               | destructive, icon                                         |
-| `pinBoard`                                     | Pinterest board not yet chosen                                                             | `NetworkBlock.tsx`, issue `pinterest-board-required` through `ValidationBanner` | destructive, icon                                         |
-| `schedMsg`                                     | limit or past-schedule message in the footer                                               | `EditorFooter.tsx`, `scheduleTimeMessage`                                       | destructive, icon                                         |
-| "tanpa media" banner                           | media required                                                                             | `NetworkBlock.tsx`, issue `media-required`                                      | warning (yellow), icon; still blocks Schedule/Publish Now |
-| "Reel bukan video" banner                      | Reel needs a video                                                                         | `NetworkBlock.tsx`, issue `reel-requires-video`                                 | destructive, icon                                         |
-| "Akun terputus" block                          | account needs Reconnect                                                                    | `NetworkBlock.tsx` (`isAccountDisconnected`)                                    | warning (yellow), icon                                    |
-| `actionErr` (scenarios 8c, 8d)                 | Schedule or Publish Now error at the Confirmation step                                     | `ConfirmationSummary.tsx`, `notice` with error status                           | destructive, icon                                         |
-| (no counterpart in the artifact)               | action-result notice above the editor                                                      | `FormAlerts.tsx`, `notice`                                                      | destructive with icon for errors                          |
-
-This mapping was read from Neymar's report and the code (2026-11-12); if the artifact changes, update this table.
-
-**Platform icons (T-209.3):** `PLATFORM_ICON[platform].Icon` (`apps/web/src/app/(app)/components/platform-icons.tsx`) uses the official brand-kit logos through `withOfficialLogo` (`platform-logos.tsx`) for Instagram, Facebook, LinkedIn, YouTube, Threads; files in `apps/web/public/brand/platforms/`, must not be recolored or reshaped. Below the brand minimum size (Facebook width 16 px, LinkedIn height 21 px) the component falls back to the react-icons glyph. X, Pinterest, TikTok stay react-icons glyphs until their official assets exist. Consumers do not change: still `<Icon size={n} aria-hidden />`.
+**Draft Editor banner name map (T-250) and platform icons (T-209.3):** moved to `../product-discovery/04-ux/key-screen-patterns.md` (KSP-05, § Draft Editor banner name map and platform icons).
 
 ---
 

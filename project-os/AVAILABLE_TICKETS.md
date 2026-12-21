@@ -35,7 +35,7 @@ Global ticket ID, never recycled. Next: **T-360**. Next spec: **S-014**. New tic
 
 | ID | Status | Judul | File |
 | --- | --- | --- | --- |
-| T-037 | 🟡 | Enrich the coding rules in `context/ctx-development.md` · [#341](https://github.com/reziSaktiva/postific/issues/341) | [v0.2](tickets/v02-publishing-mvp.md) |
+| T-037 | 🟡 | Enrich the coding rules in `product-discovery/06-engineering/code-conventions.md` and `dx-tooling.md` · [#341](https://github.com/reziSaktiva/postific/issues/341) | [v0.2](tickets/v02-publishing-mvp.md) |
 | T-115 | 🟡 | Wire up the daily Import Posts cron. Remaining: native Facebook posts · [#342](https://github.com/reziSaktiva/postific/issues/342) | [v0.2](tickets/v02-publishing-mvp.md) |
 | T-013 | 🟡 | Connect account. Remaining: T-013.4 BYOK X · [#343](https://github.com/reziSaktiva/postific/issues/343) | [v0.1](tickets/v01-foundation.md) |
 | T-119 | 🚫 | Fill in the Google OAuth env. KI-015. King Rezi fills in the secrets | [KI](tickets/known-issues.md) |

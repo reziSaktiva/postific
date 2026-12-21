@@ -126,21 +126,21 @@ separate cycles after content is published, see `user-flows.md` directly.
 
 Six canonical statuses and who may trigger each transition — from
 `product-discovery/02-product/roles-permissions.md`. Since ADR-074 (3 roles:
-Account Owner/Admin/Creator), all roles have the same rights for content
+Owner/Admin/Creator), all roles have the same rights for content
 status transitions — no role is limited to only reaching `In Review` anymore.
 
 ```mermaid
 flowchart TD
   N((new)) --> D[Draft]
-  D -->|anyone: Account Owner/Admin/Creator| IR[In Review]
-  IR -->|back: Account Owner/Admin/Creator| D
-  IR -->|Account Owner/Admin/Creator| RS[Ready to Schedule]
-  RS -->|Account Owner/Admin/Creator| SC[Scheduled]
-  D -->|Account Owner/Admin/Creator, skip review| SC
-  SC -->|unschedule: Account Owner/Admin/Creator| D
+  D -->|anyone: Owner/Admin/Creator| IR[In Review]
+  IR -->|back: Owner/Admin/Creator| D
+  IR -->|Owner/Admin/Creator| RS[Ready to Schedule]
+  RS -->|Owner/Admin/Creator| SC[Scheduled]
+  D -->|Owner/Admin/Creator, skip review| SC
+  SC -->|unschedule: Owner/Admin/Creator| D
   SC -->|automatic, system| PB[Published]
   SC -->|automatic, system| FL[Failed]
-  FL -->|Account Owner/Admin/Creator| D
+  FL -->|Owner/Admin/Creator| D
 ```
 
 **Note:** A post that is already `Scheduled` is **not** automatically

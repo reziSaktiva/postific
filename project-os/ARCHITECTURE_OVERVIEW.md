@@ -58,7 +58,7 @@ Answers: _who uses the system, and which systems border it?_
                     ┌─────────────────────┐
                     │  Marketing Team     │
                     │  (Primary User)     │
-                    │  Account Owner /    │
+                    │  Owner /    │
                     │  Admin / Creator    │
                     └──────────┬──────────┘
                                │

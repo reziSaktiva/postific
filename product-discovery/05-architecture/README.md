@@ -121,7 +121,7 @@ Architecture decisions do not automatically change the Business, Product, or UX 
 * 5 Supporting Modules: Authentication, User Profile, Media Library, Notifications, Billing, Settings.
 * Infrastructure Module: API Integrations, Webhooks, Audit Logs, File Storage, Background Jobs, Monitoring.
 * MVP Must Have: Draft, Schedule, Queue, Calendar, Connected Accounts, Engagement Inbox, Analytics Snapshot, MCP Server (AI client connection, read/draft/schedule tools).
-* 3 Roles (revised by ADR-074): Account Owner, Admin, Creator — with a canonical set of content statuses.
+* 3 Roles (revised by ADR-074): Owner, Admin, Creator — with a canonical set of content statuses.
 
 ## Outstand Contract Amendment (ADR-040)
 

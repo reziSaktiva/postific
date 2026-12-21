@@ -27,7 +27,7 @@ The following decisions were set before this document was created and are the fo
 | Auth Enforcement | Application-enforced as the main layer; RLS as defense-in-depth | ADR-015 |
 | Identity BC | BC-01 Identity — managed by Better Auth, table prefix `identity_` | `domain-model.md` |
 | Application Layer | Middleware for the auth guard and workspace context injection | ADR-016 |
-| Roles | 3 roles: Account Owner, Admin, Creator | ADR-012, ADR-074, `roles-permissions.md` |
+| Roles | 3 roles: Owner, Admin, Creator | ADR-012, ADR-074, `roles-permissions.md` |
 | Multi-tenancy Unit | `workspace_id` as the isolation unit | ADR-015 |
 
 ---
@@ -239,7 +239,7 @@ Full reference: `../02-product/roles-permissions.md`
 
 Summary of permissions per area relevant for enforcement in the Application Service:
 
-| Operation | Account Owner | Admin | Creator |
+| Operation | Owner | Admin | Creator |
 |---------|-------|-------|---------|
 | Delete workspace | ✅ | ❌ | ❌ |
 | Transfer ownership | ✅ | ❌ | ❌ |

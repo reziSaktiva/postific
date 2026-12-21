@@ -475,7 +475,7 @@ Below are the high-level contracts (architectural method signatures) per service
 | `updateDraft` | Server Action | Edit draft content (caption, media, targets, `contentFormat`, `platformOptions`) |
 | `schedulePosts` | Server Action | Schedule one or more posts — must validate the `ContentFormat` matrix per target (ADR-039) before calling Outstand |
 | `cancelSchedule` | Server Action | Cancel the schedule, return to draft — a Tier 2 confirmation dialog is mandatory before execution, symmetric with the Schedule confirmation (ADR-049) |
-| `publishNow` | Server Action | Publish immediately without a schedule (KSP-05-F12, ADR-047) — same RBAC as `schedulePosts` (all roles: Account Owner/Admin/Creator, since ADR-074); validation of the `ContentFormat` matrix per target (ADR-039) is still mandatory before calling Outstand |
+| `publishNow` | Server Action | Publish immediately without a schedule (KSP-05-F12, ADR-047) — same RBAC as `schedulePosts` (all roles: Owner/Admin/Creator, since ADR-074); validation of the `ContentFormat` matrix per target (ADR-039) is still mandatory before calling Outstand |
 | `deletePost` | Server Action | Soft delete a post — a Tier 2 confirmation dialog is mandatory before execution (ADR-049), even though it is a soft delete in the DB (DB-D03) |
 | `getScheduledPosts` | Server Component | Load posts for the Calendar view |
 | `getDraftPosts` | Server Component | Load posts for the Draft list |
@@ -504,7 +504,7 @@ The OAuth access token is a stateless JWT: it is still accepted until it expires
 1. The token is valid (signature, `iss`, `aud`, expiry); done by `mcpHandler`, before the service is called.
 2. An active grant exists for (token `sub`, token `azp`, token `workspace_id`) with `revoked_at` empty. Without a grant: rejected.
 3. The scope required by the tool is covered by the token scope **and** the grant scope in the DB. The scope in the token must not exceed the grant; revoking or narrowing a grant takes effect immediately without waiting for a new token.
-4. The user is still an active member of that workspace. In the MVP there is no scope restriction based on role (Account Owner, Admin, Creator are equal for read, draft, and schedule; ADR-139 point 4, S-001). A removed member is rejected, their grant is not deleted automatically.
+4. The user is still an active member of that workspace. In the MVP there is no scope restriction based on role (Owner, Admin, Creator are equal for read, draft, and schedule; ADR-139 point 4, S-001). A removed member is rejected, their grant is not deleted automatically.
 5. The rate limit hook point (filled in by T-154). `last_used_at` is updated only after the call passes, at most once per minute.
 
 A rejected call is still recorded through `recordAudit` (`status = denied`).

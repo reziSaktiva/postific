@@ -29,7 +29,7 @@ automatically — see `eslint.config.mjs`).
 |-------|-----------|--------|
 | Domain module layout & public API via `index.ts` | `monorepo-setup.md`, ADR-026 |
 | Naming: components PascalCase / helper folders kebab-case / `components/` placement via LCA | ADR-069 |
-| Canonical persona & role names (Raka, Maya, Sinta, Dimas, Lara / Account Owner, Admin, Creator) | ADR-074, AGENTS.md rule 8 |
+| Canonical persona & role names (Raka, Maya, Sinta, Dimas, Lara / Owner, Admin, Creator) | ADR-074, AGENTS.md rule 8 |
 | Local port + composition root for cross-domain communication without concrete imports | ADR-078 |
 
 ---

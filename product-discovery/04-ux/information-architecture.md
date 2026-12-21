@@ -142,14 +142,14 @@ Publish                       — one page with a view switcher Calendar · List
 │   ├── Per-Network Block     — accordion containing the format, platform fields, and inline validation (ADR-155)
 │   ├── Live Preview          — per-platform preview in the right panel (ADR-155)
 │   ├── Schedule Picker       — set the publish time
-│   ├── Publish Now           — publish immediately without a schedule, all roles (Account Owner/Admin/Creator, ADR-047/ADR-074)
+│   ├── Publish Now           — publish immediately without a schedule, all roles (Owner/Admin/Creator, ADR-047/ADR-074)
 │   └── Status Indicator      — canonical set: ../02-product/roles-permissions.md
 └── Post Detail               — the expanded Post Preview: per-account results + basic performance (old `/publish/history/[postId]` links land here)
 ```
 
 **Primary user:** Raka (daily publishing execution).
 **Publish structure (ADR-165, 2026-11-24):** the former route tabs Calendar / Queue / Drafts / History became one page with the Calendar · List · Board switcher; the old addresses still land on the matching view. The page timezone picker only changes the display; the Profile timezone stays the default.
-**Note:** There is no built-in AI (ADR-138); the user's AI creates drafts through MCP. The Content Format Selector follows the platform matrix (IG/FB: Post·Reel·Story; Pinterest: Pin; TikTok & others: Post). Publish Now is available alongside the Schedule Picker for all roles — Account Owner, Admin, and Creator (ADR-047, ADR-074, `roles-permissions.md`).
+**Note:** There is no built-in AI (ADR-138); the user's AI creates drafts through MCP. The Content Format Selector follows the platform matrix (IG/FB: Post·Reel·Story; Pinterest: Pin; TikTok & others: Post). Publish Now is available alongside the Schedule Picker for all roles — Owner, Admin, and Creator (ADR-047, ADR-074, `roles-permissions.md`).
 
 ---
 

@@ -49,7 +49,7 @@ The following capabilities must be available in the MVP.
   * Other supported platforms: `post` format as the default
 * Schedule posts.
 * Publish content directly without scheduling (**Publish Now**) —
-  limited to the same roles as Schedule: Account Owner, Admin, Creator
+  limited to the same roles as Schedule: Owner, Admin, Creator
   (all roles can, since the role structure reduction in ADR-074), see
   `roles-permissions.md` (ADR-047).
 * View the publishing calendar.

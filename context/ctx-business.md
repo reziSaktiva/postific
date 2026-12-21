@@ -18,14 +18,14 @@ Option A: Product + User are combined in this file (not separate `ctx-*` files).
 
 ### Product — `02-product/`
 
-| Document                                                                                 | Summary                                                                       |
-| ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| [`../product-discovery/02-product/README.md`](../product-discovery/02-product/README.md) | Product Baseline v1.0 index (ADR-008)                                         |
-| [`mvp-definition.md`](../product-discovery/02-product/mvp-definition.md)                 | MVP boundary                                                                  |
-| [`product-scope.md`](../product-discovery/02-product/product-scope.md)                   | Scope / non-scope                                                             |
-| [`feature-modules.md`](../product-discovery/02-product/feature-modules.md)               | Feature modules                                                               |
-| [`feature-priority.md`](../product-discovery/02-product/feature-priority.md)             | Priority                                                                      |
-| [`roles-permissions.md`](../product-discovery/02-product/roles-permissions.md)           | Account Owner / Admin / Creator + canonical content status (ADR-012, ADR-074) |
+| Document                                                                                 | Summary                                                               |
+| ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| [`../product-discovery/02-product/README.md`](../product-discovery/02-product/README.md) | Product Baseline v1.0 index (ADR-008)                                 |
+| [`mvp-definition.md`](../product-discovery/02-product/mvp-definition.md)                 | MVP boundary                                                          |
+| [`product-scope.md`](../product-discovery/02-product/product-scope.md)                   | Scope / non-scope                                                     |
+| [`feature-modules.md`](../product-discovery/02-product/feature-modules.md)               | Feature modules                                                       |
+| [`feature-priority.md`](../product-discovery/02-product/feature-priority.md)             | Priority                                                              |
+| [`roles-permissions.md`](../product-discovery/02-product/roles-permissions.md)           | Owner / Admin / Creator + canonical content status (ADR-012, ADR-074) |
 
 ### User — `03-user/`
 
