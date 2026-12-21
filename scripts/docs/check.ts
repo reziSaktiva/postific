@@ -299,7 +299,13 @@ function checkCounters(root: string, defs: Definition[]): Finding[] {
         line,
         message: `next ${label} ID counter not found`,
       });
-    } else if (Number(found[1]) !== expected) {
+    } else if (
+      // Open tickets are GitHub Issues (ADR-172), so their IDs are not all in
+      // files: a ticket counter may be above max file ID + 1, never below it.
+      prefix === "T"
+        ? Number(found[1]) < expected
+        : Number(found[1]) !== expected
+    ) {
       findings.push({
         rule: "counter",
         path: file,

@@ -133,15 +133,24 @@ describe("docs:check", () => {
   });
 
   describe('"Next" counters', () => {
-    it("flags a ticket counter that is not max ID + 1", () => {
+    it("flags a ticket counter that is lower than max ID + 1", () => {
+      cleanTree();
+      write(
+        "project-os/AVAILABLE_TICKETS.md",
+        "Next: **T-002**. Next spec: **S-002**.\n",
+      );
+      expect(runChecks(root).map(formatFinding)).toEqual([
+        "project-os/AVAILABLE_TICKETS.md:1  [counter] ticket counter T-002 should be T-003 (max ID + 1)",
+      ]);
+    });
+
+    it("allows a ticket counter above max ID + 1 because open tickets are Issues (ADR-172)", () => {
       cleanTree();
       write(
         "project-os/AVAILABLE_TICKETS.md",
         "Next: **T-009**. Next spec: **S-002**.\n",
       );
-      expect(runChecks(root).map(formatFinding)).toEqual([
-        "project-os/AVAILABLE_TICKETS.md:1  [counter] ticket counter T-009 should be T-003 (max ID + 1)",
-      ]);
+      expect(runChecks(root)).toEqual([]);
     });
 
     it("flags a wrong spec counter in the English form", () => {
