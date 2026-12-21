@@ -280,7 +280,10 @@ describe("docs:check", () => {
     it("allows a line that says the skill was replaced, and history files", () => {
       cleanTree();
       write("AGENTS.md", "`wave-plan` was replaced by `implement-spec`.\n");
-      write("project-os/tickets/v01.md", "### T-001 · Uses wave-plan\n\n### T-002 · Second ticket\n");
+      write(
+        "project-os/tickets/v01.md",
+        "### T-001 · Uses wave-plan\n\n### T-002 · Second ticket\n",
+      );
       expect(runChecks(root)).toEqual([]);
     });
   });
@@ -299,7 +302,10 @@ describe("docs:check", () => {
       write("project-os/decisions/ADR-001-first.md", "## Decision ADR-001\n");
       write("project-os/decisions/ADR-003-third.md", "## Decision ADR-003\n");
       write("project-os/decisions/ADR-004-fourth.md", "## Decision ADR-004\n");
-      write("project-os/DECISIONS.md", "| ADR-005 | E |\n| ADR-003 | C |\n| ADR-001 | A |\n");
+      write(
+        "project-os/DECISIONS.md",
+        "| ADR-005 | E |\n| ADR-003 | C |\n| ADR-001 | A |\n",
+      );
       expect(runChecks(root).map((f) => f.message)).toEqual([
         "ADR-002 is missing (numbering gap)",
         "ADR-004 has a file but no row in the DECISIONS.md index",

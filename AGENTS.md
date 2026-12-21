@@ -8,21 +8,21 @@ referenced document wins.
 
 ## Source of Truth
 
-| Area                             | Location                              |
-| -------------------------------- | ------------------------------------- |
-| Status, phase, milestone, issue  | `project-os/PROJECT_STATE.md`         |
+| Area                             | Location                                       |
+| -------------------------------- | ---------------------------------------------- |
+| Status, phase, milestone, issue  | `project-os/PROJECT_STATE.md`                  |
 | Open tickets, active specs       | GitHub Issues `reziSaktiva/postific` (ADR-172) |
-| Legacy queue, next free T-NNN ID | `project-os/AVAILABLE_TICKETS.md`     |
-| Finished tickets (history)       | `project-os/tickets/`                 |
-| Finished specs                   | `project-os/specs/`                   |
-| Working rules and governance     | `project-os/PROJECT_RULES.md`         |
-| Domain vocabulary (glossary)     | `GLOSSARY.md` (ADR-173)               |
-| Decisions (ADR)                  | `project-os/DECISIONS.md`             |
-| Product and engineering          | `product-discovery/`                  |
-| Visual reference (artifact)      | `context/ctx-design.md` (ADR-140)     |
-| Architecture orientation (short) | `project-os/ARCHITECTURE_OVERVIEW.md` |
-| Developer workflow (mermaid)     | `project-os/DEVELOPER_WORKFLOW.md`    |
-| AI Context (short, per domain)   | `context/`                            |
+| Legacy queue, next free T-NNN ID | `project-os/AVAILABLE_TICKETS.md`              |
+| Finished tickets (history)       | `project-os/tickets/`                          |
+| Finished specs                   | `project-os/specs/`                            |
+| Working rules and governance     | `project-os/PROJECT_RULES.md`                  |
+| Domain vocabulary (glossary)     | `GLOSSARY.md` (ADR-173)                        |
+| Decisions (ADR)                  | `project-os/DECISIONS.md`                      |
+| Product and engineering          | `product-discovery/`                           |
+| Visual reference (artifact)      | `context/ctx-design.md` (ADR-140)              |
+| Architecture orientation (short) | `project-os/ARCHITECTURE_OVERVIEW.md`          |
+| Developer workflow (mermaid)     | `project-os/DEVELOPER_WORKFLOW.md`             |
+| AI Context (short, per domain)   | `context/`                                     |
 
 ## Required at the start of a session
 

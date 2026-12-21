@@ -469,14 +469,16 @@ function checkAdrIndex(root: string): Finding[] {
   const files = new Map<number, number>();
   for (const name of readdirSync(dir)) {
     const match = /^ADR-(\d+)-.+\.md$/.exec(name);
-    if (match) files.set(Number(match[1]), (files.get(Number(match[1])) ?? 0) + 1);
+    if (match)
+      files.set(Number(match[1]), (files.get(Number(match[1])) ?? 0) + 1);
   }
   const indexed = new Map<number, number>();
   readFileSync(indexAbs, "utf8")
     .split("\n")
     .forEach((line) => {
       const match = /^\|\s*ADR-(\d+)\s*\|/.exec(line);
-      if (match) indexed.set(Number(match[1]), (indexed.get(Number(match[1])) ?? 0) + 1);
+      if (match)
+        indexed.set(Number(match[1]), (indexed.get(Number(match[1])) ?? 0) + 1);
     });
   const numbers = [...new Set([...files.keys(), ...indexed.keys()])].sort(
     (a, b) => a - b,
@@ -499,7 +501,12 @@ function checkAdrIndex(root: string): Finding[] {
                 ? "has a file but no row in the DECISIONS.md index"
                 : "";
     if (problem) {
-      findings.push({ rule: "adr-index", path: indexFile, line: 1, message: `${label} ${problem}` });
+      findings.push({
+        rule: "adr-index",
+        path: indexFile,
+        line: 1,
+        message: `${label} ${problem}`,
+      });
     }
   }
   return findings;
