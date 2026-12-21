@@ -3,5 +3,5 @@ pre-commit:
     lint-staged:
       run: bunx lint-staged
     docs-check:
-      glob: "*.md"
+      glob: "{*.md,scripts/docs/*.ts}"
       run: bun run docs:check

@@ -39,7 +39,7 @@ Short timeline (full detail: `DECISIONS.md` ADR-052, addenda "Variant Dialog dib
 
    Example sentence: "I will add a Fullscreen/Standard toggle in the dialog header. The default stays Fullscreen as it is now — the toggle is only a helper for viewing the Standard version when clicked, it does not change the default view. Is that right?"
 
-3. **If it is ambiguous, ask first** before executing (see the `proactive-clarification` skill). Do not assume one interpretation is more "reasonable" without confirmation — especially when the effect would change an already approved view.
+3. **If it is ambiguous, ask first** before executing (see the `grilling` skill). Do not assume one interpretation is more "reasonable" without confirmation — especially when the effect would change an already approved view.
 
 4. **The definition of done is not just "the new feature works".** Explicitly verify two things:
    - The requested feature works correctly.
@@ -88,6 +88,6 @@ Short timeline (full detail: `DECISIONS.md` ADR-052, addenda "Variant Dialog dib
 
 - `project-os/DECISIONS.md` — ADR-052 (origin incident + full timeline).
 - `context/ctx-design.md` — Operational rules for the design artifact (pointer to this skill).
-- `.claude/skills/proactive-clarification/SKILL.md` — how to ask when there is a decision fork/ambiguity.
+- `.claude/skills/grilling/SKILL.md` — how to ask when there is a decision fork/ambiguity.
 - `AGENTS.md` — The project's hard rules.
 - `project-os/DECISIONS.md` — ADR-140 (design tool moved from Claude Design to the artifact; this skill's rules still apply).

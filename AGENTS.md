@@ -8,32 +8,33 @@ referenced document wins.
 
 ## Source of Truth
 
-| Area                             | Location                              |
-| -------------------------------- | ------------------------------------- |
-| Status, phase, milestone, issue  | `project-os/PROJECT_STATE.md`         |
+| Area                             | Location                                       |
+| -------------------------------- | ---------------------------------------------- |
+| Status, phase, milestone, issue  | `project-os/PROJECT_STATE.md`                  |
 | Open tickets, active specs       | GitHub Issues `reziSaktiva/postific` (ADR-172) |
-| Legacy queue, next free T-NNN ID | `project-os/AVAILABLE_TICKETS.md`     |
-| Finished tickets (history)       | `project-os/tickets/`                 |
-| Finished specs                   | `project-os/specs/`                   |
-| Working rules and governance     | `project-os/PROJECT_RULES.md`         |
-| Decisions (ADR)                  | `project-os/DECISIONS.md`             |
-| Product and engineering          | `product-discovery/`                  |
-| Visual reference (artifact)      | `context/ctx-design.md` (ADR-140)     |
-| Architecture orientation (short) | `project-os/ARCHITECTURE_OVERVIEW.md` |
-| Developer workflow (mermaid)     | `project-os/DEVELOPER_WORKFLOW.md`    |
-| AI Context (short, per domain)   | `context/`                            |
+| Legacy queue, next free T-NNN ID | `project-os/AVAILABLE_TICKETS.md`              |
+| Finished tickets (history)       | `project-os/tickets/`                          |
+| Finished specs                   | `project-os/specs/`                            |
+| Working rules and governance     | `project-os/PROJECT_RULES.md`                  |
+| Domain vocabulary (glossary)     | `GLOSSARY.md` (ADR-173)                        |
+| Decisions (ADR)                  | `project-os/DECISIONS.md`                      |
+| Product and engineering          | `product-discovery/`                           |
+| Visual reference (artifact)      | `context/ctx-design.md` (ADR-140)              |
+| Architecture orientation (short) | `project-os/ARCHITECTURE_OVERVIEW.md`          |
+| Developer workflow (mermaid)     | `project-os/DEVELOPER_WORKFLOW.md`             |
+| AI Context (short, per domain)   | `context/`                                     |
 
 ## Required at the start of a session
 
 1. Read the **Snapshot** in `project-os/PROJECT_STATE.md` — phase, conversation mode, nearest focus.
 2. When working a ticket: open tickets and active specs are GitHub Issues (ADR-172) — list and pick with `gh issue list -R reziSaktiva/postific` (labels `ready-for-agent` / `ready-for-human`) and read the issue. Only a ticket not yet in Issues (a legacy row in `project-os/AVAILABLE_TICKETS.md`, or a security ticket such as T-312) uses the file route: open `AVAILABLE_TICKETS.md` and stop there to choose an ID. Then open **one** section in the file named by the File column (`tickets/vXX-*.md`, `tickets/known-issues.md` for a ticket born from a Known Issue — ADR-134, `tickets/s004-orchestration-language.md` for S-004, ADR-159, or `tickets/s007-documentation-language.md` for S-007, ADR-164). Code changes only when the ticket already exists (ADR-132). Description follows ADR-131 (docs → spec → ticket → implement).
    Find a `path:line` for an ID or title with `bun run docs:where <query>` (then read with `offset`/`limit`); check links and counters with `bun run docs:check` (T-186).
-3. **Evaluate subagent delegation** (ADR-063) when the task is code or UI implementation — see the Domain → Subagent map and the trivial-change exception in the navigator (item 4) and `.claude/agents/README.md`.
+3. **Evaluate subagent delegation** (ADR-063) when the task is code or UI implementation — see the Domain → Subagent map and the trivial-change exception in `project-os/PROJECT_RULES.md` § Working Rules for AI Sessions and `.claude/agents/README.md`.
    Implementing: `implement` (one ticket) and `implement-spec` (whole spec), only when King Rezi asks (ADR-172); a migration to the shared DB (ADR-081) and a merge to staging still need King Rezi's direct permission in chat. A PR closes its issue (`Closes #N`).
-4. Follow the project skill: `.claude/skills/project-os-navigator/SKILL.md` — read cascade, task → document mapping, session hygiene, and skill/subagent housekeeping live there.
-5. For a decision that is not in the baseline yet: follow `.claude/skills/proactive-clarification/SKILL.md`.
+4. Follow the project skill: `.claude/skills/project-os-navigator/SKILL.md` — read cascade, task → document mapping and where each kind of information lives. Session hygiene and skill/subagent housekeeping are in `project-os/PROJECT_RULES.md` § Working Rules for AI Sessions.
+5. For a decision that is not in the baseline yet: follow `.claude/skills/grilling/SKILL.md` (ask in rounds, recommend an answer for each question; vocabulary from `GLOSSARY.md`, decisions in `project-os/decisions/`).
 6. After the work is finished: follow `.claude/skills/work-report-simple/SKILL.md`.
-   Definition of a finished feature ticket (E2E, ADR-149) and the Done (code) / Verified (staging) ladder (ADR-153): see the navigator § New Work.
+   Definition of a finished feature ticket (E2E, ADR-149) and the Done (code) / Verified (staging) ladder (ADR-153): see `project-os/PROJECT_RULES.md` § Working Rules for AI Sessions.
 7. For technical context per domain: open the relevant `context/ctx-*.md` file — the full map and the boundary between files are in `context/README.md`.
 
 ## Hard rules (do not break)
@@ -116,8 +117,8 @@ Usage guidance, orchestration rules, and the Domain → Subagent map are in
 
 The only skill folder in this project is `.claude/skills/<name>/`.
 The full rules (why, how to prevent duplication, naming `REFERENCE.md`
-for a long vendor guide) are in `.claude/skills/project-os-navigator/SKILL.md`
-under **Skills & subagent housekeeping**.
+for a long vendor guide) are in `project-os/PROJECT_RULES.md`
+under **Working Rules for AI Sessions** § Skills and subagents.
 
 ## Agent skills
 
@@ -127,7 +128,7 @@ GitHub Issues on `reziSaktiva/postific` (ADR-172). See `docs/agents/issue-tracke
 
 ### Domain docs
 
-Single-context: `GLOSSARY.md` at the root (created lazily); ADRs in `project-os/decisions/`. See `docs/agents/domain.md`.
+Single-context: `GLOSSARY.md` at the root; ADRs in `project-os/decisions/` (index `project-os/DECISIONS.md`). See `docs/agents/domain.md`.
 
 ## shadcn/ui workflow (ADR-097)
 

@@ -133,15 +133,24 @@ describe("docs:check", () => {
   });
 
   describe('"Next" counters', () => {
-    it("flags a ticket counter that is not max ID + 1", () => {
+    it("flags a ticket counter that is lower than max ID + 1", () => {
+      cleanTree();
+      write(
+        "project-os/AVAILABLE_TICKETS.md",
+        "Next: **T-002**. Next spec: **S-002**.\n",
+      );
+      expect(runChecks(root).map(formatFinding)).toEqual([
+        "project-os/AVAILABLE_TICKETS.md:1  [counter] ticket counter T-002 should be T-003 (max ID + 1)",
+      ]);
+    });
+
+    it("allows a ticket counter above max ID + 1 because open tickets are Issues (ADR-172)", () => {
       cleanTree();
       write(
         "project-os/AVAILABLE_TICKETS.md",
         "Next: **T-009**. Next spec: **S-002**.\n",
       );
-      expect(runChecks(root).map(formatFinding)).toEqual([
-        "project-os/AVAILABLE_TICKETS.md:1  [counter] ticket counter T-009 should be T-003 (max ID + 1)",
-      ]);
+      expect(runChecks(root)).toEqual([]);
     });
 
     it("flags a wrong spec counter in the English form", () => {
@@ -265,6 +274,73 @@ describe("docs:check", () => {
         "naming-title:7",
       ]);
       expect(findings[0].message).toContain("T-182");
+    });
+  });
+
+  describe("removed skills (ADR-173)", () => {
+    it("flags a live document that names a removed skill", () => {
+      cleanTree();
+      write("AGENTS.md", "Baris satu\nJalankan `wave-plan` dulu.\n");
+      expect(runChecks(root).map(formatFinding)).toEqual([
+        "AGENTS.md:2  [removed-skill] names the removed skill `wave-plan`",
+      ]);
+    });
+
+    it("does not let a word that only starts with remov or replac hide a mention", () => {
+      cleanTree();
+      write("AGENTS.md", "Run `wave-work`; see the removal-free path.\n");
+      expect(runChecks(root).map((f) => f.rule)).toEqual(["removed-skill"]);
+    });
+
+    it("allows a line that says the skill was replaced, and history files", () => {
+      cleanTree();
+      write("AGENTS.md", "`wave-plan` was replaced by `implement-spec`.\n");
+      write(
+        "project-os/tickets/v01.md",
+        "### T-001 · Uses wave-plan\n\n### T-002 · Second ticket\n",
+      );
+      expect(runChecks(root)).toEqual([]);
+    });
+  });
+
+  describe("ADR index (ADR-173)", () => {
+    it("accepts files and index rows that match without gaps", () => {
+      cleanTree();
+      write("project-os/decisions/ADR-001-first.md", "## Decision ADR-001\n");
+      write("project-os/decisions/ADR-002-second.md", "## Decision ADR-002\n");
+      write("project-os/DECISIONS.md", "| ADR-002 | B |\n| ADR-001 | A |\n");
+      expect(runChecks(root)).toEqual([]);
+    });
+
+    it("flags a gap, a file without an index row, and an index row without a file", () => {
+      cleanTree();
+      write("project-os/decisions/ADR-001-first.md", "## Decision ADR-001\n");
+      write("project-os/decisions/ADR-003-third.md", "## Decision ADR-003\n");
+      write("project-os/decisions/ADR-004-fourth.md", "## Decision ADR-004\n");
+      write(
+        "project-os/DECISIONS.md",
+        "| ADR-005 | E |\n| ADR-003 | C |\n| ADR-001 | A |\n",
+      );
+      expect(runChecks(root).map((f) => f.message)).toEqual([
+        "ADR-002 is missing (numbering gap)",
+        "ADR-004 has a file but no row in the DECISIONS.md index",
+        "ADR-005 is in the index but has no file",
+      ]);
+    });
+
+    it("flags a number with more than one file or more than one index row", () => {
+      cleanTree();
+      write("project-os/decisions/ADR-001-first.md", "## Decision ADR-001\n");
+      write("project-os/decisions/ADR-001-again.md", "## Decision ADR-001\n");
+      write("project-os/decisions/ADR-002-second.md", "## Decision ADR-002\n");
+      write(
+        "project-os/DECISIONS.md",
+        "| ADR-002 | B |\n| ADR-002 | B2 |\n| ADR-001 | A |\n",
+      );
+      expect(runChecks(root).map((f) => f.message)).toEqual([
+        "ADR-001 has more than one file",
+        "ADR-002 has more than one index row",
+      ]);
     });
   });
 });

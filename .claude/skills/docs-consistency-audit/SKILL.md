@@ -14,10 +14,12 @@ description: >-
 
 # Docs Consistency Audit
 
+**On demand only (ADR-173).** Routine consistency is checked by `bun run docs:check` (pre-commit and CI) and by keeping one home per fact. Run this audit only after a large change, such as a translation batch or a restructuring, or when King Rezi asks.
+
 This skill is for a **deliberate, thorough** audit — not a reactive process
 attached to the end of every task. Its purpose is to catch drift that slips
 past the "update docs after the work" habit (`project-os-navigator/SKILL.md`
-§ "3. New Work / Document Creation"): an ADR that amends an older ADR
+§ "2. Behavior per interaction type", New work row): an ADR that amends an older ADR
 while the baseline it refers to has not been updated, counts/statuses that
 silently desync between files, `context/` still describing a pattern that has
 been replaced.
@@ -133,7 +135,7 @@ decision/implementation that was never turned into an ADR, or two ADRs that
 overlap without explicitly amending each other.
 
 → **Do not assume which is right.** Present both sides as they are and ask
-King Rezi (same pattern as `proactive-clarification`). Findings of this class
+King Rezi (same pattern as `grilling`). Findings of this class
 can lead to a new ADR — do not resolve them without an explicit decision.
 
 ---

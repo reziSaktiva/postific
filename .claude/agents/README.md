@@ -111,7 +111,7 @@ verify `Artifact` loads there, then continue.
 ## When evaluation is REQUIRED (not optional)
 
 This is not just passive reference — `AGENTS.md` ("Required at the start of a session") and
-`.claude/skills/project-os-navigator/SKILL.md` (the "New Work" behavior)
+`.claude/skills/project-os-navigator/SKILL.md` and `project-os/PROJECT_RULES.md` (§ Working Rules for AI Sessions)
 require the AI to stop at this point **before** starting code implementation:
 
 1. Does the task have a **Domain** field (in its ticket file) whose scope is

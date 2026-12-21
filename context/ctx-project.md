@@ -6,14 +6,14 @@ An operating index for **how the project works** (Project OS). Not a copy of `pr
 
 ## Read first
 
-| Document                                                                   | When                                                                                                                                                          |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`../project-os/PROJECT_STATE.md`](../project-os/PROJECT_STATE.md)         | Every session — phase, mode, Known Issues, blockers                                                                                                           |
+| Document                                                                   | When                                                                                                                                                                                                                               |
+| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`../project-os/PROJECT_STATE.md`](../project-os/PROJECT_STATE.md)         | Every session — phase, mode, Known Issues, blockers                                                                                                                                                                                |
 | [`../project-os/AVAILABLE_TICKETS.md`](../project-os/AVAILABLE_TICKETS.md) | Before working a task — the legacy queue of unfinished work, no longer extended (ADR-172); open tickets are GitHub Issues. Tickets, including finished ones, are in `tickets/vXX-*.md` (open only the section whose ID was chosen) |
-| [`../project-os/PROJECT_RULES.md`](../project-os/PROJECT_RULES.md)         | Governance, document classification, AI collaboration                                                                                                         |
-| [`../project-os/DECISIONS.md`](../project-os/DECISIONS.md)                 | Before changing a material decision                                                                                                                           |
-| [`../project-os/PROJECT_OVERVIEW.md`](../project-os/PROJECT_OVERVIEW.md)   | Short product orientation + working preferences                                                                                                               |
-| [`../AGENTS.md`](../AGENTS.md)                                             | Agent entry point + hard rules                                                                                                                                |
+| [`../project-os/PROJECT_RULES.md`](../project-os/PROJECT_RULES.md)         | Governance, document classification, AI collaboration                                                                                                                                                                              |
+| [`../project-os/DECISIONS.md`](../project-os/DECISIONS.md)                 | Before changing a material decision                                                                                                                                                                                                |
+| [`../project-os/PROJECT_OVERVIEW.md`](../project-os/PROJECT_OVERVIEW.md)   | Short product orientation + working preferences                                                                                                                                                                                    |
+| [`../AGENTS.md`](../AGENTS.md)                                             | Agent entry point + hard rules                                                                                                                                                                                                     |
 
 Required skill: [`.claude/skills/project-os-navigator/SKILL.md`](../.claude/skills/project-os-navigator/SKILL.md).
 
@@ -40,11 +40,11 @@ delegation through the Domain → Subagent mapping in
 
 ## Living vs static
 
-| Type             | File                                                                              | May contain status/progress?                           |
-| ---------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Type             | File                                                                                                      | May contain status/progress?                           |
+| ---------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | Living           | `PROJECT_STATE.md`, GitHub Issues, `AVAILABLE_TICKETS.md`, `tickets/vXX-*.md` (ADR-062, ADR-131, ADR-172) | Yes (STATE: phase/milestone/%; task: ticket status)    |
-| Append-Only      | `DECISIONS.md` + `decisions/`, `CONVERSATIONS.md`, `BRAINSTORM.md`                | Only new entries are added, old entries are not edited |
-| Static reference | README, overview, `product-discovery/` baseline, `SKILL.md`                       | No — do not put ✅/⏳/%/active phase                   |
+| Append-Only      | `DECISIONS.md` + `decisions/`, `CONVERSATIONS.md`, `BRAINSTORM.md`                                        | Only new entries are added, old entries are not edited |
+| Static reference | README, overview, `product-discovery/` baseline, `SKILL.md`                                               | No — do not put ✅/⏳/%/active phase                   |
 
 ---
 

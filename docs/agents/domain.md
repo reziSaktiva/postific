@@ -4,7 +4,7 @@ How the engineering skills should consume this repo's domain documentation when 
 
 ## Before exploring, read these
 
-- **`GLOSSARY.md`** at the repo root, if it exists. It does not exist yet; `/domain-modeling` creates it when terms get resolved.
+- **`GLOSSARY.md`** at the repo root. `/domain-modeling` adds terms when they get resolved.
 - **ADRs in `project-os/decisions/`** (one file per ADR, `ADR-NNN-*.md`), with the index in **`project-os/DECISIONS.md`**. Read the ADRs that touch the area you are about to work in. This repo does not use `docs/adr/`.
 - For product behavior and UX, `product-discovery/` and `context/` (see `AGENTS.md`, Source of Truth).
 
@@ -18,7 +18,7 @@ If a file does not exist, **proceed silently**. Do not flag its absence and do n
 
 ## Use the glossary's vocabulary
 
-When your output names a domain concept (in an issue title, a refactor proposal, a test name), use the term as defined in `GLOSSARY.md` once it exists. Until then, use the project's own words from `product-discovery/` and `project-os/`, including the canonical personas (Raka, Maya, Sinta, Dimas, Lara).
+When your output names a domain concept (in an issue title, a refactor proposal, a test name), use the term as defined in `GLOSSARY.md`. Where a word is not in the glossary yet, use the project's own words from `product-discovery/` and `project-os/`, including the canonical personas (Raka, Maya, Sinta, Dimas, Lara).
 
 ## Flag ADR conflicts
 
