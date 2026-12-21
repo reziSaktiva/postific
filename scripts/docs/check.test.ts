@@ -325,6 +325,17 @@ describe("docs:check", () => {
       expect(runChecks(root)).toEqual([]);
     });
 
+    it("does not flag a Known Issue row whose ticket is only a link target", () => {
+      cleanTree();
+      write(
+        "project-os/PROJECT_STATE.md",
+        "| KI-028 | Open — no production yet | [T-088](tickets/v10-public-launch.md) |\n",
+      );
+      expect(runChecks(root).filter((f) => f.rule === "stale-ticket")).toEqual(
+        [],
+      );
+    });
+
     it("does not flag the same text in history paths", () => {
       cleanTree();
       write("project-os/decisions/ADR-001-x.md", stale);

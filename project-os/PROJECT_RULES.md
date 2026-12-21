@@ -92,12 +92,12 @@ Includes:
 
 - `PROJECT_STATE.md` — source of truth for **phase, milestone (M0–M9), overall progress, Active Conversation Mode, Known Issues, and Blockers**.
 - GitHub Issues — open tickets and active specs (ADR-172).
-- `AVAILABLE_TICKETS.md` — legacy queue, no longer extended once rows are in Issues (ADR-172); it keeps the next free T-NNN ID (ADR-131).
+- `AVAILABLE_TICKETS.md` — legacy rows not yet moved to Issues, no longer extended (ADR-172); it keeps the next free T-NNN ID (ADR-131).
 - `tickets/vXX-*.md` — release tickets, including finished ones (ADR-062, ADR-131).
 - `tickets/known-issues.md` — tickets born from a Known Issue (ADR-134).
 - `specs/` — specs for work that spans more than one session (ADR-131).
 
-The division is firm: the status of the _project phase_ belongs to `PROJECT_STATE.md`; the status of a _task_ belongs to GitHub Issues (open ones, ADR-172), `AVAILABLE_TICKETS.md` (legacy open rows) and `tickets/` (all file tickets). `PROJECT_STATE.md` only names the ID + a short title and points to the issue or `AVAILABLE_TICKETS.md`.
+**Ticket-status homes (the one statement of this rule; every other document links here):** the status of the _project phase_ belongs to `PROJECT_STATE.md`; the status of a _task_ belongs to GitHub Issues (open ones, ADR-172), `AVAILABLE_TICKETS.md` (legacy rows not yet moved) and `tickets/` (all file tickets). `PROJECT_STATE.md` names no task; it points to GitHub Issues.
 
 **Append-Only**
 
@@ -118,7 +118,7 @@ Includes:
 
 - A README **must not** contain status (✅ ⏳ 🟡), progress (%), or the active phase.
 - Folder status, milestone, and phase may be shown only in `PROJECT_STATE.md`.
-- **Exception (ADR-062, ADR-131, ADR-134):** per-task status is shown in GitHub Issues (open tickets and active specs, ADR-172), `AVAILABLE_TICKETS.md` (unfinished legacy rows), `tickets/vXX-*.md` (release tickets), and `tickets/known-issues.md` (tickets from a Known Issue). This exception does **not** extend to phase, milestone, or overall progress — those three remain exclusive to `PROJECT_STATE.md`, and remain forbidden in a README and in any other Static Reference document.
+- **Exception (ADR-062, ADR-131, ADR-134):** per-task status is allowed in the homes listed under **Living Document** above. This exception does **not** extend to phase, milestone, or overall progress — those three remain exclusive to `PROJECT_STATE.md`, and remain forbidden in a README and in any other Static Reference document.
 - **Known Issues (ADR-066, ADR-067, ADR-131, ADR-132):** every KI uses an ID `KI-XXX` that is not recycled. An open KI has a ticket. Its row in `PROJECT_STATE.md` points to that ticket. A KI leaves the list when its closing ticket is finished.
 - Every structural change to a Static Reference document must be recorded as an ADR or in the related ticket.
 
@@ -127,7 +127,7 @@ Includes:
 So that `PROJECT_STATE.md` does not swell again, this is checked as part of the **Definition of Done** each time a milestone is finished:
 
 - The `PROJECT_STATE.md` section "Completed (Summary)" is kept at **≤ 5 items** (a rolling window of the newest items — a binding rule, see **Working Rules for AI Sessions** below); "Recent Decisions (Summary)" is kept at ≤ ~10 items. Items pushed out stay in the `tickets/` tickets and in `DECISIONS.md`.
-- `AVAILABLE_TICKETS.md` contains only tasks that are not finished. Looking up the queue stops at that file (ADR-131).
+- `AVAILABLE_TICKETS.md` holds only legacy rows and the next free T-NNN ID (see **Living Document** above); open tickets are GitHub Issues (ADR-172).
 - Release tickets, including finished ones (✅), stay in `tickets/vXX-*.md`. Tickets born from a Known Issue are in `tickets/known-issues.md` (ADR-134). The AI opens that file only after the ID is chosen, and only that ticket's section.
 - A new ticket is a GitHub Issue (ADR-172) and follows the shape in `specs/README.md`: what to build, acceptance, blocked by, a spec link or "none — fits in one session". Do not write session stories into a ticket. Session history is in git.
 
@@ -223,7 +223,7 @@ A milestone is considered finished when:
 - Important decisions have been recorded in `DECISIONS.md`.
 - There are no unresolved blockers.
 - `PROJECT_STATE.md` has been updated.
-- The ticket issue is closed by the PR (ADR-172); for a legacy ticket, the status in `tickets/vXX-*.md` or `tickets/known-issues.md` has been updated and the finished task row has left `AVAILABLE_TICKETS.md` (ADR-131, ADR-134). A milestone must not be declared finished while the queue is still stale.
+- The ticket status is updated in its home (see **Living Document** in Documentation Governance). A milestone must not be declared finished while a ticket status is stale.
 - The document size guardrail (see **Documentation Governance**) has been checked — rotate the `PROJECT_STATE.md` summaries if needed.
 
 ---
@@ -254,7 +254,7 @@ routes to this section (ADR-173); it does not repeat it.
    ADR-153 addendum 2026-11-06):
    - a GitHub Issue ticket is closed by the PR (`Closes #N`, ADR-172);
    - a legacy ticket gets its status changed in its ticket file, and its row
-     leaves the queue in `AVAILABLE_TICKETS.md` once it is `✅`;
+     is removed from `AVAILABLE_TICKETS.md` once it is `✅`;
    - `PROJECT_STATE.md` changes only when the phase, milestone, Known Issues or
      nearest focus changes. Do not copy task details there (ADR-062).
 
@@ -379,7 +379,7 @@ Then add one row to the index table in `project-os/DECISIONS.md` (ADR# | Title |
 - Always use existing IDs (ADR-XXX, I-XX, A-XX, etc.) when referencing decisions.
 - If there is a gap between the documents and the reality of the phase, ask the user before assuming.
 - Do not fix document inconsistencies silently — always state the finding to the user (see `project-os-navigator` § 1 Consistency check).
-- Do not copy task details (subtasks, dependencies, technical notes) into `PROJECT_STATE.md` — their place is GitHub Issues (ADR-172), `tickets/vXX-*.md`, `tickets/known-issues.md` (ADR-134), `tickets/s004-orchestration-language.md`, or `tickets/s007-documentation-language.md`. `PROJECT_STATE.md` only names the ID + a short title (ADR-062).
+- Do not copy task details (subtasks, dependencies, technical notes) into `PROJECT_STATE.md` — their homes are listed under **Living Document** in Documentation Governance (ADR-062, ADR-172).
 - Do not recycle task IDs. A cancelled task is marked `⏸️ Deferred` with its reason, not deleted.
 - Follow the working preferences recorded in `project-os/PROJECT_OVERVIEW.md` section **Developer Profile & Working Preferences**, and add any new preferences you discover there.
 

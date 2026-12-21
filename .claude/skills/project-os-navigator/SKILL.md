@@ -16,7 +16,7 @@ Escalate step by step and stop as soon as you can answer. Do not read all of `pr
 **Level 2 — status, progress, "why was X decided"**:
 
 - Read only the **Snapshot** at the top of `project-os/PROJECT_STATE.md`.
-- For what comes next, run `gh issue list -R reziSaktiva/postific` (open tickets are GitHub Issues, ADR-172). `AVAILABLE_TICKETS.md` is only the legacy queue.
+- For what comes next, run `gh issue list -R reziSaktiva/postific` (open tickets are GitHub Issues, ADR-172). Legacy rows and the next free T-NNN ID are in `AVAILABLE_TICKETS.md`; where each ticket status lives: `PROJECT_RULES.md` § Documentation Governance.
 - For a chosen ticket: `gh issue view <N>`; for a legacy ticket open only its section in the file named by the File column (`tickets/vXX-*.md`, `tickets/known-issues.md`, `tickets/s004-orchestration-language.md`, `tickets/s007-documentation-language.md`).
 - For a named ADR open only `project-os/decisions/ADR-XXX-*.md`; the index is `project-os/DECISIONS.md`.
 
@@ -60,7 +60,7 @@ For a domain, also read `GLOSSARY.md` and `product-discovery/0X-*/` (the product
 | Domain vocabulary                           | `GLOSSARY.md`                                                     |
 | Phase, milestone, Known Issues              | `project-os/PROJECT_STATE.md` (Snapshot first)                    |
 | Open tickets and active specs               | GitHub Issues (ADR-172)                                           |
-| Legacy queue, next free `T-NNN`             | `project-os/AVAILABLE_TICKETS.md`                                 |
+| Legacy rows, next free `T-NNN`              | `project-os/AVAILABLE_TICKETS.md`                                 |
 | Finished tickets and specs                  | `project-os/tickets/`, `project-os/specs/`                        |
 | Decisions                                   | `project-os/DECISIONS.md` (index) + `project-os/decisions/`       |
 | Process and working rules                   | `project-os/PROJECT_RULES.md`                                     |

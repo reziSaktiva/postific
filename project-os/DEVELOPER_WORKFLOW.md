@@ -158,7 +158,7 @@ queue until the account reconnects.
 - `../context/README.md` — index of AI Context per domain
 - `PROJECT_STATE.md` — phase, milestone, Known Issues, blockers
 - GitHub Issues — open tickets and active specs (ADR-172)
-- `AVAILABLE_TICKETS.md` — legacy queue, no longer extended (ADR-172); release tickets in `tickets/vXX-*.md`, Known Issue tickets in `tickets/known-issues.md` (ADR-134)
+- `AVAILABLE_TICKETS.md` — legacy rows and the next free T-NNN ID (ADR-172); where each ticket status lives: `PROJECT_RULES.md` § Documentation Governance
 - `specs/README.md` — spec shape (finished specs stay as files) for work that spans more than one session (ADR-131)
 - `DECISIONS.md` — ADR index; full text in `decisions/`
 - `../product-discovery/04-ux/user-flows.md` — full flows (UF-01 through UF-06)

@@ -1,15 +1,6 @@
 # Project Manager
 
-This folder is the **Project Operating System (Project OS)** for the **Postific** project.
-
-This folder is dedicated to documenting **how work is done**: the collaboration process between the Developer and the AI Assistant, project rules, status and progress, important decisions, change history, and discussion and brainstorming logs.
-
-Documentation about the **product** being built (business, product, user, UX, architecture, engineering) is **not** in this folder, but in `../product-discovery/`.
-
-> **Source of Truth:**
->
-> - `project-os/` — how this project is worked on (process, rules, decisions, status).
-> - `../product-discovery/` — what is built (product knowledge).
+This folder is the **Project Operating System (Project OS)** for the **Postific** project. It is the process layer: how work is done, decisions, and status. The product layer is `../product-discovery/`. The role of each layer is in the Source of Truth table of `../AGENTS.md` (ADR-173).
 
 ---
 
@@ -56,7 +47,7 @@ social-media-management/
 │   ├── ARCHITECTURE_OVERVIEW.md
 │   ├── PROJECT_RULES.md
 │   ├── PROJECT_STATE.md      → read the "Snapshot" section first for a quick lookup
-│   ├── AVAILABLE_TICKETS.md    → queue of tasks that are not finished
+│   ├── AVAILABLE_TICKETS.md    → legacy rows and the next free T-NNN ID
 │   ├── tickets/              → tickets per release, including finished ones
 │   ├── specs/                → specs for multi-session work
 │   ├── reports/              → spike and investigation reports (e.g. T-148)
@@ -86,7 +77,7 @@ social-media-management/
 | `ARCHITECTURE_OVERVIEW.md` | High-level architecture for the Figma blueprint (not the detailed architecture SoT). |
 | `PROJECT_RULES.md` | Project working rules and principles. |
 | `PROJECT_STATE.md` | Phase, milestone, overall progress, Known Issues, and Blockers. The "Snapshot" section at the top is for a quick lookup without reading it in full. Not the place for task detail. |
-| `AVAILABLE_TICKETS.md` | Queue of tasks that are not finished. Looking for available work stops here (ADR-131). |
+| `AVAILABLE_TICKETS.md` | Legacy rows not yet moved to Issues and the next free T-NNN ID. Open tickets are GitHub Issues (ADR-172); the status homes are in `PROJECT_RULES.md` § Documentation Governance. |
 | `tickets/` | Tickets per release, including finished ones. |
 | `specs/` | Specs for work that spans more than one session. Their shape is in `specs/README.md`. |
 | `DECISIONS.md` | Compact index of all ADRs (table + links); the full text of each ADR is in `decisions/ADR-XXX-slug.md`. |
@@ -98,17 +89,7 @@ social-media-management/
 
 # Relationship with Product Discovery
 
-```text
-project-os/                 product-discovery/
-─────────────────                ──────────────────
-How we work                ←→     What we build
-Process, rules, decisions         Business, Product, User,
-Status & progress                 UX, Architecture, Engineering
-```
-
-Every change to `product-discovery/` that affects the project's scope, architecture, or direction must be recorded as a decision (ADR) in `DECISIONS.md`, and its progress updated in `PROJECT_STATE.md`.
-
-> Code implementation **always follows the documentation**, not the other way around.
+Process, rules, decisions, and status live here; product knowledge lives in `../product-discovery/` (layer roles: Source of Truth table in `../AGENTS.md`). A change to `product-discovery/` that affects the scope, architecture, or direction is recorded as an ADR in `DECISIONS.md`. Code implementation follows the documentation, not the other way around.
 
 ---
 
