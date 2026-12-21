@@ -75,8 +75,7 @@ A comment or reply from the audience that enters the inbox (BC-05, ADR-040).
 _Avoid_: Message, notification
 
 **Reply**:
-A response sent from Postific to an **Inbox Item**.
-_Avoid_: Comment (that is the incoming one)
+A response sent from Postific to an **Inbox Item**. The incoming message is a Comment, not a Reply.
 
 **Post Metrics**:
 Performance numbers of one **Post** on one **Platform** (BC-06).

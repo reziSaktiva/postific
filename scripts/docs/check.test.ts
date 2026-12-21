@@ -286,6 +286,12 @@ describe("docs:check", () => {
       ]);
     });
 
+    it("does not let a word that only starts with remov or replac hide a mention", () => {
+      cleanTree();
+      write("AGENTS.md", "Run `wave-work`; see the removal-free path.\n");
+      expect(runChecks(root).map((f) => f.rule)).toEqual(["removed-skill"]);
+    });
+
     it("allows a line that says the skill was replaced, and history files", () => {
       cleanTree();
       write("AGENTS.md", "`wave-plan` was replaced by `implement-spec`.\n");
@@ -319,6 +325,21 @@ describe("docs:check", () => {
         "ADR-002 is missing (numbering gap)",
         "ADR-004 has a file but no row in the DECISIONS.md index",
         "ADR-005 is in the index but has no file",
+      ]);
+    });
+
+    it("flags a number with more than one file or more than one index row", () => {
+      cleanTree();
+      write("project-os/decisions/ADR-001-first.md", "## Decision ADR-001\n");
+      write("project-os/decisions/ADR-001-again.md", "## Decision ADR-001\n");
+      write("project-os/decisions/ADR-002-second.md", "## Decision ADR-002\n");
+      write(
+        "project-os/DECISIONS.md",
+        "| ADR-002 | B |\n| ADR-002 | B2 |\n| ADR-001 | A |\n",
+      );
+      expect(runChecks(root).map((f) => f.message)).toEqual([
+        "ADR-001 has more than one file",
+        "ADR-002 has more than one index row",
       ]);
     });
   });

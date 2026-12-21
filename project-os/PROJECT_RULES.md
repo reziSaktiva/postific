@@ -230,8 +230,33 @@ A milestone is considered finished when:
 
 # Working Rules for AI Sessions
 
-Moved here from the `project-os-navigator` skill (ADR-173) so the skill stays a
-router. The rules themselves are unchanged.
+Rules for an AI agent working in a session. The `project-os-navigator` skill
+routes to this section (ADR-173); it does not repeat it.
+
+## Working a ticket
+
+1. Check `PROJECT_STATE.md`: the task must fit the active phase, and
+   `Active Conversation Mode` must allow this kind of action.
+2. Code in `apps/` or `packages/` needs a ticket first (ADR-132). If there is
+   none, create it as a GitHub Issue before the first line of code (ADR-172;
+   title `T-NNN: ...`, labels per `docs/agents/issue-tracker.md`). Legacy tickets
+   stay in files: release tickets in `tickets/vXX-*.md`, tickets born from a Known
+   Issue in `tickets/known-issues.md` (ADR-134), S-004 in
+   `tickets/s004-orchestration-language.md`, S-007 in
+   `tickets/s007-documentation-language.md`.
+3. Delegation decision (mandatory, ADR-063): check the ticket's **Domain**
+   against the Domain → Subagent map in `.claude/agents/README.md`, then choose one
+   of: do it yourself (trivial or documentation scope), one subagent, or several
+   parallel subagents for independent tickets that touch different domains and files.
+4. Read the relevant baseline before creating a document and copy the format of
+   an existing one in the same folder.
+5. When the work is done, in the **same PR before merge** (not a later PR;
+   ADR-153 addendum 2026-11-06):
+   - a GitHub Issue ticket is closed by the PR (`Closes #N`, ADR-172);
+   - a legacy ticket gets its status changed in its ticket file, and its row
+     leaves the queue in `AVAILABLE_TICKETS.md` once it is `✅`;
+   - `PROJECT_STATE.md` changes only when the phase, milestone, Known Issues or
+     nearest focus changes. Do not copy task details there (ADR-062).
 
 ## Finished tickets, status ladder and verification
 
@@ -291,7 +316,10 @@ The session trail is the git commits. There is no separate changelog file (ADR-1
 
 ## Decisions and ADRs
 
-When a change must be recorded (see **Decision Rules** above):
+When planning a change or a decision, in order:
+
+1. Identify what changes and its impact on the existing documents.
+2. Evaluate whether it needs a new ADR (see **Decision Rules** above).
 
 **Changes that MUST go into DECISIONS.md:**
 
@@ -304,19 +332,24 @@ When a change must be recorded (see **Decision Rules** above):
 - Repository strategy
 - Domain / bounded context
 
-3. Create a new ADR file `project-os/decisions/ADR-[NNN]-[title-slug].md` (one file per ADR, no longer appended inline to `DECISIONS.md`) in this format:
+If it needs an ADR:
+
+3. Create a new ADR file `project-os/decisions/ADR-[NNN]-[title-slug].md` (one file per ADR, no longer appended inline to `DECISIONS.md`) in this format. Say which ADRs it amends in the title, as ADR-172 and ADR-173 do:
 
 ```
 ## Decision ADR-[NNN]
 
 ### Title
-[name of the decision]
+[name of the decision (amends ADR-NNN, if any)]
 
 ### Status
 Accepted
 
 ### Date
 [YYYY-MM-DD]
+
+### Context
+[the situation that forces the decision]
 
 ### Decision
 [what was decided]
@@ -327,6 +360,9 @@ Accepted
 
 ### Alternatives Considered
 - [alternative not chosen]
+
+### Risks
+- [what could go wrong]
 ```
 
 Then add one row to the index table in `project-os/DECISIONS.md` (ADR# | Title | Status | Date | 1-line summary | file link), at the very top row (the index is ordered newest-on-top).
@@ -342,7 +378,7 @@ Then add one row to the index table in `project-os/DECISIONS.md` (ADR# | Title |
 - Always use the established persona names: Raka, Maya, Sinta, Dimas, Lara.
 - Always use existing IDs (ADR-XXX, I-XX, A-XX, etc.) when referencing decisions.
 - If there is a gap between the documents and the reality of the phase, ask the user before assuming.
-- Do not fix document inconsistencies silently — always state the finding to the user (see **Proactive Consistency Check**).
+- Do not fix document inconsistencies silently — always state the finding to the user (see `project-os-navigator` § 1 Consistency check).
 - Do not copy task details (subtasks, dependencies, technical notes) into `PROJECT_STATE.md` — their place is GitHub Issues (ADR-172), `tickets/vXX-*.md`, `tickets/known-issues.md` (ADR-134), `tickets/s004-orchestration-language.md`, or `tickets/s007-documentation-language.md`. `PROJECT_STATE.md` only names the ID + a short title (ADR-062).
 - Do not recycle task IDs. A cancelled task is marked `⏸️ Deferred` with its reason, not deleted.
 - Follow the working preferences recorded in `project-os/PROJECT_OVERVIEW.md` section **Developer Profile & Working Preferences**, and add any new preferences you discover there.

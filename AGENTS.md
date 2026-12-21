@@ -130,16 +130,6 @@ GitHub Issues on `reziSaktiva/postific` (ADR-172). See `docs/agents/issue-tracke
 
 Single-context: `GLOSSARY.md` at the root; ADRs in `project-os/decisions/` (index `project-os/DECISIONS.md`). See `docs/agents/domain.md`.
 
-## Agent skills
-
-### Issue tracker
-
-GitHub Issues on `reziSaktiva/postific` (ADR-172). See `docs/agents/issue-tracker.md`.
-
-### Domain docs
-
-Single-context: `GLOSSARY.md` at the root (created lazily); ADRs in `project-os/decisions/`. See `docs/agents/domain.md`.
-
 ## shadcn/ui workflow (ADR-097)
 
 For every UI task in `apps/web`: read `apps/web/.claude/CLAUDE.md` first —

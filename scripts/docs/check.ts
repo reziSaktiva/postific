@@ -260,6 +260,19 @@ function checkPointers(root: string, docs: Doc[]): Finding[] {
   return findings;
 }
 
+/**
+ * Open tickets are GitHub Issues (ADR-172), so their IDs are not all in files:
+ * a ticket counter may be above max file ID + 1, never below it. The spec
+ * counter must match exactly.
+ */
+function counterIsWrong(
+  prefix: string,
+  found: number,
+  expected: number,
+): boolean {
+  return prefix === "T" ? found < expected : found !== expected;
+}
+
 function checkCounters(root: string, defs: Definition[]): Finding[] {
   const file = "project-os/AVAILABLE_TICKETS.md";
   const abs = path.join(root, file);
@@ -299,13 +312,7 @@ function checkCounters(root: string, defs: Definition[]): Finding[] {
         line,
         message: `next ${label} ID counter not found`,
       });
-    } else if (
-      // Open tickets are GitHub Issues (ADR-172), so their IDs are not all in
-      // files: a ticket counter may be above max file ID + 1, never below it.
-      prefix === "T"
-        ? Number(found[1]) < expected
-        : Number(found[1]) !== expected
-    ) {
+    } else if (counterIsWrong(prefix, Number(found[1]), expected)) {
       findings.push({
         rule: "counter",
         path: file,
@@ -435,13 +442,11 @@ function checkNaming(root: string, defs: Definition[]): Finding[] {
  * Skills that were removed. Live documents must not point at them; history
  * (ADRs, tickets, specs, CONVERSATIONS, the legacy queue) keeps the old names.
  * Add a name here when a skill folder is deleted (ADR-172, ADR-173). A line
- * that says the skill was replaced, removed or retired is allowed.
+ * that says the skill was replaced, removed or retired (past tense) is allowed.
  */
-export const REMOVED_SKILLS = [
-  "wave-plan",
-  "wave-work",
-  "proactive-clarification",
-];
+const REMOVED_SKILLS = ["wave-plan", "wave-work", "proactive-clarification"];
+
+const RETIREMENT_NOTE = /\b(replaced|removed|retired)\b/i;
 
 function checkRemovedSkills(docs: Doc[]): Finding[] {
   const findings: Finding[] = [];
@@ -452,7 +457,7 @@ function checkRemovedSkills(docs: Doc[]): Finding[] {
     if (doc.path === "project-os/AVAILABLE_TICKETS.md") continue;
     doc.text.split("\n").forEach((text, index) => {
       const match = pattern.exec(text);
-      if (match && !/replac|remov|retir/i.test(text)) {
+      if (match && !RETIREMENT_NOTE.test(text)) {
         findings.push({
           rule: "removed-skill",
           path: doc.path,
@@ -465,53 +470,45 @@ function checkRemovedSkills(docs: Doc[]): Finding[] {
   return findings;
 }
 
+function increment(counts: Map<number, number>, key: number): void {
+  counts.set(key, (counts.get(key) ?? 0) + 1);
+}
+
+function adrProblem(inFiles: number, inIndex: number): string | undefined {
+  if (inFiles === 0 && inIndex === 0) return "is missing (numbering gap)";
+  if (inFiles > 1) return "has more than one file";
+  if (inIndex > 1) return "has more than one index row";
+  if (inFiles === 0) return "is in the index but has no file";
+  if (inIndex === 0) return "has a file but no row in the DECISIONS.md index";
+  return undefined;
+}
+
 /** ADR files and the `DECISIONS.md` index must list the same numbers, once each, without gaps. */
 function checkAdrIndex(root: string): Finding[] {
   const dir = path.join(root, "project-os/decisions");
   const indexFile = "project-os/DECISIONS.md";
   const indexAbs = path.join(root, indexFile);
   if (!existsSync(dir) || !existsSync(indexAbs)) return [];
-  const findings: Finding[] = [];
   const files = new Map<number, number>();
   for (const name of readdirSync(dir)) {
     const match = /^ADR-(\d+)-.+\.md$/.exec(name);
-    if (match)
-      files.set(Number(match[1]), (files.get(Number(match[1])) ?? 0) + 1);
+    if (match) increment(files, Number(match[1]));
   }
   const indexed = new Map<number, number>();
-  readFileSync(indexAbs, "utf8")
-    .split("\n")
-    .forEach((line) => {
-      const match = /^\|\s*ADR-(\d+)\s*\|/.exec(line);
-      if (match)
-        indexed.set(Number(match[1]), (indexed.get(Number(match[1])) ?? 0) + 1);
-    });
-  const numbers = [...new Set([...files.keys(), ...indexed.keys()])].sort(
-    (a, b) => a - b,
-  );
-  const highest = numbers.at(-1) ?? 0;
+  for (const line of readFileSync(indexAbs, "utf8").split("\n")) {
+    const match = /^\|\s*ADR-(\d+)\s*\|/.exec(line);
+    if (match) increment(indexed, Number(match[1]));
+  }
+  const highest = Math.max(0, ...files.keys(), ...indexed.keys());
+  const findings: Finding[] = [];
   for (let n = 1; n <= highest; n += 1) {
-    const label = `ADR-${pad(n, 3)}`;
-    const inFiles = files.get(n) ?? 0;
-    const inIndex = indexed.get(n) ?? 0;
-    const problem =
-      inFiles === 0 && inIndex === 0
-        ? "is missing (numbering gap)"
-        : inFiles > 1
-          ? "has more than one file"
-          : inIndex > 1
-            ? "has more than one index row"
-            : inFiles === 0
-              ? "is in the index but has no file"
-              : inIndex === 0
-                ? "has a file but no row in the DECISIONS.md index"
-                : "";
+    const problem = adrProblem(files.get(n) ?? 0, indexed.get(n) ?? 0);
     if (problem) {
       findings.push({
         rule: "adr-index",
         path: indexFile,
         line: 1,
-        message: `${label} ${problem}`,
+        message: `ADR-${pad(n, 3)} ${problem}`,
       });
     }
   }
