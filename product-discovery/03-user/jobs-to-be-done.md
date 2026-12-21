@@ -108,7 +108,7 @@ When comments come in from several platforms, I want to read and reply to priori
 - **Type:** Functional
 - **Actor:** Raka / Community Manager
 - **Pain Points:** PP-06, PP-01
-- **MVP Relevance:** Must — Comments Inbox + reply; 30-minute periodic pull and manual refresh (ADR-040)
+- **MVP Relevance:** Must — Comments Inbox + reply; periodic pull and manual refresh (ADR-040)
 
 ---
 

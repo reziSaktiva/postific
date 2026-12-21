@@ -146,6 +146,23 @@ Configuration: `vitest.config.ts` at the monorepo **root** (M7) — the `@postif
 - Local and staging share one DB (ADR-081): tests only touch data owned by the test account. The test account and data conventions are in T-173.
 - Test files are named `*.e2e.ts` (not `*.spec.ts`) so Vitest does not pick them up.
 
+**E2E rules:**
+
+- **Hydration first.** A test that acts on a Next.js screen waits for hydration before clicking or filling: text already in the server HTML is not a ready signal, and a click before hydration is lost without an error. Use `waitUntilHydrated` in `apps/web/e2e/support/mcp.ts`, perform the action once, then verify with an assertion (no re-click, no blind `waitForTimeout`). Precedent: T-193.2, `authorizeInBrowser`.
+- **Multi-account workspace.** The S18 E2E (network block accordion, `draft-editor.e2e.ts`) reads a real workspace with two or more accounts (`MULTI_ACCOUNT_WORKSPACE_NAME` in `e2e/support/workspace.ts`, default "Cook It Real Good", overridden through `E2E_MULTI_ACCOUNT_WORKSPACE`) because "E2E Sandbox" has one account. That test only reads: no caption, save, or publish. Change the workspace name if the test account is no longer a member. New tests that touch a real workspace follow the same limit.
+- **Staging writes are opt-in.** A test that writes to staging (a real draft, media, or post) is opt-in through an env variable and skipped by default, with a cleanup that fails clearly if it does not find its data. It changes only data it created (prefix `[e2e]`, a unique client name per run). Precedent: `E2E_MCP_SCHEDULE`, `E2E_MCP_DRAFTS`, `E2E_MCP_UPLOAD` in `mcp.e2e.ts`. `mcp.e2e.ts` runs only against staging (`mcpSkipReason`, ADR-081, ADR-149), so "green" means a staging `workflow_dispatch` run.
+- **Quota ordering.** A test that consumes a per-workspace quota (rate limit) goes last and is not followed by another E2E that calls the same API, because the quota is shared by all clients and parallel runs. Precedent: test (n) in `mcp.e2e.ts`.
+
+**Interactive manual check with King Rezi in the Claude browser** (precedent: T-249.1 and T-249.3, 2026-11-12):
+
+1. Show the browser pane (`show_pane` preview) and check the existing tabs and login.
+2. Decide the location first: local (`next dev`, not staging evidence) or staging, and the active workspace (a real workspace or "E2E Sandbox").
+3. Safety limits: do not press Schedule or Publish Now on a real account (T-195); test data gets a prefix such as `uji-249-1` and is deleted afterwards; permanent deletion only for data created by that session.
+4. One check per question: navigate and take a screenshot (wait 1 to 2 seconds so animations and the account list finish loading), then ask through `AskUserQuestion` with the options "Looks good" and "Something looks off"; a free-form answer is recorded as is as a finding.
+5. Display order: dark, light, 375px. The app theme is switched through the icon in the sidebar (emulating the browser color scheme does not change it); 375px through `resize_window` preset mobile, restored to desktop afterwards.
+6. UI findings go into a new ticket (ADR-132) and are not fixed directly, because the design must be checked in the artifact first (AGENTS.md rule 10).
+7. Results are recorded in the verification ticket (e.g. T-249) with a test-location label; the item stays `[~]` if it is only proven locally.
+
 ---
 
 # Workspace Scripts (DX-D04)

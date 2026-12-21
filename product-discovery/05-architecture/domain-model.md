@@ -182,7 +182,7 @@ Workspace is the **root context** — all other domain data is bound to `Workspa
 ### Notes
 
 - `ConnectedAccount` is the bridge between the internal domain and the Outstand API. `outstandAccountId` is an external reference that does not change after the connection.
-- For Twitter/X, the Project Owner must configure the BYOK credentials manually in the Outstand dashboard. The application domain has no X Client ID/Client Secret attribute.
+- For Twitter/X BYOK see `integration-layer.md` IL-D10; the application domain has no X Client ID/Client Secret attribute.
 - `MemberRole` and `MemberStatus` are published to `packages/shared` so other domains can read the role without importing the Workspace implementation.
 
 ---
@@ -193,7 +193,7 @@ Workspace is the **root context** — all other domain data is bound to `Workspa
 
 Manages the entire content lifecycle — from draft creation, review, and scheduling to publication. Publishing is the **main core domain** that is the foundation of product-market fit (I-04: Publishing Trust).
 
-Publishing is responsible for the canonical content statuses: `Draft → In Review → Ready to Schedule → Scheduled → Published / Failed`.
+Publishing is responsible for the canonical content statuses (set and transitions: `../02-product/roles-permissions.md`).
 
 ### Core Entities
 
@@ -375,7 +375,7 @@ Manages audience comments and replies from connected social media accounts. Enga
 
 ### Notes
 
-- `InboxItem` is filled by the JOB-03 periodic pull every 30 minutes or manual refresh through the Outstand Comments API.
+- `InboxItem` is filled by the JOB-03 periodic pull or manual refresh through the Outstand Comments API.
 - Status transitions (ADR-157): `unread` → `replied` / `resolved` / `dismissed`; `replied` → `resolved` / `dismissed`; `resolved` and `dismissed` → `unread` (Reopen). `replied` is filled automatically when a Reply is sent successfully if the status is `unread`, and does not downgrade `resolved` or `dismissed`. Old `done` rows are migrated to `resolved` (T-217.4). The `status` column is a text type without a database constraint.
 - The Inbox query groups items by `postId` (items without a `postId` become one group "Tanpa posting"); the unanswered count, sort, and date range are computed in the repository (T-218).
 - `postId` on `InboxItem` is a soft reference — the Engagement BC does not import the Publishing implementation.
@@ -508,7 +508,7 @@ Manages media files uploaded by users for use in content. The Media Library is a
 ### Notes
 
 - Media files are stored in **Supabase Storage** (pre-architecture decision).
-- On publish, the original is given a working copy through Outstand request upload URL → PUT → confirm; the returned Outstand URL is used for scheduling/publishing.
+- On publish, the original is given an Outstand working copy (flow: `integration-layer.md` IL-D07); the returned Outstand URL is used for scheduling/publishing.
 - The Publishing BC only stores `MediaId[]` — it does not embed media data.
 - When rendering a Post, the Application Layer fetches `MediaItem` from the Media BC based on `MediaId[]`.
 

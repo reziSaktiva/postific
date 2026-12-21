@@ -314,7 +314,7 @@ Pain points point the product focus toward:
 - Consolidating the publishing workflow as the foundation.
 - Clarity of content and account status.
 - Reducing operational risk.
-- A Comments Inbox with reply, a 30-minute periodic pull, and manual refresh that is enough for daily triage.
+- A Comments Inbox with reply, a periodic pull, and manual refresh that is enough for daily triage.
 - Concise analytics that save the buyer time.
 - AI that speeds up drafting inside the workflow.
 - Simple onboarding so that team adoption happens.

@@ -382,7 +382,7 @@ Publish → History (empty)
 
 # Notification Badge Pattern
 
-The notification badge on the Engage item in the sidebar informs users that the 30-minute periodic pull or a manual refresh found unread comments — without disturbing the work flow in progress.
+The notification badge on the Engage item in the sidebar informs users that the periodic pull or a manual refresh found unread comments — without disturbing the work flow in progress.
 
 ```
 Badge behavior:

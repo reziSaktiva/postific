@@ -106,7 +106,7 @@ Teams need clarity: who is working on what, where content status stands. But a l
 The design must support **status visibility** without imposing **process enforcement**.
 
 **Design implications:**
-- Content status (draft / in review / ready to schedule / scheduled / published / failed) can be seen without opening the item.
+- Content status (canonical set: `../02-product/roles-permissions.md`) can be seen without opening the item.
 - A light handoff (for example: marking a draft as "ready to schedule") is enough for team coordination.
 - Do not implement a layered approval workflow — it is not MVP and adds complexity.
 - Collaboration visibility must feel like transparency, not bureaucracy.
@@ -125,7 +125,7 @@ Users do not need to access everything from day one. The product must let users 
 **Design implications:**
 - Onboarding focuses on publishing; engagement and analytics are introduced as a continuation of the cycle, not features that must be set up at the start.
 - Navigation must make the Comments Inbox and analytics easy to reach when users are ready, but must not burden the initial publishing flow.
-- The Comments Inbox must show the last sync time and provide a Manual Refresh; do not give the impression of real-time engagement data because the MVP uses a 30-minute periodic pull (ADR-040).
+- The Comments Inbox must show the last sync time and provide a Manual Refresh; do not give the impression of real-time engagement data because the MVP uses a periodic pull (ADR-040).
 - Do not create the impression that the product is "incomplete" if the user only uses publishing.
 
 ---

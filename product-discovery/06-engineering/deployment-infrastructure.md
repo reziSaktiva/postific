@@ -179,7 +179,7 @@ Aligned with ADR-022 (`background-jobs.md`): Railway Cron acts as the **trigger*
 
 The `web` service then pulls jobs from the `background_jobs` table using `SELECT FOR UPDATE SKIP LOCKED` and executes them. This logic is unchanged from the architecture — this document only sets that the trigger is deployed as Railway Cron.
 
-The JOB-03 comments sync is scheduled every 30 minutes and can also be triggered manually through the Application Service. JOB-01 only processes the internal durable receipt; webhook delivery retries remain Outstand's mechanism, which ends after a `2xx` ACK.
+The JOB-03 comments sync is scheduled on its own cron (interval: `../05-architecture/background-jobs.md`) and can also be triggered manually through the Application Service. JOB-01 only processes the internal durable receipt; webhook delivery retries remain Outstand's mechanism, which ends after a `2xx` ACK.
 
 ---
 
@@ -255,15 +255,15 @@ Each environment holds its own set of env vars in Railway. The main categories:
 
 The full details of naming, sources, and secret management are defined in `environment-management.md`. This document only sets that **secrets are not shared across environments** — a direct consequence of DI-D03.
 
-**X/Twitter operational prerequisite:** the Project Owner fills in the X BYOK directly in the Outstand dashboard for the relevant environment. There is no Railway Variable for the X Client ID/Client Secret and no X secret passes through the application.
+**X/Twitter operational prerequisite:** the X BYOK is configured per environment in the Outstand dashboard; no X secret exists in Railway Variables (rule: `environment-management.md` EM-D07).
 
-**Media path:** the `web` service reads the original from Supabase Storage, requests an Outstand upload URL, performs a `PUT`, then confirms. Supabase→Railway/Outstand egress and upload timeouts need to be monitored; the Outstand working copy URL is used when scheduling.
+**Media path:** the `web` service reads the original from Supabase Storage and creates the Outstand working copy (flow: `../05-architecture/integration-layer.md` IL-D07). Supabase→Railway/Outstand egress and upload timeouts need to be monitored; the Outstand working copy URL is used when scheduling.
 
 ---
 
 # Outstand Webhook Registration (per environment)
 
-Outstand sends `post.published`, `post.error`, and `account.token_expired` to the app as webhooks. Postific learns that an account session has expired **only** from `account.token_expired` (there is no polling of account health; the fallback idea was closed as not needed in T-311.3). So every environment that talks to a real Outstand organization must register its own webhook **before** its accounts are connected. Staging was set up this way on 2026-11-27 (T-311); production follows the same steps (T-088).
+Outstand sends the MVP events listed in `../05-architecture/integration-layer.md` § Webhook Event List to the app as webhooks. Postific learns that an account session has expired **only** from `account.token_expired` (there is no polling of account health; the fallback idea was closed as not needed in T-311.3). So every environment that talks to a real Outstand organization must register its own webhook **before** its accounts are connected. Staging was set up this way on 2026-11-27 (T-311); production follows the same steps (T-088).
 
 **Steps (Project Owner, once per environment):**
 
@@ -297,7 +297,7 @@ Outstand sends `post.published`, `post.error`, and `account.token_expired` to th
 | DI-D04 | Two Railway services per environment: `web` + `cron`                       | Separates the cron trigger from the app; aligned with ADR-022 (Railway Cron as the trigger)         | Cron inside the web process (less explicit, hard to schedule independently)                            |
 | DI-D05 | Automatic deploy from the branch (`main`→prod, `staging`→staging)          | A simple and deterministic deploy flow; quality gate in CI before merge                             | Manual deploy (prone to human error); deploy from a tag (adds release overhead for the MVP)            |
 | DI-D06 | Rollback via a Railway redeploy + reversible migrations + expand-and-contract | Rollback is safe against the DB schema; no state is lost                                         | App-only rollback (can collide with the new schema)                                                    |
-| DI-D07 | JOB-03 scheduled every 30 minutes; JOB-01 internal processing only         | Runs the main Engagement source and separates two kinds of retry                                    |
+| DI-D07 | JOB-03 scheduled periodically; JOB-01 internal processing only         | Runs the main Engagement source and separates two kinds of retry                                    |
 | DI-D08 | X BYOK configured manually per environment in the Outstand dashboard       | The application does not become a custodian of the X platform's secret                              |
 | DI-D09 | ADR-040                                                                    | DI-D07–D08 and the working copy media path amend the operational baseline                           |
 
