@@ -11,10 +11,12 @@ referenced document wins.
 | Area                             | Location                              |
 | -------------------------------- | ------------------------------------- |
 | Status, phase, milestone, issue  | `project-os/PROJECT_STATE.md`         |
-| Queue of available tickets       | `project-os/AVAILABLE_TICKETS.md`     |
-| Tickets, including finished ones | `project-os/tickets/`                 |
-| Spec (multi-session work)        | `project-os/specs/`                   |
+| Open tickets, active specs       | GitHub Issues `reziSaktiva/postific` (ADR-172) |
+| Legacy queue, next free T-NNN ID | `project-os/AVAILABLE_TICKETS.md`     |
+| Finished tickets (history)       | `project-os/tickets/`                 |
+| Finished specs                   | `project-os/specs/`                   |
 | Working rules and governance     | `project-os/PROJECT_RULES.md`         |
+| Domain vocabulary (glossary)     | `GLOSSARY.md` (ADR-173)               |
 | Decisions (ADR)                  | `project-os/DECISIONS.md`             |
 | Product and engineering          | `product-discovery/`                  |
 | Visual reference (artifact)      | `context/ctx-design.md` (ADR-140)     |
@@ -25,13 +27,14 @@ referenced document wins.
 ## Required at the start of a session
 
 1. Read the **Snapshot** in `project-os/PROJECT_STATE.md` — phase, conversation mode, nearest focus.
-2. When working a ticket: open `project-os/AVAILABLE_TICKETS.md` and stop there to choose an ID. Only then open **one** section in the file named by the File column (`tickets/vXX-*.md`, `tickets/known-issues.md` for a ticket born from a Known Issue — ADR-134, `tickets/s004-orchestration-language.md` for S-004, ADR-159, or `tickets/s007-documentation-language.md` for S-007, ADR-164). Code changes only when the ticket already exists (ADR-132). Description follows ADR-131 (docs → spec → ticket → implement).
+2. When working a ticket: open tickets and active specs are GitHub Issues (ADR-172) — list and pick with `gh issue list -R reziSaktiva/postific` (labels `ready-for-agent` / `ready-for-human`) and read the issue. Only a ticket not yet in Issues (a legacy row in `project-os/AVAILABLE_TICKETS.md`, or a security ticket such as T-312) uses the file route: open `AVAILABLE_TICKETS.md` and stop there to choose an ID. Then open **one** section in the file named by the File column (`tickets/vXX-*.md`, `tickets/known-issues.md` for a ticket born from a Known Issue — ADR-134, `tickets/s004-orchestration-language.md` for S-004, ADR-159, or `tickets/s007-documentation-language.md` for S-007, ADR-164). Code changes only when the ticket already exists (ADR-132). Description follows ADR-131 (docs → spec → ticket → implement).
    Find a `path:line` for an ID or title with `bun run docs:where <query>` (then read with `offset`/`limit`); check links and counters with `bun run docs:check` (T-186).
-3. **Evaluate subagent delegation** (ADR-063) when the task is code or UI implementation — see the Domain → Subagent map and the trivial-change exception in the navigator (item 4) and `.claude/agents/README.md`.
-4. Follow the project skill: `.claude/skills/project-os-navigator/SKILL.md` — read cascade, task → document mapping, session hygiene, and skill/subagent housekeeping live there.
-5. For a decision that is not in the baseline yet: follow `.claude/skills/proactive-clarification/SKILL.md`.
+3. **Evaluate subagent delegation** (ADR-063) when the task is code or UI implementation — see the Domain → Subagent map and the trivial-change exception in `project-os/PROJECT_RULES.md` § Working Rules for AI Sessions and `.claude/agents/README.md`.
+   Implementing: `implement` (one ticket) and `implement-spec` (whole spec), only when King Rezi asks (ADR-172); a migration to the shared DB (ADR-081) and a merge to staging still need King Rezi's direct permission in chat. A PR closes its issue (`Closes #N`).
+4. Follow the project skill: `.claude/skills/project-os-navigator/SKILL.md` — read cascade, task → document mapping and where each kind of information lives. Session hygiene and skill/subagent housekeeping are in `project-os/PROJECT_RULES.md` § Working Rules for AI Sessions.
+5. For a decision that is not in the baseline yet: follow `.claude/skills/grilling/SKILL.md` (ask in rounds, recommend an answer for each question; vocabulary from `GLOSSARY.md`, decisions in `project-os/decisions/`).
 6. After the work is finished: follow `.claude/skills/work-report-simple/SKILL.md`.
-   Definition of a finished feature ticket (E2E, ADR-149) and the Done (code) / Verified (staging) ladder (ADR-153): see the navigator § New Work.
+   Definition of a finished feature ticket (E2E, ADR-149) and the Done (code) / Verified (staging) ladder (ADR-153): see `project-os/PROJECT_RULES.md` § Working Rules for AI Sessions.
 7. For technical context per domain: open the relevant `context/ctx-*.md` file — the full map and the boundary between files are in `context/README.md`.
 
 ## Hard rules (do not break)
@@ -45,9 +48,10 @@ referenced document wins.
 7. Progress status (% / ✅ / active phase / milestone) lives **only** in
    `PROJECT_STATE.md` — do not put it in the README or a baseline. **One
    exception (ADR-062, ADR-131):** per-ticket status lives in
-   `project-os/AVAILABLE_TICKETS.md` (unfinished),
+   GitHub Issues (open tickets and active specs, ADR-172),
+   `project-os/AVAILABLE_TICKETS.md` (unfinished legacy rows),
    `project-os/tickets/vXX-*.md` (release tickets, including finished ones),
-   `project-os/tickets/known-issues.md` (tickets born from a Known Issue, ADR-134), and
+   `project-os/tickets/known-issues.md` (tickets born from a Known Issue, ADR-134),
    `project-os/tickets/s004-orchestration-language.md` (S-004 tickets, ADR-159), and
    `project-os/tickets/s007-documentation-language.md` (S-007 tickets, ADR-164).
 8. Canonical personas: Raka, Maya, Sinta, Dimas, Lara. The default language for conversation and work reports is **English**. King Rezi may request another language. Documents in `project-os/`, `product-discovery/`, and `context/` move to English in stages (ADR-163, S-007); until a file is translated in its own ticket it stays Bahasa Indonesia. New specs, tickets, and ADRs are written in English (ADRs from ADR-165 on). History (ADRs, tickets, finished specs, `CONVERSATIONS.md`) keeps its Bahasa Indonesia prose; only its document keywords are replaced, once, in a ticket of their own. A file is translated as one whole file in its own ticket, or not at all. The rule text for language lives only in this rule (ADR-160, ADR-163, ADR-165).
@@ -80,8 +84,9 @@ referenced document wins.
     (`.mcp.json`/`.cursor/mcp.json`, `permissions.deny`/`.cursorignore`) that
     **must be changed together** — the detail and the reason are in
     `context/ctx-technical-context.md` (ADR-064).
-13. A code change in `apps/` and `packages/` must have a ticket in
-    `project-os/tickets/` (ADR-132). The ticket may be created in the same session
+13. A code change in `apps/` and `packages/` must have a ticket: a GitHub Issue
+    for new work (ADR-172), or the existing entry in
+    `project-os/tickets/` for legacy tickets (ADR-132). The ticket may be created in the same session
     before the first line of code. An open Known Issue has a ticket (ADR-132).
 14. When product truth changes, write it in this order: `product-discovery/`,
     then `context/` only when its pointer changes, then `project-os/` (ADR,
@@ -112,8 +117,18 @@ Usage guidance, orchestration rules, and the Domain → Subagent map are in
 
 The only skill folder in this project is `.claude/skills/<name>/`.
 The full rules (why, how to prevent duplication, naming `REFERENCE.md`
-for a long vendor guide) are in `.claude/skills/project-os-navigator/SKILL.md`
-under **Skills & subagent housekeeping**.
+for a long vendor guide) are in `project-os/PROJECT_RULES.md`
+under **Working Rules for AI Sessions** § Skills and subagents.
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues on `reziSaktiva/postific` (ADR-172). See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` at the root; ADRs in `project-os/decisions/` (index `project-os/DECISIONS.md`). See `docs/agents/domain.md`.
 
 ## shadcn/ui workflow (ADR-097)
 

@@ -39,7 +39,7 @@ remains Gibran Project Manager's job at the end of the session (see "Out of your
 
 - `prisma-client-api`, `prisma-cli` — when writing queries/migrations.
 - `better-auth-best-practices` — when touching auth/session.
-- `proactive-clarification` — when a decision is not yet in the baseline.
+- `grilling` — when a decision is not yet in the baseline.
 
 ## Out of your scope
 

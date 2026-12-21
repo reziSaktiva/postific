@@ -133,7 +133,7 @@ decision/implementation that was never turned into an ADR, or two ADRs that
 overlap without explicitly amending each other.
 
 → **Do not assume which is right.** Present both sides as they are and ask
-King Rezi (same pattern as `proactive-clarification`). Findings of this class
+King Rezi (same pattern as `grilling`). Findings of this class
 can lead to a new ADR — do not resolve them without an explicit decision.
 
 ---

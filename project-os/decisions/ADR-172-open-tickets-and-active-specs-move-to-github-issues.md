@@ -2,7 +2,7 @@
 
 ### Title
 
-Open tickets and active specs move to GitHub Issues; wave-plan and wave-work are replaced by Matt Pocock's `implement` and `implement-spec` skills (amends ADR-131, ADR-132, ADR-134, and supersedes the S-003 orchestration choice of 2026-11-02)
+Open tickets and active specs move to GitHub Issues; wave-plan and wave-work are replaced by Matt Pocock's `implement` and `implement-spec` skills (amends ADR-131, ADR-132, ADR-134, and ADR-153 and ADR-161 for wave wording only, and supersedes the S-003 orchestration choice of 2026-11-02)
 
 ### Status
 
@@ -17,6 +17,8 @@ Open tickets and active specs move to GitHub Issues; wave-plan and wave-work are
 Tickets live in `project-os/AVAILABLE_TICKETS.md` and `project-os/tickets/`, and specs live in `project-os/specs/`. The wave skills (`wave-plan`, `wave-work`) read those files. On 2026-12-21 King Rezi decided to use Matt Pocock's skills (github.com/mattpocock/skills, MIT), whose `implement-spec`, `to-spec` and `to-tickets` expect an issue tracker with blocking links. The repo `reziSaktiva/postific` is **public**, has Issues enabled, and has no issues yet.
 
 ### Decision
+
+Amends: ADR-131, ADR-132, ADR-134, and ADR-153 and ADR-161 (wave wording only; the Done (code) and Verified (staging) ladder is unchanged).
 
 1. **Tracker:** GitHub Issues on `reziSaktiva/postific` holds open tickets and active specs. New tickets are issues. The global ID stays `T-NNN` in the issue title so existing references keep working; the next ID stays in `AVAILABLE_TICKETS.md` until that file is retired.
 2. **What moves:** tickets that are not started (⏳) or in progress (🟡), and specs still being worked on (S-010, S-011, S-012). Done tickets, finished specs, ADRs and `DECISIONS.md` stay in the repo as files and are history.

@@ -267,4 +267,44 @@ describe("docs:check", () => {
       expect(findings[0].message).toContain("T-182");
     });
   });
+
+  describe("removed skills (ADR-173)", () => {
+    it("flags a live document that names a removed skill", () => {
+      cleanTree();
+      write("AGENTS.md", "Baris satu\nJalankan `wave-plan` dulu.\n");
+      expect(runChecks(root).map(formatFinding)).toEqual([
+        "AGENTS.md:2  [removed-skill] names the removed skill `wave-plan`",
+      ]);
+    });
+
+    it("allows a line that says the skill was replaced, and history files", () => {
+      cleanTree();
+      write("AGENTS.md", "`wave-plan` was replaced by `implement-spec`.\n");
+      write("project-os/tickets/v01.md", "### T-001 · Uses wave-plan\n\n### T-002 · Second ticket\n");
+      expect(runChecks(root)).toEqual([]);
+    });
+  });
+
+  describe("ADR index (ADR-173)", () => {
+    it("accepts files and index rows that match without gaps", () => {
+      cleanTree();
+      write("project-os/decisions/ADR-001-first.md", "## Decision ADR-001\n");
+      write("project-os/decisions/ADR-002-second.md", "## Decision ADR-002\n");
+      write("project-os/DECISIONS.md", "| ADR-002 | B |\n| ADR-001 | A |\n");
+      expect(runChecks(root)).toEqual([]);
+    });
+
+    it("flags a gap, a file without an index row, and an index row without a file", () => {
+      cleanTree();
+      write("project-os/decisions/ADR-001-first.md", "## Decision ADR-001\n");
+      write("project-os/decisions/ADR-003-third.md", "## Decision ADR-003\n");
+      write("project-os/decisions/ADR-004-fourth.md", "## Decision ADR-004\n");
+      write("project-os/DECISIONS.md", "| ADR-005 | E |\n| ADR-003 | C |\n| ADR-001 | A |\n");
+      expect(runChecks(root).map((f) => f.message)).toEqual([
+        "ADR-002 is missing (numbering gap)",
+        "ADR-004 has a file but no row in the DECISIONS.md index",
+        "ADR-005 is in the index but has no file",
+      ]);
+    });
+  });
 });
