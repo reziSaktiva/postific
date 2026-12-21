@@ -403,7 +403,7 @@ Not persisted between sessions (session-only), the same as the Light/Dark Mode T
 | KSP-05-F04 | Account Selector | The channel row above the editor (ADR-155): the Channels button opens a popover (search, "Select all", a checkbox list with avatars, platform badges, and connection status, a "Connect account" link), plus the shortcuts "Last used" and "All". Once chosen, the row collapses into avatar chips (a remove action per chip) and an "Add account" button. Disconnected accounts are still shown with a warning and a Reconnect action, and are not blocked in the UI | UXP-04 |
 | KSP-05-F05 | Schedule Picker | The "Atur jadwal" button in the footer opens a popover: a calendar (past days and days more than 30 days ahead are disabled, ADR-154), a time input, and the user's time zone label (default WIB, ADR-146); once filled, the button shows the chosen schedule. There is no "Next Available" in Stage 1 (ADR-155) | UXP-04 |
 | KSP-05-F06 | Confirmation Summary | A summary: caption preview, destination accounts, **format per account**, time — shown before Schedule is executed. The Preview panel stays visible while the summary shows (ADR-155) | UXP-04 |
-| KSP-05-F07 | Status Indicator | The current draft status: Draft, In Review, Ready to Schedule, Scheduled, Published, Failed — always visible | UXP-06 |
+| KSP-05-F07 | Status Indicator | The current draft status (canonical set: `../02-product/roles-permissions.md`) — always visible | UXP-06 |
 | KSP-05-F08 | Save as Draft | Save progress without scheduling. Once saved, the modal closes and the user is directed to **Publish → Drafts** — regardless of which section the modal was opened from (ADR-054) | UXP-01 |
 | KSP-05-F09 | Schedule Action | Execute the scheduling after the user confirms (Confirmation Summary, KSP-05-F06). After success, the modal closes and the user is directed to **Publish → Queue** — regardless of which section the modal was opened from (ADR-054) | UXP-04 |
 | KSP-05-F10 | Close Modal | The Close button in the modal header closes the Draft Editor, returning to the source sub-screen (Calendar / Queue / Drafts) without URL navigation. For **New Post**, unsaved form state persists via localStorage (see KSP-05-F13). For **Edit Draft**, there is no resume mechanism — unsaved changes are lost when the modal is closed (ADR-052) | UXP-03 |
@@ -543,7 +543,7 @@ This Confirmation Summary is the **most complete** confirmation pattern document
 
 ### Goal
 
-The Inbox is the comment triage center — Raka reads and replies to comments from all accounts in one place, without having to open the native app for each platform. Comments are grouped per post because triage naturally follows the post that triggered the comments. Data is updated through a periodic pull every 30 minutes or a manual refresh.
+The Inbox is the comment triage center — Raka reads and replies to comments from all accounts in one place, without having to open the native app for each platform. Comments are grouped per post because triage naturally follows the post that triggered the comments. Data is updated through a periodic pull or a manual refresh.
 
 ---
 
@@ -558,7 +558,7 @@ The Inbox is the comment triage center — Raka reads and replies to comments fr
 | KSP-06-F05 | Reply Action | Reply to a comment from the Inbox. The composer is docked at the bottom of the right panel in the By post view; inline below the comment in the List view. A reply that is sent marks the comment `Replied` if it was previously `Unreplied` | UXP-01 |
 | KSP-06-F06 | Comment Status | Actions per comment (appear on hover; always shown on narrow screens): Resolve (→ `Resolved`), Dismiss (→ `Dismissed`), and Reopen (→ `Unreplied`) for `Resolved` or `Dismissed` comments. Reply is available in all statuses, except for the "No posting" group: Outstand only replies per post (ADR-113), so the composer is disabled with a clear message; Resolve and Dismiss stay available in that group. These actions are reversible and low-stakes | UXP-06 |
 | KSP-06-F07 | Sync Status | Shows the last sync time and the sync state | UXP-03, UXP-06 |
-| KSP-06-F08 | Manual Refresh | Fetches the latest comments without waiting for the next 30-minute periodic pull | UXP-03 |
+| KSP-06-F08 | Manual Refresh | Fetches the latest comments without waiting for the next periodic pull | UXP-03 |
 | KSP-06-F09 | View Option | A By post (default) / List toggle in the header. List shows comments as a flat list across posts with a context row "Pada posting: …" that takes the user to the By post view; sort, filter, and status actions are the same as By post. The List view contents are a design proposal (the Buffer List mode has not been observed) | UXP-03 |
 
 ### Comment Status
@@ -808,7 +808,7 @@ This screen is the only place where users manage social media account connection
 ```
 [+ Connect Account]
     ↓
-Show the platform list: Instagram, Facebook, X, LinkedIn, TikTok, YouTube, Threads, Pinterest.
+Show the supported platform list (`../02-product/product-scope.md`).
     ↓
 The user chooses a platform
     ↓
@@ -1085,7 +1085,7 @@ Design decisions made in this document.
 | KSP-D10 | Publish History is not in the list of 8 critical screens | History is a passive review screen — its pattern is simple (list + detail) and does not need in-depth documentation in this phase | UXP-03 |
 | KSP-D11 | Start Page is not in the list of 8 critical screens | Start Page is not part of the daily work cycle (UXP-01: Draft → Schedule → Publish → Engage → Review). Start Page is a configuration feature accessed occasionally — not every work session. Its pattern is simple: a settings form + public preview. There is no team coordination pattern or multi-step flow that needs in-depth documentation in this phase. The Page Editor screen contents (link Dialog, Save button, theme selector, basic analytics) are detailed in `information-architecture.md` § Start Page (ADR-144). | UXP-01, UXP-03 |
 | KSP-D12 | A per-account Content Format Selector in the Draft Editor (not one global toggle) | Format depends on the platform (IG/FB vs TikTok vs Pinterest); multi-account posting needs an independent format per `PostTarget` (ADR-039) | UXP-01, UXP-03 |
-| KSP-D13 | The Engage Inbox only holds comments/replies and shows last sync + Manual Refresh | The official Outstand contract supports comment pull/reply, not unified DM/mention or engagement webhooks; the 30-minute periodic pull needs a visible freshness expectation (ADR-040) | UXP-03, UXP-06 |
+| KSP-D13 | The Engage Inbox only holds comments/replies and shows last sync + Manual Refresh | The official Outstand contract supports comment pull/reply, not unified DM/mention or engagement webhooks; the periodic pull needs a visible freshness expectation (ADR-040) | UXP-03, UXP-06 |
 | KSP-D14 | Disconnect Account must go through a brief confirmation dialog (not the KSP-05-F06 Confirmation Summary), not direct execution (ADR-048) | It was found during the documentation audit that Disconnect had no confirmation specification at all although it has impact (scheduled posts keep running without an active account); the confirmation level is just a warning + two buttons because it is not a content publish action | UXP-04 |
 | KSP-D15 | After Save as Draft / Schedule / Publish Now, the modal closes and the user is directed to the **destination** sub-screen (Drafts / Queue / History-temporarily-Calendar) — not back to the source sub-screen like the Close button (KSP-05-F10) (ADR-054) | The sidebar now has a New Post CTA that can be opened from any section (ADR-053) — users need to see the result of their action right away in the relevant Publish section, not be left in the source section that is no longer related to the content just created | UXP-04 |
 | KSP-D16 | A two-step OAuth consent screen (choose a workspace, then scope), not a single screen (KSP-09, ADR-139) | Result of the T-148 spike: the workspace must be fixed before consent; two steps follow the two backend pages and make the workspace choice visible at the scope step | UXP-04 |

@@ -171,7 +171,7 @@ Engage
 ```
 
 **Primary user:** Raka / Community Manager.
-**Note:** The structure was amended by ADR-157 (Engage per post; details in KSP-06). The Inbox fetches comments through a periodic pull every 30 minutes and provides a manual refresh. Direct Message, mention, and engagement webhooks are not part of the MVP (ADR-040).
+**Note:** The structure was amended by ADR-157 (Engage per post; details in KSP-06). The Inbox fetches comments through a periodic pull and provides a manual refresh; the MVP boundary is in `../02-product/mvp-definition.md` (ADR-040).
 
 ---
 

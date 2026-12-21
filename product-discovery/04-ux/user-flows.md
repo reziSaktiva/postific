@@ -240,7 +240,7 @@ Each flow has this structure:
 
 ### Alternate Path — Sync Finds Comments While Raka Works in Publish
 
-**Condition:** Raka is in a publishing flow (UF-01 or UF-02) when the 30-minute periodic pull finds new comments.
+**Condition:** Raka is in a publishing flow (UF-01 or UF-02) when the periodic pull finds new comments.
 
 1. After the internal sync finishes, a notification badge appears on the **Engage** item in the primary navigation.
 2. Raka finishes the current action in Publish first — no need to interrupt the flow.
@@ -258,7 +258,7 @@ Each flow has this structure:
 * **UXP-03** — A centralized Inbox replaces the need to open multiple native apps; this simplicity is the core solution, not an extra feature. Grouping per post keeps the comment context visible during triage.
 * **UXP-07 (I-05)** — Engagement is the product's retention layer; a consolidated Inbox encourages Raka to keep using the product after the publishing phase.
 
-**MVP boundary:** This flow covers only comments and replies. Direct Message, mention, and engagement webhooks are not part of the MVP. Data is updated through a 30-minute periodic pull or manual refresh (ADR-040).
+**MVP boundary:** This flow covers only comments and replies (boundary: `../02-product/mvp-definition.md`). Data is updated through a periodic pull or manual refresh (ADR-040).
 
 ---
 
@@ -280,7 +280,7 @@ Each flow has this structure:
 
 1. The actor opens **Organization Settings → Connected Accounts**.
 2. The actor clicks **Connect Account**.
-3. The system shows the list of available platforms (Instagram, Facebook, X, LinkedIn, TikTok, YouTube, Threads, Pinterest).
+3. The system shows the list of supported platforms (`../02-product/product-scope.md`).
 4. The actor chooses the destination platform.
 5. The system opens the platform's OAuth flow — the actor logs in to their platform account and grants permission.
 6. The platform sends confirmation to the system.

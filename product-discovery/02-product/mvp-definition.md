@@ -71,7 +71,7 @@ The following capabilities must be available in the MVP.
 * View comments from connected accounts.
 * Reply to comments from inside the app.
 * Simple comments inbox.
-* Periodic comment sync every 30 minutes.
+* Periodic comment sync (interval: `../05-architecture/background-jobs.md`, JOB-03).
 * Manual refresh to fetch the latest comments when needed.
 
 Post-MVP improvements (Should Have, ADR-157): comment status (Belum dibalas, Dibalas, Selesai, Diabaikan) and grouping comments by post.

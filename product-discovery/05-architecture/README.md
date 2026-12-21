@@ -125,11 +125,7 @@ Architecture decisions do not automatically change the Business, Product, or UX 
 
 ## Outstand Contract Amendment (ADR-040)
 
-* The MVP webhooks are only `post.published`, `post.error`, and `account.token_expired`; the ACL translates vendor names into domain statuses/notifications.
-* Webhook ingestion: verify HMAC raw body → persist `outstand_webhook_events` idempotently → enqueue JOB-01 → ACK `2xx`; the vendor's delivery retry is separate from the internal process retry.
-* MVP engagement is only comments/replies through JOB-03 every 30 minutes and manual refresh; no comment/DM/mention webhooks.
-* Original media stays in Supabase Storage; publishing uses an Outstand working copy through request upload URL → PUT → confirm.
-* Twitter/X stays in the MVP with mandatory BYOK configured by the Project Owner in the Outstand dashboard; the application does not store the X client secret.
+The Outstand contract (MVP webhook events, ingest sequence, engagement boundary, media working copy, Twitter/X BYOK) is written once, in `integration-layer.md` (IL-D03, IL-D07, IL-D09, IL-D10, IL-D11). The MVP scope boundary is in `../02-product/mvp-definition.md`; the pull interval is in `background-jobs.md` (JOB-03).
 
 ## From UX Planning Baseline v1.0
 

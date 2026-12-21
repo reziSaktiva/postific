@@ -133,7 +133,7 @@ This does not mean these features are unimportant, but they are not a priority f
 * Comments
 * Comments Inbox
 * Reply Comments
-* Periodic Sync every 30 minutes
+* Periodic Sync (interval: `../05-architecture/background-jobs.md`, JOB-03)
 * Manual Refresh
 
 ### Should Have

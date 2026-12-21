@@ -153,7 +153,7 @@ The main journey follows the point of view of:
 | Friction     | Scattered inbox; priority is not centralized; response time is inconsistent          |
 | Related      | S-05, PP-06, PP-01, J-04                                                             |
 
-**Opportunity area:** For the MVP, consolidate comments and replies through a 30-minute periodic pull + manual refresh. Direct Messages, mentions, and engagement webhooks remain out of scope (ADR-040).
+**Opportunity area:** For the MVP, consolidate comments and replies through a periodic pull + manual refresh; the MVP boundary is in `../02-product/mvp-definition.md` (ADR-040).
 
 ---
 

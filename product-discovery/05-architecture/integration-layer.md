@@ -353,7 +353,7 @@ The MVP Engagement covers only **comments and replies**. Direct Messages and men
 
 | Mechanism | Trigger | Purpose |
 |-----------|---------|----------|
-| **Periodic pull** | JOB-03 every 30 minutes | Main source of new/changed comments |
+| **Periodic pull** | JOB-03 (interval: `background-jobs.md`) | Main source of new/changed comments |
 | **Manual refresh** | User action | Runs the comment sync on demand then loads the latest data |
 
 `OutstandAdapter.fetchComments` translates the Outstand response into domain comment data.
@@ -364,7 +364,7 @@ The MVP Engagement covers only **comments and replies**. Direct Messages and men
 2. **Limit: the 50 latest posts per account per cycle.** Posts older than the 50 latest are not pulled again, so new comments on those posts do not come in until another mechanism exists. The number 50 already applies in code (`listSyncablePostsByConnectedAccount`); T-218.7 keeps it rather than changing it.
 3. One `fetchComments` call per post, **sequentially** (not in parallel) so the load on Outstand is controlled. `accountUsername` (= the account's `handle`) is always sent to disambiguate posts published to more than one account on the same network (ADR-117).
 4. The failure of one post (404, temporary error) is recorded and skipped; the account sync does not fail entirely. Each comment is upserted idempotently (`workspace_id, connected_account_id, external_id`) with the internal `post_id` filled in from the post being pulled, so the per-post Engage (ADR-157) can group comments without a separate lookup.
-5. Cost: Outstand calls per cycle per account <= 50 (one per post), so for N active accounts at most 50 x N per 30 minutes. If account/post volume grows, the next options (needing a decision): lower the limit, pull only posts published within a time window, or pull old posts less often. Not yet measured against the real Outstand quota.
+5. Cost: Outstand calls per cycle per account <= 50 (one per post), so for N active accounts at most 50 x N per JOB-03 cycle. If account/post volume grows, the next options (needing a decision): lower the limit, pull only posts published within a time window, or pull old posts less often. Not yet measured against the real Outstand quota.
 6. Comments without a `post_id` (data from before KI-068) are not pulled again and appear in the "Tanpa posting" group; they cannot be replied to from Postific (ADR-113). `EngagementService` performs an idempotent upsert based on the external comment ID. If the sync finds new items, the service creates an internal `engagement_new` notification in aggregate; this notification **comes from the sync**, not a webhook.
 
 **`InboxItem` attributes that come from Outstand:**
@@ -478,7 +478,7 @@ The internal domain **never** sees Outstand HTTP error codes directly.
 | IL-D06 | Analytics Strategy | Periodic pull-based polling — there is no webhook from Outstand for metrics |
 | IL-D07 | Media Strategy | Original in Supabase Storage; working copy uploaded via Outstand request URL → PUT → confirm; the Outstand URL is used for publishing |
 | IL-D08 | Error Translation | All Outstand errors are translated into `IntegrationError` inside `OutstandAdapter` |
-| IL-D09 | Engagement MVP | Comments/replies only through the JOB-03 30-minute job + manual refresh; no webhook/DM/mention |
+| IL-D09 | Engagement MVP | Comments/replies only through the JOB-03 job + manual refresh; no webhook/DM/mention |
 | IL-D10 | X BYOK | The Project Owner sets the X credentials in the Outstand dashboard; the application does not store the X client secret |
 | IL-D11 | Publish Outcome | `post.published`/`post.error` trigger a per-account outcome read; the status of each `PostTarget` is updated independently |
 | IL-D12 | ADR-040 | IL-D03–D11 amend the old contract per ADR-040 |

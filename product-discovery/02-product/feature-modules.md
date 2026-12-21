@@ -72,12 +72,12 @@ Responsibilities:
 * Comments
 * Comment Replies
 * Comments Inbox
-* Periodic Sync every 30 minutes
+* Periodic Sync (interval: `../05-architecture/background-jobs.md`, JOB-03)
 * Manual Refresh
 
 Post-MVP improvements (Should Have, ADR-157): comment status and grouping by post.
 
-Direct Messages, mentions, and engagement webhooks are not MVP responsibilities of this module (ADR-040).
+The MVP boundary for this module (comments and replies only) is stated in `mvp-definition.md` (ADR-040).
 
 ---
 

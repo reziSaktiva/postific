@@ -228,13 +228,13 @@ External System / Browser Fetch
 ```
 
 **When used:**
-- Official Outstand webhooks (`post.published`, `post.error`, `account.token_expired`).
+- Official Outstand webhooks (the MVP event list is in `integration-layer.md` § Webhook Event List).
 - Health check endpoint.
 - File download endpoint (if needed).
 - **Mobile-ready API** (`/api/v1/...`, ADR-043) — a versioned REST/JSON contract for mobile clients, covered in the section "Route Handler v1 — Mobile Client" below.
 
 **Rules:**
-- The webhook Route Handler reads the raw body, validates HMAC over those bytes, then calls the ingestion Application Service to persist an idempotent receipt and enqueue JOB-01 before ACK `2xx`.
+- The webhook Route Handler stays thin: it passes the raw body to the ingestion Application Service, which owns the receipt/enqueue/ACK sequence defined in `integration-layer.md` IL-D03.
 - A Route Handler must not access the database directly — including the webhook receipt; it must go through the system's Application Service/repository.
 - A Route Handler is not a replacement for Server Actions for mutations from the UI.
 
@@ -623,7 +623,7 @@ For the MVP, not every service method above is implemented. Implementation prior
 | AL-D02 | Explicit Repository Pattern — interface in the domain, implementation via Prisma Client (ADR-031) | Aligned with DDD; type-safe persistence; test domain logic without a database; clear dependency boundary | Direct Prisma/Supabase access in the service (high coupling, hard to test); Supabase client for CRUD (superseded by ADR-031) |
 | AL-D03 | Service-to-service call via the module public API (`index.ts`) | Simple for a solo-developer MVP; needs no event bus; dependencies are explicit and easy to trace | Domain Events (more decoupled but high complexity for the MVP); Shared Read Model (direct DB queries across contexts — violates the boundary) |
 | AL-D04 | 4-layer stack: Entry Points → Application Service → Domain Logic → Repository | Aligned with Modular Monolith + DDD; each layer has a clear responsibility; testable per layer | 2-layer (Entry Point + DB) — too flat, not scalable; full CQRS — too complex for the MVP |
-| AL-D05 | The webhook Route Handler only verifies raw HMAC → durable receipt → enqueue → ACK | Guarantees events are not lost and keeps the entry point thin |
+| AL-D05 | The webhook Route Handler only delegates to the ingestion service (sequence: `integration-layer.md` IL-D03) | Guarantees events are not lost and keeps the entry point thin |
 | AL-D06 | Engagement sync through JOB-03/manual refresh; not a webhook Route Handler | The official Outstand contract does not provide an MVP Engagement webhook |
 | AL-D07 | ADR-040 | AL-D05–D06 amend the old examples and service contracts |
 | AL-D08 | The `/api/v1` Route Handler as a mobile-ready API on top of the same Application Service as the web; no separate BE | Server Actions are not stable across builds for external clients; the Application Service is already framework-agnostic (AL-D02) so a mobile entry point is cheap to add (ADR-043) | Separate backend (Hono/Express) — duplicated business logic; mobile calling Server Actions directly — unstable/unsupported |

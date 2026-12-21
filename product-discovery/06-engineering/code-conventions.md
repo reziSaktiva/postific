@@ -2,8 +2,9 @@
 
 This document defines code-writing conventions: the error handling hierarchy,
 naming (variables, functions, types), and function structure —
-turning the short rules that already exist in `ctx-development.md` and
-`AGENTS.md` into a detailed reference with real examples from the code.
+giving the short rules in `AGENTS.md` and the AI context files a detailed
+reference with real examples from the code. This document is the single home
+of these conventions; `context/` only points here.
 
 This document complements `monorepo-setup.md` (folder/file structure) and
 `dx-tooling.md` (the lint/format tools that enforce some of the rules here
@@ -15,8 +16,8 @@ automatically — see `eslint.config.mjs`).
 
 - Document the error handling hierarchy that is already mature and consistently
   used in the code, but has never been written down as an official baseline.
-- Consolidate the naming rules that are currently scattered across
-  `ctx-development.md` points 9-13 into a single detailed reference with examples.
+- Consolidate the naming rules that were scattered across the AI context
+  files into a single detailed reference with examples.
 - Serve as the single reference for reviewers (Ridwan Architecture Reviewer) and
   AI agents when assessing new code for compliance.
 
@@ -43,6 +44,7 @@ automatically — see `eslint.config.mjs`).
 | CC-D04 | Naming — types/interfaces | PascalCase, no `I` prefix for new domain types/interfaces |
 | CC-D05 | Naming — files/folders | Pointer to ADR-069/`monorepo-setup.md` — not duplicated here |
 | CC-D06 | Function-writing structure | Validation/authorization first (throw early) → orchestration → return; pure functions separated from service classes |
+| CC-D07 | Service tests | Fake repository (`createFakeRepository()` plus `overrides`), not a Prisma mock or a real database |
 
 ---
 
@@ -62,6 +64,10 @@ Error (native)
               ├── ConflictError         ("CONFLICT_ERROR")
               └── ExternalServiceError  ("EXTERNAL_SERVICE_ERROR")
 ```
+
+Subclasses of these five are allowed (for example `AlreadyConnectedError`).
+Precedent for the right class: `getOutstandAdapter()` throws
+`ExternalServiceError` when `OUTSTAND_API_KEY` is empty (T-090.5).
 
 **Rule:** An Application Service **throws** the appropriate `ApplicationError`
 subclass for errors that must reach the UI/API boundary with a safe message.
@@ -108,6 +114,9 @@ to the caller. Do not re-wrap actions whose contract is not that:
 session to `null`. Switching both to `toActionError()` changes the
 caller's contract.
 
+A plain `throw new Error(...)` on this path becomes a Next.js error
+overlay, not a message shown to the user.
+
 Because `toActionError` passes `error.message` through to the client as is:
 **error messages thrown from an Application Service must be safe to
 show to the user** — do not leak internal details (query, stack,
@@ -137,9 +146,11 @@ documented in `integration-layer.md` — not duplicated here.
 
 - PascalCase, **no** `I` prefix for new domain types/interfaces (e.g.
   `PostMetricsPort`, `ScheduledCountsPort` — not `IPostMetricsPort`).
-- `IOutstandAdapter` (the large external ACL contract) is a **historical
-  exception** — not a pattern to copy elsewhere, only a name that
-  was already in wide use from the start.
+- Examples of new ports: `PostMediaLookupPort`, `EnqueueAnalyticsSyncAccountsPort`.
+- The `I` prefix on `IXxxRepository` and on long-standing adapters
+  (`IOutstandAdapter`, `IMediaStorageAdapter`, `IJobScheduler`) is a **historical
+  exception** — a name that was already in wide use from the start, not a
+  pattern to copy for new ports.
 
 ## Domain Module & File Naming (CC-D05)
 
@@ -173,6 +184,26 @@ importable and testable without any mocks. Real examples:
 
 ---
 
+# Testing Services with Fake Repositories (CC-D07)
+
+Services and use-cases are tested with a **fake repository**: not a Prisma
+mock and not a real database.
+
+- Pattern: a factory `createFakeRepository()` returns an object literal
+  `implements IXxxRepository` with a no-op default per method; a specific
+  test spreads `overrides: Partial<IXxxRepository>` over it.
+- Precedent: `domains/publishing/services/publishing.service.test.ts`.
+- The same pattern is used for a local `IOutstandAdapter` double in use-case
+  tests, never the production singleton (the production Fake was removed,
+  ADR-119).
+- Such tests do not prove the RLS context of the Prisma implementation; that
+  context is covered by the `withCurrentUser` rules in `database-orm.md`
+  (DO-D06).
+- A test added must be relevant to the behavior that changed; do not stub
+  without value.
+
+---
+
 # Decision Log
 
 | ID | Decision | Reason | Alternatives |
@@ -180,6 +211,7 @@ importable and testable without any mocks. Real examples:
 | CC-D01 | 2-layer error hierarchy (`AppError`/`ApplicationError` + `XxxDomainError` per domain) | Already proven to be used consistently across 9 domains, no need to redesign | A single error hierarchy across domains (rejected — domain invariant errors have different needs from boundary errors) |
 | CC-D02 | `toActionError()` mandatory on Server Actions that return `{ error }` | Prevents duplicated error mapping logic. `void` / `redirect` / `null` actions are not forced to follow this helper | Manual error mapping per file; wrapping every action without looking at the return contract |
 | CC-D04 | No `I` prefix for new interfaces | Consistent with most of the existing code (`PostMetricsPort`, etc.) | Consistent `I` prefix following `IOutstandAdapter` (rejected — that exception is itself historical, not a deliberate pattern) |
+| CC-D07 | Fake-repository pattern for service tests | Keeps tests fast and independent of Prisma; matches existing precedent | Prisma mock; real database |
 
 ---
 

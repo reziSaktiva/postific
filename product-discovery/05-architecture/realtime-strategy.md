@@ -37,7 +37,7 @@ The system does **not** build full real-time collaboration (like Google Docs). T
 |-------|-----------|--------|
 | In-app notifications (badge, toast) | Supabase Realtime | Needed for team awareness without polling |
 | Calendar/Queue/Drafts/History (4 Publish screens) | Supabase Realtime, granular client-side patch (ADR-094) | Buffer-style team collaboration — other users see changes without a manual refresh; scope added after this initial baseline (see § "Extension to `publishing_posts`" below) |
-| Engagement inbox (comments/replies) | JOB-03 30-minute pull + manual refresh + badge | Internal sync detects new comments; there is no Engagement webhook in the MVP |
+| Engagement inbox (comments/replies) | JOB-03 pull + manual refresh + badge | Internal sync detects new comments; there is no Engagement webhook in the MVP |
 | Analytics | Manual refresh | Daily snapshot data — no real-time needed |
 | Presence (who's editing) | Post-MVP | High complexity, not an MVP need |
 | Collaborative editing | Post-MVP | Out of MVP scope |
@@ -197,11 +197,11 @@ Before ADR-094, the content calendar did not use Supabase Realtime. The reasons 
 ## Engagement Inbox
 
 The engagement inbox uses a combination of badge + manual refresh:
-- JOB-03 pulls comments every 30 minutes; the refresh button triggers the same sync on demand.
+- JOB-03 pulls comments periodically (interval: `background-jobs.md`); the refresh button triggers the same sync on demand.
 - The badge count is updated via Supabase Realtime when an `engagement_new` notification from the sync result arrives.
 - The user opens the Engagement Inbox → data is fetched fresh from the database (Server Component).
 - There is no auto-refresh without user interaction.
-- Replies are sent through the Outstand API; DMs, mentions, and engagement webhooks are outside the MVP.
+- Replies are sent through the Outstand API (MVP Engagement boundary: `integration-layer.md` IL-D09).
 
 ## Analytics Dashboard
 

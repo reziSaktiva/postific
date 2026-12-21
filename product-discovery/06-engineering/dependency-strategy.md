@@ -40,7 +40,7 @@ This document complements `monorepo-setup.md` (workspace layout, `@postific/shar
 | DS-D04 | Dependency placement                | Root = monorepo tooling; `apps/web` = app runtime; `packages/shared` = no runtime deps (pure types)                                                                            |
 | DS-D05 | Shared packages                     | Stay with a single `@postific/shared` in the MVP; a new package in `packages/` only with a strong reason (see the rules)                                                       |
 | DS-D06 | Cross-workspace version sync        | **No Bun Catalog** in the MVP; caret + one lockfile is enough                                                                                                                  |
-| DS-D07 | Astryx Beta exception               | **Superseded by ADR-097** — the migration to shadcn/ui is complete (v0.7, T-102). The exact pin rule below is historical; no Astryx code remains in the repo                   |
+| DS-D07 | UI component system                 | shadcn/ui (copied source, not a package dependency) — see § UI Component System below                                                                                           |
 
 ---
 
@@ -53,7 +53,6 @@ This document complements `monorepo-setup.md` (workspace layout, `@postific/shar
 | Public npm dependency   | Caret range                                                      | `"next": "^15.0.0"`, `"prisma": "^6.0.0"`                                                                                                            |
 | Internal workspace      | Workspace protocol                                               | `"@postific/shared": "workspace:*"`                                                                                                                  |
 | Exact pin               | Only if there is a strong reason (critical bug, vendor asks for a pin) | `"some-lib": "1.2.3"` — recorded in the PR/ADR if long-term                                                                                    |
-| Astryx Beta (historical) | No longer used                                                  | Formerly an exact pin of `@astryxdesign/core` / `theme-stone` (ADR-087). Removed when the shadcn migration completed (ADR-097)                       |
 
 **Principles:**
 
@@ -61,28 +60,16 @@ This document complements `monorepo-setup.md` (workspace layout, `@postific/shar
 - Do not rely on "latest" or open ranges (`*`, `latest`) for production dependencies.
 - A major bump (breaking) is always deliberate: read the changelog, run typecheck/lint/test, then commit the lockfile together with the code changes.
 
-### Astryx Beta Exception (DS-D07) — superseded by ADR-097
+## UI Component System (current rule, ADR-097)
 
-**No longer in force as an active rule.** shadcn/ui (the permanent foundation
-since ADR-097) is source code that is _copied_ into the repo, not a package
-dependency — there is no Beta versioning/exact pin issue like Astryx. The migration
-is complete (v0.7, T-102); no `@astryxdesign/*` dependency remains.
-The section below is kept as history only.
+This section is the one home of the UI foundation rule in `product-discovery/`; other documents point here.
 
-ADR-041 amends the ADR-035 caret rule specifically for Astryx while it was
-still Beta:
-
-- `@astryxdesign/core`, the active theme package (`@astryxdesign/theme-stone`,
-  ADR-087), and `@astryxdesign/cli` use the same exact stable version;
-- do not use the `latest` tag, wildcards, or canary;
-- core and theme are always upgraded as a single unit;
-- `@stylexjs/stylex` is **removed entirely** from the project dependencies (ADR-082,
-  amendment to ADR-041) — Astryx is used Tailwind-layout-only; `swizzle` is
-  also permanently closed as a consequence (swizzle needs the same StyleX
-  compiler); and
-- every upgrade must pass staging as well as smoke tests of Button, Dialog, form
-  controls, Table, dark mode, the Tailwind cascade layer, typecheck, lint, test, and the
-  Next.js production build.
+- **shadcn/ui is the permanent component system foundation** (ADR-097, reversing ADR-041). Its components are source code copied into the repo by the shadcn CLI/MCP, not a versioned package dependency, so the exact-pin rule does not apply.
+- Tailwind is the direct styling of shadcn components.
+- Wrappers are added selectively (critical or widely used components, consistent application defaults, product behavior adaptation), not for every component.
+- The Stone theme tokens (ADR-087) are mapped to the shadcn CSS variables; values are in `design-tokens.md`.
+- `@stylexjs/stylex` is removed from the project dependencies (ADR-082).
+- The migration from Astryx is complete (release v0.7, T-102); its history is in `tickets/v07-astryx-shadcn-migration.md` and in ADR-041/ADR-097, not here.
 
 ## Not used in the MVP
 
@@ -175,12 +162,7 @@ Domain modules **stay** in `apps/web/src/domains/` (ADR-026) — do not promote 
 For shadcn components (code copied into the repo, ADR-097), updating means
 re-pulling the component from the CLI/MCP and adjusting local customizations —
 run a UI smoke test and a production build on a separate branch, then test on
-staging before promotion. (The Astryx-specific steps below are historical;
-the migration is complete, ADR-097.)
-
-For Astryx (legacy), add special steps: bump core + theme + CLI
-as a single unit, verify the StyleX peer, run a UI smoke test and a
-production build on a separate branch, then test on staging before promotion.
+staging before promotion.
 
 | Situation                       | Action                                                                      |
 | ------------------------------- | --------------------------------------------------------------------------- |
@@ -229,7 +211,7 @@ production build on a separate branch, then test on staging before promotion.
 | DS-D04 | Root = tooling; web = runtime; shared = no runtime deps  | Clear boundaries; prevents a "god root package.json"                                             | All dependencies at the root                  |
 | DS-D05 | Only `@postific/shared` in the MVP; a new package needs a strong reason | Avoid premature package explosion; aligned with ADR-026                           | Many packages from the start                  |
 | DS-D06 | No Bun Catalog in the MVP                                | Only two relevant workspaces; the catalog gives no value yet                                     | Catalog from day one                          |
-| DS-D07 | Astryx Beta exact pin — historical, superseded by ADR-097 | Formerly reduced the risk of breaking changes while Astryx was still the foundation             | Caret; canary; automatic updates              |
+| DS-D07 | shadcn/ui as copied source; no exact-pin exception        | shadcn components are not a versioned dependency; history of the earlier Astryx pin is in ADR-041/ADR-097 | Astryx exact pin (retired)                    |
 
 ---
 
