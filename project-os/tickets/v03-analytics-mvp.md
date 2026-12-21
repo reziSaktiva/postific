@@ -679,6 +679,8 @@ Lane notes: design confirmed by King Rezi 2026-12-02 (Postific Design Review, "E
 
 ### T-329 · Analyze redesign: E2E and staging verification of the wave
 
+> **Tracker:** GitHub issue #368 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
 | Field | Value |
 | --- | --- |
 | **Status** | 🟡 In progress 2026-12-03: Playwright passed on staging; DB checks, King Rezi's manual pass and the day-2 follower checks open |

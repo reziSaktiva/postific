@@ -239,6 +239,8 @@ Tiket ini mencatat verifikasi yang belum dilakukan; tanpanya definisi selesai ri
 
 ### T-171 · Pantau rasio view/klik Start Page dan cek Safari asli (lanjutan T-164.6)
 
+> **Tracker:** GitHub issue #344 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
 `🟡 In Progress` (2026-10-29: **T-171.2 ✅ ditutup** dengan hasil iPhone Safari iOS 18; **T-171.1 masih terbuka, menunggu rilis produksi dan trafik nyata**) · **Domain** start-page · infra · **ADR** ADR-143 · **Depends** rilis v0.6 ke produksi dengan trafik nyata
 **Read first:** T-162.1 · T-164.6
 

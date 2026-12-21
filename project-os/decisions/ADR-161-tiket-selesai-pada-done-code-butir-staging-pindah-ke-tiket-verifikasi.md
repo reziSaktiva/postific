@@ -6,7 +6,7 @@ Tiket ✅ pada Done (code); butir yang butuh staging pindah ke tiket verifikasi 
 
 ### Status
 
-**Accepted** (disetujui King Rezi di chat, 2026-11-12). Berlaku untuk tiket baru; tiket yang kini 🟡 dievaluasi lewat tiket tindak lanjut.
+**Accepted — ADR-172 (2026-12-21) retires the wave mechanic, wave wording only, the convention stays** (disetujui King Rezi di chat, 2026-11-12). Berlaku untuk tiket baru; tiket yang kini 🟡 dievaluasi lewat tiket tindak lanjut.
 
 ### Date
 
