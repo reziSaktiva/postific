@@ -6,7 +6,8 @@
  * counters = max ID + 1, (4) the rule 12 twin pairs (AGENTS.md) have not
  * diverged, (5) skill folder names and new ticket titles are in English (S-003),
  * (6) every ADR file has one row in the `DECISIONS.md` index and the numbers have
- * no gaps or duplicates, (7) no live document names a removed skill (ADR-173).
+ * no gaps or duplicates, (7) no live document names a removed skill (ADR-173), (8) no live document sends
+ * open tickets to the legacy queue (S-013; baseline `scripts/docs-stale-ticket.baseline.json`).
  *
  * The counters are recognized in the English form only (`Next:`, `Next spec:`;
  * ADR-163, T-276 removed the old Indonesian keywords).
@@ -31,7 +32,8 @@ export interface Finding {
     | "naming-skill"
     | "naming-title"
     | "adr-index"
-    | "removed-skill";
+    | "removed-skill"
+    | "stale-ticket";
   path: string;
   line: number;
   message: string;
@@ -470,6 +472,54 @@ function checkRemovedSkills(docs: Doc[]): Finding[] {
   return findings;
 }
 
+/**
+ * Open tickets are GitHub Issues (ADR-172). A live line that names the legacy
+ * queue or the ticket files together with open work, and does not name GitHub
+ * Issues, sends the reader to the wrong home (S-013). History is skipped (same
+ * scope as the pointer check) and so is the queue file itself.
+ */
+const LEGACY_HOME = /AVAILABLE_TICKETS|ticket files|tickets\/v\d\d/i;
+const OPEN_WORK = /\b(open|unfinished|not (yet )?finished|queue)\b/i;
+const ISSUES_HOME = /GitHub Issues?|\bIssues\b/;
+
+/** Old cases that cannot be fixed: `{ path, text, reason }`; one entry silences one finding. */
+const STALE_TICKET_BASELINE = "scripts/docs-stale-ticket.baseline.json";
+
+interface BaselineEntry {
+  path: string;
+  text: string;
+  reason: string;
+}
+
+function checkStaleTickets(root: string, docs: Doc[]): Finding[] {
+  const baseline = (readJson(root, STALE_TICKET_BASELINE) ??
+    []) as BaselineEntry[];
+  const unused = [...baseline];
+  const findings: Finding[] = [];
+  for (const doc of docs.filter((d) => inPointerScope(d.path))) {
+    if (doc.path === "project-os/AVAILABLE_TICKETS.md") continue;
+    doc.text.split("\n").forEach((text, index) => {
+      if (!LEGACY_HOME.test(text) || !OPEN_WORK.test(text)) return;
+      if (ISSUES_HOME.test(text)) return;
+      const hit = unused.findIndex(
+        (entry) => entry.path === doc.path && text.includes(entry.text),
+      );
+      if (hit !== -1) {
+        unused.splice(hit, 1);
+        return;
+      }
+      findings.push({
+        rule: "stale-ticket",
+        path: doc.path,
+        line: index + 1,
+        message:
+          "sends open tickets to the legacy queue; open tickets are GitHub Issues (ADR-172)",
+      });
+    });
+  }
+  return findings;
+}
+
 function increment(counts: Map<number, number>, key: number): void {
   counts.set(key, (counts.get(key) ?? 0) + 1);
 }
@@ -531,6 +581,7 @@ export function runChecks(root: string): Finding[] {
     ...checkTwins(root),
     ...checkNaming(root, defs),
     ...checkRemovedSkills(docs),
+    ...checkStaleTickets(root, docs),
     ...checkAdrIndex(root),
   ].sort((a, b) => a.path.localeCompare(b.path) || a.line - b.line);
 }

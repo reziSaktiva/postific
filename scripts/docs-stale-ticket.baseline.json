@@ -1,0 +1,102 @@
+[
+  {
+    "path": ".claude/agents/gibran-project-manager.md",
+    "text": "eue of unfinished work is in `AVAILABLE_TICKETS.md`, release tickets in `tickets",
+    "reason": "Wording still points open work at the legacy queue (or is a false match); T-358 resolves it"
+  },
+  {
+    "path": ".claude/agents/gibran-project-manager.md",
+    "text": "2. `AVAILABLE_TICKETS.md` — tasks that became ✅ leave the queue table.",
+    "reason": "Wording still points open work at the legacy queue (or is a false match); T-358 resolves it"
+  },
+  {
+    "path": ".claude/agents/gibran-project-manager.md",
+    "text": "- `AVAILABLE_TICKETS.md` contains only unfinished tasks.",
+    "reason": "Wording still points open work at the legacy queue (or is a false match); T-358 resolves it"
+  },
+  {
+    "path": ".claude/skills/docs-consistency-audit/SKILL.md",
+    "text": "2. **Queue drift** — `AVAILABLE_TICKETS.md` contains a ✅ task, or a",
+    "reason": "Wording still points open work at the legacy queue (or is a false match); T-358 resolves it"
+  },
+  {
+    "path": ".claude/skills/project-os-navigator/SKILL.md",
+    "text": "NN`             | `project-os/AVAILABLE_TICKETS.md`                             ",
+    "reason": "Wording still points open work at the legacy queue (or is a false match); T-358 resolves it"
+  },
+  {
+    "path": "AGENTS.md",
+    "text": "t free T-NNN ID | `project-os/AVAILABLE_TICKETS.md`              |",
+    "reason": "Wording still points open work at the legacy queue (or is a false match); T-358 resolves it"
+  },
+  {
+    "path": "AGENTS.md",
+    "text": "`project-os/AVAILABLE_TICKETS.md` (unfinished legacy rows),",
+    "reason": "Wording still points open work at the legacy queue (or is a false match); T-358 resolves it"
+  },
+  {
+    "path": "project-os/DEVELOPER_WORKFLOW.md",
+    "text": "- `AVAILABLE_TICKETS.md` — legacy queue, no longer extended (ADR-172); release t",
+    "reason": "Wording still points open work at the legacy queue (or is a false match); T-358 resolves it"
+  },
+  {
+    "path": "project-os/PROJECT_RULES.md",
+    "text": "- `AVAILABLE_TICKETS.md` contains only tasks that are not finished. Looking up t",
+    "reason": "Wording still points open work at the legacy queue (or is a false match); T-358 resolves it"
+  },
+  {
+    "path": "project-os/PROJECT_RULES.md",
+    "text": "e finished task row has left `AVAILABLE_TICKETS.md` (ADR-131, ADR-134). A milest",
+    "reason": "Wording still points open work at the legacy queue (or is a false match); T-358 resolves it"
+  },
+  {
+    "path": "project-os/PROJECT_RULES.md",
+    "text": "leaves the queue in `AVAILABLE_TICKETS.md` once it is `✅`;",
+    "reason": "Wording still points open work at the legacy queue (or is a false match); T-358 resolves it"
+  },
+  {
+    "path": "project-os/PROJECT_STATE.md",
+    "text": "- The **task queue** is in [`AVAILABLE_TICKETS.md`](AVAILABLE_TICKETS.md). Ticke",
+    "reason": "Snapshot or Next Tasks text still points at the queue; T-358 rewrites it"
+  },
+  {
+    "path": "project-os/PROJECT_STATE.md",
+    "text": "of unfinished tasks is in **[`AVAILABLE_TICKETS.md`](AVAILABLE_TICKETS.md)**.",
+    "reason": "Snapshot or Next Tasks text still points at the queue; T-358 rewrites it"
+  },
+  {
+    "path": "project-os/PROJECT_STATE.md",
+    "text": " does not exist yet | [T-088](tickets/v10-public-launch.md) |",
+    "reason": "Snapshot or Next Tasks text still points at the queue; T-358 rewrites it"
+  },
+  {
+    "path": "project-os/PROJECT_STATE.md",
+    "text": "- AVAILABLE_TICKETS.md — queue of unfinished tasks; tickets in `tickets/`",
+    "reason": "Snapshot or Next Tasks text still points at the queue; T-358 rewrites it"
+  },
+  {
+    "path": "project-os/PROJECT_STATE.md",
+    "text": "s for production traffic) in `AVAILABLE_TICKETS.md`; a finding from that verific",
+    "reason": "Snapshot or Next Tasks text still points at the queue; T-358 rewrites it"
+  },
+  {
+    "path": "project-os/PROJECT_STATE.md",
+    "text": " Tickets **T-148–T-157** in [`tickets/v05-mcp-server-mvp.md`](tickets/v05-mcp-se",
+    "reason": "Snapshot or Next Tasks text still points at the queue; T-358 rewrites it"
+  },
+  {
+    "path": "project-os/PROJECT_STATE.md",
+    "text": "2E in T-208 to T-214) are in `AVAILABLE_TICKETS.md`; code may be written through",
+    "reason": "Snapshot or Next Tasks text still points at the queue; T-358 rewrites it"
+  },
+  {
+    "path": "project-os/README.md",
+    "text": "│   ├── AVAILABLE_TICKETS.md    → queue of tasks that are not finished",
+    "reason": "Wording still points open work at the legacy queue (or is a false match); T-358 resolves it"
+  },
+  {
+    "path": "project-os/README.md",
+    "text": "| `AVAILABLE_TICKETS.md` | Queue of tasks that are not finished. Looking for ava",
+    "reason": "Wording still points open work at the legacy queue (or is a false match); T-358 resolves it"
+  }
+]
