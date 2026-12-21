@@ -119,6 +119,16 @@ The full rules (why, how to prevent duplication, naming `REFERENCE.md`
 for a long vendor guide) are in `.claude/skills/project-os-navigator/SKILL.md`
 under **Skills & subagent housekeeping**.
 
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues on `reziSaktiva/postific` (ADR-172). See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` at the root (created lazily); ADRs in `project-os/decisions/`. See `docs/agents/domain.md`.
+
 ## shadcn/ui workflow (ADR-097)
 
 For every UI task in `apps/web`: read `apps/web/.claude/CLAUDE.md` first —
