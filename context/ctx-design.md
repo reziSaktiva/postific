@@ -3,12 +3,7 @@
 Pointer to the **Postific design artifact** (artifact in Claude, ADR-140) and to the
 **UX Planning Baseline** (`04-ux/`). Product/roles/persona → `ctx-business.md`.
 
-**Note (ADR-045, ADR-057):** the `design/` folder (a handoff package for the
-designer team) has been **deleted** from the repo and **will not be recreated** —
-this project will not hire an external designer; the role is permanently
-taken over by King Rezi himself through the design artifact. The pointers that
-previously lived in the `design/` folder (now deleted) were moved to the "Postific
-design artifact" section below.
+**Note (ADR-045, ADR-057):** the `design/` folder has been deleted and is not recreated; there is no external designer (the role is King Rezi through the design artifact). Its former pointers moved to the "Postific design artifact" section below.
 
 ---
 
@@ -64,11 +59,11 @@ This mapping was read from Neymar's report and the code (2026-11-12); if the art
 
 1. `04-ux/` remains the **SoT** for flows, IA, and screen function — the design artifact is only a visual representation derived from it, not a replacement.
 2. `design-tokens.md` (`../product-discovery/06-engineering/design-tokens.md`) remains the **SoT for design tokens** (ADR-038) — not the design artifact, not a screenshot.
-3. M8 screen implementation **does not wait** for final tokens: use the Stone theme (ADR-087) as the value reference and do not invent custom brand hex values. Since ADR-055 (amended by ADR-097), the Light/Dark Mode Toggle is an official feature (a persistent control in the sidebar footer) — its mechanism is through Tailwind `dark:` + the shadcn theme provider, not a new theme/token.
-4. **shadcn/ui is the permanent component foundation** (ADR-097, reversing ADR-041). The migration from Astryx to shadcn/ui is complete (ADR-097); for status detail see `PROJECT_STATE.md` / `../project-os/tickets/v07-astryx-shadcn-migration.md` § T-102. Tailwind is used directly as styling for shadcn components; wrappers in `components/ui/` are made selectively.
-5. Detailed wireframes in the M8 phase: **limited** — only if needed to implement a screen (see `PROJECT_STATE` Active Conversation Mode).
+3. Screen implementation does not wait for final tokens; token values, the Stone theme, and the Light/Dark toggle are in `design-tokens.md` (ADR-087, ADR-055, ADR-097).
+4. UI foundation (shadcn/ui, Tailwind): `../product-discovery/06-engineering/README.md` (UI Component System, ADR-097); wrappers in `components/ui/` are selective.
+5. Detailed wireframes: **limited** — only if needed to implement a screen (see `PROJECT_STATE` Active Conversation Mode).
 6. Content status & visual roles must align with `roles-permissions.md` (see `ctx-business.md`).
-7. Personas in UI copy / examples: Raka, Maya, Sinta, Dimas, Lara.
+7. Personas in UI copy / examples: `user-personas.md`.
 8. Do not invent new IA, flows, or navigation patterns that contradict `04-ux/` without an ADR / baseline update.
 9. Synchronization between the baseline (`04-ux/`, `design-tokens.md`) and the design artifact is **manual/on-request** — run when explicitly asked, not a mandatory checklist in every UI work session (unlike the shadcn CLI/MCP workflow in `AGENTS.md` which is mandatory for every task). Republish the artifact when the UX baseline changes meaningfully; review before accepting changes from the design artifact side (baseline + ADR still win, see item 1).
    9a. **Proactive reminder required (ADR-056, kept by ADR-140):** whenever there is a change
@@ -104,13 +99,7 @@ This mapping was read from Neymar's report and the code (2026-11-12); if the art
 | Font, color, neutral, status (SoT)        | `../product-discovery/06-engineering/design-tokens.md` |
 | UI components / styling                   | `monorepo-setup.md` + ADR-097 + local shadcn CLI/MCP   |
 
-React implementation follows `ctx-implementation.md`. Use the Stone theme neutral
-tokens during M8 (Light/Dark Mode Toggle ADR-055, amended by ADR-097,
-still applies across all sections — see `IconButton`/toggle in the sidebar
-footer); simple components may be imported directly and critical/broad components
-use selective wrappers. Tokens that are already locked (co-equal with the design
-artifact, not waiting for an external designer — ADR-140, ADR-057) are mapped to
-shadcn/ui CSS variables + the Tailwind token bridge.
+React implementation follows `ctx-implementation.md`.
 
 ---
 

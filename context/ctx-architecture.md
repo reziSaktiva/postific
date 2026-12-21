@@ -42,19 +42,7 @@ Entry Points (RSC / Server Actions / Route Handlers / Middleware)
 3. RBAC is evaluated in the Application Service; RLS = defense-in-depth.
 4. Cross-domain through the public API — see `application-layer.md` + `ctx-domain.md`.
 5. Do not change the Architecture Baseline without a new ADR.
-6. The MVP Outstand contract follows **ADR-040**:
-   - webhooks are only `post.published`, `post.error`, and `account.token_expired`;
-   - HMAC verification of the raw body → durable idempotent receipt in
-     `outstand_webhook_events` → ACK `2xx` → internal processing/retry;
-   - Engagement is only comments/replies through a 30-minute sync + manual refresh;
-     no DMs, mentions, or engagement webhooks;
-   - original media in Supabase Storage; publishing uses a working copy produced
-     by upload + confirm through the Outstand Media API;
-   - X BYOK is configured manually by the Project Owner in the Outstand dashboard;
-     the application does not receive/store the X Client ID or Client Secret.
-7. Do not use vendor event names as domain types. `OutstandAdapter`
-   translates `post.error` → status `failed` and
-   `account.token_expired` → account status `error` + reconnect.
+6. The MVP Outstand contract (webhook events, receipt-before-ACK, comments/replies only, media working copy, manual X BYOK) and the rule that vendor event names are not domain statuses are written once, in `integration-layer.md` (ADR-040, IL-D05, IL-D10, IL-D11).
 
 ---
 

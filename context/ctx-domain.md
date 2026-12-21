@@ -15,22 +15,9 @@ Primary source: Architecture Baseline — domain model.
 
 ---
 
-## Bounded Contexts (quick recall)
+## Bounded Contexts
 
-| ID    | Context      | MVP      |
-| ----- | ------------ | -------- |
-| BC-01 | Identity     | Yes      |
-| BC-02 | Workspace    | Yes      |
-| BC-03 | Publishing   | Yes      |
-| BC-04 | MCP Access   | Yes      |
-| BC-05 | Engagement   | Yes      |
-| BC-06 | Analytics    | Yes      |
-| BC-07 | Start Page   | Yes      |
-| BC-08 | Media        | Yes      |
-| BC-09 | Notification | Yes      |
-| BC-10 | Billing      | Post-MVP |
-
-Code module: `apps/web/src/domains/<domain-name>/` (see `ctx-implementation.md`).
+The BC list and MVP flags live in `domain-model.md` (BC-01 to BC-10) and `../GLOSSARY.md` (Bounded Context). Code module: `apps/web/src/domains/<domain-name>/` (see `ctx-implementation.md`).
 
 ---
 
@@ -42,11 +29,7 @@ Code module: `apps/web/src/domains/<domain-name>/` (see `ctx-implementation.md`)
 3. Entity/table naming follows `domain-model.md` + ADR amendments (e.g. ADR-027 for the table naming exception).
 4. Do not add a new BC or change a boundary without an ADR.
 5. Publishing format: enum `ContentFormat` in `packages/shared`; the live value is in `PostTarget` (+ `platformOptions` JSON). Platform matrix & business defaults → `domain-model.md` / **ADR-039**. Outstand overrides only in the ACL.
-6. MVP Engagement (**ADR-040**) is only comments and replies. Direct Messages,
-   mentions, and engagement webhooks are not an MVP domain contract; new data comes
-   from the internal 30-minute sync or manual refresh.
-7. Outstand event names are not a domain enum/status. The ACL maps
-   `post.published`, `post.error`, and `account.token_expired` to domain language.
+6. The Outstand contract (ADR-040) and the rule that vendor event names are not domain statuses live in `integration-layer.md`.
 
 Full boundary rules (BR-01 etc.) → `domain-model.md`.
 

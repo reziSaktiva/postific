@@ -39,9 +39,7 @@ apps/web/
 packages/shared/             ← ID, enum, VO — no business logic
 ```
 
-Note: the `mcp-access/` domain was created in T-149 and the `ai-assistant/` stub has been removed (ADR-138).
-
-Every domain module has a public surface via `index.ts` (and types/errors per the M7 scaffold).
+Every domain module has a public surface via `index.ts` (and types/errors).
 
 ---
 
@@ -58,37 +56,17 @@ Data fetching in a Server Component (`page.tsx`) calls the Application Service
 directly, **not** a Server Action — detail in `rendering-strategy.md` (RS-D02).
 
 Webhook / cron / external → Route Handler or job runner → Application Service
-(no logic in the handler). For Outstand webhooks specifically, the receipt must be durable before
-ACK; domain processing runs after ACK through an internal job.
+(no logic in the handler). Outstand webhook handling: `integration-layer.md`.
 
 ---
 
-## UI Components (ADR-097, reversing ADR-041)
+## UI Components
 
-- **shadcn/ui is the permanent component system foundation** (ADR-097, reversing
-  ADR-041). The migration from Astryx to shadcn/ui is complete (ADR-097); for status detail
-  see `PROJECT_STATE.md` / `../project-os/tickets/v07-astryx-shadcn-migration.md`
-  § T-102; features do not wait for final design tokens. The Light/Dark Mode Toggle
-  (ADR-055, amended by ADR-097) remains an
-  official feature — its mechanism is through Tailwind `dark:` + the shadcn theme provider,
-  `ThemeModeContext`/`useThemeMode` (`apps/web/src/components/Providers.tsx`)
-  do not change.
-- `src/components/ui/` holds **selective** wrappers/re-exports for components
-  that are critical, widely used, need consistent defaults, or adapt product behavior.
-- shadcn/ui is source code that is _copied_ into the repo (not a closed package
-  dependency like Astryx used to be) — there is no Beta/canary versioning
-  issue; simple components used only locally may be imported
-  directly from the location of their copy.
-- Tailwind is used directly as the main styling for shadcn components (no longer
-  layout-only like in the Astryx era, ADR-097 point 4).
-- The final values of `design-tokens.md` (co-equal with the design artifact, not
-  waiting for an external designer — ADR-140, ADR-057) are mapped to shadcn
-  CSS variables + the Tailwind token bridge without replacing the component foundation.
-- Naming & placement of component files/folders (PascalCase for files that
-  export a component, kebab-case for folders & helpers, placement of
-  `components/` based on the lowest common ancestor of its consumers) follows the
-  conventions in `monorepo-setup.md` section `## src/app/ — App Router
-Structure` (ADR-069, resolution of KI-010).
+UI foundation, styling, and the design-token mapping: `../product-discovery/06-engineering/README.md` (UI Component System), `dependency-strategy.md`, and `design-tokens.md` (ADR-097).
+
+- `src/components/ui/` holds **selective** wrappers/re-exports for components that are critical, widely used, need consistent defaults, or adapt product behavior; simple local components may be imported directly from their copy.
+- The theme toggle mechanism: `ThemeModeContext`/`useThemeMode` (`apps/web/src/components/Providers.tsx`).
+- Naming & placement of component files/folders follows `monorepo-setup.md` section `## src/app/ — App Router Structure` (ADR-069).
 
 ---
 
@@ -119,14 +97,8 @@ Structure` (ADR-069, resolution of KI-010).
 5. **Outstand**: only through the adapter/ACL — see `integration-layer.md`.
 6. **Billing (BC-10)**: do not implement as an MVP feature unless the decision changes + an ADR.
 7. DB schema: align with `database-strategy.md` + `schema.prisma`; migrate through Prisma Migrate.
-8. **Outstand contract ADR-040:** do not build comment/DM webhook handlers,
-   do not send Supabase signed URLs as publish media, and do not
-   ask the application user for the X secret. Use the three official webhook events,
-   the Outstand Media API working copy, the 30-minute comment sync/manual refresh, and
-   manual X BYOK in the Outstand dashboard.
-9. The existence of a documentation or schema contract is **not** proof that the runtime is already
-   implemented. When starting M8, verify the services, adapters, handlers, jobs,
-   and tests that actually exist before relying on them.
+8. **Outstand contract (ADR-040):** `integration-layer.md` is the single home. Do not build comment/DM webhook handlers, send Supabase signed URLs as publish media, or ask the application user for the X secret.
+9. The existence of a documentation or schema contract is **not** proof that the runtime is implemented. Verify the services, adapters, handlers, jobs, and tests that actually exist before relying on them.
 
 ---
 
@@ -135,8 +107,7 @@ Structure` (ADR-069, resolution of KI-010).
 1. Identify the BC + read the service contract in `application-layer.md`.
 2. Check roles/status in `roles-permissions.md` if touching access or content workflow.
 3. Check the UX flow in `04-ux/` (pointer in `ctx-design.md`) if there is UI.
-4. If touching Outstand, read ADR-040 and the contract checklist in
-   `ctx-architecture.md`.
+4. If touching Outstand, read `integration-layer.md` (ADR-040).
 5. Implement in `domains/<bc>/` + a thin entry point in `app/`.
 6. If there is UI, follow the shadcn/Tailwind boundary above and the UX Baseline through
    `ctx-design.md`.
