@@ -106,7 +106,7 @@ UX Planning is built on the following foundation.
 
 * MVP priority domains: Publishing, Workspace, Engagement, Analytics, MCP Server (ADR-138).
 * Must Have: Draft, Schedule, Queue, Calendar, Connected Accounts, Engagement Comments Inbox + reply, Analytics Snapshot, MCP Server (AI client connection, read/draft/schedule tools).
-* Engagement in the MVP uses a 30-minute periodic pull + manual refresh; Direct Message, mention, and engagement webhooks are not part of the MVP (ADR-040).
+* Engagement in the MVP uses a periodic pull + manual refresh; the MVP boundary is in `../02-product/mvp-definition.md` (ADR-040).
 * Persona focus: Raka (P0 daily user), Maya (P0 buyer).
 
 ## From User Discovery Journey

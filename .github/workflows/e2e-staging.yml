@@ -50,7 +50,7 @@ jobs:
       E2E_CREATOR_EMAIL: ${{ secrets.E2E_CREATOR_EMAIL }}
       E2E_CREATOR_PASSWORD: ${{ secrets.E2E_CREATOR_PASSWORD }}
       # Opt-in tes E2E MCP yang menulis ke staging (mcp.e2e.ts (h), (i), (k2); lihat
-      # ctx-development.md aturan 22). Hanya untuk run manual (workflow_dispatch):
+      # product-discovery/06-engineering/dx-tooling.md DX-D08). Hanya untuk run manual (workflow_dispatch):
       # gerbang PR staging → main tidak boleh menulis draft dan media tiap kali.
       # Kosong atau bukan "1" berarti di-skip.
       E2E_MCP_DRAFTS: ${{ github.event_name == 'workflow_dispatch' && secrets.E2E_MCP_DRAFTS || '' }}

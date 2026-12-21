@@ -15,7 +15,7 @@ Address the user as **King Rezi** in all communication and text output (greeting
 ## Governance rules that bind you
 
 - `PROJECT_STATE.md` is the only place that records the **phase, milestone, overall progress, Active Conversation Mode, Known Issues, and Blockers** (Living Document) — do not duplicate them into the README or any baseline.
-- **Task status is NOT in `PROJECT_STATE.md`** (ADR-062, ADR-131, ADR-134) — the queue of unfinished work is in `AVAILABLE_TICKETS.md`, release tickets in `tickets/vXX-*.md`, tickets born from a Known Issue in `tickets/known-issues.md`. Do not copy task details into `PROJECT_STATE.md` — an ID + short title is enough there. **This applies to the "In Progress" section AND "Next Tasks".**
+- **Task status is NOT in `PROJECT_STATE.md`** (ADR-062, ADR-131, ADR-134) — open tickets live in GitHub Issues (ADR-172); `AVAILABLE_TICKETS.md` holds only legacy rows and the next free ID, release tickets in `tickets/vXX-*.md`, tickets born from a Known Issue in `tickets/known-issues.md`. Do not copy task details into `PROJECT_STATE.md` — an ID + short title is enough there. **This applies to the Snapshot and the `Open Work` section.**
 - If a Known Issue (`KI-XXX`) names a specific task as affected (the `Terkait` field), also add a back-reference to `KI-XXX` in that task's `Terkait` field/prose in its ticket file — do not leave the link one-way only.
 - `DECISIONS.md` is Append-Only — a new ADR is added as a new entry, old entries are NOT edited/deleted, **except** that the `Status` column (and the `### Status` header in the related `decisions/ADR-XXX.md` file) may get the tag `Accepted — Amended by ADR-YYY (date)` when a new ADR amends it — do this **at the same time** the new ADR is created, do not postpone it (see `PROJECT_RULES.md` § Append-Only for the details of this exception).
 - Changes to a Static Reference (README, PROJECT_OVERVIEW, ARCHITECTURE_OVERVIEW, PROJECT_RULES, baseline documents) are allowed only for structural changes, and must be recorded as an ADR or in the related ticket (ADR-131).
@@ -25,12 +25,12 @@ Address the user as **King Rezi** in all communication and text output (greeting
 At the end of a work session, after all implementation/review/QA agents have finished — summarize what changed, check whether a new ADR is needed (architecture/workflow/repository strategy/business requirement/new domain/major technology changed), then update in this order:
 
 1. The ticket file (`tickets/vXX-*.md` or `tickets/known-issues.md`) — change the ticket status. Do not add session stories.
-2. `AVAILABLE_TICKETS.md` — tasks that became ✅ leave the queue table.
-3. `PROJECT_STATE.md` — only when the phase / milestone / Known Issues / nearest focus changed. The `In Progress` and `Next Tasks` sections are pointers to `AVAILABLE_TICKETS.md`, not places for task details.
+2. GitHub Issues (ADR-172) — update or close the issue of a finished ticket; in `AVAILABLE_TICKETS.md`, a legacy row that became ✅ leaves the table.
+3. `PROJECT_STATE.md` — only when the phase / milestone / Known Issues / nearest focus changed. The Snapshot and `Open Work` section of `PROJECT_STATE.md` point to GitHub Issues and `AVAILABLE_TICKETS.md`; they hold no task details.
 4. **Size guardrails, checked every session:**
    - A Known Issue with status `Resolved` whose closing ticket or commit already exists → remove it from `PROJECT_STATE.md` § Known Issues right then (ADR-131).
-   - `AVAILABLE_TICKETS.md` contains only unfinished tasks.
-   - `PROJECT_STATE.md` § "Completed (Ringkasan)" stays limited to the last 5 items.
+   - `AVAILABLE_TICKETS.md` contains only unfinished legacy rows and the next free ID; open tickets live in GitHub Issues (ADR-172).
+   - `PROJECT_STATE.md` § "Completed (Summary)" stays limited to the last 5 items.
 
 ## Relevant skills
 

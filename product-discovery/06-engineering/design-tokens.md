@@ -194,12 +194,9 @@ Social network accent colors in the Calendar / Account Pill. Must not dominate t
 # Spacing
 
 **Locked (ADR-095).** Base unit: **4px grid**. This scale is locked based on
-values already used consistently in the real Astryx-era code (the `gap`/
-`padding` props on `VStack`/`HStack`/`Stack`/`Grid`) — not new numbers
-invented from scratch. The 4px grid value still stands as a decision after the
-migration to shadcn/ui (ADR-097); its expression in code is now the direct Tailwind
-spacing scale (e.g. `gap-4`, `p-4` for unit 4 = 16px), no longer the numeric Astryx
-`gap`/`padding` props — see `apps/web/.claude/CLAUDE.md`
+values already used consistently in the real code — not new numbers
+invented from scratch. Its expression in code is the direct Tailwind
+spacing scale (e.g. `gap-4`, `p-4` for unit 4 = 16px) — see `apps/web/.claude/CLAUDE.md`
 for the latest shadcn spacing conventions.
 
 | Unit (× 4px) | Px   | Status                                                |
@@ -223,7 +220,7 @@ classic closed list.
 
 ## Semantic Usage Guide
 
-| Context                                                   | Prop (Astryx era) | Value (px)    | Reason                                                              |
+| Context                                                   | Spacing property  | Value (px)    | Reason                                                              |
 | --------------------------------------------------------- | ----------------- | ------------- | ------------------------------------------------------------------- |
 | Icon-to-label (Button, MenuItem, Badge)                   | `gap`             | 1–1.5 (4–6px) | Elements very close, minimal visual distance                        |
 | Items in a tight list/stack (Table rows, Menu items)      | `gap`             | 2 (8px)       | Clear grouping but still dense                                      |
@@ -236,9 +233,7 @@ classic closed list.
 
 ## Prohibitions
 
-The Astryx migration is complete (ADR-097, v0.7, T-102). Active code uses
-Tailwind utilities directly on the 4px scale above. The Astryx-era `VStack` /
-`HStack` prop prohibitions no longer apply.
+Active code uses Tailwind utilities directly on the 4px scale above.
 
 - **Arbitrary values** (`gap-[13px]`, `p-[10px]`) — always use a unit from the
   scale above.
@@ -265,6 +260,8 @@ to follow in new code.
 | ID       | Decision | Value                                                                                                  |
 | -------- | -------- | ------------------------------------------------------------------------------------------------------ |
 | DT-THEME | MVP mode | `TBD` — the project's initial preference: **light-only MVP** (may be changed at design lock)           |
+
+The Light/Dark Mode Toggle is an official feature (ADR-055, amended by ADR-097). It runs on top of the Stone theme tokens (ADR-087) and is not a new theme or token set: the mechanism is Tailwind `dark:` plus the shadcn theme provider (see § Engineering Mapping for the `:root` / `.dark` split).
 
 ---
 

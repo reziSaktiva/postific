@@ -8,131 +8,19 @@
 | Version | 0.1.0 |
 | Status | Active |
 | Owner | Rezi |
-| Last Updated | 2026-07-21 |
+| Last Updated | 2026-12-21 |
 
 ---
 
-# Project Summary
+# Orientation
 
-Postific is a web-based platform that helps users manage all of their social media activity from a single dashboard.
+Postific is a web-based Social Media Management platform: a modern alternative to Buffer, with social integrations through the Outstand API. This file is a short orientation and a pointer list; it holds no product truth.
 
-This project is developed as a modern alternative to Buffer (buffer.com), focusing on a user experience that is simple, fast, and easy to use.
-
-Integration with the various social media platforms will use the **Outstand API**, so the application can focus on user experience and business features without having to build social media integrations from scratch.
-
----
-
-# Product Vision
-
-To build a modern Social Media Management platform that lets marketing teams, startups, and digital agencies manage their social media activity efficiently through a single centralized dashboard.
-
----
-
-# Project Goals
-
-### Short Term
-
-- Build a Minimum Viable Product (MVP)
-- Provide a stable publishing experience
-- Have an architecture that is easy to extend
-- Finish core features before additional features
-
-### Long Term
-
-- Become an alternative to Buffer
-- Support a wide range of social media platforms
-- Have a scalable architecture
-- The user's AI works inside the product through MCP (ADR-138)
-- Support team collaboration and more complex workflows
-
----
-
-# Target Users
-
-Primary Users:
-
-- Marketing Team
-
-Secondary Users:
-
-- Startup
-- Digital Agency
-
-Future Users:
-
-- Enterprise
-
----
-
-# MVP Scope
-
-Main features planned for the MVP:
-
-- Workspace
-- Publishing
-- Analytics
-- Engagement
-- MCP Server (the user's own AI works in Postific, ADR-138)
-- Start Page
-
----
-
-# Supported Social Platforms
-
-Social media platforms supported by the application (ADR-037; via Outstand):
-
-1. Instagram
-2. Facebook
-3. Twitter / X
-4. LinkedIn
-5. TikTok
-6. YouTube
-7. Threads
-8. Pinterest
-
-Source of Truth for the enum: `SocialPlatform` in `packages/shared`.
-
----
-
-# Technical Overview
-
-| Category | Decision |
-| --- | --- |
-| Repository Strategy | Hybrid Monorepo |
-| Runtime | Bun |
-| Framework | Next.js |
-| Language | TypeScript |
-| Architecture | Modular Monolith |
-| Design Pattern | Domain-Driven Design (DDD) |
-| Database | Supabase PostgreSQL |
-| ORM | Prisma |
-| Data Access | Prisma (CRUD) + Supabase client (Realtime, Storage) |
-| Auth | Better Auth |
-| Storage | Supabase Storage |
-| Deployment | Railway |
-| CI | GitHub Actions |
-| Lint / Format | ESLint + Prettier |
-| Pre-commit | Lefthook + lint-staged |
-| Test Runner | Vitest |
-| Env / Secrets | Railway Variables + `.env.local` (native) |
-| Dependencies | Bun workspaces; `^` ranges; root `bun.lock`; manual updates. Astryx is no longer used (ADR-097) |
-| Styling | Tailwind CSS _(direct styling of shadcn/ui components)_ |
-| UI Components | shadcn/ui _(ADR-097, reversing ADR-041 — the migration from Astryx is complete, release v0.7, T-102)_ |
-| External Provider | Outstand API |
-
----
-
-# Development Principles
-
-This project is developed on the following principles:
-
-- Documentation First
-- Business First
-- Domain-Driven Design
-- AI Friendly Development
-- Maintainability over Complexity
-- Scalability by Design
-- Iterative Development
+- Vision, goals, and target users: `../product-discovery/01-business/product-vision.md`, `../product-discovery/01-business/target-market.md`.
+- MVP scope and supported platforms: `../product-discovery/02-product/mvp-definition.md`, `../product-discovery/02-product/product-scope.md` (ADR-037, ADR-138).
+- Bounded Contexts and architecture: `../product-discovery/05-architecture/domain-model.md`.
+- Technology stack: `../product-discovery/06-engineering/README.md`.
+- Working principles: Documentation First, Business First, Domain-Driven Design, Maintainability over Complexity.
 
 ---
 

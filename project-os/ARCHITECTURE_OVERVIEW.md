@@ -4,9 +4,9 @@
 
 | Field | Value |
 | --- | --- |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Active |
-| Last Updated | 2026-10-26 |
+| Last Updated | 2026-12-21 |
 | Audience | Visual blueprint (Figma) + architecture orientation |
 
 ---
@@ -58,7 +58,7 @@ Answers: _who uses the system, and which systems border it?_
                     ┌─────────────────────┐
                     │  Marketing Team     │
                     │  (Primary User)     │
-                    │  Account Owner /    │
+                    │  Owner /    │
                     │  Admin / Creator    │
                     └──────────┬──────────┘
                                │
@@ -90,20 +90,6 @@ Answers: _who uses the system, and which systems border it?_
 │  (via Outstand — not a direct integration from our app)      │
 └──────────────────────────────────────────────────────────────┘
 ```
-
-### Summary of Frame 1.1 relations
-
-| From | To | Relation |
-| --- | --- | --- |
-| Marketing Team | Platform | Manages content & team collaboration in one dashboard |
-| Platform | Outstand API | Publish, upload media working copy, sync comments/analytics, OAuth for connected accounts |
-| Outstand API | Platform | Webhooks `post.published`, `post.error`, `account.token_expired` |
-| Platform | Google OAuth | Social login (besides email/password) |
-| Platform | Supabase | Data persistence, original media, in-app notification channel |
-
-MVP engagement covers only **comments and replies**, through a 30-minute
-sync plus manual refresh. There is no comment/DM webhook and Direct Message
-is not part of the MVP (ADR-040).
 
 ---
 
@@ -151,31 +137,7 @@ Answers: _which containers do we deploy, and how do they talk to each other?_
 └────────┘
 ```
 
-### Container responsibilities
-
-| Container / System | Responsibility | Technology |
-| --- | --- | --- |
-| `web` | UI, API routes, domain logic, auth, ACL to Outstand | Next.js, Bun, Better Auth, Prisma |
-| `cron` | Trigger for internal retries, 30-minute engagement sync, analytics sync, other internal jobs | Railway Cron → `POST /api/jobs/run` |
-| Supabase PostgreSQL | Business data + job queue + multi-tenant RLS (`workspace_id`) | Cloud · `ap-southeast-1` |
-| Supabase Storage | The application's original media | Supabase Storage |
-| Supabase Realtime | In-app notification channel | Supabase Realtime |
-| Outstand API | Social integration, media working copy, publish, comments/replies, analytics | External SaaS |
-| Google OAuth | Optional identity provider | External |
-
-For X/Twitter, the Project Owner configures the BYOK credentials manually in
-the Outstand dashboard. The application does not receive or store the X Client ID/Client
-Secret (ADR-040).
-
-### Environment topology (optional in the same frame / annotation)
-
-| Environment | Deploy branch | Supabase |
-| --- | --- | --- |
-| Production | `main` | Separate project |
-| Staging | `staging` | Separate project |
-| Local | developer machine | Same as the Staging project (ADR-081) |
-
-Two Railway services (`web` + `cron`) exist in **production and staging**.
+The responsibility of each container, the stack, and the environment topology are in `../product-discovery/06-engineering/README.md` and `../product-discovery/05-architecture/`.
 
 ---
 
@@ -223,12 +185,7 @@ Answers: _through which path does a request enter, and which layer may touch wha
 
 ### Layer rules (for labels in Figma)
 
-The full text of the 5 layer rules (Entry Points without business logic, Domain Logic
-without importing Prisma/Supabase/Outstand, cross-domain through the public API, shared
-types only in `packages/shared`) is in **`../AGENTS.md` rules 3-6** — not
-copied here. For Figma diagram labels, just use the layer names from the
-Frame 2.1 diagram above (Entry Points / Application Service / Domain Logic /
-Repository / Infrastructure).
+The layer rules are in `../AGENTS.md` rules 3-6. For Figma diagram labels, use the layer names from the Frame 2.1 diagram above.
 
 ---
 
@@ -269,20 +226,7 @@ Lay them out as a grid inside the Domain Logic / Application Service area (one c
 └─────────────────────────────────────────────────────────────┘
 ```
 
-### Brief mapping BC → Application Service
-
-| BC | Service |
-| --- | --- |
-| BC-01 Identity | `IdentityService` |
-| BC-02 Workspace | `WorkspaceService` |
-| BC-03 Publishing | `PublishingService` |
-| BC-04 MCP Access | `McpAccessService` |
-| BC-05 Engagement | `EngagementService` |
-| BC-06 Analytics | `AnalyticsService` |
-| BC-07 Start Page | `StartPageService` |
-| BC-08 Media | `MediaService` |
-| BC-09 Notification | `NotificationService` |
-| BC-10 Billing | Post-MVP — not yet bootstrapped as a domain folder |
+The Bounded Context list, MVP flags, and the Application Service of each context are in `../product-discovery/05-architecture/domain-model.md`.
 
 ---
 
@@ -316,10 +260,6 @@ Outstand → Route Handler /api/webhooks/outstand
         → DB (+ Notification)
 ```
 
-The MVP events are only `post.published`, `post.error`, and
-`account.token_expired`. Vendor event names are translated by
-`OutstandAdapter`; there is no comment or DM webhook.
-
 ### C. In-app notification
 
 ```text
@@ -339,23 +279,9 @@ Railway Cron (30 minutes) / Manual Refresh
 
 ---
 
-# Tech Stack Snapshot
+# Tech Stack
 
-Summary for the legend / sidebar in Figma (aligned with `PROJECT_OVERVIEW.md`):
-
-| Layer | Choice |
-| --- | --- |
-| Repo | Hybrid Monorepo — `apps/web`, `packages/shared` |
-| Runtime | Bun |
-| Framework | Next.js (App Router) |
-| Architecture | Modular Monolith + DDD |
-| Auth | Better Auth (email/password + Google) |
-| ORM | Prisma |
-| Database / Storage / Realtime | Supabase Cloud |
-| Jobs | PostgreSQL job queue + Railway Cron |
-| Social integration | Outstand API (via ACL) |
-| Deploy | Railway (SEA) — `web` + `cron` |
-| CI | GitHub Actions |
+The stack table lives in `../product-discovery/06-engineering/README.md`.
 
 ---
 

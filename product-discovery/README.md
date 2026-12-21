@@ -186,22 +186,6 @@ The Product Discovery phase is considered finished when:
 
 ---
 
-# Next Phase
-
-After all Exit Criteria are met, the project enters the next phase:
-
-**M7 — Repository & Bootstrap**
-
-In that phase the following will be done:
-
-- Initialize the repository based on the Hybrid Monorepo decision (ADR-001).
-- Set up the workspace and tooling based on the output of Engineering Planning.
-- Configure the development, staging, and production environments.
-- Prepare the CI/CD pipeline.
-- Prepare feature implementation (M8 — Development).
-
----
-
 # Related Documents
 
 - `../project-os/README.md`

@@ -25,26 +25,19 @@ delegation through the Domain → Subagent mapping in
 
 ## Operating rules
 
-1. Status, progress (%), active milestone → **only** in `PROJECT_STATE.md`. **Exception (ADR-062, ADR-131):** open task status is in GitHub Issues (ADR-172) or legacy `AVAILABLE_TICKETS.md`; file tickets in `tickets/vXX-*.md`.
+1. Status, progress, active milestone, and where ticket status lives → `../project-os/PROJECT_RULES.md` § Documentation Governance (home of the rule); the live value is in `PROJECT_STATE.md`.
 2. Material decisions (scope, architecture, stack, BC) → ADR in `DECISIONS.md` before changing the baseline.
 3. Code implementation task → **evaluate subagent delegation first** (`../AGENTS.md` item 3, ADR-063) — see the Domain → Subagent mapping in `.claude/agents/README.md`.
 4. Important discussion insights → `CONVERSATIONS.md`; speculative ideas → `BRAINSTORM.md`.
-5. After work is finished → close the issue via the PR (ADR-172); for a legacy ticket change the status in `tickets/vXX-*.md` and remove its row from `AVAILABLE_TICKETS.md` if already ✅. Update `PROJECT_STATE.md` only if phase/milestone/Known Issues change. Do not copy task detail into `PROJECT_STATE.md`. The session trail is the git commit (ADR-131). A code change must have a ticket. An open KI has a ticket. Order of writing product truth: `product-discovery/` → `context/` (pointer only) → `project-os/` (ADR-132).
+5. After work is finished → follow `PROJECT_RULES.md` (close the issue via the PR, ADR-172; update `PROJECT_STATE.md` only if phase/milestone/Known Issues change). Order of writing product truth: `product-discovery/` → `context/` (pointer only) → `project-os/` (AGENTS.md rule 14).
 6. The language of documentation and communication follows `AGENTS.md` rule 8.
 7. Do not commit/push unless the user explicitly asks. Do not commit secrets (`.env.local`, credentials).
-8. For M8 Outstand implementation, ADR-040 amends the old contract. Read
-   `DECISIONS.md` + `ctx-architecture.md`; do not conclude that the runtime handler/job
-   already exists just because documentation and schema alignment is done.
 
 ---
 
 ## Living vs static
 
-| Type             | File                                                                                                      | May contain status/progress?                           |
-| ---------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| Living           | `PROJECT_STATE.md`, GitHub Issues, `AVAILABLE_TICKETS.md`, `tickets/vXX-*.md` (ADR-062, ADR-131, ADR-172) | Yes (STATE: phase/milestone/%; task: ticket status)    |
-| Append-Only      | `DECISIONS.md` + `decisions/`, `CONVERSATIONS.md`, `BRAINSTORM.md`                                        | Only new entries are added, old entries are not edited |
-| Static reference | README, overview, `product-discovery/` baseline, `SKILL.md`                                               | No — do not put ✅/⏳/%/active phase                   |
+Which document types may carry status or progress, and which are append-only, is defined in `../project-os/PROJECT_RULES.md` § Documentation Governance. Do not copy it here.
 
 ---
 

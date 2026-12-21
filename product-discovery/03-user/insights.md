@@ -125,7 +125,7 @@ Once publishing is running, users need a way to handle priority interactions and
 
 **Implication**
 
-Order of value: Publishing reliability → comment triage → Analytics snapshot. MVP Engagement is limited to Comments Inbox + reply with a 30-minute periodic pull and manual refresh; Direct Messages, mentions, and engagement webhooks are not part of the MVP (ADR-040).
+Order of value: Publishing reliability → comment triage → Analytics snapshot. MVP Engagement is limited to Comments Inbox + reply with a periodic pull and manual refresh; the MVP boundary is in `../02-product/mvp-definition.md` (ADR-040).
 
 ---
 

@@ -18,14 +18,14 @@ Option A: Product + User are combined in this file (not separate `ctx-*` files).
 
 ### Product — `02-product/`
 
-| Document                                                                                 | Summary                                                                       |
-| ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| [`../product-discovery/02-product/README.md`](../product-discovery/02-product/README.md) | Product Baseline v1.0 index (ADR-008)                                         |
-| [`mvp-definition.md`](../product-discovery/02-product/mvp-definition.md)                 | MVP boundary                                                                  |
-| [`product-scope.md`](../product-discovery/02-product/product-scope.md)                   | Scope / non-scope                                                             |
-| [`feature-modules.md`](../product-discovery/02-product/feature-modules.md)               | Feature modules                                                               |
-| [`feature-priority.md`](../product-discovery/02-product/feature-priority.md)             | Priority                                                                      |
-| [`roles-permissions.md`](../product-discovery/02-product/roles-permissions.md)           | Account Owner / Admin / Creator + canonical content status (ADR-012, ADR-074) |
+| Document                                                                                 | Summary                                                               |
+| ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| [`../product-discovery/02-product/README.md`](../product-discovery/02-product/README.md) | Product Baseline v1.0 index (ADR-008)                                 |
+| [`mvp-definition.md`](../product-discovery/02-product/mvp-definition.md)                 | MVP boundary                                                          |
+| [`product-scope.md`](../product-discovery/02-product/product-scope.md)                   | Scope / non-scope                                                     |
+| [`feature-modules.md`](../product-discovery/02-product/feature-modules.md)               | Feature modules                                                       |
+| [`feature-priority.md`](../product-discovery/02-product/feature-priority.md)             | Priority                                                              |
+| [`roles-permissions.md`](../product-discovery/02-product/roles-permissions.md)           | Owner / Admin / Creator + canonical content status (ADR-012, ADR-074) |
 
 ### User — `03-user/`
 
@@ -40,24 +40,18 @@ Option A: Product + User are combined in this file (not separate `ctx-*` files).
 
 ## Operating rules
 
-1. **Canonical personas** (do not rename): Raka, Maya, Sinta, Dimas, Lara.
-2. Canonical roles (ADR-074): Account Owner, Admin, Creator — detail & content status transitions come only from `roles-permissions.md`.
+1. Canonical personas are named only in `user-personas.md`; canonical roles and content status transitions only in `roles-permissions.md` (ADR-074). Do not rename them.
+2. Role and content-status detail is not repeated here.
 3. Do not add features outside the MVP/scope without an ADR + a Product Baseline update.
 4. Canonical content status (Draft → … → Published/Failed) must be consistent with `roles-permissions.md` and UX.
 5. Pricing / competitor / business metrics discussion → read `01-business/`; do not invent new numbers or positioning in code.
-6. The MVP Engagement scope follows ADR-040: comments + replies through a 30-minute
-   sync and manual refresh. Direct Messages, mentions, and engagement webhooks
-   are not MVP.
+6. The MVP Engagement boundary is stated in `mvp-definition.md` and `product-scope.md`.
 
 ---
 
-## MVP (quick recall)
+## MVP
 
-Core modules: Workspace, Publishing, Analytics, Engagement, MCP Access (ADR-138), Start Page (+ Identity, Media, Notification as supporting).
-
-Billing (BC-10) = **Post-MVP**.
-
-Module/BC detail → `ctx-domain.md`. Screen flows → `ctx-design.md` (UX).
+MVP modules and the Post-MVP list live in `../product-discovery/02-product/mvp-definition.md`; the Bounded Context list in `../product-discovery/05-architecture/domain-model.md`. Screen flows → `ctx-design.md` (UX).
 
 ---
 

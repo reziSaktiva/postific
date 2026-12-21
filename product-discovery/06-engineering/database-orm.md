@@ -274,6 +274,13 @@ The dual-context pattern from `auth-strategy.md` still applies; the only thing t
 3. Subsequent Prisma queries run in the same connection/transaction.
 4. Business authorization stays in the Application Service (RBAC); RLS is a safety net.
 
+**Usage rules for `withCurrentUser`:**
+
+- Every Prisma query, read or write, on a table that has RLS is wrapped with `withCurrentUser(userId, (tx) => ...)` (`apps/web/src/lib/prisma/with-current-user.ts`). Inside the callback use the `tx` client, never the `prisma` singleton, because the setting lives only in that transaction.
+- Already inside an outer transaction: call `setCurrentUserId(tx, userId)` as the first statement. Do not nest `withCurrentUser`: it opens a second transaction and breaks atomicity (precedent: `createWithOwner`).
+- Without `app.current_user_id` the `USING` policy matches nothing and does not throw: `findMany` returns `[]`, and `updateMany`/`deleteMany` report 0 rows.
+- Precedents: write `updateImportWatermark` (T-090); read `getMember`, `listMembers`, `getChannelOrder`.
+
 > **Correction (2026-08-13, T-017):** SQL policies that compare
 > `app.current_user_id` must **not** cast to `::uuid` — Better
 > Auth's `identity_user.id` is a `cuid()` string (`text`), not a UUID, and
@@ -318,7 +325,7 @@ This completes the placeholder in `auth-strategy.md`: Better Auth's driver/diale
 | Subscribe to Realtime `notifications`  | Job queue CRUD (`background_jobs`)                              |
 | Storage bucket admin operations        | Analytics / engagement / publishing queries                     |
 
-Supabase Storage stores the original media. The Outstand working copy flow (request upload URL → `PUT` → confirm) is HTTP through the ACL, not Supabase/Prisma CRUD. Outstand media metadata may optionally be persisted via the Media repository.
+Supabase Storage stores the original media. The Outstand working copy flow (`../05-architecture/integration-layer.md` IL-D07) is HTTP through the ACL, not Supabase/Prisma CRUD. Outstand media metadata may optionally be persisted via the Media repository.
 
 Domain repositories must **not** depend on `@supabase/supabase-js` for persistence.
 

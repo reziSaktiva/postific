@@ -1,0 +1,17 @@
+[
+  {
+    "path": "project-os/PROJECT_STATE.md",
+    "text": "waits for production traffic) in `AVAILABLE_TICKETS.md`; a finding from that verification",
+    "reason": "Quoted history: frozen Snapshot history section of PROJECT_STATE.md, text unchanged by decision (T-307, ADR-172)"
+  },
+  {
+    "path": "project-os/PROJECT_STATE.md",
+    "text": "Tickets **T-148–T-157** in [`tickets/v05-mcp-server-mvp.md`]",
+    "reason": "Quoted history: frozen Snapshot history section of PROJECT_STATE.md, text unchanged by decision (T-307, ADR-172)"
+  },
+  {
+    "path": "project-os/PROJECT_STATE.md",
+    "text": "are in `AVAILABLE_TICKETS.md`; code may be written through those tickets",
+    "reason": "Quoted history: frozen Snapshot history section of PROJECT_STATE.md, text unchanged by decision (T-307, ADR-172)"
+  }
+]

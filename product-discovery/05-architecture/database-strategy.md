@@ -740,7 +740,7 @@ avatars/users/{user_id}/avatar.{ext}
 
 `media_items.storage_path` is the source of truth for the original's location. `media_items.url`, if filled, is only an application access URL cache and may expire; the application layer generates a new signed URL from `storage_path`.
 
-For publishing, the application does **not** send a Supabase signed URL to Outstand. The application requests an Outstand upload URL, performs a `PUT`, confirms the upload, then uses the Outstand working copy URL. `outstand_media_id`/`outstand_media_url` may be persisted optionally.
+For publishing, the application does **not** send a Supabase signed URL to Outstand. The working copy flow is defined in `integration-layer.md` IL-D07. `outstand_media_id`/`outstand_media_url` may be persisted optionally.
 
 ---
 

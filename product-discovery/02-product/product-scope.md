@@ -56,6 +56,8 @@ Includes:
 * Calendar
 * Publishing History
 
+Supported social platforms (ADR-037; the product list; the diagram in integration-layer.md and the SocialPlatform enum in domain-model.md repeat it as a model): Instagram, Facebook, X, LinkedIn, TikTok, YouTube, Threads, Pinterest.
+
 ---
 
 ## Analytics
@@ -80,7 +82,7 @@ Includes:
 * Comments
 * Comment Replies
 * Inbox
-* Periodic Pull every 30 minutes
+* Periodic Pull (interval: `../05-architecture/background-jobs.md`, JOB-03)
 * Manual Refresh
 
 Post-MVP improvements (Should Have, ADR-157): comment status and grouping by post.

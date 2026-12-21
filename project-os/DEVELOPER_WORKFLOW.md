@@ -126,21 +126,21 @@ separate cycles after content is published, see `user-flows.md` directly.
 
 Six canonical statuses and who may trigger each transition — from
 `product-discovery/02-product/roles-permissions.md`. Since ADR-074 (3 roles:
-Account Owner/Admin/Creator), all roles have the same rights for content
+Owner/Admin/Creator), all roles have the same rights for content
 status transitions — no role is limited to only reaching `In Review` anymore.
 
 ```mermaid
 flowchart TD
   N((new)) --> D[Draft]
-  D -->|anyone: Account Owner/Admin/Creator| IR[In Review]
-  IR -->|back: Account Owner/Admin/Creator| D
-  IR -->|Account Owner/Admin/Creator| RS[Ready to Schedule]
-  RS -->|Account Owner/Admin/Creator| SC[Scheduled]
-  D -->|Account Owner/Admin/Creator, skip review| SC
-  SC -->|unschedule: Account Owner/Admin/Creator| D
+  D -->|anyone: Owner/Admin/Creator| IR[In Review]
+  IR -->|back: Owner/Admin/Creator| D
+  IR -->|Owner/Admin/Creator| RS[Ready to Schedule]
+  RS -->|Owner/Admin/Creator| SC[Scheduled]
+  D -->|Owner/Admin/Creator, skip review| SC
+  SC -->|unschedule: Owner/Admin/Creator| D
   SC -->|automatic, system| PB[Published]
   SC -->|automatic, system| FL[Failed]
-  FL -->|Account Owner/Admin/Creator| D
+  FL -->|Owner/Admin/Creator| D
 ```
 
 **Note:** A post that is already `Scheduled` is **not** automatically
@@ -158,7 +158,7 @@ queue until the account reconnects.
 - `../context/README.md` — index of AI Context per domain
 - `PROJECT_STATE.md` — phase, milestone, Known Issues, blockers
 - GitHub Issues — open tickets and active specs (ADR-172)
-- `AVAILABLE_TICKETS.md` — legacy queue, no longer extended (ADR-172); release tickets in `tickets/vXX-*.md`, Known Issue tickets in `tickets/known-issues.md` (ADR-134)
+- `AVAILABLE_TICKETS.md` — legacy rows and the next free T-NNN ID (ADR-172); where each ticket status lives: `PROJECT_RULES.md` § Documentation Governance
 - `specs/README.md` — spec shape (finished specs stay as files) for work that spans more than one session (ADR-131)
 - `DECISIONS.md` — ADR index; full text in `decisions/`
 - `../product-discovery/04-ux/user-flows.md` — full flows (UF-01 through UF-06)

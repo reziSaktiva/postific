@@ -33,16 +33,16 @@ context/
 
 ## Hard boundaries between files
 
-| File                    | Included                                                                                | Not included                                                   |
-| ----------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| `ctx-project`           | How the project works, phase/state, governance, ADR index                               | Product/UX/architecture detail                                 |
-| `ctx-business`          | Vision, market, MVP/scope, roles, persona                                               | DDD BC, technical stack, code patterns                         |
-| `ctx-domain`            | BC, entity, shared types, domain boundary rules                                         | Infra, Prisma schema detail, UI                                |
-| `ctx-architecture`      | _What & why_ of the system: layer, Outstand ACL, jobs, auth arch, realtime, DB strategy | Env config, DX scripts, code style                             |
-| `ctx-technical-context` | _Stack & infra_: Bun/Next, Prisma, Better Auth config, Railway, env, CI                 | Domain folder patterns, code naming conventions                |
-| `ctx-development`       | DX, local/CI commands, lint/format/test, **coding rules/conventions**                   | Application Service patterns / where a feature goes in folders |
-| `ctx-implementation`    | _How to write a feature_ in the repo: entry → service → domain → repo, import rules     | Stack decisions or business pricing                            |
-| `ctx-design`            | Pointer to UX flows/IA (`04-ux/`) and the Postific design artifact (ADR-140)            | Detailed React component implementation                        |
+| File                    | Included                                                                                             | Not included                                                   |
+| ----------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `ctx-project`           | How the project works, phase/state, governance, ADR index                                            | Product/UX/architecture detail                                 |
+| `ctx-business`          | Vision, market, MVP/scope, roles, persona                                                            | DDD BC, technical stack, code patterns                         |
+| `ctx-domain`            | BC, entity, shared types, domain boundary rules                                                      | Infra, Prisma schema detail, UI                                |
+| `ctx-architecture`      | _What & why_ of the system: layer, Outstand ACL, jobs, auth arch, realtime, DB strategy              | Env config, DX scripts, code style                             |
+| `ctx-technical-context` | _Stack & infra_ pointers (stack table home: `06-engineering/README.md`), env, CI, tool compatibility | Domain folder patterns, code naming conventions                |
+| `ctx-development`       | DX, local/CI commands, lint/format/test, **coding rules/conventions**                                | Application Service patterns / where a feature goes in folders |
+| `ctx-implementation`    | _How to write a feature_ in the repo: entry → service → domain → repo, import rules                  | Stack decisions or business pricing                            |
+| `ctx-design`            | Pointer to UX flows/IA (`04-ux/`) and the Postific design artifact (ADR-140)                         | Detailed React component implementation                        |
 
 ---
 
@@ -51,7 +51,7 @@ context/
 1. Read `../AGENTS.md` and the Snapshot in `../project-os/PROJECT_STATE.md` first. If you are going to work a task: pick an open GitHub Issue (ADR-172); for a legacy row, continue to `../project-os/AVAILABLE_TICKETS.md` and stop there to choose an ID, then open only that ticket's section in `tickets/vXX-*.md`.
 2. Open **one or two** `ctx-*` files relevant to the task (see the mapping table in `.claude/skills/project-os-navigator/SKILL.md`).
 3. Follow the links to the baseline; read the source document before changing code or making a material decision.
-4. Do not duplicate progress status (% / ✅ / phase) in `context/` files — it lives only in `PROJECT_STATE.md`, except task status, whose home is GitHub Issues (open) + `tickets/` (finished) (ADR-062, ADR-131, ADR-172).
+4. Do not duplicate progress status in `context/` files; where status and ticket state live is defined in `../project-os/PROJECT_RULES.md` § Documentation Governance.
 
 ---
 

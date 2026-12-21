@@ -99,7 +99,7 @@ apps/web/
 ├── src/
 │   ├── app/                      ← Next.js App Router (routing & UI)
 │   ├── domains/                  ← Domain Logic (9 BC MVP; Billing post-MVP)
-│   ├── components/               ← shadcn/ui + feature components (migrated from Astryx, ADR-097)
+│   ├── components/               ← shadcn/ui + feature components (ADR-097)
 │   ├── lib/                      ← Infrastructure Clients & Utilities
 │   └── proxy.ts                  ← Auth guard + workspace context injection (Next.js 16 "Proxy", formerly middleware.ts)
 ├── public/                       ← Static assets
@@ -336,20 +336,12 @@ src/components/
 
 **Rules:**
 
-- **shadcn/ui is the permanent component system foundation** (ADR-097, reversing
-  ADR-041). The migration from Astryx is complete (release v0.7, T-102); its history
-  is in `tickets/v07-astryx-shadcn-migration.md`.
-- `ui/` holds the shadcn components copied by the CLI/MCP; additional wrappers are made
-  only for critical components, widely used components, consistent application
-  defaults, or product behavior adaptation.
+- **The UI foundation rule (shadcn/ui, Tailwind, wrapper policy) is in `dependency-strategy.md` § UI Component System.**
+- `ui/` holds the shadcn components copied by the CLI/MCP, plus selective wrappers.
 - Simple shadcn components that are only used locally may be imported
   directly from their copied location in `ui/`.
-- Tailwind is used directly as the styling of shadcn components (no longer
-  layout-only like the Astryx era).
 - Use the Stone theme tokens (ADR-087) as the value reference during feature
-  development, mapped to the shadcn CSS variables. `@stylexjs/stylex` is removed
-  entirely from the project dependencies (ADR-082, now irrelevant because
-  Astryx itself is no longer used).
+  development (`design-tokens.md`).
 - Feature components must not contain business logic — the logic is in domain services.
 - **Naming follows the same rules as the local `components/` in
   `src/app/`** (see "Local `components/` folder naming & placement

@@ -2,13 +2,11 @@
 
 ## Snapshot
 
-- **Phase / Milestone:** Phase 6 — Implementation · M8 — Development (Sprint 5) · Overall: M7 100%, M8 in progress
+- **Phase / Milestone:** Phase 6 — Implementation · M8 — Development (Sprint 5) · M7 100%, M8 in progress
 - **Active Mode:** Ready for Development — implement product features according to the Architecture & Engineering Baseline
-- **Top Next Tasks:** Open tickets are tracked as GitHub Issues #341 to #371 (ADR-172, 2026-12-21); status lives in the issue. In progress: T-329 (S-010 staging verification, #368), T-336 and T-337 (S-011, #362, #363), T-351 (S-012, #361). Stay in files: T-119 and T-158 (King Rezi manual steps), T-312 (KI-110, security). Earlier text (S-009/S-010 wave narrative, to 2026-12-02) is in "Snapshot history".
-- **Blocker:** 1 active blocker — KI-015 (Google OAuth). The T-051 migration and the remaining KI-025 follow-ups are verified closed on staging (2026-10-13). Details in the **Blockers** section.
-- **Active specs:** S-010 Analyze redesign (ADR-169, issue #369, [`specs/S-010.md`](specs/S-010.md)), S-011 MCP user friendly (ADR-170, issue #370, [`specs/S-011.md`](specs/S-011.md)), S-012 Product UI in English (ADR-171, issue #371, [`specs/S-012.md`](specs/S-012.md)). The spec files stay the design source; progress is tracked in the issues (ADR-172). Earlier context per spec is in "Snapshot history" at the end of this file (not read at session start).
-- **Task queue:** [`AVAILABLE_TICKETS.md`](AVAILABLE_TICKETS.md) (rows not yet moved) plus open GitHub Issues #341 to #371 (ADR-172). Tickets, including finished ones, are in `tickets/`. Do not look for task details in this file.
-- Phase/mode/issue details are in the sections below. Finished tickets are in `tickets/`. Decisions are in `DECISIONS.md`.
+- **Blocker:** 1 active blocker — KI-015 (Google OAuth). Details in the **Blockers** section.
+- **Focus:** S-013 One home per fact across the document layers (spec #374).
+- **Open tickets and active specs:** GitHub Issues, `gh issue list -R reziSaktiva/postific` (ADR-172). Legacy rows and the next free T-NNN ID are in [`AVAILABLE_TICKETS.md`](AVAILABLE_TICKETS.md); finished tickets are in `tickets/`. Do not look for task details in this file.
 
 ---
 
@@ -16,43 +14,15 @@
 
 | Field | Value |
 | --- | --- |
-| Version | 1.1.12 |
+| Version | 1.2.0 |
 | Status | Active |
 | Last Updated | 2026-12-21 |
 
 ---
 
-## Current Status
-
-| Item | Value |
-| --- | --- |
-| Current Phase | Phase 6 — Implementation |
-| Current Milestone | M8 — Development |
-| Current Sprint | Sprint 5 |
-| Overall Progress | M7 100% · M8 in progress |
-| Project Status | M8 in progress — Publishing MVP (Real OutstandAdapter required; the production-path Fake removed, ADR-119) |
-
----
-
 ## Current Focus
 
-M7 Repository & Bootstrap is **finished**. M8 Development is **in progress**.
-
-- **AI Context layer** (`context/`) is scaffolded (option A) — index + operational agent rules; not a duplicate of the baseline.
-- `AGENTS.md` at the root exists; the relevant official vendor skills (Prisma,
-  Better Auth, Vercel, Supabase) are installed in `.claude/skills/` —
-  the only skill location since ADR-064 (`.agents/skills/` was deleted).
-- The project is worked on in **two tools**: Claude Code (primary) and Cursor. Parity of
-  agent assets + two twin file pairs that must be kept in sync (MCP config,
-  secret-read protection) are documented in the section "Tool compatibility"
-  in `AGENTS.md` (ADR-064).
-- The real Outstand runtime integration (ADR-040) is live through the Real
-  OutstandAdapter (T-025 ✅, KI-003 Resolved); the production-path Fake was deleted
-  (T-106 ✅, ADR-119 — `OUTSTAND_API_KEY` required). The Astryx→shadcn/ui UI
-  migration (ADR-097, release v0.7) is 100% complete — its tickets are in
-  `tickets/v07-astryx-shadcn-migration.md`, not here.
-- The **task queue** is in [`AVAILABLE_TICKETS.md`](AVAILABLE_TICKETS.md). Tickets
-  per release are in `tickets/` (ADR-062, ADR-131).
+M7 Repository & Bootstrap is **finished**. M8 Development is **in progress**. The nearest focus is in the Snapshot; the rules and decisions behind the setup are in `AGENTS.md` and `DECISIONS.md`.
 
 ---
 
@@ -60,11 +30,9 @@ M7 Repository & Bootstrap is **finished**. M8 Development is **in progress**.
 
 Current Mode: Ready for Development
 
-Current Phase: Phase 6 / M8 Development in progress
-
 Current Objective:
 
-- Start implementing product features according to the Architecture & Engineering Baseline
+- Implement product features according to the Architecture & Engineering Baseline
 - Use `context/` + `AGENTS.md` as the agent's entry point while coding
 
 Allowed Actions:
@@ -99,24 +67,9 @@ Restricted Actions:
 
 ---
 
-## In Progress
+## Open Work
 
-Tasks with status 🟡 exist **only** in [`AVAILABLE_TICKETS.md`](AVAILABLE_TICKETS.md)
-and their ticket section in `tickets/vXX-*.md` (ADR-131) — they are not duplicated here.
-
-Non-task notes (not tasks, so they do belong here): the template
-`design-tokens.md` has status Draft / TBD; final values evolve iteratively
-co-equal with the design artifact (ADR-140, replacing ADR-056) — there is no longer a "designer
-joins" gate, this project will not hire an external designer (ADR-057,
-amending ADR-038 & ADR-041).
-
----
-
-## Next Tasks
-
-The queue of unfinished tasks is in **[`AVAILABLE_TICKETS.md`](AVAILABLE_TICKETS.md)**.
-The Snapshot above already copies their IDs + short titles. **Do not rewrite the
-task list/details here** (ADR-062, ADR-131).
+Open tickets and active specs are GitHub Issues (ADR-172): `gh issue list -R reziSaktiva/postific`. Legacy rows and the next free T-NNN ID are in `AVAILABLE_TICKETS.md`. This file does not list tasks (ADR-062, ADR-131).
 
 ---
 
@@ -163,7 +116,7 @@ via Supabase MCP), real end-to-end retest of 5 webhook scenarios all PASS.
 is live & verified, see the tickets in `tickets/`. The remaining production gap
 is recorded separately as **KI-028** (does not block M8/T-027 staging).
 
-**Staging web URL:** https://web-staging-60d7.up.railway.app/ (Railway project `Postific`, environment `staging`, service `web`; recorded 2026-11-27 from King Rezi). The Outstand webhook endpoint is `https://web-staging-60d7.up.railway.app/api/webhooks/outstand` (T-311).
+**Staging web URL and webhook endpoint:** see `../product-discovery/06-engineering/deployment-infrastructure.md` (KI-025).
 
 **Resolved 2026-08-24:** KI-034 (QA Najwa has not retested the golden path of workspace switch
 with the new Tier 2 confirmation dialog, T-089.6/ADR-089) — Najwa's
@@ -210,7 +163,7 @@ The latest ADRs. Full list (index + link to each ADR): see `DECISIONS.md`.
 
 ## Related Documents
 
-- AVAILABLE_TICKETS.md — queue of unfinished tasks; tickets in `tickets/`
+- AVAILABLE_TICKETS.md — legacy queue and the next free T-NNN ID; open tickets are GitHub Issues (ADR-172)
 - PROJECT_OVERVIEW.md
 - ARCHITECTURE_OVERVIEW.md
 - PROJECT_RULES.md

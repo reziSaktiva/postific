@@ -14,20 +14,20 @@ The product supports team collaboration within a single Workspace. Each member h
 
 This roles approach follows the principle of **visibility without bureaucracy** (UXP-06): every team member can see the status of work, but access control is designed to be proportional to the MVP's coordination needs — not layered workflow enforcement.
 
-The product has **3 roles**: Account Owner, Admin, Creator (ADR-074 — previously 4 roles, with an extra "Manager" role that was removed because its operational responsibilities were merged into Creator).
+The product has **3 roles**: Owner, Admin, Creator (the UI shows Owner as "Account Owner"; ADR-074 — previously 4 roles, with an extra "Manager" role that was removed because its operational responsibilities were merged into Creator).
 
 ---
 
 # Roles
 
-## Account Owner
+## Owner
 
 The workspace owner. This role is held by the person who registers the workspace on the platform — usually the team lead, founder, or account lead.
 
 **Characteristics:**
-- There is only one Account Owner per workspace.
-- The Account Owner cannot be removed by an Admin or another Member.
-- Ownership can be transferred to another Admin — a **two-step** process: the Account Owner
+- There is only one Owner per workspace.
+- The Owner cannot be removed by an Admin or another Member.
+- Ownership can be transferred to another Admin — a **two-step** process: the Owner
   triggers the transfer, and the target Admin must accept it (`acceptOwnershipTransfer`)
   before the roles actually swap; it is not a direct one-sided swap
   (ADR-050).
@@ -52,11 +52,11 @@ The workspace owner. This role is held by the person who registers the workspace
 
 ## Admin
 
-The Admin is trusted by the Account Owner. This role suits a senior manager or a second-in-command who needs to run workspace operations fully, without the right to delete the workspace or transfer ownership.
+The Admin is trusted by the Owner. This role suits a senior manager or a second-in-command who needs to run workspace operations fully, without the right to delete the workspace or transfer ownership.
 
 **Characteristics:**
 - A workspace can have more than one Admin.
-- An Admin cannot change the Account Owner's role or remove the Account Owner from the workspace.
+- An Admin cannot change the Owner's role or remove the Owner from the workspace.
 
 **Access Rights:**
 
@@ -65,7 +65,7 @@ The Admin is trusted by the Account Owner. This role suits a senior manager or a
 | Organization Settings | Read and change (cannot delete workspace) |
 | Billing & Subscription | Read (cannot change plan) |
 | Connected Accounts | Add, remove, manage all social media accounts |
-| Members | Invite, remove, change role (except the Account Owner role) |
+| Members | Invite, remove, change role (except the Owner role) |
 | Brand Settings | Read and change |
 | Content | Create, edit, delete, schedule, publish all content |
 | Start Page | Full management (profile, links, theme, publish/unpublish, view analytics) — ADR-144 |
@@ -106,14 +106,14 @@ The Creator is a content operator — covering draft creation **and** schedule/p
 
 # Permissions Summary by Role
 
-| Capability | Account Owner | Admin | Creator |
+| Capability | Owner | Admin | Creator |
 | ---------- | ------------- | ----- | ------- |
 | Delete workspace (Tier 1 confirmation required, ADR-049) | ✅ | ❌ | ❌ |
 | Transfer ownership (Tier 1 confirmation required, ADR-049) | ✅ | ❌ | ❌ |
 | Manage billing | ✅ | 👁 | ❌ |
 | Manage Organization Settings | ✅ | ✅ | ❌ |
 | Invite/remove members (removal requires Tier 2 confirmation, ADR-049) | ✅ | ✅ | ❌ |
-| Change member role (Tier 2 confirmation required, ADR-049) | ✅ | ✅ (except Account Owner) | ❌ |
+| Change member role (Tier 2 confirmation required, ADR-049) | ✅ | ✅ (except Owner) | ❌ |
 | Add/remove connected accounts (removal must go through Disconnect Confirmation, ADR-048) | ✅ | ✅ | ❌ |
 | Create/edit content | ✅ | ✅ | ✅ |
 | Schedule/publish content (including Publish Now, ADR-047) | ✅ | ✅ | ✅ |
@@ -133,13 +133,14 @@ Below is the list of content statuses that apply across the whole product. This 
 | Status | Description |
 | ------ | ----------- |
 | `Draft` | Content is being created or edited. Not yet ready for review or scheduling. |
-| `In Review` | The Creator has marked the content as ready for review. Waiting for confirmation from the Admin/Account Owner (optional — can be skipped). |
+| `In Review` | The Creator has marked the content as ready for review. Waiting for confirmation from the Admin/Owner (optional — can be skipped). |
 | `Ready to Schedule` | The content has been approved informally. Ready to be scheduled. |
 | `Scheduled` | The content has a publish time. The system will publish it automatically. |
 | `Published` | The content has been successfully published to the social media platform. |
 | `Failed` | The content failed to publish. Requires manual action to fix or reschedule. |
+| `Imported` | The content was pulled in from a connected social account (created directly on the platform, ADR-093). Terminal and read-only: no transitions to or from other statuses, and no edit, delete, or reschedule. |
 
-**Important note:** `In Review` and `Ready to Schedule` are lightweight coordination statuses — not enforcement of a layered approval workflow (UXP-06). Because the Creator can now schedule on their own, anyone (Account Owner/Admin/Creator) can skip `In Review`/`Ready to Schedule` and schedule content directly from `Draft` if the team context allows it.
+**Important note:** `In Review` and `Ready to Schedule` are lightweight coordination statuses — not enforcement of a layered approval workflow (UXP-06). Because the Creator can now schedule on their own, anyone (Owner/Admin/Creator) can skip `In Review`/`Ready to Schedule` and schedule content directly from `Draft` if the team context allows it.
 
 ---
 
@@ -147,7 +148,7 @@ Below is the list of content statuses that apply across the whole product. This 
 
 The following table defines who can trigger each content status transition.
 
-| Transition | Account Owner | Admin | Creator | System |
+| Transition | Owner | Admin | Creator | System |
 | ---------- | ------------- | ----- | ------- | ------ |
 | (new) → `Draft` | ✅ | ✅ | ✅ | — |
 | `Draft` → `In Review` | ✅ | ✅ | ✅ | — |
@@ -166,10 +167,10 @@ The following table defines who can trigger each content status transition.
 
 **Notes:**
 - All transitions that require a specific role require logging in with that role — not a manual check.
-- All roles (Account Owner, Admin, Creator) have the same rights for content status transitions — there is no longer a role limited to only "In Review" as in the previous 4-role structure.
+- All roles (Owner, Admin, Creator) have the same rights for content status transitions — there is no longer a role limited to only "In Review" as in the previous 4-role structure.
 - `Draft` → `In Review` is "Ajukan Review" in the Draft Editor (new or existing post); `In Review` → `Draft` and `In Review` → `Ready to Schedule` are "Kembalikan ke Draft" and "Tandai Ready" in Approvals. Nothing blocks on approval, so Schedule and Publish Now stay available from `In Review`. Draft Editor save and delete are also allowed for `In Review` and `Ready to Schedule` with the status unchanged (T-297).
 - The `Scheduled → Published` and `Scheduled → Failed` transitions are fully automatic by the system — no user action is needed.
-- **Publish Now (ADR-047):** `Draft → Published` directly (skipping `In Review`/`Ready to Schedule`/`Scheduled`) is limited to the **exact same** roles as Schedule (Account Owner/Admin/Creator) — not a new, stricter access level. This is consistent with the "Schedule/publish content" row in the permissions summary table above. Publish Now is riskier than Schedule (goes live immediately, with no `cancelSchedule` window for correction), so the UI must show an explicit confirmation before execution (in line with UXP-06).
+- **Publish Now (ADR-047):** `Draft → Published` directly (skipping `In Review`/`Ready to Schedule`/`Scheduled`) is limited to the **exact same** roles as Schedule (Owner/Admin/Creator) — not a new, stricter access level. This is consistent with the "Schedule/publish content" row in the permissions summary table above. Publish Now is riskier than Schedule (goes live immediately, with no `cancelSchedule` window for correction), so the UI must show an explicit confirmation before execution (in line with UXP-06).
 
 ---
 
@@ -179,10 +180,10 @@ This document is traceable to User Discovery Baseline v1.0 through the following
 
 | Persona | Role on the Platform | Notes |
 | ------- | -------------------- | ----- |
-| Maya — Marketing Manager | Admin or Account Owner | Buyer; high visibility, rarely creates content directly |
+| Maya — Marketing Manager | Admin or Owner | Buyer; high visibility, rarely creates content directly |
 | Raka — Social Media Manager | Creator | Primary daily user; publishing and queue operator — the Creator role now includes the schedule/publish rights that used to be in the Manager role |
 | Sinta — Content Creator | Creator | Focused on creating drafts; can now also schedule on their own if the team workflow allows |
-| Dimas — Startup Growth Lead | Account Owner | Solo/small team; likely holds all roles |
+| Dimas — Startup Growth Lead | Owner | Solo/small team; likely holds all roles |
 | Lara — Agency Social Lead | Admin or Creator | Multi-account oversight; small team coordination |
 
 ---

@@ -14,7 +14,7 @@ Address the user as **King Rezi** in all communication and text output (greeting
 ## Required reading before work
 
 1. `AGENTS.md` (root) — hard rules, baseline pointers.
-2. `project-os/PROJECT_STATE.md` — Next Tasks, Active Conversation Mode, current restricted actions.
+2. `project-os/PROJECT_STATE.md` — Snapshot (focus, blocker), Active Conversation Mode, current restricted actions.
 3. `context/ctx-implementation.md` + `context/ctx-domain.md` — the entry→service→domain→repo pattern, DDD boundaries.
 4. The baseline for the feature (see the mapping table in `.claude/skills/project-os-navigator/SKILL.md`): `product-discovery/05-architecture/`, `product-discovery/04-ux/key-screen-patterns.md`, and the relevant ADRs in `project-os/DECISIONS.md`.
 

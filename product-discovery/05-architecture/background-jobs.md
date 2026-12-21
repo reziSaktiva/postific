@@ -25,7 +25,7 @@ The following decisions were set before this document was created and are the fo
 | Database Platform | Supabase PostgreSQL Cloud | Pre-architecture decision |
 | Deployment | Railway | Pre-architecture decision |
 | Social Media Integration | Outstand API (webhook for post status) | ADR-005 |
-| Webhook Handling | Raw-body HMAC verification → idempotent durable receipt → ACK 2xx → internal processing | ADR-020, ADR-040 |
+| Webhook Handling | Ingest sequence defined in `integration-layer.md` IL-D03; internal processing is JOB-01 | ADR-020, ADR-040 |
 | Schema Organization | Single `public` schema with a domain prefix | ADR-014 |
 
 ---
@@ -47,7 +47,7 @@ The system needs two categories of background jobs:
 
 The system uses a **PostgreSQL-backed job queue** with the `background_jobs` table as the source of truth for job status. Job execution is triggered by:
 
-1. **Railway Cron** — calls the `/api/jobs/run` Route Handler at a given interval (every minute for event-driven jobs and every 30 minutes for the JOB-03 Engagement sync; Analytics, JOB-08 MCP audit purge, and JOB-10 import thumbnail sweep each have their own daily schedule).
+1. **Railway Cron** — calls the `/api/jobs/run` Route Handler at a given interval (every minute for event-driven jobs and on the JOB-03 schedule for the Engagement sync; Analytics, JOB-08 MCP audit purge, and JOB-10 import thumbnail sweep each have their own daily schedule).
 2. **Ingestion/Application Service** — writes a new job to the `background_jobs` table when there is a new webhook receipt or another async operation.
 
 ```
@@ -129,7 +129,7 @@ pending → running → done
 }
 ```
 
-**Handler:** Loads the raw payload of the receipt that has passed HMAC from `outstand_webhook_events`, marks it `processing`, then calls `WebhookProcessor`. Official MVP events: `post.published`, `post.error`, `account.token_expired`. The ACL maps `post.error` → domain status `failed`, and `account.token_expired` → account status `error`/reconnect.
+**Handler:** Loads the raw payload of the receipt that has passed HMAC from `outstand_webhook_events`, marks it `processing`, then calls `WebhookProcessor`. Official MVP events and the ACL mapping to domain statuses are defined in `integration-layer.md` § Webhook Event List.
 
 **Retry:** Maximum 3 times. Interval: 5 minutes, 15 minutes, 60 minutes (exponential backoff).
 
@@ -165,7 +165,7 @@ pending → running → done
 
 ## JOB-03 — Engagement Sync
 
-**Trigger:** Railway Cron (periodic, every 30 minutes).
+**Trigger:** Railway Cron (periodic, every 30 minutes — defined here (see also the cron diagram below); other documents say "periodic pull").
 
 **Type:** `engagement.sync`
 
@@ -456,7 +456,7 @@ More advanced monitoring (alerting, dashboard) is documented in Engineering Plan
 | BG-D05 | Max 10 jobs per run | Prevents a Railway timeout (max 30 seconds per request) |
 | BG-D06 | Dead letter = status `failed` in the table | Sufficient for the MVP; no separate queue needed |
 | BG-D07 | JOB-01 processes the internal durable receipt (`outstand.webhook.process`) | Separates vendor delivery retry from internal processing retry |
-| BG-D08 | JOB-03 is the main source of comments/replies every 30 minutes + manual refresh | Outstand does not provide an MVP Engagement webhook |
+| BG-D08 | JOB-03 is the main source of comments/replies, plus manual refresh | Outstand does not provide an MVP Engagement webhook |
 | BG-D09 | ADR-040 | BG-D07–D08 amend the semantics of the old JOB-01 and Engagement |
 
 ---

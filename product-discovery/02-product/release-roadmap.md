@@ -107,14 +107,14 @@ Focus:
 * Comments
 * Comments Inbox
 * Reply Management
-* Periodic Pull every 30 minutes
+* Periodic Pull (interval: `../05-architecture/background-jobs.md`, JOB-03)
 * Manual Refresh
 
 Outcome:
 
-Users can read and reply to comments without switching platforms, with data refreshed every 30 minutes or through manual refresh.
+Users can read and reply to comments without switching platforms, with data refreshed by the periodic pull or through manual refresh.
 
-Direct Messages, mentions, and engagement webhooks are not part of this MVP release (ADR-040).
+The MVP Engagement boundary is stated in `mvp-definition.md` (ADR-040).
 
 ---
 

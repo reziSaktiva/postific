@@ -303,6 +303,94 @@ describe("docs:check", () => {
     });
   });
 
+  describe("open tickets and the legacy queue (S-013)", () => {
+    const BASELINE = "scripts/docs-stale-ticket.baseline.json";
+    const stale =
+      "Open tickets are in `project-os/AVAILABLE_TICKETS.md`; pick one there.\n";
+
+    it("flags a live document that sends open tickets to the legacy queue", () => {
+      cleanTree();
+      write("project-os/PROJECT_STATE.md", `Snapshot\n${stale}`);
+      expect(runChecks(root).map(formatFinding)).toEqual([
+        "project-os/PROJECT_STATE.md:2  [stale-ticket] sends open tickets to the legacy queue; open tickets are GitHub Issues (ADR-172)",
+      ]);
+    });
+
+    it("does not flag a line that names GitHub Issues as the home", () => {
+      cleanTree();
+      write(
+        "project-os/PROJECT_STATE.md",
+        "Open tickets are GitHub Issues; `AVAILABLE_TICKETS.md` is the legacy queue.\n",
+      );
+      expect(runChecks(root)).toEqual([]);
+    });
+
+    it("does not flag a Known Issue row whose ticket is only a link target", () => {
+      cleanTree();
+      write(
+        "project-os/PROJECT_STATE.md",
+        "| KI-028 | Open — no production yet | [T-088](tickets/v10-public-launch.md) |\n",
+      );
+      expect(runChecks(root).filter((f) => f.rule === "stale-ticket")).toEqual(
+        [],
+      );
+    });
+
+    it("does not flag the same text in history paths", () => {
+      cleanTree();
+      write("project-os/decisions/ADR-001-x.md", stale);
+      write("project-os/specs/S-001.md", `# S-001 · First spec\n${stale}`);
+      write("project-os/CONVERSATIONS.md", stale);
+      write(
+        "project-os/tickets/v01.md",
+        `### T-001 · First ticket\n${stale}\n### T-002 · Second ticket\n`,
+      );
+      expect(runChecks(root).filter((f) => f.rule === "stale-ticket")).toEqual(
+        [],
+      );
+    });
+
+    it("lets one baseline entry silence exactly one finding", () => {
+      cleanTree();
+      write("project-os/PROJECT_STATE.md", `${stale}${stale}`);
+      write(
+        BASELINE,
+        JSON.stringify([
+          {
+            path: "project-os/PROJECT_STATE.md",
+            text: "Open tickets are in",
+            reason: "quoted old wording",
+          },
+        ]),
+      );
+      expect(
+        runChecks(root).map((f) => `${f.rule}@${f.path}:${f.line}`),
+      ).toEqual(["stale-ticket@project-os/PROJECT_STATE.md:2"]);
+    });
+
+    it("flags a baseline entry that no longer silences anything", () => {
+      cleanTree();
+      write("project-os/PROJECT_STATE.md", "Nothing stale here.\n");
+      write(
+        BASELINE,
+        JSON.stringify(
+          [
+            {
+              path: "project-os/PROJECT_STATE.md",
+              text: "Open tickets are in",
+              reason: "quoted old wording",
+            },
+          ],
+          null,
+          2,
+        ),
+      );
+      expect(runChecks(root).map(formatFinding)).toEqual([
+        `${BASELINE}:4  [stale-ticket] baseline entry for project-os/PROJECT_STATE.md no longer matches any line; remove it`,
+      ]);
+    });
+  });
+
   describe("ADR index (ADR-173)", () => {
     it("accepts files and index rows that match without gaps", () => {
       cleanTree();

@@ -216,7 +216,7 @@ Scheduled triage time, manual refresh, or an internal notification after comment
 
 **Desired Outcome**
 
-Important comments are handled within the team's internal SLA through a Comments Inbox that is refreshed every 30 minutes or on manual refresh.
+Important comments are handled within the team's internal SLA through a Comments Inbox that is refreshed by the periodic pull or on manual refresh.
 
 **Related:** J-04 | PP-06, PP-01
 

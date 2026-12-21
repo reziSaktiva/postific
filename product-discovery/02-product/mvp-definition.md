@@ -49,7 +49,7 @@ The following capabilities must be available in the MVP.
   * Other supported platforms: `post` format as the default
 * Schedule posts.
 * Publish content directly without scheduling (**Publish Now**) —
-  limited to the same roles as Schedule: Account Owner, Admin, Creator
+  limited to the same roles as Schedule: Owner, Admin, Creator
   (all roles can, since the role structure reduction in ADR-074), see
   `roles-permissions.md` (ADR-047).
 * View the publishing calendar.
@@ -71,7 +71,7 @@ The following capabilities must be available in the MVP.
 * View comments from connected accounts.
 * Reply to comments from inside the app.
 * Simple comments inbox.
-* Periodic comment sync every 30 minutes.
+* Periodic comment sync (interval: `../05-architecture/background-jobs.md`, JOB-03).
 * Manual refresh to fetch the latest comments when needed.
 
 Post-MVP improvements (Should Have, ADR-157): comment status (Belum dibalas, Dibalas, Selesai, Diabaikan) and grouping comments by post.

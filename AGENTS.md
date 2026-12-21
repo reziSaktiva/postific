@@ -12,7 +12,7 @@ referenced document wins.
 | -------------------------------- | ---------------------------------------------- |
 | Status, phase, milestone, issue  | `project-os/PROJECT_STATE.md`                  |
 | Open tickets, active specs       | GitHub Issues `reziSaktiva/postific` (ADR-172) |
-| Legacy queue, next free T-NNN ID | `project-os/AVAILABLE_TICKETS.md`              |
+| Legacy rows, next free T-NNN ID  | `project-os/AVAILABLE_TICKETS.md`              |
 | Finished tickets (history)       | `project-os/tickets/`                          |
 | Finished specs                   | `project-os/specs/`                            |
 | Working rules and governance     | `project-os/PROJECT_RULES.md`                  |
@@ -47,14 +47,10 @@ referenced document wins.
 6. Supabase JS client: **only** Realtime + Storage. CRUD goes through Prisma.
 7. Progress status (% / ✅ / active phase / milestone) lives **only** in
    `PROJECT_STATE.md` — do not put it in the README or a baseline. **One
-   exception (ADR-062, ADR-131):** per-ticket status lives in
-   GitHub Issues (open tickets and active specs, ADR-172),
-   `project-os/AVAILABLE_TICKETS.md` (unfinished legacy rows),
-   `project-os/tickets/vXX-*.md` (release tickets, including finished ones),
-   `project-os/tickets/known-issues.md` (tickets born from a Known Issue, ADR-134),
-   `project-os/tickets/s004-orchestration-language.md` (S-004 tickets, ADR-159), and
-   `project-os/tickets/s007-documentation-language.md` (S-007 tickets, ADR-164).
-8. Canonical personas: Raka, Maya, Sinta, Dimas, Lara. The default language for conversation and work reports is **English**. King Rezi may request another language. Documents in `project-os/`, `product-discovery/`, and `context/` move to English in stages (ADR-163, S-007); until a file is translated in its own ticket it stays Bahasa Indonesia. New specs, tickets, and ADRs are written in English (ADRs from ADR-165 on). History (ADRs, tickets, finished specs, `CONVERSATIONS.md`) keeps its Bahasa Indonesia prose; only its document keywords are replaced, once, in a ticket of their own. A file is translated as one whole file in its own ticket, or not at all. The rule text for language lives only in this rule (ADR-160, ADR-163, ADR-165).
+   exception (ADR-062, ADR-131, ADR-172):** per-ticket status lives in its
+   own homes — see `project-os/PROJECT_RULES.md` § Documentation Governance
+   ("Ticket-status homes").
+8. Canonical personas: Raka, Maya, Sinta, Dimas, Lara. The default language for conversation and work reports is **English**. King Rezi may request another language. The live layers (`project-os/`, `product-discovery/`, `context/`, new specs, tickets, and ADRs) are English (S-007 finished 2026-11-13; ADR-163, ADR-165). Only history keeps Bahasa Indonesia prose (ADRs before ADR-165, finished tickets and specs, `CONVERSATIONS.md`), apart from the one-time replacement of its document keywords. The rule text for language lives only in this rule (ADR-160, ADR-163, ADR-165).
 9. Do not commit / push unless King Rezi asks explicitly. Do not commit secrets (`.env.local`, credentials). Before commit/push: if HEAD is on `main` **or** `staging`, create a new branch first (`feature/<name>` or `fix/<name>`) — never commit directly to either of those two branches (CI-D03 flow: `feature/* → PR → staging → PR → main`).
 10. **Product UI uses shadcn/ui** (ADR-097). **Every task King Rezi orders must
     be classified first**: UI/UX-related (touches a screen, visual component,
@@ -94,13 +90,9 @@ referenced document wins.
 
 ## Stack & layout (quick recall)
 
-- Runtime: **Bun** · App: **Next.js** (`apps/web`) · Shared: `packages/shared`
-- Auth: **Better Auth** · ORM: **Prisma 7** · DB/Storage/Realtime: **Supabase**
-- Social integration: **Outstand** (through an Anti-Corruption Layer), not a direct network SDK
-- Architecture: **Modular Monolith + DDD** · domains in `apps/web/src/domains/`
-- UI: **shadcn/ui** (ADR-097) · Tailwind as direct styling
-- Deploy: **Railway** (web + cron) · CI: **GitHub Actions**
-- Staging web: URL and deploy detail in `PROJECT_STATE.md` (KI-025).
+- Stack (runtime, framework, auth, ORM, database, social integration, UI, deploy, CI): `product-discovery/06-engineering/README.md`.
+- Layout: app in `apps/web`, shared types in `packages/shared`, domains in `apps/web/src/domains/` (Modular Monolith + DDD).
+- Staging web: URL and deploy detail in `product-discovery/06-engineering/deployment-infrastructure.md`.
 
 Detail: `project-os/PROJECT_OVERVIEW.md`, `context/ctx-technical-context.md`, and `product-discovery/06-engineering/`.
 

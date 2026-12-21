@@ -27,7 +27,7 @@ The following decisions were set before this document was created and are the fo
 | Auth Enforcement | Application-enforced as the main layer; RLS as defense-in-depth | ADR-015 |
 | Identity BC | BC-01 Identity — managed by Better Auth, table prefix `identity_` | `domain-model.md` |
 | Application Layer | Middleware for the auth guard and workspace context injection | ADR-016 |
-| Roles | 3 roles: Account Owner, Admin, Creator | ADR-012, ADR-074, `roles-permissions.md` |
+| Roles | 3 roles: Owner, Admin, Creator | ADR-012, ADR-074, `roles-permissions.md` |
 | Multi-tenancy Unit | `workspace_id` as the isolation unit | ADR-015 |
 
 ---
@@ -239,7 +239,7 @@ Full reference: `../02-product/roles-permissions.md`
 
 Summary of permissions per area relevant for enforcement in the Application Service:
 
-| Operation | Account Owner | Admin | Creator |
+| Operation | Owner | Admin | Creator |
 |---------|-------|-------|---------|
 | Delete workspace | ✅ | ❌ | ❌ |
 | Transfer ownership | ✅ | ❌ | ❌ |
@@ -332,7 +332,7 @@ Route Handlers that receive requests from external systems (webhook, job runner)
 
 | Route | Protection Mechanism |
 |-------|-------------------|
-| `/api/webhooks/outstand` | HMAC-SHA256 over the raw body, durable idempotent receipt before ACK (ADR-020, ADR-040) |
+| `/api/webhooks/outstand` | HMAC-SHA256 signature over the raw body; ingest sequence in `integration-layer.md` IL-D03 (ADR-020, ADR-040) |
 | `/api/jobs/run` | `X-Job-Secret` header secret compared with an env variable |
 | `/api/integrations/outstand/callback` | CSRF protection via the `state` parameter (ADR-021) |
 
@@ -344,7 +344,7 @@ A Route Handler called from Client Components must:
 
 **External secret boundary:**
 - `OUTSTAND_WEBHOOK_SECRET` and the Outstand API key are only available server-side.
-- Twitter/X BYOK credentials are configured manually by the Project Owner in the Outstand dashboard. The application provides no form, endpoint, table, or env var for the X Client ID/Client Secret.
+- Twitter/X BYOK credentials never enter the application: see `integration-layer.md` IL-D10 and `../06-engineering/environment-management.md` EM-D07.
 
 ---
 
@@ -431,8 +431,8 @@ Login succeeds / Middleware redirects to /onboarding (active-workspace-id cookie
 | AU-D05 | Authorization check at the Application Service layer | Aligned with DDD — the domain service knows the business rules; Entry Points stay thin |
 | AU-D06 | RLS as defense-in-depth, not primary enforcement | Application-enforced is more flexible and testable; RLS as a safety net if there is a bug in the upper layer |
 | AU-D07 | Email + Password + Google OAuth for the MVP | Sufficient for the target user (professional teams); Magic Link and SSO considered post-MVP |
-| AU-D08 | HMAC webhook verified over the raw body and a durable receipt before ACK | Preserves authenticity while preventing event loss |
-| AU-D09 | The X BYOK secret lives in the Outstand dashboard, not the application | Reduces platform secret exposure and aligns with ADR-040 |
+| AU-D08 | Webhook authenticity is verified by HMAC over the raw body (sequence: `integration-layer.md` IL-D03) | Preserves authenticity while preventing event loss |
+| AU-D09 | The X BYOK secret is not held by the application (IL-D10, EM-D07) | Reduces platform secret exposure and aligns with ADR-040 |
 | AU-D10 | ADR-040 | AU-D08–D09 amend the integration protection boundary |
 | AU-D11 | Better Auth Bearer plugin as the mobile client auth mechanism, on top of the `/api/v1` Route Handler (ADR-043) | Server Actions are not stable across builds for external clients; Bearer keeps RBAC in the Application Service (AU-D05) without a second mobile-specific authorization path |
 
