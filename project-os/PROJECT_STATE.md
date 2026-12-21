@@ -20,18 +20,6 @@
 
 ---
 
-## Current Status
-
-| Item | Value |
-| --- | --- |
-| Current Phase | Phase 6 — Implementation |
-| Current Milestone | M8 — Development |
-| Current Sprint | Sprint 5 |
-| Overall Progress | M7 100% · M8 in progress |
-| Project Status | M8 in progress — Publishing MVP |
-
----
-
 ## Current Focus
 
 M7 Repository & Bootstrap is **finished**. M8 Development is **in progress**. The nearest focus is in the Snapshot; the rules and decisions behind the setup are in `AGENTS.md` and `DECISIONS.md`.

@@ -261,6 +261,8 @@ to follow in new code.
 | -------- | -------- | ------------------------------------------------------------------------------------------------------ |
 | DT-THEME | MVP mode | `TBD` — the project's initial preference: **light-only MVP** (may be changed at design lock)           |
 
+The Light/Dark Mode Toggle is an official feature (ADR-055, amended by ADR-097). It runs on top of the Stone theme tokens (ADR-087) and is not a new theme or token set: the mechanism is Tailwind `dark:` plus the shadcn theme provider (see § Engineering Mapping for the `:root` / `.dark` split).
+
 ---
 
 # Motion (brief)

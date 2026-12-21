@@ -117,6 +117,8 @@ The Outstand API (social media integration) is an external dependency accessed f
 | Outstand            | Production API/webhook credentials; prod X BYOK configured manually in the Outstand dashboard | Staging API/webhook credentials; staging/test X BYOK configured separately if available |
 | Access              | Public                                                                                  | Restricted (internal team)                                                                   |
 
+**Staging web URL:** `https://web-staging-60d7.up.railway.app/` (Railway project `Postific`, environment `staging`, service `web`; recorded 2026-11-27).
+
 **Principles:**
 
 - Staging is a **structural mirror** of production — identical configuration, migrations, and versions; only the data and credentials differ.

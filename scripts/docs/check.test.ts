@@ -367,6 +367,28 @@ describe("docs:check", () => {
         runChecks(root).map((f) => `${f.rule}@${f.path}:${f.line}`),
       ).toEqual(["stale-ticket@project-os/PROJECT_STATE.md:2"]);
     });
+
+    it("flags a baseline entry that no longer silences anything", () => {
+      cleanTree();
+      write("project-os/PROJECT_STATE.md", "Nothing stale here.\n");
+      write(
+        BASELINE,
+        JSON.stringify(
+          [
+            {
+              path: "project-os/PROJECT_STATE.md",
+              text: "Open tickets are in",
+              reason: "quoted old wording",
+            },
+          ],
+          null,
+          2,
+        ),
+      );
+      expect(runChecks(root).map(formatFinding)).toEqual([
+        `${BASELINE}:4  [stale-ticket] baseline entry for project-os/PROJECT_STATE.md no longer matches any line; remove it`,
+      ]);
+    });
   });
 
   describe("ADR index (ADR-173)", () => {
