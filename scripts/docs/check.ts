@@ -519,7 +519,25 @@ function checkStaleTickets(root: string, docs: Doc[]): Finding[] {
       });
     });
   }
+  const raw = baseline.length > 0 ? readText(root, STALE_TICKET_BASELINE) : "";
+  const rawLines = raw.split("\n");
+  for (const entry of unused) {
+    const at = rawLines.findIndex((l) =>
+      l.includes(JSON.stringify(entry.text)),
+    );
+    findings.push({
+      rule: "stale-ticket",
+      path: STALE_TICKET_BASELINE,
+      line: at === -1 ? 1 : at + 1,
+      message: `baseline entry for ${entry.path} no longer matches any line; remove it`,
+    });
+  }
   return findings;
+}
+
+function readText(root: string, file: string): string {
+  const abs = path.join(root, file);
+  return existsSync(abs) ? readFileSync(abs, "utf8") : "";
 }
 
 function increment(counts: Map<number, number>, key: number): void {
