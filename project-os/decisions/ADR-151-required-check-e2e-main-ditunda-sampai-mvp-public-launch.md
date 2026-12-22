@@ -6,7 +6,7 @@ Required Check E2E untuk PR `staging` → `main` Ditunda sampai MVP Public Launc
 
 ### Status
 
-Accepted
+Accepted — Amended by ADR-174 (2026-12-22)
 
 ### Date
 
