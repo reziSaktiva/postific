@@ -324,7 +324,7 @@ export class AnalyticsSyncJobHandler {
     const brandedWorkspaceId = asWorkspaceId(workspaceId);
 
     await Promise.all(
-      SNAPSHOT_PERIODS.map(async (period) => {
+      SNAPSHOT_PERIODS.map(async (period, index) => {
         const window = resolveAnalyticsSnapshotWindow(period, now);
         await this.useCase.syncWorkspaceSnapshot(
           {
@@ -333,6 +333,8 @@ export class AnalyticsSyncJobHandler {
             periodStart: window.periodStart,
             periodEnd: window.periodEnd,
             accounts: snapshotAccounts,
+            // T-330: both periods fetch the same `followers_count`; store it once.
+            followerCapture: index === 0 ? { at: now } : undefined,
           },
           actingUserId,
         );

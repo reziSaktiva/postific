@@ -83,12 +83,28 @@ export class RetryFailedTargetUseCase {
     );
 
     if (!target) {
-      throw new NotFoundError("Target publishing tidak ditemukan di post ini.");
+      throw new NotFoundError("Publishing target not found in this post.");
     }
 
     if (target.targetStatus !== "failed") {
       throw new ConflictError(
-        "Retry hanya berlaku untuk target yang berstatus gagal.",
+        "Retry only applies to targets with a failed status.",
+      );
+    }
+
+    // T-195.3 (KI-105) — retry memanggil `publishNow` (tanpa `scheduledAt`):
+    // Outstand menerbitkan SEKETIKA. Kalau post ini dijadwalkan dan jadwalnya
+    // belum tiba (mis. penjadwalan gagal HTTP 400, lalu King menekan Retry),
+    // retry akan menerbitkan lebih awal dari jadwal ke akun nyata. Tolak SEBELUM
+    // delete/reset/network. Post yang jadwalnya sudah lewat, atau yang memang
+    // pernah Publish Now (`publishedAt` terisi), tetap boleh retry langsung.
+    if (
+      target.postScheduledAt &&
+      !target.postPublishedAt &&
+      target.postScheduledAt.getTime() > Date.now()
+    ) {
+      throw new ConflictError(
+        "This post is scheduled and its time has not arrived yet. Retry would publish it now instead of at the scheduled time. Reschedule it from the editor, or wait until the scheduled time has passed.",
       );
     }
 
@@ -158,13 +174,24 @@ export class RetryFailedTargetUseCase {
       });
       outstandPostId = result.outstandPostId;
 
-      await this.repository.setRetryOutstandPostId(
-        {
-          targetId: input.targetId,
-          retryOutstandPostId: result.outstandPostId,
-        },
-        input.actingUserId,
-      );
+      // Post SUDAH terbentuk di Outstand di titik ini. Kegagalan mencatat id
+      // ke DB bukan kegagalan publish: jangan jatuh ke `catch` di bawah yang
+      // menandai target `failed` padahal post-nya ada (T-195.3). Cukup log
+      // dengan id supaya bisa direkonsiliasi; outcome tetap dibaca di bawah.
+      try {
+        await this.repository.setRetryOutstandPostId(
+          {
+            targetId: input.targetId,
+            retryOutstandPostId: result.outstandPostId,
+          },
+          input.actingUserId,
+        );
+      } catch (persistError) {
+        console.error(
+          `[RetryFailedTargetUseCase] postId=${input.postId} targetId=${input.targetId} outstandPostId=${result.outstandPostId} — post sudah dibuat di Outstand tetapi retryOutstandPostId gagal disimpan:`,
+          persistError,
+        );
+      }
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       await this.repository.updateTargetOutcome(

@@ -1,5 +1,6 @@
 import { ValidationError } from "@/lib/utils/errors";
 
+import { canonicalizeTimeZone } from "./time-zones";
 import type { NotificationPreferencesRecord } from "./types";
 
 /**
@@ -20,6 +21,21 @@ export const ALLOWED_AVATAR_ACCEPT = Object.keys(
   ALLOWED_AVATAR_MIME_TYPES,
 ).join(",");
 
+/**
+ * T-147 (ADR-146): zona dari klien hanya diterima bila nama IANA yang
+ * dikenal runtime (`Intl.supportedValuesOf("timeZone")` + "UTC"); alias
+ * IANA yang ditulis persis disimpan dalam bentuk kanonik runtime. Selain itu
+ * ditolak, bukan disimpan.
+ */
+export function parseTimeZone(input: unknown): string {
+  const canonical =
+    typeof input === "string" ? canonicalizeTimeZone(input) : null;
+  if (canonical === null) {
+    throw new ValidationError("Invalid time zone.");
+  }
+  return canonical;
+}
+
 const NOTIFICATION_PREFERENCE_KEYS = [
   "notifyRepliesAndMentions",
   "notifyPublishSchedule",
@@ -36,7 +52,7 @@ export function parseNotificationPreferences(
   input: unknown,
 ): NotificationPreferencesRecord {
   if (input === null || typeof input !== "object") {
-    throw new ValidationError("Preferensi notifikasi tidak valid.");
+    throw new ValidationError("Invalid notification preferences.");
   }
 
   const record = input as Record<string, unknown>;
@@ -45,7 +61,7 @@ export function parseNotificationPreferences(
   for (const key of NOTIFICATION_PREFERENCE_KEYS) {
     const value = record[key];
     if (typeof value !== "boolean") {
-      throw new ValidationError("Preferensi notifikasi tidak valid.");
+      throw new ValidationError("Invalid notification preferences.");
     }
     parsed[key] = value;
   }

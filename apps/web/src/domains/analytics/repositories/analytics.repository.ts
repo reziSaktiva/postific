@@ -7,7 +7,13 @@ import type {
   WorkspaceId,
   WorkspaceSnapshotId,
 } from "@postific/shared";
-import type { SnapshotPeriod } from "../types";
+import type {
+  AnalyticsInstantRange,
+  BestTimeSample,
+  RangeChannelMetricAggregate,
+  RangePostRows,
+  SnapshotPeriod,
+} from "../types";
 
 export interface PostMetricsRecord {
   id: PostMetricsId;
@@ -66,6 +72,24 @@ export interface UpsertWorkspaceSnapshotInput {
   topPostId: PostId | null;
 }
 
+/** Input upsert satu hitungan follower harian per akun (T-330). */
+export interface UpsertDailyFollowerCountInput {
+  workspaceId: WorkspaceId;
+  connectedAccountId: ConnectedAccountId;
+  /** UTC calendar day (midnight UTC). */
+  day: Date;
+  followersCount: number;
+  capturedAt: Date;
+}
+
+export interface DailyFollowerCountRecord {
+  workspaceId: WorkspaceId;
+  connectedAccountId: ConnectedAccountId;
+  day: Date;
+  followersCount: number;
+  capturedAt: Date;
+}
+
 /**
  * Repository interface — implementation (Prisma) lives in
  * src/lib/repositories/analytics.
@@ -117,6 +141,47 @@ export interface IAnalyticsRepository {
   ): Promise<WorkspaceSnapshotRecord | null>;
 
   /**
+   * Published posts of a workspace with stored metrics, one sample per
+   * (post, account), publish time within `[since, until]` (T-291, S-008
+   * best-time suggestions). Posts without a metric row are not returned.
+   */
+  findBestTimeSamples(
+    workspaceId: WorkspaceId,
+    window: { since: Date; until: Date },
+    actingUserId?: UserId,
+  ): Promise<BestTimeSample[]>;
+
+  /**
+   * Metric sums per connected account for published posts whose publish time
+   * is within `[range.start, range.end)` (T-321, S-010 Analyze range read
+   * model). Metric rows are joined to published post targets of the workspace
+   * (post status `published`/`imported`, not soft-deleted, target `published`),
+   * limited to `channelIds`. Only channels with at least one metric row are
+   * returned. Computed live in SQL, no rollup table (ADR-169 decision 9).
+   * `actingUserId` is required (RLS): the query always runs in `withCurrentUser`.
+   */
+  findRangeChannelAggregates(
+    workspaceId: WorkspaceId,
+    range: AnalyticsInstantRange,
+    channelIds: ConnectedAccountId[],
+    actingUserId: UserId,
+  ): Promise<RangeChannelMetricAggregate[]>;
+
+  /**
+   * One row per published post target in `[range.start, range.end)` (post and
+   * channel, ADR-136), newest first, left-joined to stored metrics so a post
+   * not yet ingested still appears with `null` metrics (T-321, S-010). At
+   * most `RANGE_POST_ROWS_LIMIT` rows; `truncated` says when the range holds
+   * more (the caller must tell the user, never drop rows silently).
+   */
+  findRangePostRows(
+    workspaceId: WorkspaceId,
+    range: AnalyticsInstantRange,
+    channelIds: ConnectedAccountId[],
+    actingUserId: UserId,
+  ): Promise<RangePostRows>;
+
+  /**
    * Upsert satu baris metrik post per (postId, connectedAccountId) —
    * dipanggil `AnalyticsIngestionUseCase` (T-041.2) per target post yang
    * di-fetch dari `IOutstandAdapter.fetchPostMetrics`. Idempoten: panggilan
@@ -142,4 +207,27 @@ export interface IAnalyticsRepository {
     input: UpsertWorkspaceSnapshotInput,
     actingUserId: UserId,
   ): Promise<WorkspaceSnapshotRecord>;
+
+  /**
+   * T-330 (S-010) — write the follower count of one account for one UTC day.
+   * Unique on (account, day): the same day again overwrites the count (the
+   * latest count of the day wins) and keeps the first `capturedAt`, it never
+   * adds a row. Rows are never
+   * deleted here: a disconnected account just stops being written.
+   */
+  upsertDailyFollowerCount(
+    input: UpsertDailyFollowerCountInput,
+    actingUserId: UserId,
+  ): Promise<DailyFollowerCountRecord>;
+
+  /**
+   * T-330 (S-010) — stored counts of the given accounts with `day` in
+   * `[sinceDay, untilDay]` (inclusive), oldest first. Read path for T-331.
+   */
+  findDailyFollowerCounts(
+    workspaceId: WorkspaceId,
+    connectedAccountIds: ConnectedAccountId[],
+    range: { sinceDay: Date; untilDay: Date },
+    actingUserId: UserId,
+  ): Promise<DailyFollowerCountRecord[]>;
 }

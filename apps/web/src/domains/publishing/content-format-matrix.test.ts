@@ -1,15 +1,20 @@
-import { ContentFormat, SocialPlatform } from "@postific/shared";
+import { ContentFormat, MediaType, SocialPlatform } from "@postific/shared";
 import { describe, expect, it } from "vitest";
 import { PublishingDomainError } from "./errors";
 import {
   assertContentFormatAllowed,
   assertMediaCountMeetsMinimum,
   assertMediaCountWithinLimit,
+  assertReelMediaRule,
+  getAllowedContentFormats,
   maxMediaCountForFormat,
   maxMediaCountForFormats,
   minMediaCountConstraintMessage,
   minMediaCountForFormat,
-  minMediaCountForFormats,
+  minMediaCountForTargets,
+  REEL_REQUIRES_VIDEO_MESSAGE,
+  reelMediaConstraintMessage,
+  targetRequiresMedia,
 } from "./content-format-matrix";
 
 describe("assertContentFormatAllowed", () => {
@@ -23,6 +28,30 @@ describe("assertContentFormatAllowed", () => {
     expect(() =>
       assertContentFormatAllowed(SocialPlatform.Pinterest, ContentFormat.Reel),
     ).toThrow(PublishingDomainError);
+  });
+});
+
+describe("getAllowedContentFormats", () => {
+  it("returns the ADR-039 formats per platform", () => {
+    expect(getAllowedContentFormats(SocialPlatform.Instagram)).toEqual([
+      ContentFormat.Post,
+      ContentFormat.Reel,
+      ContentFormat.Story,
+    ]);
+    expect(getAllowedContentFormats(SocialPlatform.Pinterest)).toEqual([
+      ContentFormat.Pin,
+    ]);
+  });
+
+  it("falls back to Post for platforms outside the matrix", () => {
+    expect(getAllowedContentFormats(SocialPlatform.Twitter)).toEqual([
+      ContentFormat.Post,
+    ]);
+  });
+
+  it("returns a copy so callers cannot mutate the matrix", () => {
+    getAllowedContentFormats(SocialPlatform.Instagram).pop();
+    expect(getAllowedContentFormats(SocialPlatform.Instagram)).toHaveLength(3);
   });
 });
 
@@ -100,79 +129,223 @@ describe("minMediaCountForFormat", () => {
   });
 });
 
-describe("minMediaCountForFormats", () => {
-  it("returns 0 when no format is selected yet", () => {
-    expect(minMediaCountForFormats([])).toBe(0);
+const IG = SocialPlatform.Instagram;
+const FB = SocialPlatform.Facebook;
+
+function target(platform: SocialPlatform, contentFormat: ContentFormat) {
+  return { platform, contentFormat };
+}
+
+describe("targetRequiresMedia (ADR-154)", () => {
+  it("requires media for every Instagram format", () => {
+    for (const format of [
+      ContentFormat.Post,
+      ContentFormat.Reel,
+      ContentFormat.Story,
+    ]) {
+      expect(targetRequiresMedia(target(IG, format))).toBe(true);
+    }
   });
 
-  it("returns the single format's minimum when only one format is selected", () => {
-    expect(minMediaCountForFormats([ContentFormat.Post])).toBe(0);
-    expect(minMediaCountForFormats([ContentFormat.Story])).toBe(1);
+  it("requires media for TikTok, YouTube, and Pinterest", () => {
+    expect(
+      targetRequiresMedia(target(SocialPlatform.TikTok, ContentFormat.Post)),
+    ).toBe(true);
+    expect(
+      targetRequiresMedia(target(SocialPlatform.YouTube, ContentFormat.Post)),
+    ).toBe(true);
+    expect(
+      targetRequiresMedia(target(SocialPlatform.Pinterest, ContentFormat.Pin)),
+    ).toBe(true);
   });
 
-  it("returns the MAXIMUM across formats when multiple targets with different formats are selected (stricter format wins)", () => {
+  it("requires media for Facebook Reel and Story but not Facebook Post", () => {
+    expect(targetRequiresMedia(target(FB, ContentFormat.Reel))).toBe(true);
+    expect(targetRequiresMedia(target(FB, ContentFormat.Story))).toBe(true);
+    expect(targetRequiresMedia(target(FB, ContentFormat.Post))).toBe(false);
+  });
+
+  it("allows text-only for LinkedIn, Threads, and X", () => {
+    for (const platform of [
+      SocialPlatform.LinkedIn,
+      SocialPlatform.Threads,
+      SocialPlatform.Twitter,
+    ]) {
+      expect(targetRequiresMedia(target(platform, ContentFormat.Post))).toBe(
+        false,
+      );
+    }
+  });
+});
+
+describe("minMediaCountForTargets", () => {
+  it("returns 0 when no target is selected yet", () => {
+    expect(minMediaCountForTargets([])).toBe(0);
+  });
+
+  it("returns 1 when ANY target requires media (stricter target wins)", () => {
     expect(
-      minMediaCountForFormats([ContentFormat.Post, ContentFormat.Story]),
+      minMediaCountForTargets([
+        target(FB, ContentFormat.Post),
+        target(IG, ContentFormat.Post),
+      ]),
     ).toBe(1);
-    expect(
-      minMediaCountForFormats([ContentFormat.Post, ContentFormat.Reel]),
-    ).toBe(1);
+  });
+
+  it("returns 0 when only text-only-capable targets are selected", () => {
+    expect(minMediaCountForTargets([target(FB, ContentFormat.Post)])).toBe(0);
   });
 });
 
 describe("minMediaCountConstraintMessage", () => {
-  it("returns null when Post-only has 0 media (caption-only is valid)", () => {
-    expect(minMediaCountConstraintMessage(0, [ContentFormat.Post])).toBeNull();
+  it("returns null for Facebook Post with 0 media (caption-only is valid)", () => {
+    expect(
+      minMediaCountConstraintMessage(0, [target(FB, ContentFormat.Post)]),
+    ).toBeNull();
   });
 
-  it("returns null when Story has at least 1 media", () => {
-    expect(minMediaCountConstraintMessage(1, [ContentFormat.Story])).toBeNull();
+  it("returns null when a required target has at least 1 media", () => {
+    expect(
+      minMediaCountConstraintMessage(1, [target(IG, ContentFormat.Post)]),
+    ).toBeNull();
   });
 
-  it("returns a message when Story has 0 media", () => {
-    expect(minMediaCountConstraintMessage(0, [ContentFormat.Story])).toEqual(
-      expect.stringContaining("minimal 1 media"),
+  it("names Instagram when an Instagram Post has 0 media", () => {
+    expect(
+      minMediaCountConstraintMessage(0, [target(IG, ContentFormat.Post)]),
+    ).toBe(
+      "Instagram can't be published without media. Add at least 1 image or video.",
     );
   });
 
-  it("returns a message when a mixed Post+Story selection has 0 media (Story in the mix still requires media)", () => {
+  it("names every offending target once, Facebook with its format", () => {
     expect(
       minMediaCountConstraintMessage(0, [
-        ContentFormat.Post,
-        ContentFormat.Story,
+        target(FB, ContentFormat.Reel),
+        target(SocialPlatform.Pinterest, ContentFormat.Pin),
+        target(FB, ContentFormat.Post),
+        target(IG, ContentFormat.Post),
+        target(IG, ContentFormat.Reel),
       ]),
-    ).toEqual(expect.stringContaining("minimal 1 media"));
+    ).toBe(
+      "Facebook Reel, Pinterest and Instagram can't be published without media. Add at least 1 image or video.",
+    );
   });
 });
 
 describe("assertMediaCountMeetsMinimum", () => {
-  it("does not throw when Post has 0 media", () => {
+  it("does not throw for Facebook Post with 0 media", () => {
     expect(() =>
-      assertMediaCountMeetsMinimum(0, [ContentFormat.Post]),
+      assertMediaCountMeetsMinimum(0, [target(FB, ContentFormat.Post)]),
     ).not.toThrow();
   });
 
   it("does not throw when Story has exactly the minimum (1 media)", () => {
     expect(() =>
-      assertMediaCountMeetsMinimum(1, [ContentFormat.Story]),
+      assertMediaCountMeetsMinimum(1, [target(IG, ContentFormat.Story)]),
     ).not.toThrow();
   });
 
-  it("throws PublishingDomainError when Story has 0 media (KI-074)", () => {
+  it("throws PublishingDomainError when Instagram Post has 0 media (KI-107)", () => {
     expect(() =>
-      assertMediaCountMeetsMinimum(0, [ContentFormat.Story]),
+      assertMediaCountMeetsMinimum(0, [target(IG, ContentFormat.Post)]),
     ).toThrow(PublishingDomainError);
   });
 
-  it("throws PublishingDomainError when Reel has 0 media", () => {
-    expect(() => assertMediaCountMeetsMinimum(0, [ContentFormat.Reel])).toThrow(
-      PublishingDomainError,
-    );
+  it("throws PublishingDomainError when Reel/Story/Pin has 0 media (KI-074)", () => {
+    for (const t of [
+      target(FB, ContentFormat.Reel),
+      target(FB, ContentFormat.Story),
+      target(SocialPlatform.Pinterest, ContentFormat.Pin),
+    ]) {
+      expect(() => assertMediaCountMeetsMinimum(0, [t])).toThrow(
+        PublishingDomainError,
+      );
+    }
+  });
+});
+
+describe("aturan Reel wajib satu video (T-200, ADR-155 addendum B.1)", () => {
+  const MESSAGE =
+    "Reel needs exactly one video. Replace the media with a video, or choose the Post or Story format.";
+  const video = { type: MediaType.Video };
+  const image = { type: MediaType.Image };
+  const gif = { type: MediaType.Gif };
+
+  it("memakai teks pesan yang sudah dikonfirmasi King Rezi", () => {
+    expect(REEL_REQUIRES_VIDEO_MESSAGE).toBe(MESSAGE);
   });
 
-  it("throws PublishingDomainError when Pin has 0 media", () => {
-    expect(() => assertMediaCountMeetsMinimum(0, [ContentFormat.Pin])).toThrow(
-      PublishingDomainError,
-    );
+  describe.each([
+    ["Instagram", SocialPlatform.Instagram],
+    ["Facebook", SocialPlatform.Facebook],
+  ])("Reel %s", (_name, platform) => {
+    const reel = [{ platform, contentFormat: ContentFormat.Reel }];
+
+    it("menerima tepat satu video", () => {
+      expect(reelMediaConstraintMessage(reel, [video])).toBeNull();
+      expect(() => assertReelMediaRule(reel, [video])).not.toThrow();
+    });
+
+    it.each([
+      ["satu gambar", [image]],
+      ["satu GIF", [gif]],
+      ["campuran gambar dan video", [image, video]],
+      ["dua video", [video, video]],
+      ["dua gambar", [image, image]],
+      ["media tanpa jenis (tidak dianggap video)", [{}]],
+    ])("menolak %s dengan pesan Reel", (_label, media) => {
+      expect(reelMediaConstraintMessage(reel, media)).toBe(MESSAGE);
+      expect(() => assertReelMediaRule(reel, media)).toThrow(
+        PublishingDomainError,
+      );
+      expect(() => assertReelMediaRule(reel, media)).toThrow(MESSAGE);
+    });
+
+    it("tidak menolak saat belum ada media (itu urusan batas minimum, bukan jenis)", () => {
+      expect(reelMediaConstraintMessage(reel, [])).toBeNull();
+      expect(minMediaCountConstraintMessage(0, reel)).not.toBeNull();
+    });
+
+    it("tidak berlaku untuk Post dan Story di jaringan yang sama", () => {
+      for (const contentFormat of [ContentFormat.Post, ContentFormat.Story]) {
+        expect(
+          reelMediaConstraintMessage([{ platform, contentFormat }], [image]),
+        ).toBeNull();
+      }
+    });
+  });
+
+  it("menolak bila SATU saja dari beberapa target adalah Reel dan medianya gambar", () => {
+    expect(
+      reelMediaConstraintMessage(
+        [
+          {
+            platform: SocialPlatform.Facebook,
+            contentFormat: ContentFormat.Post,
+          },
+          {
+            platform: SocialPlatform.Instagram,
+            contentFormat: ContentFormat.Reel,
+          },
+        ],
+        [image],
+      ),
+    ).toBe(MESSAGE);
+  });
+
+  it("tidak menyentuh platform yang tidak punya format Reel", () => {
+    expect(
+      reelMediaConstraintMessage(
+        [
+          {
+            platform: SocialPlatform.Pinterest,
+            contentFormat: ContentFormat.Pin,
+          },
+        ],
+        [image],
+      ),
+    ).toBeNull();
+    expect(reelMediaConstraintMessage([], [image])).toBeNull();
   });
 });

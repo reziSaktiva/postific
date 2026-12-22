@@ -42,7 +42,7 @@ export async function createWorkspaceAction(
     workspace.id,
     activeWorkspaceCookieOptions(),
   );
-  redirect("/");
+  redirect("/publish");
 }
 
 /**
@@ -78,5 +78,5 @@ export async function selectWorkspaceAction(
     workspaceId,
     activeWorkspaceCookieOptions(),
   );
-  redirect("/");
+  redirect("/publish");
 }

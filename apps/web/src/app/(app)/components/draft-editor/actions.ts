@@ -13,19 +13,23 @@ import {
   asMediaId,
   asPostId,
   asUserId,
+  ContentStatus,
 } from "@postific/shared";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ScheduleTargetRequest } from "@/domains/publishing";
 import {
   assertActorCanPublishNow,
+  assertActorCanSchedule,
   assertMediaCountMeetsMinimum,
   assertMediaCountWithinLimit,
+  assertReelMediaRule,
+  ChangeContentStatusUseCase,
   PublishingService,
   PublishNowUseCase,
   resolveDraftMediaIds,
   resolveScheduleTargets,
   SchedulePostsUseCase,
-  type PostMediaLookupPort,
 } from "@/domains/publishing";
 import {
   DeleteMediaUseCase,
@@ -36,9 +40,13 @@ import { WorkspaceService } from "@/domains/workspace";
 import { getCachedSession } from "@/lib/better-auth/session";
 import { getWorkspaceContext } from "@/lib/workspace/workspace-context";
 import { getOutstandAdapter } from "@/lib/adapters/outstand";
+import { createPostMediaLookup } from "@/lib/adapters/media-storage/post-media-lookup";
 import { supabaseMediaStorageAdapter } from "@/lib/adapters/media-storage/supabase-media-storage-adapter";
 import { backgroundJobScheduler } from "@/lib/jobs/job-scheduler";
-import { publishingRepository } from "@/lib/repositories/publishing";
+import {
+  contentStatusRepository,
+  publishingRepository,
+} from "@/lib/repositories/publishing";
 import { mediaRepository } from "@/lib/repositories/media";
 import { workspaceRepository } from "@/lib/repositories/workspace";
 import { ApplicationError, toActionError } from "@/lib/utils/errors";
@@ -55,7 +63,7 @@ import { PublishingDomainError } from "@/domains/publishing";
  * code-review PR #140, celah ini sudah ada sejak `assertMediaCountWithinLimit`/
  * `assertMediaCountMeetsMinimum` dipanggil tanpa try/catch di
  * `scheduleDraftAction`/`publishNowAction`, T-108 cuma menambah satu throw
- * site lagi (`assertScheduledAtNotInPast`) ke celah yang sama.
+ * site lagi (`assertScheduledAtAllowed`) ke celah yang sama.
  */
 function isKnownActionError(
   error: unknown,
@@ -63,18 +71,6 @@ function isKnownActionError(
   return (
     error instanceof ApplicationError || error instanceof PublishingDomainError
   );
-}
-
-/** Composition root — MediaService + Storage download untuk schedule/publish. */
-function createPostMediaLookup(): PostMediaLookupPort {
-  const mediaService = new MediaService(mediaRepository);
-  return {
-    listByIds: (input, userId) => mediaService.listByIds(input, userId),
-    downloadBytes: (storagePath) =>
-      supabaseMediaStorageAdapter.downloadMedia(storagePath),
-    saveOutstandWorkingCopy: (input, userId) =>
-      mediaService.saveOutstandWorkingCopy(input, userId),
-  };
 }
 
 /**
@@ -94,6 +90,67 @@ function resolveMediaIdsAgainstFormats(
   const resolved = resolveDraftMediaIds(found, requestedMediaIds);
   assertMediaCountWithinLimit(resolved.length, activeFormats);
   return resolved;
+}
+
+/**
+ * Media efektif untuk `scheduleDraftAction`/`publishNowAction` (Save as Draft
+ * tidak memakainya, draft boleh belum lengkap). Satu tempat untuk tiga hal:
+ *
+ * - `mediaIds` dikirim client: jumlahnya, dan `foundMedia` (sudah divalidasi
+ *   kepemilikannya) sebagai media efektif.
+ * - `mediaIds` tidak dikirim dan ada `postId`: media draft tersimpan dibaca
+ *   dan batas maksimum ADR-107 ditegakkan terhadap `activeFormats`. ID di
+ *   `PublishingPost.mediaIds` bisa tertinggal setelah media dihapus (kolom
+ *   `UUID[]` tanpa foreign key, `DeleteMediaUseCase` tidak melepasnya), jadi
+ *   keberadaan dan kepemilikannya divalidasi dengan `resolveDraftMediaIds`
+ *   (pesan sama) sebelum draft dijadwalkan atau dipublish.
+ * - selain itu (post baru tanpa `mediaIds`): 0 media.
+ *
+ * Hasilnya dipakai `assertMediaCountMeetsMinimum` (KI-074, ADR-154) dan
+ * `assertReelMediaRule` (T-200, ADR-155 addendum B.1) di pemanggil. Satu
+ * pembacaan `listByIds` untuk draft tersimpan, dipakai bersama kedua aturan.
+ */
+async function resolveEffectiveDraftMedia(params: {
+  publishingService: PublishingService;
+  mediaService: MediaService;
+  workspaceId: WorkspaceId;
+  actingUserId: UserId;
+  postId: string | undefined;
+  /** Hasil `resolveMediaIdsAgainstFormats`; `undefined` bila client tidak mengirim `mediaIds`. */
+  mediaIds: MediaId[] | undefined;
+  foundMedia: Parameters<typeof assertReelMediaRule>[1];
+  activeFormats: ContentFormat[];
+}): Promise<{
+  effectiveMediaCount: number;
+  media: Parameters<typeof assertReelMediaRule>[1];
+}> {
+  if (params.mediaIds !== undefined) {
+    return {
+      effectiveMediaCount: params.mediaIds.length,
+      media: params.foundMedia,
+    };
+  }
+  if (!params.postId) {
+    return { effectiveMediaCount: 0, media: [] };
+  }
+
+  const existingDraft = await params.publishingService.getDraftById(
+    params.workspaceId,
+    asPostId(params.postId),
+    params.actingUserId,
+  );
+  const storedMediaIds = existingDraft.mediaIds ?? [];
+  assertMediaCountWithinLimit(storedMediaIds.length, params.activeFormats);
+  if (storedMediaIds.length === 0) {
+    return { effectiveMediaCount: 0, media: [] };
+  }
+
+  const stored = await params.mediaService.listByIds(
+    { workspaceId: params.workspaceId, mediaIds: storedMediaIds },
+    params.actingUserId,
+  );
+  resolveDraftMediaIds(stored, storedMediaIds);
+  return { effectiveMediaCount: storedMediaIds.length, media: stored };
 }
 
 /**
@@ -271,6 +328,42 @@ export async function updateDraftAction(
   }
 }
 
+/**
+ * "Submit for Review" (T-296, S-008): Draft -> In Review. Wiring only (hard rule
+ * 3): the editor saves the post first (`saveDraftAction`/`updateDraftAction`),
+ * then calls this; `ChangeContentStatusUseCase` checks RBAC (all roles), the
+ * source status, and writes with compare-and-set.
+ */
+export async function submitForReviewAction(
+  postId: string,
+): Promise<{ postId: string } | { error: string }> {
+  const { workspaceId, role } = await getWorkspaceContext();
+  const session = await getCachedSession();
+  if (!session) {
+    redirect("/login");
+  }
+
+  try {
+    const post = await new ChangeContentStatusUseCase(
+      contentStatusRepository,
+    ).execute({
+      workspaceId,
+      postId: asPostId(postId),
+      to: ContentStatus.InReview,
+      actorRole: role,
+      actingUserId: asUserId(session.user.id),
+    });
+    // Tab dan hitungan Publish (Approvals) ikut status baru.
+    revalidatePath("/publish");
+    return { postId: post.id };
+  } catch (error) {
+    if (isKnownActionError(error)) {
+      return { error: error.message };
+    }
+    throw error;
+  }
+}
+
 export interface DraftMediaDto {
   id: string;
   url: string | null;
@@ -375,7 +468,7 @@ export async function uploadMediaAction(
 
   const file = formData.get("file");
   if (!(file instanceof File)) {
-    return { error: "File tidak valid." };
+    return { error: "Invalid file." };
   }
 
   const fileBuffer = Buffer.from(await file.arrayBuffer());
@@ -475,6 +568,25 @@ export async function getConnectedAccountsAction(): Promise<
 }
 
 /**
+ * T-201.2 — pintasan "Terakhir dipakai": id akun tujuan dari post terbaru
+ * workspace aktif (semua pemakai, semua status). Dibaca lewat repository
+ * dengan RLS pemakai yang sedang masuk, jadi cakupannya tetap workspace aktif.
+ */
+export async function getLastUsedAccountIdsAction(): Promise<string[]> {
+  const { workspaceId } = await getWorkspaceContext();
+  const session = await getCachedSession();
+  if (!session) {
+    redirect("/login");
+  }
+
+  const publishingService = new PublishingService(publishingRepository);
+  return publishingService.getLastUsedAccountIds(
+    workspaceId,
+    asUserId(session.user.id),
+  );
+}
+
+/**
  * Pinterest board picker (menutup KI-072, sisa scope ADR-114) — dipanggil
  * UI Draft Editor (Mark UI Engineer) saat user memilih akun target Pinterest
  * di composer, untuk mengisi dropdown board ASLI (bukan text input bebas).
@@ -529,6 +641,8 @@ export interface ScheduleDraftInput {
   postId?: string;
   caption: string;
   scheduledAt: string;
+  /** Zona pengguna, hanya untuk memformat pesan batas jadwal 30 hari. */
+  timeZone?: string;
   targets: ScheduleDraftTargetInput[];
   /** T-024.4 — media yang di-attach ke post ini (SATU set untuk seluruh post, ADR-107). */
   mediaIds?: string[];
@@ -556,7 +670,7 @@ export interface ScheduleDraftInput {
 export async function scheduleDraftAction(
   input: ScheduleDraftInput,
 ): Promise<{ postId: string } | { error: string }> {
-  const { workspaceId } = await getWorkspaceContext();
+  const { workspaceId, role } = await getWorkspaceContext();
   const session = await getCachedSession();
   if (!session) {
     redirect("/login");
@@ -571,12 +685,15 @@ export async function scheduleDraftAction(
   // T-108 code-review (PR #140, finding #1): seluruh validasi/use-case di
   // bawah ini bisa melempar `ApplicationError` ATAU `PublishingDomainError`
   // (`assertMediaCountWithinLimit`/`assertMediaCountMeetsMinimum`/
-  // `assertScheduledAtNotInPast` di dalam `SchedulePostsUseCase.execute`) —
+  // `assertScheduledAtAllowed` di dalam `SchedulePostsUseCase.execute`) —
   // tanpa try/catch di sini, exception lolos sampai boundary Server Action
   // Next.js, yang MEN-MASK pesan error asli di production build (klien
   // hanya menerima pesan generik, bukan "Waktu yang dipilih sudah lewat..."
   // dkk). Bungkus di sini, pola sama `uploadMediaAction`/`deleteMediaAction`.
   try {
+    // T-251 (T-205.4): RBAC dulu, sebelum side effect apa pun (saveDraft/updateDraft).
+    assertActorCanSchedule(role);
+
     // T-024.4 (koreksi review Ridwan, temuan MEDIUM): `undefined` (field
     // `mediaIds` tidak dikirim client) HARUS dibedakan dari `[]` (client
     // eksplisit mengosongkan media) — `?? []` di sini akan meng-collapse
@@ -608,17 +725,17 @@ export async function scheduleDraftAction(
     // dipersist sebelumnya (lihat catatan `resolveAndValidateMediaIds`) — batas
     // ADR-107 tetap wajib ditegakkan terhadap `activeFormats` yang baru saja
     // di-resolve, bukan hanya saat client mengirim `mediaIds` eksplisit.
-    let effectiveMediaCount = mediaIds?.length ?? 0;
-    if (mediaIds === undefined && input.postId) {
-      const existingDraft = await publishingService.getDraftById(
-        workspaceId,
-        asPostId(input.postId),
-        actingUserId,
-      );
-      effectiveMediaCount = existingDraft.mediaIds?.length ?? 0;
-      assertMediaCountWithinLimit(effectiveMediaCount, activeFormats);
-    }
-    // KI-074: batas MINIMUM (Story/Reel/Pin butuh ≥1 media) — beda dari
+    const { effectiveMediaCount, media } = await resolveEffectiveDraftMedia({
+      publishingService,
+      mediaService,
+      workspaceId,
+      actingUserId,
+      postId: input.postId,
+      mediaIds,
+      foundMedia,
+      activeFormats,
+    });
+    // KI-074, ADR-154: batas MINIMUM (Story/Reel/Pin dan Instagram/TikTok/YouTube butuh ≥1 media) — beda dari
     // `assertMediaCountWithinLimit` di atas (yang cuma menegakkan batas
     // maksimum), ini SENGAJA dievaluasi terhadap `effectiveMediaCount` untuk
     // KETIGA kasus sekaligus (mediaIds baru dikirim client, mediaIds
@@ -630,7 +747,9 @@ export async function scheduleDraftAction(
     // yang juga dipakai `saveDraftAction`/`updateDraftAction` — draft yang
     // masih disusun (belum siap dijadwalkan/dipublish) boleh belum punya
     // media sama sekali.
-    assertMediaCountMeetsMinimum(effectiveMediaCount, activeFormats);
+    assertMediaCountMeetsMinimum(effectiveMediaCount, targets);
+    // T-200: Reel wajib tepat satu video (jenis media, bukan hanya jumlah).
+    assertReelMediaRule(targets, media);
 
     const post = input.postId
       ? await publishingService.updateDraft(
@@ -658,8 +777,10 @@ export async function scheduleDraftAction(
       workspaceId,
       postId: post.id,
       scheduledAt: new Date(input.scheduledAt),
+      timeZone: input.timeZone,
       targets,
       actingUserId,
+      actorRole: role,
     });
 
     return { postId: scheduled.id };
@@ -748,17 +869,17 @@ export async function publishNowAction(
     // dipersist sebelumnya (lihat catatan `resolveAndValidateMediaIds`) — batas
     // ADR-107 tetap wajib ditegakkan terhadap `activeFormats` yang baru saja
     // di-resolve, bukan hanya saat client mengirim `mediaIds` eksplisit.
-    let effectiveMediaCount = mediaIds?.length ?? 0;
-    if (mediaIds === undefined && input.postId) {
-      const existingDraft = await publishingService.getDraftById(
-        workspaceId,
-        asPostId(input.postId),
-        actingUserId,
-      );
-      effectiveMediaCount = existingDraft.mediaIds?.length ?? 0;
-      assertMediaCountWithinLimit(effectiveMediaCount, activeFormats);
-    }
-    // KI-074: batas MINIMUM (Story/Reel/Pin butuh ≥1 media) — beda dari
+    const { effectiveMediaCount, media } = await resolveEffectiveDraftMedia({
+      publishingService,
+      mediaService,
+      workspaceId,
+      actingUserId,
+      postId: input.postId,
+      mediaIds,
+      foundMedia,
+      activeFormats,
+    });
+    // KI-074, ADR-154: batas MINIMUM (Story/Reel/Pin dan Instagram/TikTok/YouTube butuh ≥1 media) — beda dari
     // `assertMediaCountWithinLimit` di atas (yang cuma menegakkan batas
     // maksimum), ini SENGAJA dievaluasi terhadap `effectiveMediaCount` untuk
     // KETIGA kasus sekaligus (mediaIds baru dikirim client, mediaIds
@@ -770,7 +891,9 @@ export async function publishNowAction(
     // yang juga dipakai `saveDraftAction`/`updateDraftAction` — draft yang
     // masih disusun (belum siap dijadwalkan/dipublish) boleh belum punya
     // media sama sekali.
-    assertMediaCountMeetsMinimum(effectiveMediaCount, activeFormats);
+    assertMediaCountMeetsMinimum(effectiveMediaCount, targets);
+    // T-200: Reel wajib tepat satu video (jenis media, bukan hanya jumlah).
+    assertReelMediaRule(targets, media);
 
     const post = input.postId
       ? await publishingService.updateDraft(

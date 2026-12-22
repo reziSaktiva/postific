@@ -62,8 +62,8 @@ interface Props {
 }
 
 /**
- * Dialog "Undang Anggota Baru" (T-007.6, ADR-080, migrasi shadcn/ui
- * T-099.2). Dua metode: Copy Link (default) dan Kirim via Email (T-007.7).
+ * Dialog "Invite new member" (T-007.6, ADR-080, migrasi shadcn/ui
+ * T-099.2). Dua metode: Copy Link (default) dan Send by email (T-007.7).
  * Pola pilihan kartu (label+description+radio dot per baris, satu baris
  * bisa diklik penuh) ikut contoh resmi shadcn `field-choice-card`.
  */
@@ -77,7 +77,7 @@ export function InviteMemberDialog({ isOpen, onOpenChange }: Props) {
   const [inviteLink, setInviteLink] = useState<string | null>(null);
   const [emailed, setEmailed] = useState(false);
   const [invitedEmail, setInvitedEmail] = useState<string | null>(null);
-  const [copyLabel, setCopyLabel] = useState("Salin");
+  const [copyLabel, setCopyLabel] = useState("Copy");
   const submitRequestRef = useRef(0);
 
   const isEmailValid = EMAIL_PATTERN.test(email.trim());
@@ -90,7 +90,7 @@ export function InviteMemberDialog({ isOpen, onOpenChange }: Props) {
     setInviteLink(null);
     setEmailed(false);
     setInvitedEmail(null);
-    setCopyLabel("Salin");
+    setCopyLabel("Copy");
   }
 
   async function handleSubmit() {
@@ -124,11 +124,11 @@ export function InviteMemberDialog({ isOpen, onOpenChange }: Props) {
     if (!inviteLink) return;
     try {
       await navigator.clipboard.writeText(inviteLink);
-      setCopyLabel("Disalin!");
-      setTimeout(() => setCopyLabel("Salin"), 2000);
+      setCopyLabel("Copied!");
+      setTimeout(() => setCopyLabel("Copy"), 2000);
     } catch {
-      setCopyLabel("Gagal, salin manual");
-      setTimeout(() => setCopyLabel("Salin"), 2000);
+      setCopyLabel("Failed, copy manually");
+      setTimeout(() => setCopyLabel("Copy"), 2000);
     }
   }
 
@@ -152,7 +152,7 @@ export function InviteMemberDialog({ isOpen, onOpenChange }: Props) {
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Undang Anggota Baru</DialogTitle>
+          <DialogTitle>Invite new member</DialogTitle>
         </DialogHeader>
 
         <FieldGroup>
@@ -163,7 +163,7 @@ export function InviteMemberDialog({ isOpen, onOpenChange }: Props) {
           ) : null}
 
           <Field>
-            <FieldLabel htmlFor="invite-email">Email Calon Anggota</FieldLabel>
+            <FieldLabel htmlFor="invite-email">Invitee email</FieldLabel>
             <Input
               id="invite-email"
               type="email"
@@ -171,10 +171,10 @@ export function InviteMemberDialog({ isOpen, onOpenChange }: Props) {
               disabled={inviteLink !== null}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="nama@perusahaan.com"
+              placeholder="name@company.com"
             />
             <FieldDescription>
-              Link/undangan hanya bisa dipakai oleh email ini.
+              The link or invitation can only be used by this email.
             </FieldDescription>
           </Field>
 
@@ -186,7 +186,7 @@ export function InviteMemberDialog({ isOpen, onOpenChange }: Props) {
               disabled={inviteLink !== null}
             >
               <SelectTrigger id="invite-role" className="w-full">
-                <SelectValue placeholder="Pilih role" />
+                <SelectValue placeholder="Choose a role" />
               </SelectTrigger>
               <SelectContent>
                 {ROLE_OPTIONS.map((option) => (
@@ -199,7 +199,7 @@ export function InviteMemberDialog({ isOpen, onOpenChange }: Props) {
           </Field>
 
           <FieldSet>
-            <FieldLabel>Metode Undangan</FieldLabel>
+            <FieldLabel>Invitation method</FieldLabel>
             <RadioGroup
               value={method}
               onValueChange={(value) => setMethod(value as InviteMethod)}
@@ -210,8 +210,8 @@ export function InviteMemberDialog({ isOpen, onOpenChange }: Props) {
                   <FieldContent>
                     <FieldTitle>Copy Link</FieldTitle>
                     <FieldDescription>
-                      Buat link undangan, lalu bagikan sendiri ke calon anggota
-                      (WhatsApp, Slack, dll)
+                      Create an invitation link and share it with the invitee
+                      yourself (WhatsApp, Slack, dll)
                     </FieldDescription>
                   </FieldContent>
                   <RadioGroupItem
@@ -223,9 +223,10 @@ export function InviteMemberDialog({ isOpen, onOpenChange }: Props) {
               <FieldLabel htmlFor="invite-method-email">
                 <Field orientation="horizontal">
                   <FieldContent>
-                    <FieldTitle>Kirim via Email</FieldTitle>
+                    <FieldTitle>Send by email</FieldTitle>
                     <FieldDescription>
-                      Undangan terkirim otomatis ke email calon anggota.
+                      The invitation is sent to the invitee&apos;s email
+                      automatically.
                     </FieldDescription>
                   </FieldContent>
                   <RadioGroupItem value="email" id="invite-method-email" />
@@ -236,7 +237,7 @@ export function InviteMemberDialog({ isOpen, onOpenChange }: Props) {
 
           {inviteLink ? (
             <Field>
-              <FieldLabel htmlFor="invite-link">Link Undangan</FieldLabel>
+              <FieldLabel htmlFor="invite-link">Invitation link</FieldLabel>
               <InputGroup>
                 <InputGroupInput id="invite-link" readOnly value={inviteLink} />
                 <InputGroupAddon align="inline-end">
@@ -251,8 +252,8 @@ export function InviteMemberDialog({ isOpen, onOpenChange }: Props) {
               </InputGroup>
               <FieldDescription>
                 {emailed
-                  ? `Email undangan sudah dikirim ke ${invitedEmail}. Link ini juga bisa disalin kalau perlu.`
-                  : `Link untuk ${invitedEmail} dibuat.`}
+                  ? `The invitation email was sent to ${invitedEmail}. You can also copy this link if needed.`
+                  : `A link for ${invitedEmail} was created.`}
               </FieldDescription>
             </Field>
           ) : null}
@@ -261,7 +262,7 @@ export function InviteMemberDialog({ isOpen, onOpenChange }: Props) {
         <DialogFooter>
           {inviteLink ? (
             <Button type="button" variant="secondary" onClick={handleClose}>
-              Tutup
+              Close
             </Button>
           ) : (
             <Button
@@ -270,7 +271,9 @@ export function InviteMemberDialog({ isOpen, onOpenChange }: Props) {
               onClick={handleSubmit}
             >
               {isSubmitting ? <Spinner /> : null}
-              {method === "email" ? "Kirim Undangan" : "Buat Link Undangan"}
+              {method === "email"
+                ? "Send invitation"
+                : "Create invitation link"}
             </Button>
           )}
         </DialogFooter>

@@ -1,6 +1,11 @@
 import { useCallback, useState } from "react";
-import type { IconType } from "react-icons";
-import { FaFilm, FaRegClock, FaRegImage, FaThumbtack } from "react-icons/fa6";
+import {
+  Clock01Icon,
+  Film01Icon,
+  Image01Icon,
+  PinIcon,
+} from "@hugeicons/core-free-icons";
+import type { IconSvgElement } from "@hugeicons/react";
 
 import type {
   ConnectedAccountId,
@@ -8,29 +13,32 @@ import type {
   SocialPlatform,
 } from "@postific/shared";
 import { ContentFormat, ContentStatus } from "@postific/shared";
+import { getZonedFormatter } from "@/lib/time/zoned-formatter";
 
 import type { PostMetricsRecord } from "@/domains/analytics";
 import {
   effectiveCalendarDate,
-  getWibDateParts,
-  getWibHour,
+  getHour,
   MS_PER_DAY,
-  toWibDateKey,
-  wibMidnightUtc,
+  toDateKey,
   type CalendarPostItem,
 } from "@/domains/publishing";
 
 /**
  * Util bersama untuk grid Week (T-033.3) & Month (T-033.4) — acuan visual
- * `templates/publish-calendar.html` (Claude Design). Kalender **WIB /
- * Asia/Jakarta** (T-144; `toWibDateKey`/`addDays` epoch ms, tanpa DST), konsisten dengan
+ * `templates/publish-calendar.html` (Claude Design). Kalender di **zona
+ * waktu pengguna** (T-147; zona IANA selalu eksplisit, DST ikut), konsisten dengan
  * `getWeekRange`/`getMonthRange` (`@/domains/publishing`) dan pola
  * `formatGroupDateHeading` di `QueueList.tsx`.
  */
 
-export { toWibDateKey };
+export { toDateKey };
 
 export { MS_PER_DAY };
+
+// Pure date math lives in a hook-free module so server code (the Calendar
+// fetch range, T-292) can import it without this file's React hooks.
+export { addDays, addMonths } from "./calendar-date-math";
 
 /**
  * Jumlah kolom hari grid Week & Month — 7 kolom sama lebar, responsive
@@ -80,16 +88,14 @@ export const CONTENT_FORMAT_LABEL: Record<ContentFormat, string> = {
  * layar ≤768px (revisi keempat T-033 poin 3, dipertahankan T-102 cleanup)
  * — 2 `Badge` teks penuh (`CalendarEntryFooter`) overflow di kolom grid
  * Month/Week yang sempit (~50-90px per hari), jadi diganti icon+dot compact
- * di bawah breakpoint itu. Set icon dari `react-icons/fa6`, mengikuti pola
- * `PLATFORM_ICON` (`../../../components/platform-icons.tsx`) — bukan
- * dependency baru, dirender langsung (bukan dibungkus komponen `Icon`,
- * shadcn tidak punya padanan primitive itu).
+ * di bawah breakpoint itu. Set icon dari `hugeicons` (ADR-148, T-169), dirender lewat
+ * `HugeiconsIcon`.
  */
-export const CONTENT_FORMAT_ICON: Record<ContentFormat, IconType> = {
-  [ContentFormat.Post]: FaRegImage,
-  [ContentFormat.Reel]: FaFilm,
-  [ContentFormat.Story]: FaRegClock,
-  [ContentFormat.Pin]: FaThumbtack,
+export const CONTENT_FORMAT_ICON: Record<ContentFormat, IconSvgElement> = {
+  [ContentFormat.Post]: Image01Icon,
+  [ContentFormat.Reel]: Film01Icon,
+  [ContentFormat.Story]: Clock01Icon,
+  [ContentFormat.Pin]: PinIcon,
 };
 
 /**
@@ -131,7 +137,7 @@ export const DAY_LABELS = [
 
 /**
  * 24 label baris jam grid Week (revisi kedua T-033 — satu baris PER JAM,
- * bukan lagi di-bucket per 2 jam). Index = jam WIB 0-23 (`entry.hour`
+ * bukan lagi di-bucket per 2 jam). Index = jam 0-23 (zona pengguna) (`entry.hour`
  * langsung, tanpa `Math.floor(hour / 2)`). Label teks cuma diisi di index
  * genap (jam genap); index ganjil string kosong `""` — barisnya tetap
  * render (bukan dihilangkan), cuma kolom label waktunya kosong, supaya
@@ -207,23 +213,6 @@ export function formatCalendarHour(hour: number): string {
   return `${String(hour).padStart(2, "0")}:00`;
 }
 
-export function addDays(date: Date, days: number): Date {
-  return new Date(date.getTime() + days * MS_PER_DAY);
-}
-
-/**
- * Geser `date` sejumlah bulan kalender WIB, dipatok ke tanggal 1 (bukan
- * mempertahankan tanggal-di-bulan) supaya aman dari overflow bulan
- * pendek — 31 Jan + 1 bulan via `Date.UTC` day-preserving akan lompat ke
- * 3 Maret, bukan akhir Februari. Anchor Calendar hanya perlu jatuh di
- * bulan yang benar (`getMonthRange`/`getWeekRange` yang menghitung rentang
- * sebenarnya), jadi tanggal-di-dalam-bulan tidak relevan di sini.
- */
-export function addMonths(date: Date, months: number): Date {
-  const { year, month } = getWibDateParts(date);
-  return wibMidnightUtc(year, month + months, 1);
-}
-
 /**
  * Satu kartu post di grid — **satu kartu per target** (bukan per post),
  * supaya post multi-platform tampil sebagai beberapa kartu granular sesuai
@@ -239,10 +228,12 @@ export interface CalendarCardEntry {
   /** Post/Reel/Story/Pin (revisi ketiga T-033) — label lewat `CONTENT_FORMAT_LABEL`. */
   contentFormat: ContentFormat;
   accountHandle: string;
-  /** Kalender WIB "YYYY-MM-DD" dari tanggal efektif (`scheduledAt ?? publishedAt`). */
+  /** Kalender "YYYY-MM-DD" (zona pengguna) dari tanggal efektif (`scheduledAt ?? publishedAt`). */
   dateKey: string;
-  /** Jam WIB (0-23) dari tanggal efektif — dipakai grid Week untuk bucket per jam. */
+  /** Jam (0-23, zona pengguna) dari tanggal efektif — dipakai grid Week untuk bucket per jam. */
   hour: number;
+  /** "HH:mm" (zona pengguna) dari tanggal efektif — label jam chip (T-287). */
+  timeLabel: string;
   /**
    * Metrik untuk TARGET INI SAJA (T-033.8, Popover KSP-02-F08) — dicocokkan
    * dari `CalendarPostItem.metrics` (array per akun/platform milik post)
@@ -256,6 +247,13 @@ export interface CalendarCardEntry {
   /** `PublishingPostTarget.platformPostUrl` — tautan "Go to post" (Popover), null kalau belum dilaporkan Outstand. */
   platformPostUrl: string | null;
 }
+
+export const chipTimeFormatter = (timeZone: string) =>
+  getZonedFormatter(
+    "en-GB",
+    { hour: "2-digit", minute: "2-digit", hourCycle: "h23" },
+    timeZone,
+  );
 
 /**
  * Ratakan `CalendarPostItem[]` jadi kartu per target, dengan tanggal
@@ -274,16 +272,18 @@ export interface CalendarCardEntry {
  */
 export function flattenCalendarItemsToEntries(
   items: CalendarPostItem[],
+  timeZone: string,
   connectedAccountIds: readonly ConnectedAccountId[] = [],
 ): CalendarCardEntry[] {
   const entries: CalendarCardEntry[] = [];
 
   for (const item of items) {
     const effectiveDate = effectiveCalendarDate(item);
-    const dateKey = toWibDateKey(effectiveDate);
-    // Jam WIB (T-144), bukan jam lokal browser — tanggal dan jam kartu satu
+    const dateKey = toDateKey(effectiveDate, timeZone);
+    // Jam di zona pengguna (T-147), bukan jam lokal browser — tanggal dan jam kartu satu
     // zona dengan kunci grup supaya tidak pernah beda hari.
-    const hour = getWibHour(effectiveDate);
+    const hour = getHour(effectiveDate, timeZone);
+    const timeLabel = chipTimeFormatter(timeZone).format(effectiveDate);
 
     for (const target of item.targets) {
       if (
@@ -304,6 +304,7 @@ export function flattenCalendarItemsToEntries(
         accountHandle: target.accountHandle,
         dateKey,
         hour,
+        timeLabel,
         metrics:
           item.metrics?.find(
             (metric) => metric.connectedAccountId === target.connectedAccountId,

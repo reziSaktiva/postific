@@ -10,7 +10,7 @@ import { Text } from "@/components/ui/text";
  * tampilan/behavior Calendar Popover.
  */
 export function formatMetricCount(value: number): string {
-  return value.toLocaleString("id-ID");
+  return value.toLocaleString("en-GB");
 }
 
 export function formatEngagementRate(value: number): string {

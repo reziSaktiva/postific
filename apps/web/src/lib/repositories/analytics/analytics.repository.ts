@@ -7,12 +7,16 @@ import {
   type SocialPlatform,
   type UserId,
 } from "@postific/shared";
-import type {
-  IAnalyticsRepository,
-  PostMetricsRecord,
-  WorkspaceSnapshotRecord,
+import {
+  capRangePostRows,
+  RANGE_POST_ROWS_LIMIT,
+  type DailyFollowerCountRecord,
+  type IAnalyticsRepository,
+  type PostMetricsRecord,
+  type WorkspaceSnapshotRecord,
 } from "@/domains/analytics";
 import type {
+  AnalyticsDailyFollowerCount,
   AnalyticsPostMetric,
   AnalyticsWorkspaceSnapshot,
 } from "@/generated/prisma/client";
@@ -36,6 +40,18 @@ function mapPostMetric(row: AnalyticsPostMetric): PostMetricsRecord {
     clicks: row.clicks,
     engagementRate: Number(row.engagementRate),
     fetchedAt: row.fetchedAt,
+  };
+}
+
+function mapDailyFollowerCount(
+  row: AnalyticsDailyFollowerCount,
+): DailyFollowerCountRecord {
+  return {
+    workspaceId: asWorkspaceId(row.workspaceId),
+    connectedAccountId: asConnectedAccountId(row.connectedAccountId),
+    day: row.day,
+    followersCount: row.followersCount,
+    capturedAt: row.capturedAt,
   };
 }
 
@@ -76,6 +92,175 @@ export const analyticsRepository: IAnalyticsRepository = {
       : await load(prisma);
 
     return rows.map(mapPostMetric);
+  },
+
+  async findBestTimeSamples(workspaceId, window, actingUserId) {
+    // One row per (post, account). The join to `publishing_posts` supplies
+    // the publish time and the workspace scope; soft-deleted posts are
+    // excluded. Both `published` and `imported` posts count (King Rezi,
+    // 2026-11-24): imported posts are real published posts with metrics.
+    const load = (tx: PrismaTransactionClient) =>
+      tx.$queryRaw<
+        {
+          connected_account_id: string;
+          platform: string;
+          published_at: Date;
+          engagement_rate: unknown;
+          reach: number;
+        }[]
+      >`
+        SELECT m.connected_account_id, m.platform, p.published_at,
+               m.engagement_rate, m.reach
+        FROM analytics_post_metrics m
+        JOIN publishing_posts p ON p.id = m.post_id
+        WHERE p.workspace_id = ${workspaceId}::uuid
+          AND p.status IN ('published', 'imported')
+          AND p.deleted_at IS NULL
+          AND p.published_at >= ${window.since}
+          AND p.published_at <= ${window.until}
+        ORDER BY p.published_at ASC
+      `;
+    const rows = actingUserId
+      ? await withCurrentUser(actingUserId, load)
+      : await load(prisma);
+
+    return rows.map((row) => ({
+      connectedAccountId: asConnectedAccountId(row.connected_account_id),
+      platform: row.platform as SocialPlatform,
+      publishedAt: row.published_at,
+      engagementRate: Number(row.engagement_rate),
+      reach: row.reach,
+    }));
+  },
+
+  async findRangeChannelAggregates(
+    workspaceId,
+    range,
+    channelIds,
+    actingUserId,
+  ) {
+    if (channelIds.length === 0) {
+      return [];
+    }
+    // Metric rows joined to the workspace's published targets (T-321). The
+    // range is half-open `[start, end)`; sums of ints come back as bigint.
+    const load = (tx: PrismaTransactionClient) =>
+      tx.$queryRaw<
+        {
+          connected_account_id: string;
+          metric_rows: bigint;
+          reach: bigint;
+          impressions: bigint | null;
+          likes: bigint;
+          comments: bigint;
+          engagement_rate_sum: unknown;
+          engagement_rate_rows: bigint;
+        }[]
+      >`
+        SELECT m.connected_account_id,
+               COUNT(*) AS metric_rows,
+               SUM(m.reach) AS reach,
+               SUM(m.impressions) FILTER (WHERE m.impressions > 0) AS impressions,
+               SUM(m.likes) AS likes,
+               SUM(m.comments) AS comments,
+               SUM(m.engagement_rate) FILTER (WHERE m.engagement_rate > 0)
+                 AS engagement_rate_sum,
+               COUNT(*) FILTER (WHERE m.engagement_rate > 0)
+                 AS engagement_rate_rows
+        FROM analytics_post_metrics m
+        JOIN publishing_posts p ON p.id = m.post_id
+        WHERE p.workspace_id = ${workspaceId}::uuid
+          AND p.status IN ('published', 'imported')
+          AND p.deleted_at IS NULL
+          AND p.published_at >= ${range.start}
+          AND p.published_at < ${range.end}
+          AND m.connected_account_id = ANY(${channelIds}::uuid[])
+          AND EXISTS (
+            SELECT 1 FROM publishing_post_targets t
+            WHERE t.post_id = m.post_id
+              AND t.connected_account_id = m.connected_account_id
+              AND t.status = 'published'
+          )
+        GROUP BY m.connected_account_id
+      `;
+    const rows = await withCurrentUser(actingUserId, load);
+
+    return rows.map((row) => ({
+      connectedAccountId: asConnectedAccountId(row.connected_account_id),
+      metricRows: Number(row.metric_rows),
+      reach: Number(row.reach),
+      impressions: row.impressions === null ? null : Number(row.impressions),
+      likes: Number(row.likes),
+      comments: Number(row.comments),
+      engagementRateSum: Number(row.engagement_rate_sum ?? 0),
+      engagementRateRows: Number(row.engagement_rate_rows),
+    }));
+  },
+
+  async findRangePostRows(workspaceId, range, channelIds, actingUserId) {
+    if (channelIds.length === 0) {
+      return { rows: [], truncated: false };
+    }
+    const load = (tx: PrismaTransactionClient) =>
+      tx.$queryRaw<
+        {
+          post_id: string;
+          connected_account_id: string;
+          platform: string;
+          caption: string;
+          published_at: Date;
+          reach: number | null;
+          impressions: number | null;
+          likes: number | null;
+          comments: number | null;
+          engagement_rate: unknown;
+          content_format: string | null;
+        }[]
+      >`
+        SELECT p.id AS post_id, t.connected_account_id, t.platform, p.caption,
+               p.published_at, m.reach, m.impressions, m.likes, m.comments,
+               m.engagement_rate,
+               -- An imported post keeps the schema default "post" until the
+               -- classifier runs, so for it "post" is not a known answer.
+               CASE WHEN p.status = 'imported' AND t.content_format = 'post'
+                    THEN NULL ELSE t.content_format END AS content_format
+        FROM publishing_post_targets t
+        JOIN publishing_posts p ON p.id = t.post_id
+        LEFT JOIN analytics_post_metrics m
+          ON m.post_id = t.post_id
+         AND m.connected_account_id = t.connected_account_id
+        WHERE p.workspace_id = ${workspaceId}::uuid
+          AND p.status IN ('published', 'imported')
+          AND p.deleted_at IS NULL
+          AND t.status = 'published'
+          AND p.published_at >= ${range.start}
+          AND p.published_at < ${range.end}
+          AND t.connected_account_id = ANY(${channelIds}::uuid[])
+        ORDER BY p.published_at DESC, p.id ASC, t.connected_account_id ASC
+        LIMIT ${RANGE_POST_ROWS_LIMIT + 1}
+      `;
+    const rows = await withCurrentUser(actingUserId, load);
+
+    // One row more than the cap was fetched: it only proves the range holds
+    // more, and `capRangePostRows` drops it.
+    return capRangePostRows(
+      rows.map((row) => ({
+        postId: asPostId(row.post_id),
+        connectedAccountId: asConnectedAccountId(row.connected_account_id),
+        platform: row.platform as SocialPlatform,
+        caption: row.caption,
+        publishedAt: row.published_at,
+        reach: row.reach,
+        impressions: row.impressions,
+        likes: row.likes,
+        comments: row.comments,
+        contentFormat: row.content_format,
+        // The metric row is absent (all metric columns null) when the post has
+        // not been ingested yet; the rate then stays null, not 0.
+        engagementRate:
+          row.engagement_rate === null ? null : Number(row.engagement_rate),
+      })),
+    );
   },
 
   async findLatestWorkspaceSnapshot(workspaceId, period, actingUserId) {
@@ -170,5 +355,54 @@ export const analyticsRepository: IAnalyticsRepository = {
     );
 
     return mapWorkspaceSnapshot(row);
+  },
+
+  async upsertDailyFollowerCount(input, actingUserId: UserId) {
+    // Unique `[connectedAccountId, day]`: a second capture on the same UTC day
+    // overwrites the row (idempotent), never adds one (T-330).
+    const row = await withCurrentUser(actingUserId, (tx) =>
+      tx.analyticsDailyFollowerCount.upsert({
+        where: {
+          connectedAccountId_day: {
+            connectedAccountId: input.connectedAccountId,
+            day: input.day,
+          },
+        },
+        create: {
+          workspaceId: input.workspaceId,
+          connectedAccountId: input.connectedAccountId,
+          day: input.day,
+          followersCount: input.followersCount,
+          capturedAt: input.capturedAt,
+        },
+        // `capturedAt` is kept from the first capture of the UTC day: Analyze
+        // places the row on the user's calendar day by it, so a later re-sync
+        // must not move the row onto the next user day.
+        update: { followersCount: input.followersCount },
+      }),
+    );
+
+    return mapDailyFollowerCount(row);
+  },
+
+  async findDailyFollowerCounts(
+    workspaceId,
+    connectedAccountIds,
+    range,
+    actingUserId: UserId,
+  ) {
+    if (connectedAccountIds.length === 0) return [];
+    const rows = await withCurrentUser(actingUserId, (tx) =>
+      tx.analyticsDailyFollowerCount.findMany({
+        where: {
+          workspaceId,
+          connectedAccountId: { in: connectedAccountIds },
+          day: { gte: range.sinceDay, lte: range.untilDay },
+        },
+        orderBy: [{ day: "asc" }, { connectedAccountId: "asc" }],
+      }),
+    );
+
+    return rows.map(mapDailyFollowerCount);
   },
 };

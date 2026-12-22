@@ -39,13 +39,13 @@ export function CreateWorkspaceForm() {
       <form onSubmit={handleSubmit}>
         <FieldGroup>
           <Field>
-            <FieldLabel htmlFor="workspace-name">Nama Workspace</FieldLabel>
+            <FieldLabel htmlFor="workspace-name">Workspace name</FieldLabel>
             <Input
               id="workspace-name"
               name="name"
               type="text"
               required
-              placeholder="mis. Tim Marketing Acme"
+              placeholder="e.g. Acme Marketing Team"
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
@@ -53,7 +53,7 @@ export function CreateWorkspaceForm() {
           <Field>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? <Spinner /> : null}
-              Buat Workspace
+              Create workspace
             </Button>
           </Field>
         </FieldGroup>

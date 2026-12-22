@@ -8,17 +8,22 @@ import {
   type ConnectedAccountId,
   ContentFormat,
   ContentStatus,
+  PostCreatedVia,
   type SocialPlatform,
 } from "@postific/shared";
 import {
   HISTORY_TERMINAL_STATUSES,
+  SAVE_AND_DELETE_STATUSES,
+  SCHEDULE_AND_PUBLISH_SOURCE_STATUSES,
   type CalendarItemRecord,
   type CalendarItemTargetRecord,
   type HistoryItemRecord,
   type HistoryItemTargetRecord,
   type DraftTargetRecord,
+  type IContentStatusRepository,
   type IPublishingRepository,
   type PublishingCancelScheduleRecord,
+  type PostSourceFields,
   type PublishingPostRecord,
   type PublishingPostTargetStatus,
   type PublishingScheduleRecord,
@@ -39,7 +44,16 @@ import {
 } from "@/lib/prisma/with-current-user";
 import { backfillImportedPostOutstandIdsTx } from "@/lib/repositories/publishing/backfill-outstand-post-ids";
 import { classifyImportedPostTargetsTx } from "@/lib/repositories/publishing/classify-imported-post-targets";
+import { firstExternalMediaUrl } from "@/lib/repositories/publishing/first-external-media-url";
+import { countPublishedTargetsWhere } from "@/lib/repositories/publishing/count-published-targets";
 import { countTerminalPostsWhere } from "@/lib/repositories/publishing/count-terminal-posts";
+import {
+  decodePostPageCursor,
+  encodePostPageCursor,
+  postPageIdsSql,
+  selectionPrismaWhere,
+  type PostPageKeyRow,
+} from "@/lib/repositories/publishing/post-page";
 import { replaceDraftTargets } from "@/lib/repositories/publishing/replace-draft-targets";
 import {
   UPSERT_IMPORTED_POSTS_TX_TIMEOUT_MS,
@@ -128,6 +142,9 @@ function mapPost(
     status: post.status as ContentStatus,
     mediaIds: post.mediaIds.map((id) => asMediaId(id)),
     ...(post.targets ? { draftTargets: mapDraftTargets(post.targets) } : {}),
+    createdVia: post.createdVia as PostCreatedVia,
+    createdViaClientId: post.createdViaClientId,
+    createdViaClientName: post.createdViaClientName,
     createdAt: post.createdAt,
     updatedAt: post.updatedAt,
   };
@@ -139,8 +156,17 @@ type QueuePostWithTargets = PublishingPost & {
   })[];
 };
 
+function mapSource(post: PublishingPost): PostSourceFields {
+  return {
+    createdVia: post.createdVia as PostCreatedVia,
+    createdViaClientId: post.createdViaClientId,
+    createdViaClientName: post.createdViaClientName,
+  };
+}
+
 function mapQueueItem(post: QueuePostWithTargets): QueueItemRecord {
   return {
+    ...mapSource(post),
     id: asPostId(post.id),
     caption: post.caption,
     // Non-null: query di bawah menyaring status Scheduled, yang hanya
@@ -159,6 +185,7 @@ function mapQueueItem(post: QueuePostWithTargets): QueueItemRecord {
 
 function mapCalendarItem(post: QueuePostWithTargets): CalendarItemRecord {
   return {
+    ...mapSource(post),
     id: asPostId(post.id),
     caption: post.caption,
     status: post.status as ContentStatus,
@@ -166,6 +193,7 @@ function mapCalendarItem(post: QueuePostWithTargets): CalendarItemRecord {
     publishedAt: post.publishedAt,
     createdAt: post.createdAt,
     updatedAt: post.updatedAt,
+    mediaIds: post.mediaIds.map((id) => asMediaId(id)),
     targets: post.targets.map((target): CalendarItemTargetRecord => ({
       id: asPostTargetId(target.id),
       connectedAccountId: asConnectedAccountId(target.connectedAccountId),
@@ -173,12 +201,14 @@ function mapCalendarItem(post: QueuePostWithTargets): CalendarItemRecord {
       contentFormat: target.contentFormat as ContentFormat,
       accountHandle: target.connectedAccount.handle,
       platformPostUrl: target.platformPostUrl,
+      thumbnailStoragePath: target.thumbnailStoragePath,
     })),
   };
 }
 
 function mapHistoryItem(post: QueuePostWithTargets): HistoryItemRecord {
   return {
+    ...mapSource(post),
     id: asPostId(post.id),
     caption: post.caption,
     status: post.status as ContentStatus,
@@ -201,12 +231,20 @@ function mapHistoryItem(post: QueuePostWithTargets): HistoryItemRecord {
       status: target.status as PublishingPostTargetStatus,
       platformPostUrl: target.platformPostUrl,
       error: target.error,
+      thumbnailStoragePath: target.thumbnailStoragePath,
     })),
   };
 }
 
 export const publishingRepository: IPublishingRepository = {
-  async createDraft({ workspaceId, authorId, caption, mediaIds, targets }) {
+  async createDraft({
+    workspaceId,
+    authorId,
+    caption,
+    mediaIds,
+    targets,
+    source,
+  }) {
     const post = await withCurrentUser(authorId, async (tx) => {
       const created = await tx.publishingPost.create({
         data: {
@@ -214,6 +252,14 @@ export const publishingRepository: IPublishingRepository = {
           authorId,
           caption,
           ...(mediaIds !== undefined ? { mediaIds } : {}),
+          // T-152 — `undefined` = default kolom DB (`app`, tanpa klien).
+          ...(source?.createdVia === PostCreatedVia.Mcp
+            ? {
+                createdVia: PostCreatedVia.Mcp,
+                createdViaClientId: source.clientId,
+                createdViaClientName: source.clientName ?? null,
+              }
+            : {}),
         },
       });
       if (targets !== undefined) {
@@ -254,6 +300,50 @@ export const publishingRepository: IPublishingRepository = {
     );
 
     return posts.map(mapPost);
+  },
+
+  async listApprovalItems({ workspaceId }, userId) {
+    // One query with the targets and their accounts joined (S-008 final-fix:
+    // replaces one read per In Review post).
+    const posts = await withCurrentUser(userId, (tx) =>
+      tx.publishingPost.findMany({
+        where: {
+          workspaceId,
+          status: ContentStatus.InReview,
+          deletedAt: null,
+        },
+        include: { targets: { include: { connectedAccount: true } } },
+        orderBy: { updatedAt: "desc" },
+      }),
+    );
+
+    return posts.map(mapCalendarItem);
+  },
+
+  async findLatestPostTargetAccountIds({ workspaceId }, userId) {
+    const post = await withCurrentUser(userId, (tx) =>
+      tx.publishingPost.findFirst({
+        where: {
+          workspaceId,
+          deletedAt: null,
+          // Post impor bukan pilihan akun pemakai di Postific dan `createdAt`-nya
+          // adalah waktu sinkron, jadi tidak ikut (keputusan King Rezi, T-201.2).
+          status: { not: ContentStatus.Imported },
+          targets: { some: {} },
+        },
+        orderBy: { createdAt: "desc" },
+        select: {
+          targets: {
+            select: { connectedAccountId: true },
+            orderBy: { createdAt: "asc" },
+          },
+        },
+      }),
+    );
+
+    return (post?.targets ?? []).map((target) =>
+      asConnectedAccountId(target.connectedAccountId),
+    );
   },
 
   async findDraftById({ workspaceId, postId }, userId) {
@@ -298,8 +388,9 @@ export const publishingRepository: IPublishingRepository = {
         where: {
           id: postId,
           workspaceId,
-          // T-091.1 — hanya Draft; Published/Failed/Imported di luar whitelist.
-          status: ContentStatus.Draft,
+          // T-091.1/T-297 — Draft, In Review, Ready to Schedule; status tidak
+          // diubah. Scheduled/Published/Failed/Imported di luar whitelist.
+          status: { in: [...SAVE_AND_DELETE_STATUSES] },
           deletedAt: null,
         },
         data: {
@@ -342,10 +433,9 @@ export const publishingRepository: IPublishingRepository = {
           where: {
             id: postId,
             workspaceId,
-            // T-091.1 — hanya Draft/ReadyToSchedule; Published/Failed/Imported di luar whitelist.
-            status: {
-              in: [ContentStatus.Draft, ContentStatus.ReadyToSchedule],
-            },
+            // T-091.1/T-296 — Draft, In Review, Ready to Schedule; Scheduled
+            // dan Published/Failed/Imported di luar whitelist.
+            status: { in: [...SCHEDULE_AND_PUBLISH_SOURCE_STATUSES] },
             deletedAt: null,
           },
           data: { status: ContentStatus.Scheduled, scheduledAt },
@@ -458,10 +548,9 @@ export const publishingRepository: IPublishingRepository = {
           where: {
             id: postId,
             workspaceId,
-            // T-091.1 — hanya Draft/ReadyToSchedule; Published/Failed/Imported di luar whitelist.
-            status: {
-              in: [ContentStatus.Draft, ContentStatus.ReadyToSchedule],
-            },
+            // T-091.1/T-296 — Draft, In Review, Ready to Schedule; Scheduled
+            // dan Published/Failed/Imported di luar whitelist.
+            status: { in: [...SCHEDULE_AND_PUBLISH_SOURCE_STATUSES] },
             deletedAt: null,
           },
           data: { status: ContentStatus.Published, publishedAt: new Date() },
@@ -847,12 +936,91 @@ export const publishingRepository: IPublishingRepository = {
     return posts.map(mapHistoryItem);
   },
 
+  async countPostsByStatus({ workspaceId, statuses }, userId) {
+    const groups = await withCurrentUser(userId, (tx) =>
+      tx.publishingPost.groupBy({
+        by: ["status"],
+        where: { workspaceId, deletedAt: null, status: { in: [...statuses] } },
+        _count: { _all: true },
+      }),
+    );
+    return new Map(
+      groups.map((group) => [group.status as ContentStatus, group._count._all]),
+    );
+  },
+
+  async listPostPage({ cursor, limit, ...selection }, userId) {
+    // Decode before any query: a bad cursor is the caller's error, not a
+    // database one (S-009, ADR-166 addendum 5).
+    const after = cursor ? decodePostPageCursor(cursor, selection) : null;
+    const { keys, posts } = await withCurrentUser(userId, async (tx) => {
+      const keys = await tx.$queryRaw<PostPageKeyRow[]>(
+        postPageIdsSql(selection, after, limit),
+      );
+      const pageIds = keys.slice(0, limit).map((row) => row.id);
+      const posts =
+        pageIds.length === 0
+          ? []
+          : await tx.publishingPost.findMany({
+              where: { id: { in: pageIds } },
+              include: { targets: { include: { connectedAccount: true } } },
+            });
+      return { keys, posts };
+    });
+
+    const byId = new Map(posts.map((post) => [post.id, post]));
+    const pageKeys = keys.slice(0, limit);
+    const last = pageKeys[pageKeys.length - 1];
+    return {
+      // The order of the id query; a row deleted in between is skipped.
+      items: pageKeys.flatMap((row) => {
+        const post = byId.get(row.id);
+        return post ? [mapHistoryItem(post)] : [];
+      }),
+      nextCursor:
+        keys.length > limit && last
+          ? encodePostPageCursor(selection, last)
+          : null,
+    };
+  },
+
+  async countPosts(selection, userId) {
+    return withCurrentUser(userId, (tx) =>
+      tx.publishingPost.count({ where: selectionPrismaWhere(selection) }),
+    );
+  },
+
   async countTerminalPosts({ workspaceId, since, until }, userId) {
     return withCurrentUser(userId, (tx) =>
       tx.publishingPost.count({
         where: countTerminalPostsWhere(workspaceId, since, until),
       }),
     );
+  },
+
+  async countPublishedTargetsByAccount(
+    { workspaceId, since, until, channelIds },
+    userId,
+  ) {
+    if (channelIds.length === 0) {
+      return [];
+    }
+    const groups = await withCurrentUser(userId, (tx) =>
+      tx.publishingPostTarget.groupBy({
+        by: ["connectedAccountId"],
+        where: countPublishedTargetsWhere(
+          workspaceId,
+          since,
+          until,
+          channelIds,
+        ),
+        _count: { _all: true },
+      }),
+    );
+    return groups.map((group) => ({
+      connectedAccountId: asConnectedAccountId(group.connectedAccountId),
+      count: group._count._all,
+    }));
   },
 
   async getHistoryById({ workspaceId, postId }, userId) {
@@ -964,6 +1132,8 @@ export const publishingRepository: IPublishingRepository = {
       contentFormat: found.contentFormat as ContentFormat,
       platformOptions: found.platformOptions as Record<string, unknown> | null,
       hasSiblingLiveTargets,
+      postScheduledAt: found.post.scheduledAt,
+      postPublishedAt: found.post.publishedAt,
     };
 
     return record;
@@ -1108,7 +1278,7 @@ export const publishingRepository: IPublishingRepository = {
         where: {
           id: postId,
           workspaceId,
-          status: ContentStatus.Draft,
+          status: { in: [...SAVE_AND_DELETE_STATUSES] },
           deletedAt: null,
         },
         data: { deletedAt: new Date() },
@@ -1236,6 +1406,9 @@ export const publishingRepository: IPublishingRepository = {
         },
         select: {
           platformPostUrl: true,
+          platformOptions: true,
+          thumbnailStoragePath: true,
+          thumbnailKind: true,
           post: { select: { caption: true, mediaIds: true } },
         },
       }),
@@ -1247,7 +1420,134 @@ export const publishingRepository: IPublishingRepository = {
       caption: target.post.caption,
       mediaIds: target.post.mediaIds.map((id) => asMediaId(id)),
       platformPostUrl: target.platformPostUrl,
+      externalMediaUrl: firstExternalMediaUrl(target.platformOptions),
+      thumbnailStoragePath: target.thumbnailStoragePath,
+      thumbnailKind:
+        target.thumbnailKind === "image" ||
+        target.thumbnailKind === "video_poster"
+          ? target.thumbnailKind
+          : null,
     };
+  },
+
+  /**
+   * T-230 (ADR-158) — lihat `IPublishingRepository.listImportedTargetIdsNeedingThumbnail`.
+   * Hanya target posting `imported` yang belum punya thumbnail, belum pernah
+   * dicoba, dan punya `platformOptions` (URL media), terbaru dulu.
+   */
+  async listImportedTargetIdsNeedingThumbnail(
+    { workspaceId, connectedAccountId, limit },
+    userId,
+  ) {
+    const rows = await withCurrentUser(userId, (tx) =>
+      tx.publishingPostTarget.findMany({
+        where: {
+          connectedAccountId,
+          thumbnailStoragePath: null,
+          thumbnailAttemptedAt: null,
+          // Hanya target yang benar-benar punya URL media (review Ridwan M3):
+          // posting teks tidak boleh mengisi antrian dan menghalangi yang bermedia.
+          platformOptions: {
+            path: ["mediaUrls", "0"],
+            string_starts_with: "https://",
+          },
+          post: {
+            workspaceId,
+            deletedAt: null,
+            status: ContentStatus.Imported,
+          },
+        },
+        select: { id: true },
+        orderBy: { post: { publishedAt: "desc" } },
+        take: limit,
+      }),
+    );
+    return rows.map((row) => row.id);
+  },
+
+  /** T-230 — lihat `IPublishingRepository.findImportedTargetsNeedingThumbnail`. */
+  async findImportedTargetsNeedingThumbnail(
+    { workspaceId, targetIds },
+    userId,
+  ) {
+    const rows = await withCurrentUser(userId, (tx) =>
+      tx.publishingPostTarget.findMany({
+        where: {
+          id: { in: targetIds },
+          thumbnailStoragePath: null,
+          thumbnailAttemptedAt: null,
+          post: {
+            workspaceId,
+            deletedAt: null,
+            status: ContentStatus.Imported,
+          },
+        },
+        select: { id: true, platformOptions: true },
+      }),
+    );
+    const result: { targetId: string; sourceUrl: string }[] = [];
+    for (const row of rows) {
+      const sourceUrl = firstExternalMediaUrl(row.platformOptions);
+      if (sourceUrl) result.push({ targetId: row.id, sourceUrl });
+    }
+    return result;
+  },
+
+  /** T-230 — lihat `IPublishingRepository.saveImportedTargetThumbnail`. */
+  async saveImportedTargetThumbnail(
+    { workspaceId, targetId, thumbnail },
+    userId,
+  ) {
+    await withCurrentUser(userId, (tx) =>
+      tx.publishingPostTarget.updateMany({
+        where: {
+          id: targetId,
+          post: {
+            workspaceId,
+            deletedAt: null,
+            status: ContentStatus.Imported,
+          },
+          // Hasil gagal tidak boleh menimpa thumbnail yang sudah tersimpan oleh
+          // job duplikat (review Ridwan L9).
+          ...(thumbnail ? {} : { thumbnailStoragePath: null }),
+        },
+        data: {
+          thumbnailAttemptedAt: new Date(),
+          thumbnailStoragePath: thumbnail?.storagePath ?? null,
+          thumbnailKind: thumbnail?.kind ?? null,
+        },
+      }),
+    );
+  },
+
+  /** T-233 — lihat `IPublishingRepository.recordImportedTargetThumbnailFailure`. */
+  async recordImportedTargetThumbnailFailure(
+    { workspaceId, targetId, maxAttempts },
+    userId,
+  ) {
+    return withCurrentUser(userId, async (tx) => {
+      const pending = {
+        id: targetId,
+        // Tidak menyentuh target yang sudah punya thumbnail atau sudah ditandai
+        // permanen oleh job duplikat.
+        thumbnailStoragePath: null,
+        thumbnailAttemptedAt: null,
+        post: {
+          workspaceId,
+          deletedAt: null,
+          status: ContentStatus.Imported,
+        },
+      };
+      await tx.publishingPostTarget.updateMany({
+        where: pending,
+        data: { thumbnailAttempts: { increment: 1 } },
+      });
+      const { count } = await tx.publishingPostTarget.updateMany({
+        where: { ...pending, thumbnailAttempts: { gte: maxAttempts } },
+        data: { thumbnailAttemptedAt: new Date() },
+      });
+      return { exhausted: count > 0 };
+    });
   },
 
   /**
@@ -1369,3 +1669,27 @@ interface WebhookPostTargetLookupRow {
   connected_account_id: string;
   outstand_account_id: string;
 }
+
+/**
+ * Coordination status transitions (T-289, S-008): a compare-and-set update
+ * (`status = from`) so a concurrent change is not overwritten. The rules
+ * live in `ChangeContentStatusUseCase`; this only persists.
+ */
+export const contentStatusRepository: IContentStatusRepository = {
+  findPostStatusById: (input, userId) =>
+    publishingRepository.findPostStatusById(input, userId),
+
+  async transitionContentStatus({ workspaceId, postId, from, to }, userId) {
+    const post = await withCurrentUser(userId, async (tx) => {
+      const { count } = await tx.publishingPost.updateMany({
+        where: { id: postId, workspaceId, status: from, deletedAt: null },
+        data: { status: to },
+      });
+      if (count === 0) {
+        return null;
+      }
+      return tx.publishingPost.findUniqueOrThrow({ where: { id: postId } });
+    });
+    return post ? mapPost(post) : null;
+  },
+};

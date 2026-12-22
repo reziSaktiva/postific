@@ -34,13 +34,13 @@ function renderPasswordResetEmailHtml(input: AuthEmailInput): string {
 
   return `
     <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
-      <p>Halo ${name},</p>
-      <p>Kami menerima permintaan untuk mengatur ulang password akun Anda.</p>
+      <p>Hello ${name},</p>
+      <p>We received a request to reset your account password.</p>
       <p>
-        <a href="${url}">Atur ulang password</a>
+        <a href="${url}">Reset password</a>
       </p>
-      <p>Tautan ini berlaku selama 1 jam.</p>
-      <p>Kalau Anda tidak meminta ini, abaikan email ini — password Anda tidak akan berubah.</p>
+      <p>This link is valid for 1 hour.</p>
+      <p>If you did not request this, ignore this email. Your password will not change.</p>
     </div>
   `.trim();
 }
@@ -51,13 +51,13 @@ function renderVerificationEmailHtml(input: AuthEmailInput): string {
 
   return `
     <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
-      <p>Halo ${name},</p>
-      <p>Klik tautan berikut untuk memverifikasi email dan mengaktifkan akun Anda:</p>
+      <p>Hello ${name},</p>
+      <p>Click the link below to verify your email and activate your account:</p>
       <p>
-        <a href="${url}">Verifikasi email saya</a>
+        <a href="${url}">Verify my email</a>
       </p>
-      <p>Tautan ini berlaku selama 1 jam.</p>
-      <p>Kalau Anda tidak mendaftar di Postific, abaikan email ini.</p>
+      <p>This link is valid for 1 hour.</p>
+      <p>If you did not sign up for Postific, ignore this email.</p>
     </div>
   `.trim();
 }
@@ -73,12 +73,12 @@ export function createSmtpAuthEmailSender(
         await transport.sendMail({
           from: config.fromEmail,
           to: input.email,
-          subject: "Reset password akun Anda",
+          subject: "Reset your account password",
           html: renderPasswordResetEmailHtml(input),
         });
       } catch (error) {
         throw new Error(
-          `SMTP gagal mengirim email reset password: ${(error as Error).message}`,
+          `SMTP failed to send the password reset email: ${(error as Error).message}`,
         );
       }
     },
@@ -87,12 +87,12 @@ export function createSmtpAuthEmailSender(
         await transport.sendMail({
           from: config.fromEmail,
           to: input.email,
-          subject: "Verifikasi email Anda",
+          subject: "Verify your email",
           html: renderVerificationEmailHtml(input),
         });
       } catch (error) {
         throw new Error(
-          `SMTP gagal mengirim email verifikasi: ${(error as Error).message}`,
+          `SMTP failed to send the verification email: ${(error as Error).message}`,
         );
       }
     },

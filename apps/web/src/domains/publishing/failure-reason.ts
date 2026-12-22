@@ -9,7 +9,7 @@
  * fungsi murni dipakai bersama beberapa caller).
  */
 export const GENERIC_PUBLISH_FAILURE_MESSAGE =
-  "Semua target gagal mempublikasikan post ini.";
+  "All targets failed to publish this post.";
 
 export function summarizeFailureReasons(reasons: Iterable<string>): string {
   const unique = Array.from(new Set(reasons));

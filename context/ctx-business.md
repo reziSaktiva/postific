@@ -1,63 +1,57 @@
 # Context — Business (+ Product + User)
 
-Indeks untuk **mengapa produk ada**, **apa yang dibangun di MVP**, dan **siapa penggunanya**.  
-Opsi A: Product + User digabung di file ini (bukan file `ctx-*` terpisah).
+An index of **why the product exists**, **what is built in the MVP**, and **who the users are**.  
+Option A: Product + User are combined in this file (not separate `ctx-*` files).
 
 ---
 
-## Baca dulu
+## Read first
 
 ### Business — `01-business/`
 
-| Dokumen                                                                                    | Isi singkat                                         |
-| ------------------------------------------------------------------------------------------ | --------------------------------------------------- |
-| [`../product-discovery/01-business/README.md`](../product-discovery/01-business/README.md) | Indeks Business Baseline v1.0 (ADR-007)             |
-| [`product-vision.md`](../product-discovery/01-business/product-vision.md)                  | Visi produk                                         |
-| [`problem-statement.md`](../product-discovery/01-business/problem-statement.md)            | Masalah yang diselesaikan                           |
-| [`target-market.md`](../product-discovery/01-business/target-market.md)                    | Marketing Team (utama); Startup & Agency (sekunder) |
+| Document                                                                                   | Summary                                                |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| [`../product-discovery/01-business/README.md`](../product-discovery/01-business/README.md) | Business Baseline v1.0 index (ADR-007)                 |
+| [`product-vision.md`](../product-discovery/01-business/product-vision.md)                  | Product vision                                         |
+| [`problem-statement.md`](../product-discovery/01-business/problem-statement.md)            | The problem being solved                               |
+| [`target-market.md`](../product-discovery/01-business/target-market.md)                    | Marketing Team (primary); Startup & Agency (secondary) |
 
 ### Product — `02-product/`
 
-| Dokumen                                                                                  | Isi singkat                                                                  |
-| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| [`../product-discovery/02-product/README.md`](../product-discovery/02-product/README.md) | Indeks Product Baseline v1.0 (ADR-008)                                       |
-| [`mvp-definition.md`](../product-discovery/02-product/mvp-definition.md)                 | Batas MVP                                                                    |
-| [`product-scope.md`](../product-discovery/02-product/product-scope.md)                   | Scope / non-scope                                                            |
-| [`feature-modules.md`](../product-discovery/02-product/feature-modules.md)               | Modul fitur                                                                  |
-| [`feature-priority.md`](../product-discovery/02-product/feature-priority.md)             | Prioritas                                                                    |
-| [`roles-permissions.md`](../product-discovery/02-product/roles-permissions.md)           | Account Owner / Admin / Creator + status konten kanonikal (ADR-012, ADR-074) |
+| Document                                                                                 | Summary                                                               |
+| ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| [`../product-discovery/02-product/README.md`](../product-discovery/02-product/README.md) | Product Baseline v1.0 index (ADR-008)                                 |
+| [`mvp-definition.md`](../product-discovery/02-product/mvp-definition.md)                 | MVP boundary                                                          |
+| [`product-scope.md`](../product-discovery/02-product/product-scope.md)                   | Scope / non-scope                                                     |
+| [`feature-modules.md`](../product-discovery/02-product/feature-modules.md)               | Feature modules                                                       |
+| [`feature-priority.md`](../product-discovery/02-product/feature-priority.md)             | Priority                                                              |
+| [`roles-permissions.md`](../product-discovery/02-product/roles-permissions.md)           | Owner / Admin / Creator + canonical content status (ADR-012, ADR-074) |
 
 ### User — `03-user/`
 
-| Dokumen                                                                            | Isi singkat                                   |
-| ---------------------------------------------------------------------------------- | --------------------------------------------- |
-| [`../product-discovery/03-user/README.md`](../product-discovery/03-user/README.md) | Indeks User Discovery Baseline v1.0 (ADR-009) |
-| [`user-personas.md`](../product-discovery/03-user/user-personas.md)                | Persona kanonikal                             |
-| [`jobs-to-be-done.md`](../product-discovery/03-user/jobs-to-be-done.md)            | JTBD                                          |
-| [`user-scenarios.md`](../product-discovery/03-user/user-scenarios.md)              | Skenario utama                                |
+| Document                                                                           | Summary                                      |
+| ---------------------------------------------------------------------------------- | -------------------------------------------- |
+| [`../product-discovery/03-user/README.md`](../product-discovery/03-user/README.md) | User Discovery Baseline v1.0 index (ADR-009) |
+| [`user-personas.md`](../product-discovery/03-user/user-personas.md)                | Canonical personas                           |
+| [`jobs-to-be-done.md`](../product-discovery/03-user/jobs-to-be-done.md)            | JTBD                                         |
+| [`user-scenarios.md`](../product-discovery/03-user/user-scenarios.md)              | Main scenarios                               |
 
 ---
 
-## Aturan operasional
+## Operating rules
 
-1. **Persona kanonikal** (jangan diganti nama): Raka, Maya, Sinta, Dimas, Lara.
-2. Roles kanonikal (ADR-074): Account Owner, Admin, Creator — detail & transisi status konten hanya dari `roles-permissions.md`.
-3. Jangan menambah fitur di luar MVP/scope tanpa ADR + update Product Baseline.
-4. Status konten kanonikal (Draft → … → Published/Failed) harus konsisten dengan `roles-permissions.md` dan UX.
-5. Diskusi pricing / competitor / metrics bisnis → baca `01-business/`; jangan mengarang angka atau positioning baru di kode.
-6. Scope Engagement MVP mengikuti ADR-040: komentar + reply melalui sync 30
-   menit dan manual refresh. Direct Message, mention, dan engagement webhook
-   bukan MVP.
+1. Canonical personas are named only in `user-personas.md`; canonical roles and content status transitions only in `roles-permissions.md` (ADR-074). Do not rename them.
+2. Role and content-status detail is not repeated here.
+3. Do not add features outside the MVP/scope without an ADR + a Product Baseline update.
+4. Canonical content status (Draft → … → Published/Failed) must be consistent with `roles-permissions.md` and UX.
+5. Pricing / competitor / business metrics discussion → read `01-business/`; do not invent new numbers or positioning in code.
+6. The MVP Engagement boundary is stated in `mvp-definition.md` and `product-scope.md`.
 
 ---
 
-## MVP (ingat cepat)
+## MVP
 
-Modul inti: Workspace, Publishing, Analytics, Engagement, MCP Access (ADR-138), Start Page (+ Identity, Media, Notification sebagai pendukung).
-
-Billing (BC-10) = **Post-MVP**.
-
-Detail modul/BC → `ctx-domain.md`. Flow layar → `ctx-design.md` (UX).
+MVP modules and the Post-MVP list live in `../product-discovery/02-product/mvp-definition.md`; the Bounded Context list in `../product-discovery/05-architecture/domain-model.md`. Screen flows → `ctx-design.md` (UX).
 
 ---
 

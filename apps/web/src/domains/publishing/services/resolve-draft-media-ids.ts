@@ -1,9 +1,11 @@
-import type { MediaId } from "@postific/shared";
+import type { MediaId, MediaType } from "@postific/shared";
 import { ValidationError } from "@/lib/utils/errors";
 
 /** Bentuk minimal yang dibutuhkan dari `MediaItemRecord` (domain `media`) untuk validasi ini. */
 export interface MediaOwnershipRecord {
   id: MediaId;
+  /** Jenis media; dipakai aturan Reel wajib video (T-200). Kosong dianggap bukan video. */
+  type?: MediaType;
 }
 
 /**
@@ -23,12 +25,25 @@ export function resolveDraftMediaIds(
   foundMedia: MediaOwnershipRecord[],
   requestedMediaIds: MediaId[],
 ): MediaId[] {
-  const foundIds = new Set(foundMedia.map((item) => item.id));
-  const missing = requestedMediaIds.filter((id) => !foundIds.has(id));
-  if (missing.length > 0) {
+  // UUID tidak peka huruf besar-kecil (T-192.7); id yang dikembalikan adalah
+  // bentuk kanonik dari DB, bukan ejaan klien.
+  const canonicalById = new Map(
+    foundMedia.map((item) => [item.id.toLowerCase(), item.id]),
+  );
+  const resolved: MediaId[] = [];
+  for (const id of requestedMediaIds) {
+    const canonical = canonicalById.get(id.toLowerCase());
+    if (canonical === undefined) {
+      throw new ValidationError(
+        "One of the selected media was not found or does not belong to this workspace.",
+      );
+    }
+    resolved.push(canonical);
+  }
+  if (new Set(resolved).size !== resolved.length) {
     throw new ValidationError(
-      "Salah satu media yang dipilih tidak ditemukan atau bukan milik workspace ini.",
+      "The same media was selected more than once. Each media can be used only once.",
     );
   }
-  return requestedMediaIds;
+  return resolved;
 }

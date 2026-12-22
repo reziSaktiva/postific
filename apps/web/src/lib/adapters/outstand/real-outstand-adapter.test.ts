@@ -122,6 +122,35 @@ describe("RealOutstandAdapter.schedulePost / publishNow (T-025.2/T-025.3)", () =
     ).rejects.toBeInstanceOf(OutstandIntegrationError);
   });
 
+  it("T-195.4 (KI-105): schedulePost sends scheduledAt in the request body even when Outstand answers 400 (cause of the real 400 not yet observed)", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(
+      jsonResponse(400, {
+        success: false,
+        error: { message: "scheduledAt must be within 30 days" },
+      }),
+    );
+    const adapter = buildAdapter(fetchImpl);
+    const scheduledAt = new Date("2027-02-01T10:00:00.000Z");
+
+    await expect(
+      adapter.schedulePost({
+        caption: "scheduled",
+        scheduledAt,
+        targets: [
+          {
+            outstandAccountId: "acc-1",
+            platform: SocialPlatform.Facebook,
+            contentFormat: ContentFormat.Post,
+          },
+        ],
+      }),
+    ).rejects.toBeInstanceOf(OutstandIntegrationError);
+
+    // Detail galat dan retryable sudah dicakup outstand-http-client.test.ts.
+    const body = JSON.parse(fetchImpl.mock.calls[0]![1].body as string);
+    expect(body.scheduledAt).toBe(scheduledAt.toISOString());
+  });
+
   it("propagates HTTP error mapping (5xx → transient/retryable) from schedulePost", async () => {
     const fetchImpl = vi
       .fn()
@@ -1026,6 +1055,7 @@ describe("RealOutstandAdapter analytics (fetchPostMetrics/fetchWorkspaceMetrics,
     // Known gap (2026-09-23): Outstand's account metrics endpoint has no
     // average-engagement-rate field at all.
     expect(result.avgEngagementRate).toBe(0);
+    expect(result.followersCount).toBe(1000);
 
     const [url] = fetchImpl.mock.calls[0];
     const parsed = new URL(url);
@@ -1033,6 +1063,215 @@ describe("RealOutstandAdapter analytics (fetchPostMetrics/fetchWorkspaceMetrics,
     expect(parsed.searchParams.has("since")).toBe(true);
     expect(parsed.searchParams.has("until")).toBe(true);
     expect(Number(parsed.searchParams.get("since"))).not.toBeNaN();
+  });
+
+  describe("fetchInstagramRangeMetrics (T-332)", () => {
+    it("asks for the given range as Unix seconds and maps shares, saves and story views", async () => {
+      const fetchImpl = vi.fn().mockResolvedValue(
+        jsonResponse(200, {
+          success: true,
+          data: {
+            network: "instagram",
+            engagement: { views: 7897, shares: 23, saves: 73, likes: 87 },
+            stories: { views: 2510, reach: 217 },
+          },
+        }),
+      );
+      const adapter = buildAdapter(fetchImpl);
+
+      const result = await adapter.fetchInstagramRangeMetrics("acc-1", {
+        since: 1793577600,
+        until: 1796126400,
+      });
+
+      expect(result).toEqual({ shares: 23, saves: 73, storyViews: 2510 });
+      const parsed = new URL(fetchImpl.mock.calls[0][0]);
+      expect(parsed.pathname).toBe("/v1/social-accounts/acc-1/metrics");
+      expect(parsed.searchParams.get("since")).toBe("1793577600");
+      expect(parsed.searchParams.get("until")).toBe("1796126400");
+    });
+
+    it("reads the connector's `metrics` key too, and keeps a real 0", async () => {
+      const fetchImpl = vi.fn().mockResolvedValue(
+        jsonResponse(200, {
+          success: true,
+          metrics: {
+            engagement: { shares: 0, saves: 4 },
+            stories: { views: 0 },
+          },
+        }),
+      );
+      const adapter = buildAdapter(fetchImpl);
+
+      const result = await adapter.fetchInstagramRangeMetrics("acc-1", {
+        since: 1,
+        until: 2,
+      });
+
+      expect(result).toEqual({ shares: 0, saves: 4, storyViews: 0 });
+    });
+
+    it("gives null, never 0, for what the account does not report", async () => {
+      const fetchImpl = vi
+        .fn()
+        .mockResolvedValue(
+          jsonResponse(200, { success: true, data: { engagement: {} } }),
+        );
+      const adapter = buildAdapter(fetchImpl);
+
+      const result = await adapter.fetchInstagramRangeMetrics("acc-1", {
+        since: 1,
+        until: 2,
+      });
+
+      expect(result).toEqual({ shares: null, saves: null, storyViews: null });
+    });
+  });
+
+  describe("fetchWorkspaceMetrics totalEngagements per network shape (T-333)", () => {
+    async function engagementsFor(data: Record<string, unknown>) {
+      const fetchImpl = vi
+        .fn()
+        .mockResolvedValue(jsonResponse(200, { success: true, data }));
+      const adapter = buildAdapter(fetchImpl);
+      return adapter.fetchWorkspaceMetrics("acc-1", "last_30_days");
+    }
+
+    it("Facebook: counts post_engagements only (real shape: impressions, reach, post_engagements, no likes/comments/shares)", async () => {
+      const result = await engagementsFor({
+        network: "facebook",
+        posts_count: 4,
+        engagement: {
+          impressions: 3738,
+          reach: 2906,
+          post_engagements: 30,
+        },
+      });
+      expect(result.totalEngagements).toBe(30);
+      expect(result.totalReach).toBe(2906);
+    });
+
+    it("reads the numbers under `metrics` when the response has no `data` (connector shape)", async () => {
+      const fetchImpl = vi.fn().mockResolvedValue(
+        jsonResponse(200, {
+          success: true,
+          metrics: {
+            network: "facebook",
+            posts_count: 2,
+            engagement: { reach: 2906, post_engagements: 30 },
+          },
+        }),
+      );
+      const result = await buildAdapter(fetchImpl).fetchWorkspaceMetrics(
+        "acc-1",
+        "last_30_days",
+      );
+      expect(result.totalEngagements).toBe(30);
+      expect(result.totalReach).toBe(2906);
+      expect(result.totalPosts).toBe(2);
+    });
+
+    it("followersCount: reads followers_count under `data` or `metrics`, and is null (never 0) when absent or not a count (T-330)", async () => {
+      expect(
+        (await engagementsFor({ followers_count: 3920 })).followersCount,
+      ).toBe(3920);
+      expect(
+        (await engagementsFor({ followers_count: 0 })).followersCount,
+      ).toBe(0);
+      expect(
+        (await engagementsFor({ engagement: {} })).followersCount,
+      ).toBeNull();
+      expect(
+        (await engagementsFor({ followers_count: null })).followersCount,
+      ).toBeNull();
+      // A numeric string or a float is a count (coerced), not silently dropped.
+      expect(
+        (await engagementsFor({ followers_count: "169" })).followersCount,
+      ).toBe(169);
+      expect(
+        (await engagementsFor({ followers_count: 169.4 })).followersCount,
+      ).toBe(169);
+      // Present but not a count: null (and a warning), never 0.
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      expect(
+        (await engagementsFor({ followers_count: "n/a" })).followersCount,
+      ).toBeNull();
+      expect(
+        (await engagementsFor({ followers_count: -5 })).followersCount,
+      ).toBeNull();
+      expect(warn).toHaveBeenCalledTimes(2);
+      warn.mockRestore();
+
+      const fetchImpl = vi.fn().mockResolvedValue(
+        jsonResponse(200, {
+          success: true,
+          metrics: { followers_count: 169 },
+        }),
+      );
+      const viaMetrics = await buildAdapter(fetchImpl).fetchWorkspaceMetrics(
+        "acc-1",
+        "last_30_days",
+      );
+      expect(viaMetrics.followersCount).toBe(169);
+    });
+
+    it("Facebook without network field: post_engagements shape still counts (shape-based fallback)", async () => {
+      const result = await engagementsFor({
+        engagement: { reach: 100, post_engagements: 7 },
+      });
+      expect(result.totalEngagements).toBe(7);
+    });
+
+    it("Facebook never double-counts: post_engagements wins over likes/comments/shares if both appear", async () => {
+      const result = await engagementsFor({
+        network: "facebook",
+        engagement: { post_engagements: 30, likes: 10, comments: 5, shares: 2 },
+      });
+      expect(result.totalEngagements).toBe(30);
+    });
+
+    it("Instagram: sums likes, comments, shares, reposts and quotes (saves and views are not counted)", async () => {
+      const result = await engagementsFor({
+        network: "instagram",
+        engagement: {
+          views: 7746,
+          likes: 86,
+          comments: 19,
+          shares: 21,
+          saves: 73,
+          reach: 3840,
+        },
+      });
+      expect(result.totalEngagements).toBe(126);
+    });
+
+    // Known, decided gap (ADR-169 addendum 6): TikTok and YouTube lifetime
+    // totals are not used for ranges, so the workspace-level total stays at 0
+    // for them. The two tests below pin that current behavior; 0 is not a
+    // correct engagement count and must not be read as one.
+    it("TikTok: known gap, total_likes is not counted so totalEngagements is 0 (ADR-169 addendum 6)", async () => {
+      const result = await engagementsFor({
+        network: "tiktok",
+        engagement: { total_likes: 30631 },
+      });
+      expect(result.totalEngagements).toBe(0);
+    });
+
+    it("YouTube: known gap, lifetime totals are not used so totalEngagements is 0 and null fields do not throw (ADR-169 addendum 6)", async () => {
+      const result = await engagementsFor({
+        network: "youtube",
+        engagement: { views: 28519, likes: null, comments: null, shares: null },
+      });
+      expect(result.totalEngagements).toBe(0);
+    });
+
+    it("unknown network shape: falls back to the generic sum of the known keys", async () => {
+      const result = await engagementsFor({
+        network: "threads",
+        engagement: { likes: 4, comments: 2, reposts: 1, quotes: 1 },
+      });
+      expect(result.totalEngagements).toBe(8);
+    });
   });
 });
 
@@ -2179,7 +2418,7 @@ describe("RealOutstandAdapter.importPosts / fetchImportJobStatus (T-112)", () =>
     expect(result.status).toBe("completed");
     expect(result.posts).toHaveLength(1);
     expect(result.posts[0]?.platformPostId).toBe("ig-post-1");
-    expect(result.error).toBe("2 dari 3 post gagal diimport.");
+    expect(result.error).toBe("2 of 3 posts failed to import.");
   });
 
   it("fetchImportJobStatus maps outstandPostId to null when GET /v1/posts item has no valid id (T-113/KI-090, defensif)", async () => {

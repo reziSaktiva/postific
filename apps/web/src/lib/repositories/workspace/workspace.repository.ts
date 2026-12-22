@@ -151,6 +151,18 @@ function toInvitationRecord(
   };
 }
 
+function toMembershipSummary(membership: {
+  role: string;
+  workspace: { id: string; name: string; slug: string };
+}): WorkspaceMembershipSummary {
+  return {
+    workspaceId: asWorkspaceId(membership.workspace.id),
+    name: membership.workspace.name,
+    slug: membership.workspace.slug,
+    role: membership.role as MemberRole,
+  };
+}
+
 export const workspaceRepository: IWorkspaceRepository = {
   async createWithOwner({ name, slug, ownerId }) {
     try {
@@ -189,7 +201,7 @@ export const workspaceRepository: IWorkspaceRepository = {
       });
     } catch (error) {
       if (isSlugConflict(error)) {
-        throw new ConflictError(`Slug "${slug}" sudah digunakan.`);
+        throw new ConflictError(`Slug "${slug}" is already in use.`);
       }
       throw error;
     }
@@ -241,12 +253,20 @@ export const workspaceRepository: IWorkspaceRepository = {
       }),
     );
 
-    return memberships.map((membership) => ({
-      workspaceId: asWorkspaceId(membership.workspace.id),
-      name: membership.workspace.name,
-      slug: membership.workspace.slug,
-      role: membership.role as MemberRole,
-    }));
+    return memberships.map(toMembershipSummary);
+  },
+
+  async findWorkspaceForUser(workspaceId, userId) {
+    const membership = await withCurrentUser(userId, (tx) =>
+      tx.workspaceMember.findFirst({
+        where: { workspaceId, userId, status: MemberStatus.Active },
+        include: {
+          workspace: { select: { id: true, name: true, slug: true } },
+        },
+      }),
+    );
+
+    return membership ? toMembershipSummary(membership) : null;
   },
 
   async findById(workspaceId) {
@@ -291,6 +311,24 @@ export const workspaceRepository: IWorkspaceRepository = {
         where: { workspaceId, status: "active" },
       }),
     );
+  },
+
+  async countActiveConnectedAccountsByWorkspace(workspaceIds, userId) {
+    const counts = new Map(workspaceIds.map((id) => [id, 0]));
+    if (workspaceIds.length === 0) {
+      return counts;
+    }
+    const groups = await withCurrentUser(userId, (tx) =>
+      tx.workspaceConnectedAccount.groupBy({
+        by: ["workspaceId"],
+        where: { workspaceId: { in: workspaceIds }, status: "active" },
+        _count: { _all: true },
+      }),
+    );
+    for (const group of groups) {
+      counts.set(asWorkspaceId(group.workspaceId), group._count._all);
+    }
+    return counts;
   },
 
   async listMembers(workspaceId, actingUserId) {
@@ -358,7 +396,7 @@ export const workspaceRepository: IWorkspaceRepository = {
       );
     } catch (error) {
       if (isRecordNotFound(error)) {
-        throw new NotFoundError("Anggota tidak ditemukan.");
+        throw new NotFoundError("Member not found.");
       }
       throw error;
     }
@@ -374,7 +412,7 @@ export const workspaceRepository: IWorkspaceRepository = {
       );
     } catch (error) {
       if (isRecordNotFound(error)) {
-        throw new NotFoundError("Anggota tidak ditemukan.");
+        throw new NotFoundError("Member not found.");
       }
       throw error;
     }
@@ -405,7 +443,7 @@ export const workspaceRepository: IWorkspaceRepository = {
     } catch (error) {
       if (isInvitationEmailConflict(error)) {
         throw new ConflictError(
-          `Undangan untuk "${email}" di workspace ini sudah ada.`,
+          `An invitation for "${email}" already exists in this workspace.`,
         );
       }
       throw error;
@@ -466,7 +504,7 @@ export const workspaceRepository: IWorkspaceRepository = {
 
     if (!invitation) {
       throw new ConflictError(
-        `Undangan untuk "${email}" di workspace ini sudah ada.`,
+        `An invitation for "${email}" already exists in this workspace.`,
       );
     }
 
@@ -580,7 +618,7 @@ export const workspaceRepository: IWorkspaceRepository = {
       });
       if (updated.count === 0) {
         throw new ConflictError(
-          "Undangan ini sudah tidak berlaku — tidak bisa mengirim kode verifikasi.",
+          "This invitation is no longer valid, so a verification code cannot be sent.",
         );
       }
     });
@@ -607,7 +645,7 @@ export const workspaceRepository: IWorkspaceRepository = {
       });
       if (updated.count === 0) {
         throw new ConflictError(
-          "Undangan ini sudah tidak berlaku — tidak bisa mengonfirmasi verifikasi.",
+          "This invitation is no longer valid, so the verification cannot be confirmed.",
         );
       }
     });
@@ -648,7 +686,7 @@ export const workspaceRepository: IWorkspaceRepository = {
         });
         if (!invitation || invitation.status !== InvitationStatus.Pending) {
           throw new ConflictError(
-            "Undangan ini sudah tidak berlaku — tidak bisa mencatat percobaan verifikasi.",
+            "This invitation is no longer valid, so the verification attempt cannot be recorded.",
           );
         }
         return maxAttempts + 1;
@@ -681,7 +719,7 @@ export const workspaceRepository: IWorkspaceRepository = {
       });
       if (flipped.count === 0) {
         throw new ConflictError(
-          "Undangan ini sudah pernah dipakai atau dibatalkan.",
+          "This invitation has already been used or cancelled.",
         );
       }
 
@@ -748,7 +786,7 @@ export const workspaceRepository: IWorkspaceRepository = {
         // vs expired lewat query kedua (round-trip tambahan untuk pesan
         // yang lebih presisi tidak sepadan di jalur double-click ini).
         throw new ConflictError(
-          "Undangan tidak ditemukan, sudah dipakai/dibatalkan, atau sudah kedaluwarsa.",
+          "Invitation not found, already used or cancelled, or expired.",
         );
       }
     });
@@ -803,7 +841,7 @@ export const workspaceRepository: IWorkspaceRepository = {
       );
     } catch (error) {
       if (isRecordNotFound(error)) {
-        throw new NotFoundError("Workspace tidak ditemukan.");
+        throw new NotFoundError("Workspace not found.");
       }
       throw error;
     }
@@ -819,7 +857,7 @@ export const workspaceRepository: IWorkspaceRepository = {
       );
     } catch (error) {
       if (isRecordNotFound(error)) {
-        throw new NotFoundError("Workspace tidak ditemukan.");
+        throw new NotFoundError("Workspace not found.");
       }
       throw error;
     }
@@ -835,7 +873,7 @@ export const workspaceRepository: IWorkspaceRepository = {
       );
     } catch (error) {
       if (isRecordNotFound(error)) {
-        throw new NotFoundError("Workspace tidak ditemukan.");
+        throw new NotFoundError("Workspace not found.");
       }
       throw error;
     }
@@ -867,7 +905,7 @@ export const workspaceRepository: IWorkspaceRepository = {
       });
     } catch (error) {
       if (isRecordNotFound(error)) {
-        throw new NotFoundError("Workspace atau anggota tidak ditemukan.");
+        throw new NotFoundError("Workspace or member not found.");
       }
       throw error;
     }
@@ -898,7 +936,7 @@ export const workspaceRepository: IWorkspaceRepository = {
       };
     } catch (error) {
       if (isRecordNotFound(error)) {
-        throw new NotFoundError("Workspace tidak ditemukan.");
+        throw new NotFoundError("Workspace not found.");
       }
       throw error;
     }
@@ -1063,7 +1101,7 @@ export const workspaceRepository: IWorkspaceRepository = {
       // tidak sepadan di jalur double-click ini), sama pola seperti
       // `revokeInvitation`.
       throw new ConflictError(
-        "Akun terhubung tidak ditemukan atau sudah terputus.",
+        "Connected account not found or already disconnected.",
       );
     });
   },
@@ -1142,7 +1180,9 @@ export const workspaceRepository: IWorkspaceRepository = {
       return toConnectedAccountRecord(account);
     } catch (error) {
       if (isConnectedAccountConflict(error)) {
-        throw new ConflictError("Akun ini sudah terhubung di workspace ini.");
+        throw new ConflictError(
+          "This account is already connected in this workspace.",
+        );
       }
       throw error;
     }
@@ -1253,13 +1293,15 @@ export const workspaceRepository: IWorkspaceRepository = {
         // bukan biarkan P2002 mentah lolos ke Route Handler (yang cuma
         // menangani `AlreadyConnectedError`/`ApplicationError`).
         if (isConnectedAccountConflict(error)) {
-          throw new ConflictError("Akun ini sudah terhubung di workspace ini.");
+          throw new ConflictError(
+            "This account is already connected in this workspace.",
+          );
         }
         throw error;
       }
 
       if (result.count === 0) {
-        throw new NotFoundError("Akun terhubung tidak ditemukan.");
+        throw new NotFoundError("Connected account not found.");
       }
 
       let updated;
@@ -1273,7 +1315,7 @@ export const workspaceRepository: IWorkspaceRepository = {
         // `NotFoundError` yang sama seperti guard `result.count === 0` di
         // atas, bukan biarkan P2025 mentah lolos ke pemanggil.
         if (isRecordNotFound(error)) {
-          throw new NotFoundError("Akun terhubung tidak ditemukan.");
+          throw new NotFoundError("Connected account not found.");
         }
         throw error;
       }

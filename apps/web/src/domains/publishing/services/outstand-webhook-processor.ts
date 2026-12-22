@@ -289,8 +289,8 @@ export class OutstandWebhookProcessor {
           workspaceId: post.workspaceId,
           userId: post.authorId,
           type: NotificationType.PostPublishFailed,
-          title: "Publikasi post gagal",
-          body: "Semua akun tujuan gagal mempublikasikan post ini.",
+          title: "Post failed to publish",
+          body: "All destination accounts failed to publish this post.",
           relatedEntityType: "post",
           relatedEntityId: post.postId,
         });
@@ -348,8 +348,8 @@ export class OutstandWebhookProcessor {
       workspaceId: result.workspaceId,
       userId: result.ownerUserId,
       type: NotificationType.AccountReconnectRequired,
-      title: "Akun perlu dihubungkan ulang",
-      body: "Salah satu akun media sosial workspace Anda kehabisan masa berlaku token dan perlu dihubungkan ulang.",
+      title: "Account needs to be reconnected",
+      body: "One of your workspace's social accounts has an expired token and needs to be reconnected.",
       relatedEntityType: "connected_account",
       relatedEntityId: result.connectedAccountId,
     });

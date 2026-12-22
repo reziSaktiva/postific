@@ -19,11 +19,15 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "bun run --cwd apps/web test:e2e",
     "db:generate": "bun run --cwd apps/web db:generate",
     "db:migrate": "bun run --cwd apps/web db:migrate",
     "db:deploy": "bun run --cwd apps/web db:deploy",
     "db:studio": "bun run --cwd apps/web db:studio",
     "jobs:trigger": "bun run scripts/trigger-job-run.ts",
+    "docs:where": "bun run scripts/docs-where.ts",
+    "docs:check": "bun run scripts/docs-check.ts",
+    "guard:english-ui": "bun run scripts/check-english-ui.ts",
     "prepare": "lefthook install || true"
   },
   "lint-staged": {
@@ -32,6 +36,10 @@
       "prettier --write"
     ],
     "packages/**/*.{ts,tsx,js,jsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "scripts/**/*.{ts,tsx,js}": [
       "eslint --fix",
       "prettier --write"
     ],
@@ -46,12 +54,16 @@
     "@prisma/adapter-pg@7.8.0": "patches/@prisma+adapter-pg@7.8.0.patch"
   },
   "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.8",
     "@types/bun": "^1.3.14",
     "@types/node": "^26.1.1",
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-tailwindcss": "^4.2.0",
+    "jsdom": "^30.1.3",
     "lefthook": "^2.1.10",
     "lint-staged": "^17.0.8",
     "prettier": "^3.9.5",

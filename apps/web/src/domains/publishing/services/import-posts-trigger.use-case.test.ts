@@ -103,6 +103,11 @@ function createFakeOutstandAdapter(
       clicks: null,
       engagementRate: 0,
     }),
+    fetchInstagramRangeMetrics: async () => ({
+      shares: null,
+      saves: null,
+      storyViews: null,
+    }),
     fetchWorkspaceMetrics: async () => ({
       totalPosts: 0,
       totalReach: 0,
@@ -385,12 +390,12 @@ describe("ImportPostsTriggerUseCase — polling fetchImportJobStatus (bug fix 20
       });
 
       expect(result.outcome).toBe("failed");
-      expect(result.message).toMatch(/masih diproses di Outstand/);
+      expect(result.message).toMatch(/still being processed at Outstand/);
       expect(result.message).not.toMatch(/Outstand down/);
       expect(importJobs.markImportSyncJobStatus).toHaveBeenCalledWith(
         expect.any(String),
         "failed",
-        expect.stringContaining("masih diproses di Outstand"),
+        expect.stringContaining("still being processed at Outstand"),
         expect.objectContaining({ fetchedPosts: 0 }),
       );
       // Code review PR #149 — komentar lama di sini salah hitung ("call
@@ -458,7 +463,7 @@ describe("ImportPostsTriggerUseCase — polling fetchImportJobStatus (bug fix 20
         async (): Promise<ImportJobOutcome> => ({
           status: "completed",
           posts: [],
-          error: "1 dari 3 post gagal diimport.",
+          error: "1 of 3 posts failed to import.",
         }),
       );
       const outstandAdapter = createFakeOutstandAdapter({
@@ -490,14 +495,14 @@ describe("ImportPostsTriggerUseCase — polling fetchImportJobStatus (bug fix 20
       expect(result.outcome).toBe("triggered");
       expect(result.importedCount).toBe(2);
       // But the partial-failure summary must now reach the caller...
-      expect(result.message).toBe("1 dari 3 post gagal diimport.");
+      expect(result.message).toBe("1 of 3 posts failed to import.");
       // ...and be persisted as `lastError` on the job record, even though
       // the job's own status stays "done" (not "failed" — the posts that
       // succeeded genuinely succeeded).
       expect(importJobs.markImportSyncJobStatus).toHaveBeenCalledWith(
         expect.any(String),
         "done",
-        "1 dari 3 post gagal diimport.",
+        "1 of 3 posts failed to import.",
         expect.objectContaining({ fetchedPosts: expect.any(Number) }),
       );
     },
@@ -568,7 +573,7 @@ describe("ImportPostsTriggerUseCase.triggerManual (T-090.3, ADR-093 poin 9)", ()
 
     await expect(
       useCase.triggerManual(baseManualInput({ actorRole: MemberRole.Creator })),
-    ).rejects.toThrow(/Owner atau Admin/);
+    ).rejects.toThrow(/Owner or Admin/);
   });
 
   it("rejects (outcome rejected_cap) when the workspace already used its manual sync this week — dominant guard, checked before cooldown", async () => {
@@ -1611,6 +1616,105 @@ describe("ImportPostsTriggerUseCase — T-132.4 classify ContentFormat wiring (A
   });
 });
 
+describe("ImportPostsTriggerUseCase — T-230 antrian thumbnail posting impor (ADR-158)", () => {
+  const importedPosts = [
+    {
+      platformPostId: "platform-post-1",
+      outstandPostId: "outstand-post-1",
+      caption: "caption",
+      publishedAt: new Date("2026-10-01T00:00:00.000Z"),
+      platformPostUrl: null,
+      mediaUrls: ["https://scontent.fbcdn.net/a.jpg"],
+    },
+  ];
+  const completedAdapter = () =>
+    createFakeOutstandAdapter({
+      fetchImportJobStatus: vi.fn(async (): Promise<ImportJobOutcome> => ({
+        status: "completed",
+        posts: importedPosts,
+        error: null,
+      })),
+    });
+  const input = {
+    workspaceId: WORKSPACE_ID,
+    connectedAccountId: CONNECTED_ACCOUNT_ID,
+    outstandAccountId: OUTSTAND_ACCOUNT_ID,
+    platform: SocialPlatform.Instagram,
+    actingUserId: ACTING_USER_ID,
+  };
+
+  it("mengantrikan thumbnail untuk akun ini SETELAH status job ditandai selesai", async () => {
+    const enqueueForAccount = vi.fn(async () => 1);
+    const importJobs = createFakeImportJobRepository();
+    const useCase = new ImportPostsTriggerUseCase(
+      importJobs,
+      completedAdapter(),
+      createFakeWatermarkPort(),
+      createProcessUseCase(1),
+      noopBackfillUseCase,
+      noopClassifyUseCase,
+      undefined,
+      { enqueueForAccount },
+    );
+
+    const result = await useCase.triggerAuto(input);
+
+    expect(result.outcome).toBe("triggered");
+    expect(enqueueForAccount).toHaveBeenCalledWith({
+      workspaceId: WORKSPACE_ID,
+      connectedAccountId: CONNECTED_ACCOUNT_ID,
+      actingUserId: ACTING_USER_ID,
+    });
+    // Penandaan "done" (dan watermark) harus lebih dulu: antrian best-effort
+    // tidak boleh menunda penandaan import yang sudah berhasil.
+    const doneCall = (
+      importJobs.markImportSyncJobStatus as ReturnType<typeof vi.fn>
+    ).mock.invocationCallOrder[0];
+    expect(doneCall).toBeLessThan(
+      enqueueForAccount.mock.invocationCallOrder[0],
+    );
+  });
+
+  it("gagal mengantrikan thumbnail bersifat best-effort: import tetap berhasil", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const useCase = new ImportPostsTriggerUseCase(
+      createFakeImportJobRepository(),
+      completedAdapter(),
+      createFakeWatermarkPort(),
+      createProcessUseCase(1),
+      noopBackfillUseCase,
+      noopClassifyUseCase,
+      undefined,
+      {
+        enqueueForAccount: async () => {
+          throw new Error("db down");
+        },
+      },
+    );
+
+    const result = await useCase.triggerAuto(input);
+
+    expect(result.outcome).toBe("triggered");
+    expect(warnSpy).toHaveBeenCalledWith(
+      expect.stringContaining("T-230 antrian thumbnail gagal"),
+    );
+    warnSpy.mockRestore();
+  });
+
+  it("tanpa use case thumbnail (optional) import berjalan seperti biasa", async () => {
+    const useCase = new ImportPostsTriggerUseCase(
+      createFakeImportJobRepository(),
+      completedAdapter(),
+      createFakeWatermarkPort(),
+      createProcessUseCase(1),
+      noopBackfillUseCase,
+      noopClassifyUseCase,
+    );
+
+    expect((await useCase.triggerAuto(input)).outcome).toBe("triggered");
+  });
+});
+
 describe("ImportPostsTriggerUseCase — concurrent guard stays on for manual and auto (T-115.4)", () => {
   it("rejects manual sync when another import is already active for the account", async () => {
     const importJobs = createFakeImportJobRepository({
@@ -1715,6 +1819,7 @@ describe("ImportPostsTriggerUseCase.executeQueuedPeriodicImport (T-115)", () => 
     lastImportedUntil?: Date | null;
     job?: ImportSyncJobRecord | null;
     fetchImportJobStatus?: () => Promise<ImportJobOutcome>;
+    sleep?: (ms: number) => Promise<void>;
   }) {
     const importJobs = createFakeImportJobRepository({
       findImportSyncJobById: vi.fn(async () =>
@@ -1745,6 +1850,7 @@ describe("ImportPostsTriggerUseCase.executeQueuedPeriodicImport (T-115)", () => 
       createProcessUseCase(2),
       noopBackfillUseCase,
       noopClassifyUseCase,
+      options.sleep,
     );
     return { useCase, importJobs, outstandAdapter, watermark };
   }
@@ -1882,6 +1988,151 @@ describe("ImportPostsTriggerUseCase.executeQueuedPeriodicImport (T-115)", () => 
       expect.objectContaining({ limit: 100 }),
     );
     expect(importJobs.createImportSyncJob).not.toHaveBeenCalled();
+  });
+
+  // T-310 — Outstand slower than the 25 s wait: keep the Outstand import id
+  // for the runner retry instead of failing and starting a new import.
+  it("saves the Outstand import id and throws for a runner retry when the wait runs out (T-310)", async () => {
+    const realDateNow = Date.now;
+    let elapsedMs = 0;
+    vi.spyOn(Date, "now").mockImplementation(() => realDateNow() + elapsedMs);
+    const backfill = vi.spyOn(noopBackfillUseCase, "backfillIfNeeded");
+    try {
+      const { useCase, importJobs } = createQueuedUseCase({
+        fetchImportJobStatus: async () => ({
+          status: "pending",
+          posts: [],
+          error: null,
+        }),
+        sleep: async (ms) => {
+          elapsedMs += ms;
+        },
+      });
+
+      await expect(
+        useCase.executeQueuedPeriodicImport(queuedInput),
+      ).rejects.toThrow(/fake-import-job/);
+
+      expect(importJobs.markImportSyncJobStatus).toHaveBeenCalledTimes(1);
+      expect(importJobs.markImportSyncJobStatus).toHaveBeenCalledWith(
+        "running-job",
+        "running",
+        expect.stringContaining("fake-import-job"),
+        expect.objectContaining({
+          outstandImportJobId: "fake-import-job",
+          since: WATERMARK.toISOString(),
+          until: expect.any(String),
+          limit: 100,
+        }),
+      );
+      // Backfill waits for the attempt that finishes the import (30 s window).
+      expect(backfill).not.toHaveBeenCalled();
+    } finally {
+      vi.mocked(Date.now).mockRestore();
+      backfill.mockRestore();
+    }
+  });
+
+  it("keeps the saved Outstand import id when polling it throws, so the next retry resumes (T-310)", async () => {
+    const { useCase, importJobs, outstandAdapter } = createQueuedUseCase({
+      job: runningJob({
+        result: {
+          outstandImportJobId: "outstand-slow-job",
+          since: "2026-08-01T00:00:00.000Z",
+          until: "2026-11-26T00:01:00.000Z",
+          limit: 100,
+        },
+      }),
+      fetchImportJobStatus: async () => {
+        throw new Error("Outstand 502");
+      },
+    });
+
+    await expect(
+      useCase.executeQueuedPeriodicImport(queuedInput),
+    ).rejects.toThrow(/Outstand 502/);
+    expect(outstandAdapter.importPosts).not.toHaveBeenCalled();
+    expect(importJobs.markImportSyncJobStatus).toHaveBeenCalledWith(
+      "running-job",
+      "failed",
+      "Outstand 502",
+      expect.objectContaining({
+        outstandImportJobId: "outstand-slow-job",
+        since: "2026-08-01T00:00:00.000Z",
+        until: "2026-11-26T00:01:00.000Z",
+        limit: 100,
+      }),
+    );
+  });
+
+  it("resumes the saved Outstand import with its saved range instead of starting a new one (T-310)", async () => {
+    const savedSince = "2026-08-01T00:00:00.000Z";
+    const savedUntil = "2026-11-26T00:01:00.000Z";
+    const fetchImportJobStatus = vi.fn(async (): Promise<ImportJobOutcome> => ({
+      status: "completed",
+      posts: [],
+      error: null,
+    }));
+    const { useCase, importJobs, outstandAdapter, watermark } =
+      createQueuedUseCase({
+        job: runningJob({
+          result: {
+            outstandImportJobId: "outstand-slow-job",
+            since: savedSince,
+            until: savedUntil,
+            limit: 1000,
+          },
+        }),
+        fetchImportJobStatus,
+      });
+
+    await useCase.executeQueuedPeriodicImport(queuedInput);
+
+    expect(outstandAdapter.importPosts).not.toHaveBeenCalled();
+    expect(fetchImportJobStatus).toHaveBeenCalledWith(
+      OUTSTAND_ACCOUNT_ID,
+      "outstand-slow-job",
+    );
+    expect(watermark.updateImportWatermark).toHaveBeenCalledWith({
+      connectedAccountId: CONNECTED_ACCOUNT_ID,
+      lastImportedUntil: new Date(savedUntil),
+      actingUserId: ACTING_USER_ID,
+    });
+    const doneResult = vi
+      .mocked(importJobs.markImportSyncJobStatus)
+      .mock.calls.find((call) => call[1] === "done")?.[3];
+    expect(doneResult).toEqual(
+      expect.objectContaining({ since: savedSince, limit: 1000 }),
+    );
+    expect(doneResult).not.toHaveProperty("outstandImportJobId");
+  });
+
+  it("clears the saved Outstand import and fails when the resumed import failed at Outstand (T-310)", async () => {
+    const { useCase, importJobs, outstandAdapter } = createQueuedUseCase({
+      job: runningJob({
+        result: {
+          outstandImportJobId: "outstand-slow-job",
+          since: "2026-08-01T00:00:00.000Z",
+          until: "2026-11-26T00:01:00.000Z",
+          limit: 100,
+        },
+      }),
+      fetchImportJobStatus: async () => ({
+        status: "failed",
+        posts: [],
+        error: "Outstand import failed",
+      }),
+    });
+
+    await expect(
+      useCase.executeQueuedPeriodicImport(queuedInput),
+    ).rejects.toThrow(/Outstand import failed/);
+    expect(outstandAdapter.importPosts).not.toHaveBeenCalled();
+    const failedResult = vi
+      .mocked(importJobs.markImportSyncJobStatus)
+      .mock.calls.find((call) => call[1] === "failed")?.[3];
+    expect(failedResult).toBeDefined();
+    expect(failedResult).not.toHaveProperty("outstandImportJobId");
   });
 
   it("throws when there is no running queued job, so it does not import twice", async () => {

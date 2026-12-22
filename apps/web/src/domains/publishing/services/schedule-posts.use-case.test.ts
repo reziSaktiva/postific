@@ -7,6 +7,7 @@ import {
   ContentFormat,
   ContentStatus,
   SocialPlatform,
+  MemberRole,
 } from "@postific/shared";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
@@ -15,11 +16,14 @@ import {
   noopTerminalPostsRepositoryStub,
   noopFetchAllPostIdMappings,
 } from "@/lib/testing/outstand-post-id-backfill-stubs";
-import { ConflictError } from "@/lib/utils/errors";
+import { AuthorizationError, ConflictError } from "@/lib/utils/errors";
 import type { IOutstandAdapter } from "../adapters/outstand-adapter";
 import type { IJobScheduler } from "../adapters/job-scheduler";
 import { PublishingDomainError } from "../errors";
-import { READONLY_TERMINAL_CONFLICT_MESSAGE } from "../readonly-terminal-status";
+import {
+  NOT_SCHEDULABLE_CONFLICT_MESSAGE,
+  READONLY_TERMINAL_CONFLICT_MESSAGE,
+} from "../readonly-terminal-status";
 import type {
   IPublishingRepository,
   PublishingPostRecord,
@@ -48,7 +52,9 @@ function createFakeRepository(
       updatedAt: new Date(0),
     }),
     listDrafts: async () => [],
+    listApprovalItems: async () => [],
     findDraftById: async () => null,
+    findLatestPostTargetAccountIds: async () => [],
     findPostStatusById: async () => null,
     updateDraftCaption: async () => null,
     schedulePost: async () => null,
@@ -58,8 +64,11 @@ function createFakeRepository(
     countScheduledByAccount: async () => new Map(),
     listQueue: async () => [],
     listCalendarPosts: async () => [],
+    listPostPage: async () => ({ items: [], nextCursor: null }),
+    countPosts: async () => 0,
     getCalendarPostById: async () => null,
     listHistory: async () => [],
+    countPostsByStatus: async () => new Map(),
     getHistoryById: async () => null,
     getHistoryPostById: async () => null,
     cancelSchedule: async () => null,
@@ -74,6 +83,10 @@ function createFakeRepository(
     listSyncablePostsByConnectedAccount: async () => [],
     findPostOutstandId: async () => null,
     findPostSnapshotForEngagement: async () => null,
+    listImportedTargetIdsNeedingThumbnail: async () => [],
+    findImportedTargetsNeedingThumbnail: async () => [],
+    saveImportedTargetThumbnail: async () => undefined,
+    recordImportedTargetThumbnailFailure: async () => ({ exhausted: false }),
     upsertImportedPosts: async () => ({
       insertedCount: 0,
       skippedDuplicateCount: 0,
@@ -118,6 +131,11 @@ function createFakeOutstandAdapter(
       clicks: null,
       engagementRate: 0,
     }),
+    fetchInstagramRangeMetrics: async () => ({
+      shares: null,
+      saves: null,
+      storyViews: null,
+    }),
     fetchWorkspaceMetrics: async () => ({
       totalPosts: 0,
       totalReach: 0,
@@ -147,7 +165,7 @@ function createFakeJobScheduler(
 }
 
 describe("SchedulePostsUseCase.execute", () => {
-  // T-108.2 (KI-044): `assertScheduledAtNotInPast` membandingkan `SCHEDULED_AT`
+  // T-108.2 (KI-044): `assertScheduledAtAllowed` membandingkan `SCHEDULED_AT`
   // di bawah terhadap `new Date()` sungguhan. `SCHEDULED_AT` adalah tanggal
   // tetap (fixture lama, dari sebelum T-108 ada) — tanpa fake timers, fixture
   // itu perlahan jadi "masa lalu" seiring waktu berjalan dan seluruh test di
@@ -250,6 +268,7 @@ describe("SchedulePostsUseCase.execute", () => {
         },
       ],
       actingUserId: AUTHOR_ID,
+      actorRole: MemberRole.Creator,
     });
 
     expect(result).toBe(scheduleRecord);
@@ -336,6 +355,7 @@ describe("SchedulePostsUseCase.execute", () => {
         },
       ],
       actingUserId: AUTHOR_ID,
+      actorRole: MemberRole.Creator,
     });
 
     // Post/target TETAP "scheduled" — enqueue job gagal bukan berarti
@@ -413,6 +433,7 @@ describe("SchedulePostsUseCase.execute", () => {
         },
       ],
       actingUserId: AUTHOR_ID,
+      actorRole: MemberRole.Creator,
     });
 
     expect(outcomes).toEqual(
@@ -433,6 +454,113 @@ describe("SchedulePostsUseCase.execute", () => {
     // T-027.5 — tidak ada yang perlu di-poll kalau adapter call-nya sendiri
     // sudah gagal (all-or-nothing, sudah `markPostFailed` di atas).
     expect(scheduleJob).not.toHaveBeenCalled();
+  });
+
+  it("T-195.3: cancels the Outstand post and marks Failed when persisting outstandPostId fails after Outstand accepted the schedule", async () => {
+    const scheduleRecord = baseScheduleRecord([
+      {
+        id: asPostTargetId("target-1"),
+        connectedAccountId: CONNECTED_ACCOUNT_1,
+      },
+    ]);
+    const outcomes: Parameters<
+      IPublishingRepository["updateTargetOutcome"]
+    >[0][] = [];
+    let markPostFailedCalled = false;
+    const deleted: string[] = [];
+    const repository = createFakeRepository({
+      schedulePost: async () => scheduleRecord,
+      setOutstandPostId: async () => {
+        throw new Error("db down");
+      },
+      updateTargetOutcome: async (input) => {
+        outcomes.push(input);
+      },
+      markPostFailed: async () => {
+        markPostFailedCalled = true;
+      },
+    });
+    const adapter = createFakeOutstandAdapter({
+      schedulePost: async () => ({ outstandPostId: "remote-1" }),
+      cancelScheduledPost: async (id) => {
+        deleted.push(id);
+      },
+    });
+    const scheduleJob = vi.fn(async () => undefined);
+
+    await new SchedulePostsUseCase(
+      repository,
+      adapter,
+      createFakeJobScheduler({ scheduleJob }),
+    ).execute({
+      workspaceId: WORKSPACE_ID,
+      postId: POST_ID,
+      scheduledAt: SCHEDULED_AT,
+      targets: [
+        {
+          connectedAccountId: CONNECTED_ACCOUNT_1,
+          platform: SocialPlatform.Instagram,
+          contentFormat: ContentFormat.Post,
+          outstandAccountId: "outstand-acc-1",
+        },
+      ],
+      actingUserId: AUTHOR_ID,
+      actorRole: MemberRole.Creator,
+    });
+
+    expect(deleted).toEqual(["remote-1"]);
+    expect(markPostFailedCalled).toBe(true);
+    expect(outcomes).toEqual([
+      {
+        postTargetId: asPostTargetId("target-1"),
+        status: "failed",
+        error: "db down",
+      },
+    ]);
+    expect(scheduleJob).not.toHaveBeenCalled();
+  });
+
+  it("T-195.3: rejects scheduledAt beyond 30 days before touching repository or adapter (the Outstand 400 cause, KI-105)", async () => {
+    let repositoryCalled = false;
+    let adapterCalled = false;
+    const repository = createFakeRepository({
+      schedulePost: async () => {
+        repositoryCalled = true;
+        return null;
+      },
+    });
+    const adapter = createFakeOutstandAdapter({
+      schedulePost: async () => {
+        adapterCalled = true;
+        return { outstandPostId: "x" };
+      },
+    });
+    const useCase = new SchedulePostsUseCase(
+      repository,
+      adapter,
+      createFakeJobScheduler(),
+    );
+
+    await expect(
+      useCase.execute({
+        workspaceId: WORKSPACE_ID,
+        postId: POST_ID,
+        // "sekarang" di blok ini 2026-08-01; 2026-09-15 = 45 hari.
+        scheduledAt: new Date("2026-09-15T10:00:00Z"),
+        targets: [
+          {
+            connectedAccountId: CONNECTED_ACCOUNT_1,
+            platform: SocialPlatform.Instagram,
+            contentFormat: ContentFormat.Post,
+            outstandAccountId: "outstand-acc-1",
+          },
+        ],
+        actingUserId: AUTHOR_ID,
+        actorRole: MemberRole.Creator,
+      }),
+    ).rejects.toThrow(PublishingDomainError);
+    expect(repositoryCalled).toBe(false);
+    expect(adapterCalled).toBe(false);
   });
 
   it("rejects a content format not allowed for the platform before calling repository or adapter", async () => {
@@ -472,6 +600,7 @@ describe("SchedulePostsUseCase.execute", () => {
           },
         ],
         actingUserId: AUTHOR_ID,
+        actorRole: MemberRole.Creator,
       }),
     ).rejects.toThrow(PublishingDomainError);
 
@@ -516,6 +645,7 @@ describe("SchedulePostsUseCase.execute", () => {
           },
         ],
         actingUserId: AUTHOR_ID,
+        actorRole: MemberRole.Creator,
       }),
     ).rejects.toThrow(PublishingDomainError);
 
@@ -548,6 +678,7 @@ describe("SchedulePostsUseCase.execute", () => {
           },
         ],
         actingUserId: AUTHOR_ID,
+        actorRole: MemberRole.Creator,
       }),
     ).rejects.toThrow(ConflictError);
   });
@@ -623,6 +754,7 @@ describe("SchedulePostsUseCase.execute", () => {
           },
         ],
         actingUserId: AUTHOR_ID,
+        actorRole: MemberRole.Creator,
       }),
     ).rejects.toThrow(ConflictError);
 
@@ -665,6 +797,7 @@ describe("SchedulePostsUseCase.execute", () => {
             },
           ],
           actingUserId: AUTHOR_ID,
+          actorRole: MemberRole.Creator,
         })
         .then(
           () => null,
@@ -676,4 +809,163 @@ describe("SchedulePostsUseCase.execute", () => {
       expect(scheduleCalls).toBe(0);
     },
   );
+
+  describe("RBAC (T-252, ADR-074)", () => {
+    const rbacTarget = {
+      connectedAccountId: CONNECTED_ACCOUNT_1,
+      platform: SocialPlatform.Instagram,
+      contentFormat: ContentFormat.Post,
+      outstandAccountId: "outstand-acc-1",
+    };
+
+    it.each([MemberRole.Owner, MemberRole.Admin, MemberRole.Creator])(
+      "role %s may schedule",
+      async (role) => {
+        const record = baseScheduleRecord([
+          {
+            id: asPostTargetId("target-1"),
+            connectedAccountId: CONNECTED_ACCOUNT_1,
+          },
+        ]);
+        const useCase = new SchedulePostsUseCase(
+          createFakeRepository({
+            findPostStatusById: async () => ({ status: ContentStatus.Draft }),
+            schedulePost: async () => record,
+          }),
+          createFakeOutstandAdapter({
+            schedulePost: async () => ({ outstandPostId: "fake-post" }),
+          }),
+          createFakeJobScheduler(),
+        );
+
+        await expect(
+          useCase.execute({
+            workspaceId: WORKSPACE_ID,
+            postId: POST_ID,
+            scheduledAt: SCHEDULED_AT,
+            targets: [rbacTarget],
+            actingUserId: AUTHOR_ID,
+            actorRole: role,
+          }),
+        ).resolves.toBe(record);
+      },
+    );
+
+    it("rejects an unknown role before any repository read or write and any provider call", async () => {
+      const touched: string[] = [];
+      const useCase = new SchedulePostsUseCase(
+        createFakeRepository({
+          findPostStatusById: async () => {
+            touched.push("findPostStatusById");
+            return { status: ContentStatus.Draft };
+          },
+          schedulePost: async () => {
+            touched.push("schedulePost");
+            return null;
+          },
+        }),
+        createFakeOutstandAdapter({
+          schedulePost: async () => {
+            touched.push("outstand.schedulePost");
+            return { outstandPostId: "fake-post" };
+          },
+        }),
+        createFakeJobScheduler({
+          scheduleJob: async () => {
+            touched.push("scheduleJob");
+          },
+        }),
+      );
+
+      await expect(
+        useCase.execute({
+          workspaceId: WORKSPACE_ID,
+          postId: POST_ID,
+          scheduledAt: SCHEDULED_AT,
+          targets: [rbacTarget],
+          actingUserId: AUTHOR_ID,
+          actorRole: "guest" as MemberRole,
+        }),
+      ).rejects.toBeInstanceOf(AuthorizationError);
+      expect(touched).toEqual([]);
+    });
+  });
+  it.each([ContentStatus.InReview, ContentStatus.ReadyToSchedule])(
+    "T-296: post berstatus %s tetap bisa dijadwalkan (koordinasi ringan, tidak menunggu approval)",
+    async (status) => {
+      let scheduleCalls = 0;
+      const scheduleRecord = baseScheduleRecord([
+        {
+          id: asPostTargetId("target-1"),
+          connectedAccountId: CONNECTED_ACCOUNT_1,
+        },
+      ]);
+      const repository = createFakeRepository({
+        findPostStatusById: async () => ({ status }),
+        schedulePost: async () => {
+          scheduleCalls += 1;
+          return scheduleRecord;
+        },
+      });
+      const useCase = new SchedulePostsUseCase(
+        repository,
+        createFakeOutstandAdapter(),
+        createFakeJobScheduler(),
+      );
+
+      const result = await useCase.execute({
+        workspaceId: WORKSPACE_ID,
+        postId: POST_ID,
+        scheduledAt: SCHEDULED_AT,
+        targets: [
+          {
+            connectedAccountId: CONNECTED_ACCOUNT_1,
+            platform: SocialPlatform.Instagram,
+            contentFormat: ContentFormat.Post,
+            outstandAccountId: "outstand-acc-1",
+          },
+        ],
+        actingUserId: AUTHOR_ID,
+        actorRole: MemberRole.Creator,
+      });
+
+      expect(result.status).toBe(ContentStatus.Scheduled);
+      expect(scheduleCalls).toBe(1);
+    },
+  );
+
+  it("T-296: post yang sudah Scheduled ditolak dengan pesan jadwal sebelum menulis apa pun", async () => {
+    let scheduleCalls = 0;
+    const repository = createFakeRepository({
+      findPostStatusById: async () => ({ status: ContentStatus.Scheduled }),
+      schedulePost: async () => {
+        scheduleCalls += 1;
+        return null;
+      },
+    });
+    const useCase = new SchedulePostsUseCase(
+      repository,
+      createFakeOutstandAdapter(),
+      createFakeJobScheduler(),
+    );
+
+    await expect(
+      useCase.execute({
+        workspaceId: WORKSPACE_ID,
+        postId: POST_ID,
+        scheduledAt: SCHEDULED_AT,
+        targets: [
+          {
+            connectedAccountId: CONNECTED_ACCOUNT_1,
+            platform: SocialPlatform.Instagram,
+            contentFormat: ContentFormat.Post,
+            outstandAccountId: "outstand-acc-1",
+          },
+        ],
+        actingUserId: AUTHOR_ID,
+        actorRole: MemberRole.Creator,
+      }),
+    ).rejects.toThrow(NOT_SCHEDULABLE_CONFLICT_MESSAGE);
+    expect(scheduleCalls).toBe(0);
+  });
 });

@@ -264,9 +264,9 @@ export function MembersTable({
         <div className="rounded-xl border border-border p-6">
           <Empty>
             <EmptyHeader>
-              <EmptyTitle>Belum ada anggota</EmptyTitle>
+              <EmptyTitle>No members yet</EmptyTitle>
               <EmptyDescription>
-                Workspace ini belum memiliki anggota.
+                This workspace has no members yet.
               </EmptyDescription>
             </EmptyHeader>
           </Empty>
@@ -475,13 +475,13 @@ export function MembersTable({
       <ConfirmActionDialog
         isOpen={removeConfirm.isOpen}
         onClose={removeConfirm.close}
-        title="Keluarkan anggota ini?"
+        title="Remove this member?"
         description={
           removeConfirm.target
-            ? `Keluarkan ${removeConfirm.target.name} dari workspace ini? Mereka akan kehilangan akses (ADR-049, Tier 2).`
+            ? `Remove ${removeConfirm.target.name} from this workspace? They will lose access (ADR-049, Tier 2).`
             : ""
         }
-        confirmLabel="Keluarkan"
+        confirmLabel="Remove"
         isLoading={removeConfirm.isLoading}
         onConfirm={() => void removeConfirm.confirm()}
         variant="destructive"
@@ -490,13 +490,13 @@ export function MembersTable({
       <ConfirmActionDialog
         isOpen={roleConfirm.isOpen}
         onClose={roleConfirm.close}
-        title="Ubah role anggota ini?"
+        title="Change this member's role?"
         description={
           roleConfirm.target
-            ? `Ubah role ${roleConfirm.target.member.name} dari ${MEMBER_ROLE_LABEL[roleConfirm.target.member.role]} ke ${MEMBER_ROLE_LABEL[roleConfirm.target.newRole]}?`
+            ? `Change ${roleConfirm.target.member.name}'s role from ${MEMBER_ROLE_LABEL[roleConfirm.target.member.role]} to ${MEMBER_ROLE_LABEL[roleConfirm.target.newRole]}?`
             : ""
         }
-        confirmLabel="Ubah Role"
+        confirmLabel="Change role"
         isLoading={roleConfirm.isLoading}
         onConfirm={() => void roleConfirm.confirm()}
       />
@@ -504,13 +504,13 @@ export function MembersTable({
       <ConfirmActionDialog
         isOpen={cancelInvitationConfirm.isOpen}
         onClose={cancelInvitationConfirm.close}
-        title="Batalkan undangan ini?"
+        title="Cancel this invitation?"
         description={
           cancelInvitationConfirm.target
-            ? `Batalkan undangan untuk ${cancelInvitationConfirm.target.email}? Link undangan yang sudah dibagikan tidak akan bisa dipakai lagi.`
+            ? `Cancel the invitation for ${cancelInvitationConfirm.target.email}? An invitation link that was already shared can no longer be used.`
             : ""
         }
-        confirmLabel="Batalkan Undangan"
+        confirmLabel="Cancel invitation"
         isLoading={cancelInvitationConfirm.isLoading}
         onConfirm={() => void cancelInvitationConfirm.confirm()}
         variant="destructive"

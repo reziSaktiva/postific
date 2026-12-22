@@ -239,11 +239,11 @@ export class SyncCommentsUseCase {
           workspaceId,
           userId: member.userId,
           type: NotificationType.EngagementNewComments,
-          title: "Komentar baru masuk",
+          title: "New comments",
           body:
             newCommentsCount === 1
-              ? "1 komentar baru menunggu balasan di Comments Inbox."
-              : `${newCommentsCount} komentar baru menunggu balasan di Comments Inbox.`,
+              ? "1 new comment is waiting for a reply in the Comments Inbox."
+              : `${newCommentsCount} new comments are waiting for a reply in the Comments Inbox.`,
         }),
       ),
     );

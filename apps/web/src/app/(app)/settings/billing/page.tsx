@@ -36,7 +36,7 @@ export default async function Page() {
   return (
     <ScaffoldPlaceholder
       title="Settings — Billing (Post-MVP)"
-      message="Placeholder — Billing tidak termasuk roadmap rilis manapun saat ini (lihat project-os/tickets/v10-public-launch.md)."
+      message="Placeholder: Billing is not on any release roadmap at the moment (see project-os/tickets/v10-public-launch.md)."
     />
   );
 }

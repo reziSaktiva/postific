@@ -3,13 +3,14 @@ import type {
   ContentFormat,
   MediaId,
   OutstandPostIdMapping,
+  PostCreatedVia,
   PostId,
   PostTargetId,
   SocialPlatform,
   UserId,
   WorkspaceId,
 } from "@postific/shared";
-import type { ContentStatus } from "@postific/shared";
+import type { ContentStatus, CursorPage, PageCursor } from "@postific/shared";
 
 export interface PublishingPostRecord {
   id: PostId;
@@ -34,11 +35,54 @@ export interface PublishingPostRecord {
    * bentrok dengan `PublishingScheduleRecord.targets`.
    */
   draftTargets?: DraftTargetRecord[];
+  /**
+   * T-152 — sumber pembuatan post. Opsional di level tipe dengan alasan sama
+   * seperti `mediaIds` (fake repository di tes lain tidak wajib diubah);
+   * repository Prisma selalu mengisinya. `undefined` diperlakukan sebagai
+   * `PostCreatedVia.App` oleh seluruh caller.
+   */
+  createdVia?: PostCreatedVia;
+  /** T-152 — `clientId` OAuth klien AI; hanya terisi bila `createdVia = mcp`. */
+  createdViaClientId?: string | null;
+  /**
+   * T-157 — nama klien AI: nilai beku kolom `created_via_client_name`
+   * (diisi saat create_draft); bila null, SERVICE melengkapi lewat
+   * `McpClientNamePort` (post lama). `null`/`undefined` untuk post `app`,
+   * atau post `mcp` yang namanya tak ditemukan (UI fallback "Klien AI").
+   */
+  createdViaClientName?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
 
-/** Akun tujuan sebuah draft/post, cukup untuk mengisi ulang Account Selector. */
+/**
+ * T-157 — penanda sumber pembuatan pada record daftar (Queue/History/
+ * Calendar). `createdViaClientId` dan `createdViaClientName` (beku, bisa
+ * null) diisi repository; bila null di-overlay oleh `PublishingService`
+ * (pola sama `metrics`/`authorName`).
+ */
+export interface PostSourceFields {
+  createdVia: PostCreatedVia;
+  createdViaClientId: string | null;
+  createdViaClientName: string | null;
+}
+
+/**
+ * T-152 (ADR-138 poin 6) — sumber pembuatan post saat `createDraft`.
+ * Union terdiskriminasi supaya pasangan (`mcp` + klien) tidak bisa tidak
+ * konsisten di level tipe; DB menegakkan hal yang sama lewat CHECK
+ * `publishing_posts_created_via_check`.
+ */
+export type PostCreationSource =
+  | { createdVia: PostCreatedVia.App }
+  | {
+      createdVia: PostCreatedVia.Mcp;
+      clientId: string;
+      /** Nama klien dibekukan di post; `null`/kosong = tampil via lookup grant. */
+      clientName?: string | null;
+    };
+
+/** Destination accounts sebuah draft/post, cukup untuk mengisi ulang Account Selector. */
 export interface DraftTargetRecord {
   connectedAccountId: ConnectedAccountId;
   platform: SocialPlatform;
@@ -116,7 +160,7 @@ export interface QueueItemTargetRecord {
  * post ("1 card per schedule", T-032.0), bukan 1 record per target.
  * `createdAt` dipakai UI untuk label "Dibuat X lalu" (T-032.0 putaran 1).
  */
-export interface QueueItemRecord {
+export interface QueueItemRecord extends PostSourceFields {
   id: PostId;
   caption: string;
   scheduledAt: Date;
@@ -169,9 +213,15 @@ export interface PublishingCancelScheduleRecord extends PublishingPostRecord {
  */
 export interface CalendarItemTargetRecord extends QueueItemTargetRecord {
   platformPostUrl: string | null;
+  /**
+   * T-287 (S-008, ADR-158) — thumbnail tersimpan posting impor, untuk
+   * thumbnail chip Calendar saat post tidak punya `mediaIds`. Opsional di
+   * tipe (fixture lama); repository selalu mengisinya.
+   */
+  thumbnailStoragePath?: string | null;
 }
 
-export interface CalendarItemRecord {
+export interface CalendarItemRecord extends PostSourceFields {
   id: PostId;
   caption: string;
   status: ContentStatus;
@@ -187,6 +237,12 @@ export interface CalendarItemRecord {
    * Additive-only — tidak mengubah bentuk data yang dipakai Calendar/Queue.
    */
   updatedAt: Date;
+  /**
+   * T-287 (S-008) — media post-level (ADR-107), untuk thumbnail chip
+   * Calendar dan kartu Board. Opsional di tipe (fixture lama); repository
+   * selalu mengisinya, `undefined` sama dengan array kosong.
+   */
+  mediaIds?: MediaId[];
   targets: CalendarItemTargetRecord[];
 }
 
@@ -214,6 +270,13 @@ export interface HistoryItemTargetRecord extends QueueItemTargetRecord {
   status: PublishingPostTargetStatus;
   platformPostUrl: string | null;
   error: string | null;
+  /**
+   * T-232 (ADR-158) — thumbnail tersimpan posting impor (path di bucket
+   * `media`, T-230). Opsional di tipe (fixture lama); repository selalu
+   * mengisinya, `null` untuk target non-impor; dipakai History Detail lewat
+   * resolver bersama dengan Engage.
+   */
+  thumbnailStoragePath?: string | null;
 }
 
 /**
@@ -229,7 +292,7 @@ export interface HistoryItemTargetRecord extends QueueItemTargetRecord {
  * jam kartu memakai `historyItemOccurredAt` (`publishedAt`/`failedAt` lebih
  * dulu, lalu `updatedAt`).
  */
-export interface HistoryItemRecord {
+export interface HistoryItemRecord extends PostSourceFields {
   id: PostId;
   caption: string;
   status: ContentStatus;
@@ -239,7 +302,7 @@ export interface HistoryItemRecord {
   failedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
-  /** Media post asli (KI-082) — satu set per post (ADR-107, sama `PublishingPostRecord.mediaIds`), dipakai untuk resolve thumbnail "Hasil per Akun" di History Detail (`HistoryDetail.tsx`). */
+  /** Media post asli (KI-082) — satu set per post (ADR-107, sama `PublishingPostRecord.mediaIds`), dipakai untuk resolve thumbnail "Results per Account" di History Detail (`HistoryDetail.tsx`). */
   mediaIds: MediaId[];
   /**
    * Penulis post (T-121, menutup KI-050) — `PublishingPost.authorId` apa
@@ -291,6 +354,13 @@ export interface RetryTargetRecord {
    * (API tidak scoped). Retry harus SKIP `deletePost` bila true.
    */
   hasSiblingLiveTargets: boolean;
+  /**
+   * T-195.3 — `PublishingPost.scheduledAt` / `publishedAt`. Retry tanpa
+   * `scheduledAt` ke Outstand = terbit LANGSUNG; use-case memakai keduanya
+   * untuk menolak retry yang akan menerbitkan lebih awal dari jadwal.
+   */
+  postScheduledAt: Date | null;
+  postPublishedAt: Date | null;
 }
 
 /**
@@ -330,6 +400,30 @@ export interface UpsertImportedPostsResult {
 }
 
 /** Repository interface — implementation (Prisma) lives in src/lib/repositories/publishing. */
+/**
+ * Port of the coordination status transitions (T-289, S-008), kept apart
+ * from `IPublishingRepository` so the many fakes of that interface stay
+ * unchanged. `transitionContentStatus` writes `to` only while the post is
+ * still `from` (compare-and-set) and returns null when nothing matched
+ * (post gone, other workspace, or status changed meanwhile).
+ */
+export interface IContentStatusRepository {
+  findPostStatusById(
+    input: { workspaceId: WorkspaceId; postId: PostId },
+    userId: UserId,
+  ): Promise<{ status: ContentStatus } | null>;
+
+  transitionContentStatus(
+    input: {
+      workspaceId: WorkspaceId;
+      postId: PostId;
+      from: ContentStatus;
+      to: ContentStatus;
+    },
+    userId: UserId,
+  ): Promise<PublishingPostRecord | null>;
+}
+
 export interface IPublishingRepository {
   createDraft(input: {
     workspaceId: WorkspaceId;
@@ -342,6 +436,8 @@ export interface IPublishingRepository {
      * Array (termasuk kosong) = ganti seluruh target draft ini.
      */
     targets?: SchedulePostTargetInput[];
+    /** T-152 — `undefined` = `PostCreatedVia.App` (default kolom DB). */
+    source?: PostCreationSource;
   }): Promise<PublishingPostRecord>;
 
   /**
@@ -360,6 +456,35 @@ export interface IPublishingRepository {
     input: { workspaceId: WorkspaceId },
     userId: UserId,
   ): Promise<PublishingPostRecord[]>;
+
+  /**
+   * List · Approvals tab (S-008) — `In Review` posts not soft-deleted, newest
+   * edit first, with each post's targets and account handles joined in one
+   * query (no per-post read).
+   *
+   * `userId` (RLS, KI-026 follow-up) — acting user for `withCurrentUser`.
+   */
+  listApprovalItems(
+    input: { workspaceId: WorkspaceId },
+    userId: UserId,
+  ): Promise<CalendarItemRecord[]>;
+
+  /**
+   * T-201.2 ("Terakhir dipakai") — id akun tujuan dari post TERBARU di
+   * workspace: post tidak ter-soft-delete yang punya minimal satu target,
+   * semua pemakai dan semua status KECUALI `Imported`, diurutkan `createdAt`
+   * menurun. Tanpa
+   * penyimpanan baru. Workspace tanpa post bertarget mengembalikan `[]`.
+   * Urutan target tidak dijamin (target satu post dibuat dalam satu
+   * transaksi dengan `createdAt` yang sama); pemanggil memperlakukannya sebagai
+   * himpunan.
+   *
+   * `userId` (RLS, KI-026 follow-up) — acting user for `withCurrentUser`.
+   */
+  findLatestPostTargetAccountIds(
+    input: { workspaceId: WorkspaceId },
+    userId: UserId,
+  ): Promise<ConnectedAccountId[]>;
 
   /**
    * PERHATIAN: nama method ini menyiratkan hasilnya selalu berstatus
@@ -643,6 +768,46 @@ export interface IPublishingRepository {
   ): Promise<HistoryItemRecord[]>;
 
   /**
+   * Number of posts per status, for the List tab counts (T-289, S-008): one
+   * `groupBy` instead of loading the Queue, Drafts and History lists. Same
+   * rows those lists read: posts of `workspaceId`, not soft-deleted
+   * (`deletedAt: null`), with a status in `statuses`, and no account or date
+   * filter. A status without posts is absent from the map.
+   *
+   * `userId` (RLS, KI-026 follow-up) — acting user for `withCurrentUser`.
+   */
+  countPostsByStatus(
+    input: { workspaceId: WorkspaceId; statuses: readonly ContentStatus[] },
+    userId: UserId,
+  ): Promise<Map<ContentStatus, number>>;
+
+  /**
+   * One page of a Publish list (List tab or Board column, S-009, ADR-166).
+   * The rows of `selection`, ordered by `selection.order` with the id as
+   * the last tie-breaker, starting after `cursor` (none = first page).
+   * The cursor is opaque: only this repository builds and reads it; one it
+   * cannot read, or one made for another order, throws
+   * `InvalidPageCursorError`. `nextCursor` is `null` on the last page.
+   *
+   * `userId` (RLS, KI-026 follow-up) — acting user for `withCurrentUser`.
+   */
+  listPostPage(
+    input: PublishPostSelection & {
+      cursor?: PageCursor | null;
+      limit: number;
+    },
+    userId: UserId,
+  ): Promise<CursorPage<HistoryItemRecord>>;
+
+  /**
+   * Number of rows `listPostPage` would return over all its pages for the
+   * same `selection` (true tab and filter totals, S-009).
+   *
+   * `userId` (RLS, KI-026 follow-up) — acting user for `withCurrentUser`.
+   */
+  countPosts(input: PublishPostSelection, userId: UserId): Promise<number>;
+
+  /**
    * T-130/KI-093 — jumlah `PublishingPost` berstatus terminal
    * (`HISTORY_TERMINAL_STATUSES`: `Published`/`Failed`/`Imported`) milik
    * `workspaceId`, dengan `publishedAt` jatuh di rentang `[since, until)`
@@ -674,6 +839,23 @@ export interface IPublishingRepository {
     input: { workspaceId: WorkspaceId; since: Date; until: Date },
     userId: UserId,
   ): Promise<number>;
+
+  /**
+   * Published post targets per connected account in the half-open range
+   * `[since, until)`, limited to `channelIds` (T-321, S-010 Analyze range
+   * read model). One target is one post on one channel (ADR-136, ADR-169
+   * addendum 2): a post sent to three channels counts 3. Accounts with no
+   * target are omitted. `userId` is the acting user for `withCurrentUser`.
+   */
+  countPublishedTargetsByAccount(
+    input: {
+      workspaceId: WorkspaceId;
+      since: Date;
+      until: Date;
+      channelIds: ConnectedAccountId[];
+    },
+    userId: UserId,
+  ): Promise<{ connectedAccountId: ConnectedAccountId; count: number }[]>;
 
   /**
    * Detail satu History item (T-034.1) — mendukung route
@@ -1059,6 +1241,58 @@ export interface IPublishingRepository {
   ): Promise<string | null>;
 
   /**
+   * T-230 (ADR-158): id target posting impor akun ini yang belum punya
+   * thumbnail DAN belum pernah dicoba, terbaru dulu (URL CDN paling mungkin
+   * masih hidup), dibatasi `limit`.
+   */
+  listImportedTargetIdsNeedingThumbnail(
+    input: {
+      workspaceId: WorkspaceId;
+      connectedAccountId: ConnectedAccountId;
+      limit: number;
+    },
+    userId: UserId,
+  ): Promise<string[]>;
+
+  /**
+   * T-230: dari `targetIds`, hanya yang masih menunggu thumbnail (belum ada
+   * thumbnail, belum dicoba) dan punya URL media, beserta URL sumbernya.
+   */
+  findImportedTargetsNeedingThumbnail(
+    input: { workspaceId: WorkspaceId; targetIds: string[] },
+    userId: UserId,
+  ): Promise<ImportedTargetForThumbnail[]>;
+
+  /**
+   * T-230: simpan hasil percobaan thumbnail satu target. Selalu mengisi
+   * `thumbnailAttemptedAt`; `thumbnail` `null` berarti gagal (tanpa path).
+   */
+  saveImportedTargetThumbnail(
+    input: {
+      workspaceId: WorkspaceId;
+      targetId: string;
+      thumbnail: { storagePath: string; kind: "image" | "video_poster" } | null;
+    },
+    userId: UserId,
+  ): Promise<void>;
+
+  /**
+   * T-233 (ADR-158, addendum): catat satu kegagalan SEMENTARA thumbnail target
+   * (naikkan `thumbnailAttempts`). Begitu penghitung mencapai `maxAttempts`,
+   * target ditandai permanen lewat `thumbnailAttemptedAt` (tidak dicoba lagi)
+   * dan `exhausted` bernilai `true`. Tidak menyentuh target yang sudah punya
+   * thumbnail atau sudah ditandai (job duplikat).
+   */
+  recordImportedTargetThumbnailFailure(
+    input: {
+      workspaceId: WorkspaceId;
+      targetId: string;
+      maxAttempts: number;
+    },
+    userId: UserId,
+  ): Promise<{ exhausted: boolean }>;
+
+  /**
    * Preview post asli (T-056, KI-065) — snapshot caption/media/
    * `platformPostUrl` untuk kotak "Post asal" di detail panel Comments
    * Inbox (`engagement.EngagementService.getInboxItemDetail`). Query lewat
@@ -1303,6 +1537,21 @@ export interface PostSnapshotForEngagementRecord {
   caption: string;
   mediaIds: MediaId[];
   platformPostUrl: string | null;
+  /**
+   * T-227: URL media pertama dari `platformOptions.mediaUrls` target (posting
+   * hasil Import tidak punya `mediaIds`). URL CDN platform, bisa kedaluwarsa;
+   * `null` bila target tidak menyimpannya.
+   */
+  externalMediaUrl: string | null;
+  /** T-230: thumbnail tersimpan posting impor (path di bucket `media`); `null` bila belum ada. */
+  thumbnailStoragePath: string | null;
+  thumbnailKind: "image" | "video_poster" | null;
+}
+
+/** T-230: target posting impor yang menunggu thumbnail. */
+export interface ImportedTargetForThumbnail {
+  targetId: string;
+  sourceUrl: string;
 }
 
 /**
@@ -1317,4 +1566,31 @@ export interface SyncablePostRecord {
   postId: PostId;
   outstandPostId: string;
   platform: SocialPlatform;
+}
+
+/**
+ * Sort order of a paged Publish list (S-009). Each ends with the id, so two
+ * posts with the same time never repeat or go missing across a page edge.
+ * - `updated-desc`: last change first (Drafts, Approvals; Board Draft,
+ *   Approvals, Failed).
+ * - `scheduled-asc`: publish time, soonest first (Queue; Board Scheduled).
+ * - `occurred-desc`: business time (`historyItemOccurredAt`), newest first,
+ *   then last change (History; Board Published).
+ */
+export type PublishPostOrder =
+  "updated-desc" | "scheduled-asc" | "occurred-desc";
+
+/** Which source a list keeps (List Filter "Sumber", KSP-D20). */
+export type PublishPostSource = "all" | "manual" | "mcp";
+
+/** Rows of one paged Publish list: posts of the workspace, not deleted. */
+export interface PublishPostSelection {
+  workspaceId: WorkspaceId;
+  /** Never empty; the service decides the statuses of each list. */
+  statuses: readonly ContentStatus[];
+  order: PublishPostOrder;
+  /** Posts with a target on one of these accounts; empty = every account. */
+  connectedAccountIds?: readonly ConnectedAccountId[];
+  /** `mcp` = created through MCP, `manual` = everything else. */
+  source?: PublishPostSource;
 }

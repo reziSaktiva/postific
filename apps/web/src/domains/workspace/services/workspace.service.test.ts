@@ -55,9 +55,12 @@ function createFakeRepository(
     }),
     findDefaultWorkspaceForUser: async () => null,
     listWorkspacesForUser: async () => [],
+    findWorkspaceForUser: async () => null,
     findById: async () => null,
     listConnectedAccounts: async () => [],
     countActiveConnectedAccounts: async () => 0,
+    countActiveConnectedAccountsByWorkspace: async (workspaceIds) =>
+      new Map(workspaceIds.map((id) => [id, 0])),
     listMembers: async () => [],
     findUsersByIds: async () => [],
     saveChannelOrder: async () => undefined,
@@ -162,7 +165,7 @@ function createFakeRepository(
     setInvitationVerificationCode: async (token, { codeHash, expiresAt }) => {
       const invitation = invitations.get(token);
       if (!invitation || invitation.status !== InvitationStatus.Pending) {
-        throw new ConflictError("Undangan ini sudah tidak berlaku.");
+        throw new ConflictError("This invitation is no longer valid.");
       }
       invitations.set(token, {
         ...invitation,
@@ -174,7 +177,7 @@ function createFakeRepository(
     markInvitationEmailVerified: async (token) => {
       const invitation = invitations.get(token);
       if (!invitation || invitation.status !== InvitationStatus.Pending) {
-        throw new ConflictError("Undangan ini sudah tidak berlaku.");
+        throw new ConflictError("This invitation is no longer valid.");
       }
       invitations.set(token, {
         ...invitation,
@@ -186,7 +189,7 @@ function createFakeRepository(
     incrementInvitationVerificationAttempts: async (token) => {
       const invitation = invitations.get(token);
       if (!invitation || invitation.status !== InvitationStatus.Pending) {
-        throw new ConflictError("Undangan ini sudah tidak berlaku.");
+        throw new ConflictError("This invitation is no longer valid.");
       }
       const verificationAttempts = invitation.verificationAttempts + 1;
       invitations.set(token, { ...invitation, verificationAttempts });
@@ -229,7 +232,7 @@ function createFakeRepository(
         existing.expiresAt.getTime() > Date.now();
       if (!existing || activePending) {
         throw new ConflictError(
-          `Undangan untuk "${email}" di workspace ini sudah ada.`,
+          `An invitation for "${email}" already exists in this workspace.`,
         );
       }
       invitations.delete(existing.token);
@@ -253,12 +256,12 @@ function createFakeRepository(
         ([, invitation]) => invitation.id === invitationId,
       );
       if (!entry) {
-        throw new NotFoundError("Undangan tidak ditemukan.");
+        throw new NotFoundError("Invitation not found.");
       }
       const [token, invitation] = entry;
       if (invitation.status !== InvitationStatus.Pending) {
         throw new ConflictError(
-          "Undangan ini sudah pernah dipakai atau dibatalkan.",
+          "This invitation was already used or canceled.",
         );
       }
       invitations.set(token, {
@@ -274,7 +277,7 @@ function createFakeRepository(
       );
       if (!entry || entry[1].status !== InvitationStatus.Pending) {
         throw new ConflictError(
-          "Undangan ini sudah pernah dipakai atau dibatalkan.",
+          "This invitation was already used or canceled.",
         );
       }
       const [token, invitation] = entry;
@@ -899,7 +902,7 @@ describe("WorkspaceService.disconnectAccount", () => {
       createFakeRepository({
         ...seedMembers(baseSeed()),
         disconnectAccount: async () => {
-          throw new NotFoundError("Akun terhubung tidak ditemukan.");
+          throw new NotFoundError("Connected account not found.");
         },
       }),
     );
@@ -918,7 +921,7 @@ describe("WorkspaceService.disconnectAccount", () => {
       createFakeRepository({
         ...seedMembers(baseSeed()),
         disconnectAccount: async () => {
-          throw new ConflictError("Akun ini sudah terputus.");
+          throw new ConflictError("This account is already disconnected.");
         },
       }),
     );
@@ -1049,6 +1052,11 @@ function fakeOutstandAdapter(
       shares: 0,
       clicks: null,
       engagementRate: 0,
+    }),
+    fetchInstagramRangeMetrics: async () => ({
+      shares: null,
+      saves: null,
+      storyViews: null,
     }),
     fetchWorkspaceMetrics: async () => ({
       totalPosts: 0,
@@ -1343,7 +1351,9 @@ describe("WorkspaceService.completeAccountConnection", () => {
       connectedAt: new Date(Date.now() - 2_000),
     };
     const createConnectedAccount = vi.fn(async () => {
-      throw new ConflictError("Akun ini sudah terhubung di workspace ini.");
+      throw new ConflictError(
+        "This account is already connected in this workspace.",
+      );
     });
     const findConnectedAccountByOutstandId = vi.fn(async () => conflictingRow);
     // Code review PR #139 (Opsi B) — window check dihitung di sisi
@@ -1396,7 +1406,9 @@ describe("WorkspaceService.completeAccountConnection", () => {
       connectedAt: new Date("2026-01-01T00:00:00.000Z"),
     };
     const createConnectedAccount = vi.fn(async () => {
-      throw new ConflictError("Akun ini sudah terhubung di workspace ini.");
+      throw new ConflictError(
+        "This account is already connected in this workspace.",
+      );
     });
     const service = new WorkspaceService(
       createFakeRepository({
@@ -1435,7 +1447,9 @@ describe("WorkspaceService.completeAccountConnection", () => {
       connectedAt: new Date(Date.now() - 2_000),
     };
     const createConnectedAccount = vi.fn(async () => {
-      throw new ConflictError("Akun ini sudah terhubung di workspace ini.");
+      throw new ConflictError(
+        "This account is already connected in this workspace.",
+      );
     });
     const service = new WorkspaceService(
       createFakeRepository({
@@ -2070,7 +2084,7 @@ describe("WorkspaceService.confirmFacebookPagesConnection (T-025.4, ADR-115)", (
   it("skips (not fails) a Page that is already connected (ConflictError, idempotent-guard ADR-109) and still creates the rest", async () => {
     const createConnectedAccount = vi.fn(async (input) => {
       if (input.outstandAccountId === "fb-page-1") {
-        throw new ConflictError("Akun ini sudah terhubung.");
+        throw new ConflictError("This account is already connected.");
       }
       return {
         id: asConnectedAccountId(`conn-${input.outstandAccountId}`),
@@ -3794,7 +3808,7 @@ describe("WorkspaceService.cancelInvitation (T-007.8, ADR-101)", () => {
         ...seedMembers(baseSeed()),
         revokeInvitation: async () => {
           throw new ConflictError(
-            "Undangan ini sudah pernah dipakai atau dibatalkan.",
+            "This invitation was already used or canceled.",
           );
         },
       }),
@@ -3923,6 +3937,82 @@ describe("WorkspaceService.deleteWorkspace", () => {
       service.deleteWorkspace(WORKSPACE_ID, OWNER_USER),
     ).resolves.toBeUndefined();
     expect(deleted).toBe(1);
+  });
+
+  it("cleans up the workspace thumbnails after the DB delete (T-231)", async () => {
+    const order: string[] = [];
+    const service = new WorkspaceService(
+      createFakeRepository({
+        ...seedMembers(baseSeed()),
+        deleteWorkspace: async () => {
+          order.push("db");
+        },
+      }),
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      {
+        onWorkspaceDeleted: async (id) => {
+          order.push(`cleanup:${id}`);
+        },
+      },
+    );
+
+    await service.deleteWorkspace(WORKSPACE_ID, OWNER_USER);
+
+    expect(order).toEqual(["db", `cleanup:${WORKSPACE_ID}`]);
+  });
+
+  it("still succeeds when the thumbnail cleanup fails (T-231)", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const service = new WorkspaceService(
+      createFakeRepository(seedMembers(baseSeed())),
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      {
+        onWorkspaceDeleted: async () => {
+          throw new Error("storage down");
+        },
+      },
+    );
+
+    await expect(
+      service.deleteWorkspace(WORKSPACE_ID, OWNER_USER),
+    ).resolves.toBeUndefined();
+    expect(error).toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it("does not clean up when a non-Owner is rejected (T-231)", async () => {
+    const cleanup = vi.fn(async () => undefined);
+    const service = new WorkspaceService(
+      createFakeRepository(seedMembers(baseSeed())),
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { onWorkspaceDeleted: cleanup },
+    );
+
+    await expect(
+      service.deleteWorkspace(WORKSPACE_ID, ADMIN_USER),
+    ).rejects.toThrow(AuthorizationError);
+    expect(cleanup).not.toHaveBeenCalled();
   });
 
   it("rejects Admin trying to delete the workspace", async () => {
@@ -4158,6 +4248,41 @@ describe("WorkspaceService.acceptOwnershipTransfer", () => {
     await expect(
       service.acceptOwnershipTransfer(WORKSPACE_ID, ADMIN_USER),
     ).rejects.toThrow(NotFoundError);
+  });
+});
+
+describe("WorkspaceService.findWorkspaceForUser / countActiveConnectedAccountsByWorkspace (T-180.6)", () => {
+  it("delegates the per-id lookup to the repository", async () => {
+    const summary = {
+      workspaceId: WORKSPACE_ID,
+      name: "Acme",
+      slug: "acme",
+      role: MemberRole.Owner,
+    };
+    const findWorkspaceForUser = vi.fn(async () => summary);
+    const service = new WorkspaceService(
+      createFakeRepository({ findWorkspaceForUser }),
+    );
+
+    await expect(
+      service.findWorkspaceForUser(WORKSPACE_ID, USER_ID),
+    ).resolves.toBe(summary);
+    expect(findWorkspaceForUser).toHaveBeenCalledWith(WORKSPACE_ID, USER_ID);
+  });
+
+  it("delegates the batch count to the repository", async () => {
+    const counts = new Map([[WORKSPACE_ID, 4]]);
+    const byWorkspace = vi.fn(async () => counts);
+    const service = new WorkspaceService(
+      createFakeRepository({
+        countActiveConnectedAccountsByWorkspace: byWorkspace,
+      }),
+    );
+
+    await expect(
+      service.countActiveConnectedAccountsByWorkspace([WORKSPACE_ID], USER_ID),
+    ).resolves.toBe(counts);
+    expect(byWorkspace).toHaveBeenCalledWith([WORKSPACE_ID], USER_ID);
   });
 });
 

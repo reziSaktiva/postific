@@ -1,4 +1,4 @@
-import { toWibDateKey } from "../wib-time";
+import { toDateKey } from "../wib-time";
 import { ContentStatus } from "@postific/shared";
 import type { HistoryItemRecord } from "../repositories/publishing.repository";
 
@@ -46,15 +46,15 @@ export function compareHistoryItemsDesc(
  * kalender waktu bisnis (`historyItemOccurredAt`, T-142), urutan sama
  * dengan `compareHistoryItemsDesc` yang dipakai `listHistory`.
  */
-export interface HistoryGroup {
+export interface HistoryGroup<T extends HistoryItemRecord = HistoryItemRecord> {
   /**
    * Kunci pengelompokan, format ISO calendar date "YYYY-MM-DD" (kalender
-   * WIB / Asia/Jakarta, T-144). Bukan untuk ditampilkan langsung — format tanggal lokal (mis.
+   * di zona waktu pengguna, T-147/ADR-146). Bukan untuk ditampilkan langsung — format tanggal lokal (mis.
    * "Senin, 14 Juli") adalah tanggung jawab UI (T-034.2), sama pola dengan
    * `QueueGroup.date`.
    */
   date: string;
-  items: HistoryItemRecord[];
+  items: T[];
 }
 
 /**
@@ -68,14 +68,15 @@ export interface HistoryGroup {
  *
  * Pure function (tanpa I/O) — lihat `group-history-items.test.ts`.
  */
-export function groupHistoryItemsByDate(
-  items: HistoryItemRecord[],
-): HistoryGroup[] {
-  const groups: HistoryGroup[] = [];
-  const groupByDate = new Map<string, HistoryGroup>();
+export function groupHistoryItemsByDate<T extends HistoryItemRecord>(
+  items: T[],
+  timeZone: string,
+): HistoryGroup<T>[] {
+  const groups: HistoryGroup<T>[] = [];
+  const groupByDate = new Map<string, HistoryGroup<T>>();
 
   for (const item of items) {
-    const date = toWibDateKey(historyItemOccurredAt(item));
+    const date = toDateKey(historyItemOccurredAt(item), timeZone);
     let group = groupByDate.get(date);
     if (!group) {
       group = { date, items: [] };

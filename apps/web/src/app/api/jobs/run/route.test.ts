@@ -5,9 +5,17 @@ const {
   runPendingJobs,
   listActiveConnectedAccountsForSync,
   hasJobMatchingPayloadKey,
+  hasJobOfType,
+  purgeAudit,
+  purgeExpiredWorkspaceChoices,
   scheduleJob,
   executeImportSync,
   executeImportSyncIfDue,
+  enqueueImportMediaBackfill,
+  processImportMedia,
+  executeSweep,
+  executeSweepIfDue,
+  sweepOrphans,
 } = vi.hoisted(() => ({
   getServerEnv: vi.fn(),
   runPendingJobs: vi.fn(),
@@ -20,9 +28,21 @@ const {
       }>,
   ),
   hasJobMatchingPayloadKey: vi.fn<(input: unknown) => Promise<boolean>>(),
+  hasJobOfType: vi.fn<(input: unknown) => Promise<boolean>>(),
+  purgeAudit: vi.fn(async () => ({ deleted: 0, cutoff: new Date(0) })),
+  purgeExpiredWorkspaceChoices: vi.fn(async () => 0),
   scheduleJob: vi.fn<(input: unknown) => Promise<void>>(),
   executeImportSync: vi.fn(async () => ({ enqueued: 0 })),
   executeImportSyncIfDue: vi.fn(async () => ({ enqueued: 0, skipped: true })),
+  enqueueImportMediaBackfill: vi.fn(async () => ({ accounts: 0, enqueued: 0 })),
+  processImportMedia: vi.fn(async () => ({})),
+  executeSweep: vi.fn(async () => ({ enqueued: 0 })),
+  executeSweepIfDue: vi.fn(async () => ({ enqueued: 0, skipped: true })),
+  sweepOrphans: vi.fn(async () => ({
+    scanned: 0,
+    removed: 0,
+    incomplete: false,
+  })),
 }));
 vi.mock("@/lib/env", () => ({ getServerEnv }));
 
@@ -58,6 +78,19 @@ vi.mock("@/domains/publishing", () => ({
     handle = vi.fn();
   },
   IMPORT_SYNC_JOB_TYPE: "import.sync",
+  IMPORT_MEDIA_JOB_TYPE: "import.media",
+  IMPORT_THUMBNAIL_SWEEP_JOB_TYPE: "import.media.sweep",
+  EnqueueImportThumbnailSweepUseCase: class {
+    execute = executeSweep;
+    executeIfDue = executeSweepIfDue;
+  },
+  ImportThumbnailSweepJobHandler: class {
+    handle = vi.fn();
+  },
+  defaultSleep: async () => undefined,
+  ImportMediaJobHandler: class {
+    handle = vi.fn();
+  },
   ImportSyncJobHandler: class {
     handle = vi.fn();
   },
@@ -69,6 +102,15 @@ vi.mock("@/domains/publishing", () => ({
   ImportPostsProcessUseCase: class {},
   BackfillOutstandPostIdsUseCase: class {},
   ClassifyImportedPostTargetsUseCase: class {},
+}));
+vi.mock("@/lib/jobs/import-media-composition", () => ({
+  createEnqueueImportMediaUseCase: () => ({
+    enqueueBackfill: enqueueImportMediaBackfill,
+    enqueueForAccount: vi.fn(),
+  }),
+  createProcessImportMediaUseCase: () => ({ process: processImportMedia }),
+  createImportThumbnailSweepJobsPort: () => ({}),
+  createPurgeImportThumbnailsUseCase: () => ({ sweepOrphans }),
 }));
 vi.mock("@/domains/notification", () => ({
   NotificationService: class {},
@@ -86,7 +128,14 @@ vi.mock("@/lib/jobs/background-job-store", () => ({
   backgroundJobStore: {
     hasJobMatchingPayloadKey: (input: unknown) =>
       hasJobMatchingPayloadKey(input),
+    hasJobOfType: (input: unknown) => hasJobOfType(input),
   },
+}));
+vi.mock("@/lib/mcp-access/get-mcp-access-service", () => ({
+  getMcpAccessService: () => ({ purgeAudit }),
+}));
+vi.mock("@/lib/mcp-access/get-mcp-consent-service", () => ({
+  getMcpConsentService: () => ({ purgeExpiredWorkspaceChoices }),
 }));
 
 const SECRET = "test-job-secret";
@@ -112,6 +161,9 @@ describe("POST /api/jobs/run (T-027.1/.2)", () => {
     runPendingJobs.mockResolvedValue({ claimed: 0, results: [] });
     listActiveConnectedAccountsForSync.mockResolvedValue([]);
     hasJobMatchingPayloadKey.mockResolvedValue(true);
+    // Default: purge audit MCP sudah terjadwal, supaya tes analytics/import
+    // tidak ikut melihat `scheduleJob` dari fan-out JOB-08.
+    hasJobOfType.mockResolvedValue(true);
     scheduleJob.mockResolvedValue(undefined);
   });
 
@@ -287,6 +339,45 @@ describe("POST /api/jobs/run (T-027.1/.2)", () => {
     expect(typeof handlers["import.sync"]).toBe("function");
   });
 
+  it("registers the import.media handler (T-230)", async () => {
+    const { POST } = await import("./route");
+
+    await POST(buildRequest(SECRET));
+
+    const handlers = runPendingJobs.mock.calls[0]?.[1] as Record<
+      string,
+      (payload: unknown, jobId: string) => Promise<void>
+    >;
+    expect(typeof handlers["import.media"]).toBe("function");
+  });
+
+  it("runs the thumbnail backfill only when the request asks for type=import-media (T-230)", async () => {
+    const { POST } = await import("./route");
+
+    await POST(buildRequest(SECRET));
+    expect(enqueueImportMediaBackfill).not.toHaveBeenCalled();
+
+    const response = await POST(
+      buildRequest(SECRET, "http://localhost/api/jobs/run?type=import-media"),
+    );
+    expect(response.status).toBe(200);
+    expect(enqueueImportMediaBackfill).toHaveBeenCalledTimes(1);
+  });
+
+  it("still returns 200 and runs pending jobs when the thumbnail backfill fails (T-230)", async () => {
+    enqueueImportMediaBackfill.mockRejectedValueOnce(new Error("db down"));
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { POST } = await import("./route");
+
+    const response = await POST(
+      buildRequest(SECRET, "http://localhost/api/jobs/run?type=import-media"),
+    );
+
+    expect(response.status).toBe(200);
+    expect(runPendingJobs).toHaveBeenCalledTimes(1);
+    errorSpy.mockRestore();
+  });
+
   it("calls import execute when the request asks for type=import", async () => {
     const { POST } = await import("./route");
 
@@ -319,5 +410,154 @@ describe("POST /api/jobs/run (T-027.1/.2)", () => {
     expect(response.status).toBe(200);
     expect(runPendingJobs).toHaveBeenCalledTimes(1);
     expect(scheduleJob).toHaveBeenCalled();
+  });
+  describe("JOB-08 mcp.audit.purge (T-149.7)", () => {
+    function purgeScheduleCalls() {
+      return scheduleJob.mock.calls.filter(
+        ([input]) =>
+          typeof input === "object" &&
+          input !== null &&
+          "type" in input &&
+          input.type === "mcp.audit.purge",
+      );
+    }
+
+    it("enqueues an empty-payload purge job from the minute cron when none exists today", async () => {
+      hasJobOfType.mockResolvedValue(false);
+      const { POST } = await import("./route");
+
+      const response = await POST(buildRequest(SECRET));
+
+      expect(response.status).toBe(200);
+      expect(hasJobOfType).toHaveBeenCalledWith({
+        type: "mcp.audit.purge",
+        createdSince: expect.any(Date),
+      });
+      expect(purgeScheduleCalls()).toEqual([
+        [expect.objectContaining({ type: "mcp.audit.purge", payload: {} })],
+      ]);
+      expect(runPendingJobs).toHaveBeenCalledTimes(1);
+    });
+
+    it("does not enqueue another purge job the same UTC day", async () => {
+      hasJobOfType.mockImplementation(async (input: unknown) => {
+        return (
+          typeof input === "object" &&
+          input !== null &&
+          "createdSince" in input &&
+          input.createdSince instanceof Date
+        );
+      });
+      const { POST } = await import("./route");
+
+      const response = await POST(buildRequest(SECRET));
+
+      expect(response.status).toBe(200);
+      expect(purgeScheduleCalls()).toHaveLength(0);
+      expect(runPendingJobs).toHaveBeenCalledTimes(1);
+    });
+
+    it("forces a new purge job for type=mcp-audit-purge even after today's job", async () => {
+      hasJobOfType.mockImplementation(async (input: unknown) => {
+        return (
+          typeof input === "object" &&
+          input !== null &&
+          "createdSince" in input &&
+          input.createdSince instanceof Date
+        );
+      });
+      const { POST } = await import("./route");
+
+      const response = await POST(
+        buildRequest(
+          SECRET,
+          "http://localhost/api/jobs/run?type=mcp-audit-purge",
+        ),
+      );
+
+      expect(response.status).toBe(200);
+      expect(hasJobOfType).toHaveBeenCalledWith({
+        type: "mcp.audit.purge",
+        createdSince: undefined,
+      });
+      expect(purgeScheduleCalls()).toHaveLength(1);
+    });
+
+    it("still runs pending jobs when the purge fan-out fails", async () => {
+      hasJobOfType.mockRejectedValue(new Error("db down"));
+      const { POST } = await import("./route");
+
+      const response = await POST(buildRequest(SECRET));
+
+      expect(response.status).toBe(200);
+      expect(runPendingJobs).toHaveBeenCalledTimes(1);
+    });
+
+    it("registers a mcp.audit.purge handler that calls McpAccessService.purgeAudit", async () => {
+      const { POST } = await import("./route");
+
+      await POST(buildRequest(SECRET));
+
+      const handlers = runPendingJobs.mock.calls[0]?.[1] as Record<
+        string,
+        (payload: unknown, jobId: string) => Promise<void>
+      >;
+      expect(typeof handlers["mcp.audit.purge"]).toBe("function");
+      await handlers["mcp.audit.purge"]?.({}, "job-1");
+      expect(purgeAudit).toHaveBeenCalledTimes(1);
+    });
+
+    it("also purges expired OAuth workspace choices in the same job (T-151)", async () => {
+      const { POST } = await import("./route");
+
+      await POST(buildRequest(SECRET));
+
+      const handlers = runPendingJobs.mock.calls[0]?.[1] as Record<
+        string,
+        (payload: unknown, jobId: string) => Promise<void>
+      >;
+      await handlers["mcp.audit.purge"]?.({}, "job-1");
+      expect(purgeExpiredWorkspaceChoices).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("JOB-10 sapuan thumbnail impor (T-231)", () => {
+    it("runs the daily fan-out through executeIfDue", async () => {
+      const { POST } = await import("./route");
+
+      await POST(buildRequest(SECRET));
+
+      expect(executeSweepIfDue).toHaveBeenCalledTimes(1);
+      expect(executeSweep).not.toHaveBeenCalled();
+    });
+
+    it("forces a sweep with ?type=import-media-sweep", async () => {
+      const { POST } = await import("./route");
+
+      await POST(
+        buildRequest(
+          SECRET,
+          "http://localhost/api/jobs/run?type=import-media-sweep",
+        ),
+      );
+
+      expect(executeSweep).toHaveBeenCalledTimes(1);
+      expect(executeSweepIfDue).not.toHaveBeenCalled();
+    });
+
+    it("keeps running pending jobs when the sweep fan-out fails", async () => {
+      executeSweepIfDue.mockRejectedValueOnce(new Error("db down"));
+      const { POST } = await import("./route");
+
+      const response = await POST(buildRequest(SECRET));
+
+      expect(response.status).toBe(200);
+      expect(runPendingJobs).toHaveBeenCalledTimes(1);
+      const handlers = runPendingJobs.mock.calls[0]?.[1] as Record<
+        string,
+        unknown
+      >;
+      expect(typeof handlers["import.media.sweep"]).toBe("function");
+    });
   });
 });

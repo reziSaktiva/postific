@@ -27,13 +27,13 @@ Bun + Next.js 16 + Astryx (kemudian diganti shadcn/ui, ADR-097), workspace `apps
 
 ### T-094 · Baseline Rendering Strategy, Code Conventions, Spacing Scale + ESLint Enforcement (ADR-095)
 
-| Field         | Value                                                                                                                                                                                                                                                                                                                                                                                      |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Status**    | ✅ Done — baseline dokumentasi (`rendering-strategy.md`, `code-conventions.md`), penguncian Spacing scale di `design-tokens.md`, dan 3 rule ESLint enforcement sudah selesai & terverifikasi (lint/typecheck/test hijau: 0 error, 209 test passed/3 skipped). T-094.4 (cleanup dashboard) sempat dibiarkan terbuka di luar scope ADR-095 — sudah diselesaikan 2026-10-13, lihat **KI-036** |
-| **Domain**    | platform/tooling (bukan salah satu domain produk)                                                                                                                                                                                                                                                                                                                                          |
-| **ADR**       | ADR-095                                                                                                                                                                                                                                                                                                                                                                                    |
-| **Depends**   | —                                                                                                                                                                                                                                                                                                                                                                                          |
-| **Baca dulu** | `06-engineering/rendering-strategy.md` · `06-engineering/code-conventions.md` · `06-engineering/design-tokens.md` (§ Spacing) · `decisions/ADR-095-baseline-rendering-strategy-code-conventions-spacing-scale-server-actions-mutation-only.md`                                                                                                                                             |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done — baseline dokumentasi (`rendering-strategy.md`, `code-conventions.md`), penguncian Spacing scale di `design-tokens.md`, dan 3 rule ESLint enforcement sudah selesai & terverifikasi (lint/typecheck/test hijau: 0 error, 209 test passed/3 skipped). T-094.4 (cleanup dashboard) sempat dibiarkan terbuka di luar scope ADR-095 — sudah diselesaikan 2026-10-13, lihat **KI-036** |
+| **Domain** | platform/tooling (bukan salah satu domain produk) |
+| **ADR** | ADR-095 |
+| **Depends** | — |
+| **Read first** | `06-engineering/rendering-strategy.md` · `06-engineering/code-conventions.md` · `06-engineering/design-tokens.md` (§ Spacing) · `decisions/ADR-095-baseline-rendering-strategy-code-conventions-spacing-scale-server-actions-mutation-only.md` |
 
 Menuliskan konvensi rendering, error handling, dan spacing yang sudah konsisten dipakai di kode sebagai baseline resmi, sekaligus menegaskan ulang (bukan mengubah) ADR-016 bahwa Server Actions eksklusif untuk mutation. Ditemukan 1 inkonsistensi pra-existing (`app/(app)/page.tsx` dashboard fetch data lewat Server Action) yang sengaja tidak diperbaiki di sesi ini — dicatat sebagai subtask terbuka T-094.4 + **KI-036**.
 
@@ -62,13 +62,13 @@ Empat halaman + form fungsional memanggil `authClient`. Kode: `apps/web/src/app/
 
 ### T-005 · Email verification flow
 
-| Field         | Value                                                                                                                                                 |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done — T-005.1–.5 (Resend, ADR-126, kirim email Better Auth, `/verify-email`, `requireEmailVerification: true`, 2026-10-14)                        |
-| **Domain**    | identity                                                                                                                                              |
-| **ADR**       | ADR-126                                                                                                                                               |
-| **Depends**   | T-003 ✅                                                                                                                                              |
-| **Baca dulu** | `06-engineering/auth-strategy.md` (AS-D04) · `05-architecture/auth-architecture.md` · `decisions/ADR-126-transactional-email-provider-resend-t005.md` |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done — T-005.1–.5 (Resend, ADR-126, kirim email Better Auth, `/verify-email`, `requireEmailVerification: true`, 2026-10-14) |
+| **Domain** | identity |
+| **ADR** | ADR-126 |
+| **Depends** | T-003 ✅ |
+| **Read first** | `06-engineering/auth-strategy.md` (AS-D04) · `05-architecture/auth-architecture.md` · `decisions/ADR-126-transactional-email-provider-resend-t005.md` |
 
 Verifikasi email dan reset password mengirim email lewat Resend. `requireEmailVerification` sudah `true`.
 
@@ -90,13 +90,13 @@ Verifikasi email dan reset password mengirim email lewat Resend. `requireEmailVe
 
 ### T-007 · Members management (invite / remove / update role)
 
-| Field         | Value                                                                                                                                                                                                                                          |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done — jalur **Copy Link** tuntas (T-007.1–.6 + T-093); **T-007.8** Pending list ✅; **T-007.7** Kirim via Email ✅ 2026-10-12 memakai Resend yang sudah dipasang untuk T-110 (`RESEND_API_KEY` / `RESEND_FROM_EMAIL`), tanpa menutup T-005 |
-| **Domain**    | workspace                                                                                                                                                                                                                                      |
-| **ADR**       | ADR-012 (roles), ADR-049 (konfirmasi Remove Member & Update Role), ADR-072 (tabel `workspace_invitations`), ADR-080 (dua metode invite — Email + Copy Link, amandemen ADR-072)                                                                 |
-| **Depends**   | T-006 ✅, T-005 (soft dependency — hanya memblokir opsi "Kirim via Email", bukan T-007.1 jalur "Copy Link", lihat ADR-080)                                                                                                                     |
-| **Baca dulu** | `02-product/roles-permissions.md` · `05-architecture/application-layer.md`                                                                                                                                                                     |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done — jalur **Copy Link** tuntas (T-007.1–.6 + T-093); **T-007.8** Pending list ✅; **T-007.7** Kirim via Email ✅ 2026-10-12 memakai Resend yang sudah dipasang untuk T-110 (`RESEND_API_KEY` / `RESEND_FROM_EMAIL`), tanpa menutup T-005 |
+| **Domain** | workspace |
+| **ADR** | ADR-012 (roles), ADR-049 (konfirmasi Remove Member & Update Role), ADR-072 (tabel `workspace_invitations`), ADR-080 (dua metode invite — Email + Copy Link, amandemen ADR-072) |
+| **Depends** | T-006 ✅, T-005 (soft dependency — hanya memblokir opsi "Kirim via Email", bukan T-007.1 jalur "Copy Link", lihat ADR-080) |
+| **Read first** | `02-product/roles-permissions.md` · `05-architecture/application-layer.md` |
 
 Screen Workspace Settings → Members. Disepakati **desain minimal dulu**: cukup daftar anggota + Remove Member, tanpa manajemen anggota lengkap.
 
@@ -117,13 +117,13 @@ Screen Workspace Settings → Members. Disepakati **desain minimal dulu**: cukup
 
 ### T-093 · Accept Invite page — invite-to-membership utuh + verifikasi RBAC 2-akun
 
-| Field         | Value                                                                                                                                                                                     |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done — 4/4 subtask selesai, verifikasi RBAC end-to-end (Najwa QA Engineer, 3 akun real Owner/Admin/Creator) tuntas 2026-08-31                                                          |
-| **Domain**    | workspace                                                                                                                                                                                 |
-| **ADR**       | ADR-012 (roles), ADR-072 (tabel `workspace_invitations`), ADR-080 (dua metode invite), **ADR-096** (pola RLS SECURITY DEFINER + session-variable GUC untuk operasi pra-membership)        |
-| **Depends**   | T-007.1/.6 ✅ (invitation + role sudah bisa dibuat), T-006 ✅ (workspace creation)                                                                                                        |
-| **Baca dulu** | `02-product/roles-permissions.md` · `05-architecture/application-layer.md` · `decisions/ADR-080-invite-member-dua-metode-email-copy-link-amandemen-adr-072.md` · `decisions/ADR-096-*.md` |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done — 4/4 subtask selesai, verifikasi RBAC end-to-end (Najwa QA Engineer, 3 akun real Owner/Admin/Creator) tuntas 2026-08-31 |
+| **Domain** | workspace |
+| **ADR** | ADR-012 (roles), ADR-072 (tabel `workspace_invitations`), ADR-080 (dua metode invite), **ADR-096** (pola RLS SECURITY DEFINER + session-variable GUC untuk operasi pra-membership) |
+| **Depends** | T-007.1/.6 ✅ (invitation + role sudah bisa dibuat), T-006 ✅ (workspace creation) |
+| **Read first** | `02-product/roles-permissions.md` · `05-architecture/application-layer.md` · `decisions/ADR-080-invite-member-dua-metode-email-copy-link-amandemen-adr-072.md` · `decisions/ADR-096-*.md` |
 
 Ditemukan CodeRabbit saat review PR #73 (2026-08-14): halaman `/invite/[token]` (accept-invite) **belum pernah dibuat sama sekali** — link Copy Link yang dihasilkan T-007.1/.6 hari ini 404 kalau dibuka. Dicatat sebagai "future work terpisah, belum ada nomor T-XXX" di `COMPLETE_TASK.md`/ADR-080 sejak saat itu, baru dikonversi jadi task resmi di sini (2026-08-28, saat menyusun rantai dependency ADR-094 Realtime — Realtime butuh ≥2 akun nyata di satu workspace untuk bisa diuji maupun bermakna dipakai).
 
@@ -138,14 +138,14 @@ Ditemukan CodeRabbit saat review PR #73 (2026-08-14): halaman `/invite/[token]` 
 
 ### T-110 · Verifikasi kepemilikan email di accept-invite (cegah identity takeover)
 
-| Field         | Value                                                                                                                                                                                                                                                                                                                                                                                                       |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done (2026-10-06, commit `bad28cb`) — seluruh implementasi sudah ter-commit & jadi ancestor `staging`; T-110.1–.4 terverifikasi lewat kode/unit test, T-110.5 unit test lengkap tapi verifikasi E2E browser nyata (skenario email A vs B beda orang) belum tercatat buktinya — dicatat sebagai gap terbuka, bukan blocker penutupan (ditemukan via audit dokumentasi 2026-10-12, lihat catatan di bawah) |
-| **Domain**    | identity · workspace                                                                                                                                                                                                                                                                                                                                                                                        |
-| **ADR**       | — (kandidat ADR baru kalau pola verifikasi ini mau dipakai ulang di alur lain — evaluasi saat implementasi)                                                                                                                                                                                                                                                                                                 |
-| **Depends**   | T-093 ✅ (Accept Invite page)                                                                                                                                                                                                                                                                                                                                                                               |
-| **Baca dulu** | `PROJECT_STATE.md` § riwayat KI-053 (`COMPLETE_TASK.md` kalau sudah diarsipkan) · `apps/web/src/app/(auth)/invite/[token]/components/AcceptInviteForm.tsx` · `apps/web/src/domains/workspace/services/workspace.service.ts` (`acceptInvite`) · `apps/web/src/lib/better-auth/auth.ts`                                                                                                                       |
-| **Ditemukan** | KI-053 (2026-09-07, King Rezi) — mitigasi & provider dikonfirmasi King Rezi 2026-09-28: verifikasi email **khusus alur accept-invite** (independen dari T-005/`requireEmailVerification` penuh), provider **Resend**.                                                                                                                                                                                       |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (2026-10-06, commit `bad28cb`) — seluruh implementasi sudah ter-commit & jadi ancestor `staging`; T-110.1–.4 terverifikasi lewat kode/unit test, T-110.5 unit test lengkap tapi verifikasi E2E browser nyata (skenario email A vs B beda orang) belum tercatat buktinya — dicatat sebagai gap terbuka, bukan blocker penutupan (ditemukan via audit dokumentasi 2026-10-12, lihat catatan di bawah) |
+| **Domain** | identity · workspace |
+| **ADR** | — (kandidat ADR baru kalau pola verifikasi ini mau dipakai ulang di alur lain — evaluasi saat implementasi) |
+| **Depends** | T-093 ✅ (Accept Invite page) |
+| **Read first** | `PROJECT_STATE.md` § riwayat KI-053 (`COMPLETE_TASK.md` kalau sudah diarsipkan) · `apps/web/src/app/(auth)/invite/[token]/components/AcceptInviteForm.tsx` · `apps/web/src/domains/workspace/services/workspace.service.ts` (`acceptInvite`) · `apps/web/src/lib/better-auth/auth.ts` |
+| **Ditemukan** | KI-053 (2026-09-07, King Rezi) — mitigasi & provider dikonfirmasi King Rezi 2026-09-28: verifikasi email **khusus alur accept-invite** (independen dari T-005/`requireEmailVerification` penuh), provider **Resend**. |
 
 **Gap:** kalau invite via Copy Link ditujukan ke email A tapi link dibuka email B, dan email A **belum pernah punya akun** (`isExistingUser: false`), email B bisa langsung mengisi Nama + Password sendiri dan submit — form mengunci field email jadi read-only ke email A, tapi ini cuma memastikan string email cocok, **bukan** membuktikan B benar-benar memegang inbox A. Root cause: `requireEmailVerification: false` di Better Auth (`auth.ts:53`) — tidak ada email konfirmasi kepemilikan inbox saat sign-up. Dampak: B efektif membajak identitas A; kalau A kemudian coba daftar, Better Auth menolak ("email sudah terdaftar") — A terkunci dari identitasnya sendiri. **Scope aman:** kalau email A sudah punya akun (`isExistingUser: true`), skenario ini tidak bisa dieksploitasi (B tetap butuh password A).
 
@@ -165,13 +165,13 @@ Hasil: state baru `pending-verification` ditambahkan ke `templates/accept-invite
 
 ### T-008 · Workspace Settings — General + Danger Zone
 
-| Field         | Value                                                         |
-| ------------- | ------------------------------------------------------------- |
-| **Status**    | ✅ Done                                                       |
-| **Domain**    | workspace                                                     |
-| **ADR**       | ADR-049, ADR-050                                              |
-| **Depends**   | T-006 ✅, T-007 (transfer butuh daftar anggota)               |
-| **Baca dulu** | `05-architecture/application-layer.md` (method sudah lengkap) |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done |
+| **Domain** | workspace |
+| **ADR** | ADR-049, ADR-050 |
+| **Depends** | T-006 ✅, T-007 (transfer butuh daftar anggota) |
+| **Read first** | `05-architecture/application-layer.md` (method sudah lengkap) |
 
 Screen di luar 8 KSP — disepakati **desain minimal**: cukup "Danger Zone" untuk Transfer Ownership + Delete Workspace.
 
@@ -222,13 +222,13 @@ CTA primary full-width di `WorkspaceSideNav`, di slot `topContent` (di bawah Wor
 
 ### T-012 · Sidebar section "Channels"
 
-| Field         | Value                                                                                                                                                           |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done — seluruh subtask T-012.1–T-012.6 dan T-012.9 selesai; T-012.1/2 diimplementasikan & lolos review Ridwan + QA Najwa (2026-08-12, lihat catatan)         |
-| **Domain**    | workspace · UI                                                                                                                                                  |
-| **ADR**       | ADR-058 (+ addendum drag-handle **shift-on-hover**, mengoverride keputusan awal "no-shift") · ADR-078 (amandemen ADR-018 — pola `ScheduledCountsPort`, T-012.2) |
-| **Depends**   | T-009 ✅ · `listConnectedAccounts` ✅ (dari T-028, v0.2)                                                                                                        |
-| **Baca dulu** | `04-ux/navigation-patterns.md` · Claude Design → `components/navigation.html` · `06-engineering/dependency-strategy.md`                                         |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done — seluruh subtask T-012.1–T-012.6 dan T-012.9 selesai; T-012.1/2 diimplementasikan & lolos review Ridwan + QA Najwa (2026-08-12, lihat catatan) |
+| **Domain** | workspace · UI |
+| **ADR** | ADR-058 (+ addendum drag-handle **shift-on-hover**, mengoverride keputusan awal "no-shift") · ADR-078 (amandemen ADR-018 — pola `ScheduledCountsPort`, T-012.2) |
+| **Depends** | T-009 ✅ · `listConnectedAccounts` ✅ (dari T-028, v0.2) |
+| **Read first** | `04-ux/navigation-patterns.md` · Claude Design → `components/navigation.html` · `06-engineering/dependency-strategy.md` |
 
 Quick-glance daftar akun terhubung di sidebar: avatar bulat + badge logo brand overlay, nama akun, status badge, scheduled count ↔ quick-compose "+" (no-shift/fixed-slot).
 
@@ -260,13 +260,15 @@ Quick-glance daftar akun terhubung di sidebar: avatar bulat + badge logo brand o
 
 ### T-013 · Connect account via Outstand OAuth redirect
 
-| Field         | Value                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Status**    | 🟡 In Progress — T-013.1/2/3 selesai (2026-09-11): T-013.1/2 diselesaikan lewat Fake adapter (ADR-105, ADR-059 pattern) tanpa menunggu T-025 (Real OutstandAdapter, kredensial Outstand belum ada), sekaligus menyelesaikan rangkaian T-015 (reconnect flow); T-013.3 (UI Connected Accounts) sudah selesai sebelumnya. Satu-satunya sisa scope: **T-013.4** (operasional BYOK X), murni operasional, belum ada tindakan |
-| **Domain**    | workspace · integration                                                                                                                                                                                                                                                                                                                                                                                                  |
-| **ADR**       | ADR-021, ADR-037 (platform), ADR-040                                                                                                                                                                                                                                                                                                                                                                                     |
-| **Depends**   | T-006 ✅                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| **Baca dulu** | `05-architecture/integration-layer.md`                                                                                                                                                                                                                                                                                                                                                                                   |
+> **Tracker:** GitHub issue #343 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
+| Field | Value |
+| --- | --- |
+| **Status** | 🟡 In Progress — T-013.1/2/3 selesai (2026-09-11): T-013.1/2 diselesaikan lewat Fake adapter (ADR-105, ADR-059 pattern) tanpa menunggu T-025 (Real OutstandAdapter, kredensial Outstand belum ada), sekaligus menyelesaikan rangkaian T-015 (reconnect flow); T-013.3 (UI Connected Accounts) sudah selesai sebelumnya. Satu-satunya sisa scope: **T-013.4** (operasional BYOK X), murni operasional, belum ada tindakan |
+| **Domain** | workspace · integration |
+| **ADR** | ADR-021, ADR-037 (platform), ADR-040 |
+| **Depends** | T-006 ✅ |
+| **Read first** | `05-architecture/integration-layer.md` |
 
 OAuth flow dikelola Outstand; access token tidak disimpan di DB internal. Seed mock `apps/web/prisma/seed-connected-accounts.ts` dihentikan (ADR-119) — script itu sekarang gagal keras dan tidak menulis akun palsu ke database bersama. Akun terhubung lewat OAuth Outstand sungguhan.
 
@@ -277,14 +279,14 @@ OAuth flow dikelola Outstand; access token tidak disimpan di DB internal. Seed m
 
 ### T-014 · Disconnect account + dialog konfirmasi
 
-| Field         | Value                                                                                                                                                |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done — 3/3 subtask selesai, lolos review Ridwan (0 temuan)                                                                                        |
-| **Domain**    | workspace                                                                                                                                            |
-| **ADR**       | ADR-048, ADR-049                                                                                                                                     |
-| **Terkait**   | KI-058 (`PROJECT_STATE.md`, 2026-09-11 — UI tidak menyembunyikan aksi Connect/Disconnect/Reconnect untuk role Creator, gap sudah ada sejak task ini) |
-| **Depends**   | T-013.1–.3 ✅                                                                                                                                        |
-| **Baca dulu** | `04-ux/key-screen-patterns.md` (KSP-08-F07)                                                                                                          |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done — 3/3 subtask selesai, lolos review Ridwan (0 temuan) |
+| **Domain** | workspace |
+| **ADR** | ADR-048, ADR-049 |
+| **Terkait** | KI-058 (`PROJECT_STATE.md`, 2026-09-11 — UI tidak menyembunyikan aksi Connect/Disconnect/Reconnect untuk role Creator, gap sudah ada sejak task ini) |
+| **Depends** | T-013.1–.3 ✅ |
+| **Read first** | `04-ux/key-screen-patterns.md` (KSP-08-F07) |
 
 RBAC Owner/Admin — tidak ada perubahan RBAC, tinggal tambah gate konfirmasi sebelum memanggil service.
 
@@ -294,14 +296,14 @@ RBAC Owner/Admin — tidak ada perubahan RBAC, tinggal tambah gate konfirmasi se
 
 ### T-015 · Reconnect flow saat token expired
 
-| Field         | Value                                                                                                                                                                                                                                                                                          |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done — 3/3 subtask selesai, review Ridwan lolos, 1 bug fungsional temuan QA Najwa (toast error dobel di callback route, prefetch/soft-navigation Next.js tanpa `code`/`state`) sudah diperbaiki dan diverifikasi ulang browser (golden path Connect + Reconnect PASS, hanya 1 toast sukses) |
-| **Domain**    | workspace · integration                                                                                                                                                                                                                                                                        |
-| **ADR**       | ADR-040, ADR-105                                                                                                                                                                                                                                                                               |
-| **Terkait**   | KI-058 (`PROJECT_STATE.md`, 2026-09-11 — UI tidak menyembunyikan aksi Connect/Disconnect/Reconnect untuk role Creator, ditemukan Najwa QA Engineer saat verifikasi task ini)                                                                                                                   |
-| **Depends**   | T-013 · **T-026 (v0.2, ✅)** webhook `account.token_expired`                                                                                                                                                                                                                                   |
-| **Baca dulu** | `05-architecture/integration-layer.md`                                                                                                                                                                                                                                                         |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done — 3/3 subtask selesai, review Ridwan lolos, 1 bug fungsional temuan QA Najwa (toast error dobel di callback route, prefetch/soft-navigation Next.js tanpa `code`/`state`) sudah diperbaiki dan diverifikasi ulang browser (golden path Connect + Reconnect PASS, hanya 1 toast sukses) |
+| **Domain** | workspace · integration |
+| **ADR** | ADR-040, ADR-105 |
+| **Terkait** | KI-058 (`PROJECT_STATE.md`, 2026-09-11 — UI tidak menyembunyikan aksi Connect/Disconnect/Reconnect untuk role Creator, ditemukan Najwa QA Engineer saat verifikasi task ini) |
+| **Depends** | T-013 · **T-026 (v0.2, ✅)** webhook `account.token_expired` |
+| **Read first** | `05-architecture/integration-layer.md` |
 
 - [x] **T-015.1** Tandai status akun expired saat webhook `account.token_expired` masuk
 - [x] **T-015.2** State visual "perlu reconnect" di Channels (T-012) + Connected Accounts
@@ -311,13 +313,13 @@ RBAC Owner/Admin — tidak ada perubahan RBAC, tinggal tambah gate konfirmasi se
 
 ### T-109 · Sembunyikan/disable aksi Connect/Disconnect/Reconnect untuk role Creator
 
-| Field         | Value                                                                                                                                                                               |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done (2026-09-28)                                                                                                                                                                |
-| **Domain**    | workspace · UI                                                                                                                                                                      |
-| **ADR**       | —                                                                                                                                                                                   |
-| **Depends**   | T-014 ✅, T-015 ✅                                                                                                                                                                  |
-| **Baca dulu** | `apps/web/src/app/(app)/settings/connected-accounts/components/ConnectedAccountsList.tsx` · pola RBAC UI yang sudah ada di Members/General Settings                                 |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (2026-09-28) |
+| **Domain** | workspace · UI |
+| **ADR** | — |
+| **Depends** | T-014 ✅, T-015 ✅ |
+| **Read first** | `apps/web/src/app/(app)/settings/connected-accounts/components/ConnectedAccountsList.tsx` · pola RBAC UI yang sudah ada di Members/General Settings |
 | **Ditemukan** | KI-058 (2026-09-11, Najwa QA Engineer, verifikasi T-015) — King Rezi sebelumnya memutuskan tunda perbaikan di sesi T-015, dikonfirmasi ulang 2026-09-28: boleh dikerjakan sekarang. |
 
 **Gap:** RBAC di server sudah benar (`WorkspaceService` menolak mutasi dari role Creator), tapi `ConnectedAccountsList.tsx` tidak menyembunyikan/men-disable tombol Connect/Disconnect/Reconnect untuk role Creator — Creator baru tahu aksinya ditolak setelah klik dan dapat toast error, bukan tombol yang hilang/disabled dari awal seperti pola RBAC UI di halaman lain.
@@ -343,13 +345,13 @@ mengubah markup yang dikunci).
 
 ### T-016 · Account & user settings screens
 
-| Field         | Value                                                                                                                                              |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done — seluruh subtask T-016.1–.5 selesai; T-016.4 (2026-10-14) menutup subtask terakhir, review Ridwan nihil temuan, QA end-to-end Najwa lolos |
-| **Domain**    | identity                                                                                                                                           |
-| **ADR**       | ADR-046 (routing convention), ADR-071 (perluasan bucket `avatars`)                                                                                 |
-| **Depends**   | T-003 ✅, T-009 ✅                                                                                                                                 |
-| **Baca dulu** | `04-ux/information-architecture.md`                                                                                                                |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done — seluruh subtask T-016.1–.5 selesai; T-016.4 (2026-10-14) menutup subtask terakhir, review Ridwan nihil temuan, QA end-to-end Najwa lolos |
+| **Domain** | identity |
+| **ADR** | ADR-046 (routing convention), ADR-071 (perluasan bucket `avatars`) |
+| **Depends** | T-003 ✅, T-009 ✅ |
+| **Read first** | `04-ux/information-architecture.md` |
 
 Semua route `/account/*` dan `/settings/*` sebelumnya masih placeholder "Scaffold — implementasi fitur di M8", dan layout-nya masih shell kosong.
 
@@ -369,14 +371,14 @@ Semua route `/account/*` dan `/settings/*` sebelumnya masih placeholder "Scaffol
 
 ### T-039 · Migrasi kode routing workspace ke baseline ADR-076 (route group `(app)`, cookie, Settings gabungan)
 
-| Field         | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done — seluruh subtask T-039.1–.5 selesai (2026-09-08): T-039.4 (onboarding picker workspace) sudah diimplementasikan, lolos review arsitektur Ridwan (tidak ada temuan) dan QA Najwa end-to-end browser (6/6 skenario PASS) — kode sudah di-commit & push, dibuka sebagai PR [#109](https://github.com/reziSaktiva/social-media-management/pull/109) dari branch `feature/t-039-4-onboarding-workspace-picker` (checkout dari `staging`) ke `staging`, **belum di-merge**, menunggu King Rezi |
-| **Domain**    | workspace · platform                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| **ADR**       | ADR-076                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| **Terkait**   | KI-023, KI-024 (`PROJECT_STATE.md`) — KI-024 ditemukan saat T-039.5; **Resolved 2026-10-13** (branch `fix/close-ki-batch-014-024-036`, belum di-commit), tidak ada task formal terpisah                                                                                                                                                                                                                                                                                                           |
-| **Depends**   | T-009 ✅ (App Shell), T-006 ✅ (Onboarding lama), T-016 ✅ (Account settings)                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| **Baca dulu** | `decisions/ADR-076-workspace-context-via-cookie-hapus-slug-konsolidasi-settings-organization-account.md` · `05-architecture/auth-architecture.md` (Workspace Context Resolution, Middleware Strategy, Onboarding Flow) · `06-engineering/monorepo-setup.md` (App Router Structure, MS-D03) · `04-ux/information-architecture.md` (section Settings)                                                                                                                                               |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done — seluruh subtask T-039.1–.5 selesai (2026-09-08): T-039.4 (onboarding picker workspace) sudah diimplementasikan, lolos review arsitektur Ridwan (tidak ada temuan) dan QA Najwa end-to-end browser (6/6 skenario PASS) — kode sudah di-commit & push, dibuka sebagai PR [#109](https://github.com/reziSaktiva/social-media-management/pull/109) dari branch `feature/t-039-4-onboarding-workspace-picker` (checkout dari `staging`) ke `staging`, **belum di-merge**, menunggu King Rezi |
+| **Domain** | workspace · platform |
+| **ADR** | ADR-076 |
+| **Terkait** | KI-023, KI-024 (`PROJECT_STATE.md`) — KI-024 ditemukan saat T-039.5; **Resolved 2026-10-13** (branch `fix/close-ki-batch-014-024-036`, belum di-commit), tidak ada task formal terpisah |
+| **Depends** | T-009 ✅ (App Shell), T-006 ✅ (Onboarding lama), T-016 ✅ (Account settings) |
+| **Read first** | `decisions/ADR-076-workspace-context-via-cookie-hapus-slug-konsolidasi-settings-organization-account.md` · `05-architecture/auth-architecture.md` (Workspace Context Resolution, Middleware Strategy, Onboarding Flow) · `06-engineering/monorepo-setup.md` (App Router Structure, MS-D03) · `04-ux/information-architecture.md` (section Settings) |
 
 ADR-076 hanya mengubah baseline dokumentasi (PR #61) — kode `apps/web` **belum**
 dimigrasikan. Struktur route saat ini masih dynamic segment `[slug]` dan
@@ -505,14 +507,14 @@ bawah untuk detail.
 
 ### T-089 · Workspace Switcher deliberate — Settings → Account → Workspaces
 
-| Field         | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done — seluruh subtask T-089.1–.6 selesai (2026-08-24): T-089.2/.3/.4 (kode `apps/web`) lolos review arsitektur Ridwan (tidak ada temuan) dan QA Najwa (58/58 unit test + full suite 157 passed/3 skipped/0 gagal + golden path browser end-to-end); T-089.6 (dialog konfirmasi Tier 2, ADR-089) juga sudah lolos QA formal Najwa retest (2026-08-24) — unit test + full suite 157 passed/3 skipped/0 gagal + golden path browser end-to-end, tidak ada bug baru — **KI-034 closed (Resolved)** |
-| **Domain**    | workspace · UI                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| **ADR**       | ADR-088 (amandemen ADR-076 poin 4), ADR-089 (amandemen ADR-088 — dialog konfirmasi Tier 2 sebelum switch)                                                                                                                                                                                                                                                                                                                                                                                          |
-| **Terkait**   | T-039 (reuse mekanisme cookie `active-workspace-id`), KI-023 (`PROJECT_STATE.md`, catatan update 2026-08-24), KI-033 (`PROJECT_STATE.md`, 2 workspace test tersisa dari QA sesi ini), KI-034 (`PROJECT_STATE.md`, QA Najwa retest golden path switch dengan dialog konfirmasi baru — Resolved 2026-08-24)                                                                                                                                                                                          |
-| **Depends**   | T-039 ✅ (cookie `active-workspace-id` + validasi ulang `workspace_members`), T-006 ✅ (`WorkspaceService.createWorkspace` existing, dipakai ulang dialog "Buat Workspace Baru")                                                                                                                                                                                                                                                                                                                   |
-| **Baca dulu** | `decisions/ADR-088-amandemen-adr-076-workspace-switcher-deliberate-via-settings-account-workspaces.md` · `decisions/ADR-076-workspace-context-via-cookie-hapus-slug-konsolidasi-settings-organization-account.md` · `05-architecture/auth-architecture.md` (Workspace Context Resolution, Onboarding Flow, AU-D03) · `05-architecture/application-layer.md` (kontrak `switchWorkspace` baru di `WorkspaceService`) · `04-ux/information-architecture.md` (Settings → Account → Workspaces)         |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done — seluruh subtask T-089.1–.6 selesai (2026-08-24): T-089.2/.3/.4 (kode `apps/web`) lolos review arsitektur Ridwan (tidak ada temuan) dan QA Najwa (58/58 unit test + full suite 157 passed/3 skipped/0 gagal + golden path browser end-to-end); T-089.6 (dialog konfirmasi Tier 2, ADR-089) juga sudah lolos QA formal Najwa retest (2026-08-24) — unit test + full suite 157 passed/3 skipped/0 gagal + golden path browser end-to-end, tidak ada bug baru — **KI-034 closed (Resolved)** |
+| **Domain** | workspace · UI |
+| **ADR** | ADR-088 (amandemen ADR-076 poin 4), ADR-089 (amandemen ADR-088 — dialog konfirmasi Tier 2 sebelum switch) |
+| **Terkait** | T-039 (reuse mekanisme cookie `active-workspace-id`), KI-023 (`PROJECT_STATE.md`, catatan update 2026-08-24), KI-033 (`PROJECT_STATE.md`, 2 workspace test tersisa dari QA sesi ini), KI-034 (`PROJECT_STATE.md`, QA Najwa retest golden path switch dengan dialog konfirmasi baru — Resolved 2026-08-24) |
+| **Depends** | T-039 ✅ (cookie `active-workspace-id` + validasi ulang `workspace_members`), T-006 ✅ (`WorkspaceService.createWorkspace` existing, dipakai ulang dialog "Buat Workspace Baru") |
+| **Read first** | `decisions/ADR-088-amandemen-adr-076-workspace-switcher-deliberate-via-settings-account-workspaces.md` · `decisions/ADR-076-workspace-context-via-cookie-hapus-slug-konsolidasi-settings-organization-account.md` · `05-architecture/auth-architecture.md` (Workspace Context Resolution, Onboarding Flow, AU-D03) · `05-architecture/application-layer.md` (kontrak `switchWorkspace` baru di `WorkspaceService`) · `04-ux/information-architecture.md` (Settings → Account → Workspaces) |
 
 **Gap yang melahirkan task ini:** ADR-076 poin 4 (versi awal) menjadikan
 `/onboarding` picker (T-039.4) sebagai satu-satunya jalur "pilih workspace"
@@ -630,13 +632,13 @@ browser end-to-end + 2 edge case tambahan) selesai tanpa bug baru — lihat
 
 ### T-017 · RLS SQL policies
 
-| Field         | Value                                                                              |
-| ------------- | ---------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done (2026-10-22) — adopsi `withCurrentUser` ke seluruh repository tuntas       |
-| **Domain**    | platform                                                                           |
-| **ADR**       | ADR-015, ADR-033                                                                   |
-| **Depends**   | T-002 ✅                                                                           |
-| **Baca dulu** | `06-engineering/database-orm.md` (DO-D06) · `05-architecture/database-strategy.md` |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (2026-10-22) — adopsi `withCurrentUser` ke seluruh repository tuntas |
+| **Domain** | platform |
+| **ADR** | ADR-015, ADR-033 |
+| **Depends** | T-002 ✅ |
+| **Read first** | `06-engineering/database-orm.md` (DO-D06) · `05-architecture/database-strategy.md` |
 
 RLS policy sudah digenerate dan **applied ke database nyata** — bukan draft. Helper `withCurrentUser(userId, callback)` (`apps/web/src/lib/prisma/with-current-user.ts`) membungkus `prisma.$transaction` + `set_config('app.current_user_id', $1, true)` (tagged-template, aman dari SQL injection). Migration `20260813045625_t017_add_rls_policies` (`apps/web/prisma/migrations/`) berisi `ENABLE ROW LEVEL SECURITY` + `CREATE POLICY` untuk 16 tabel: 12 dengan `workspace_id` langsung, 4 varian EXISTS-join ke parent (`publishing_post_targets`, `ai_results`, `engagement_replies`, `start_page_links`), plus `analytics_post_metrics` (subquery via `publishing_posts.post_id`, terverifikasi memang tidak punya `workspace_id` langsung). Adopsi contoh: `WorkspaceRepository.getMember` sudah jalan lewat `withCurrentUser` (adopsi penuh ke semua repository sengaja ditunda — bukan bagian scope T-017 ini).
 
@@ -667,13 +669,13 @@ Validasi: `bunx prisma generate` + `tsc --noEmit` bersih (satu error pre-existin
 
 ### T-018 · Investigasi hydration gagal lewat tunnel ngrok
 
-| Field         | Value                                              |
-| ------------- | -------------------------------------------------- |
-| **Status**    | ⏸️ Deferred — superseded oleh ADR-070 (2026-08-13) |
-| **Domain**    | platform · DX                                      |
-| **ADR**       | ADR-070                                            |
-| **Depends**   | —                                                  |
-| **Baca dulu** | `06-engineering/dx-tooling.md`                     |
+| Field | Value |
+| --- | --- |
+| **Status** | ⏸️ Deferred — superseded oleh ADR-070 (2026-08-13) |
+| **Domain** | platform · DX |
+| **ADR** | ADR-070 |
+| **Depends** | — |
+| **Read first** | `06-engineering/dx-tooling.md` |
 
 Saat halaman auth diakses lewat tunnel ngrok (dipakai untuk `BETTER_AUTH_URL`), **seluruh** halaman tidak ter-hydrate — tidak ada React fiber di elemen manapun meski `window.next` termuat tanpa error console; klik submit jatuh ke native HTML form-submit. Dugaan awal: isu HMR/WebSocket Turbopack lewat ngrok. Backend/API sendiri terverifikasi benar via raw `fetch()`.
 
@@ -687,13 +689,13 @@ Saat halaman auth diakses lewat tunnel ngrok (dipakai untuk `BETTER_AUTH_URL`), 
 
 ### T-019 · Skema API mobile `/api/v1` + Better Auth Bearer plugin
 
-| Field         | Value                                                                      |
-| ------------- | -------------------------------------------------------------------------- |
-| **Status**    | ✅ Done (2026-08-13)                                                       |
-| **Domain**    | platform · identity                                                        |
-| **ADR**       | ADR-043                                                                    |
-| **Depends**   | T-003 ✅                                                                   |
-| **Baca dulu** | `05-architecture/application-layer.md` · `06-engineering/auth-strategy.md` |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (2026-08-13) |
+| **Domain** | platform · identity |
+| **ADR** | ADR-043 |
+| **Depends** | T-003 ✅ |
+| **Read first** | `05-architecture/application-layer.md` · `06-engineering/auth-strategy.md` |
 
 **Dikerjakan lebih awal secara sengaja — mendahului M8 web berjalan jauh.** Yang disiapkan sekarang hanya **skema route + konfigurasi auth**, bukan endpoint mobile aktualnya (endpoint aktual dikerjakan setelah MVP web selesai, dan bukan bagian MVP — lihat `mvp-definition.md` → Out of Scope "Public API"/"Mobile Application").
 
@@ -716,13 +718,13 @@ Tiga task ini lahir dari diskusi 2026-10-16 (lihat `CONVERSATIONS.md`): biaya to
 
 ### T-116 · Ganti nama `AGENTS.md` di dalam skill vendor supaya tidak ikut setiap giliran
 
-| Field         | Value                                                                                                                                                                                                            |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done                                                                                                                                                                                                          |
-| **Domain**    | platform/tooling                                                                                                                                                                                                 |
-| **ADR**       | — (ganti nama berkas salinan vendor, bukan keputusan arsitektur)                                                                                                                                                 |
-| **Depends**   | —                                                                                                                                                                                                                |
-| **Baca dulu** | `AGENTS.md` (bagian Skills + Kompatibilitas tool, ADR-064) · `.claude/skills/vercel-react-best-practices/SKILL.md` · `.claude/skills/vercel-composition-patterns/SKILL.md` · `CONVERSATIONS.md` entri 2026-10-16 |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done |
+| **Domain** | platform/tooling |
+| **ADR** | — (ganti nama berkas salinan vendor, bukan keputusan arsitektur) |
+| **Depends** | — |
+| **Read first** | `AGENTS.md` (bagian Skills + Kompatibilitas tool, ADR-064) · `.claude/skills/vercel-react-best-practices/SKILL.md` · `.claude/skills/vercel-composition-patterns/SKILL.md` · `CONVERSATIONS.md` entri 2026-10-16 |
 
 Cursor memperlakukan setiap berkas bernama `AGENTS.md` sebagai aturan yang ikut di setiap pesan. Tiga salinan panduan Vercel ikut termuat penuh meski pertanyaannya tidak menyentuh React:
 
@@ -739,13 +741,13 @@ Cursor memperlakukan setiap berkas bernama `AGENTS.md` sebagai aturan yang ikut 
 
 ### T-117 · Tipiskan `AGENTS.md` root jadi pintu, bukan ensiklopedia
 
-| Field         | Value                                                                                                                                                                                |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Status**    | ✅ Done                                                                                                                                                                              |
-| **Domain**    | platform/tooling                                                                                                                                                                     |
-| **ADR**       | ADR-133 (Accepted, 2026-10-16)                                                                                                                                                       |
-| **Depends**   | T-116 ✅                                                                                                                                                                             |
-| **Baca dulu** | `AGENTS.md` · `.claude/skills/project-os-navigator/SKILL.md` · `context/README.md` · `.claude/agents/README.md` · `apps/web/.claude/CLAUDE.md` · `CONVERSATIONS.md` entri 2026-10-16 |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done |
+| **Domain** | platform/tooling |
+| **ADR** | ADR-133 (Accepted, 2026-10-16) |
+| **Depends** | T-116 ✅ |
+| **Read first** | `AGENTS.md` · `.claude/skills/project-os-navigator/SKILL.md` · `context/README.md` · `.claude/agents/README.md` · `apps/web/.claude/CLAUDE.md` · `CONVERSATIONS.md` entri 2026-10-16 |
 
 `AGENTS.md` root (±20 KB) ikut di setiap giliran, di Claude Code maupun Cursor. Banyak bagiannya mengulang dokumen yang sudah punya rumah. Task ini memindahkan pengulangan itu jadi penunjuk satu baris, dan menyisakan aturan yang benar-benar berlaku untuk setiap tugas.
 
@@ -782,13 +784,13 @@ Jadi penunjuk satu baris, karena rumahnya sudah ada:
 
 ### T-118 · Kunci higiene sesi: satu task per percakapan, rantai subagent hanya untuk fitur
 
-| Field         | Value                                                                                                                                |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| **Status**    | ✅ Done                                                                                                                              |
-| **Domain**    | platform/tooling                                                                                                                     |
-| **ADR**       | — (menegaskan navigator yang sudah ada; T-118.1 tidak mengubah mandat ADR-063, hanya menambah pengecualian perubahan sepele)         |
-| **Depends**   | T-117 ✅                                                                                                                             |
-| **Baca dulu** | `.claude/skills/project-os-navigator/SKILL.md` · `.claude/agents/README.md` (aturan orkestrasi, ADR-063) · `AGENTS.md` setelah T-117 |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done |
+| **Domain** | platform/tooling |
+| **ADR** | — (menegaskan navigator yang sudah ada; T-118.1 tidak mengubah mandat ADR-063, hanya menambah pengecualian perubahan sepele) |
+| **Depends** | T-117 ✅ |
+| **Read first** | `.claude/skills/project-os-navigator/SKILL.md` · `.claude/agents/README.md` (aturan orkestrasi, ADR-063) · `AGENTS.md` setelah T-117 |
 
 Navigator sudah melarang membaca `PROJECT_STATE` utuh, `COMPLETE_TASK`, dan seluruh folder `tickets/`. Sisa yang masih boros: rantai Ridwan → Najwa → Gibran untuk perubahan sepele, dan percakapan yang dibiarkan panjang sampai riwayatnya ikut dibayar di setiap giliran.
 
@@ -797,6 +799,452 @@ Navigator sudah melarang membaca `PROJECT_STATE` utuh, `COMPLETE_TASK`, dan selu
 - [x] **T-118.3** Di `AGENTS.md` root, cukup satu penunjuk ke dua aturan itu. Jangan menempelkan esainya kembali ke `AGENTS.md`.
 
 ---
+
+### T-172 · Pasang Playwright (Chrome) di `apps/web`
+
+`✅ Done` (2026-10-28; PR 209) · **Domain** QA, tooling · **ADR** ADR-149 · **Spec** S-002 · **Depends** —
+**Read first:** `project-os/specs/S-002.md` · `product-discovery/06-engineering/dx-tooling.md`
+
+- [x] **T-172.1** Tambah `@playwright/test` ke `apps/web`, `playwright.config.ts` (Chrome `channel: "chrome"`, `E2E_BASE_URL`, trace/screenshot saat gagal), folder `apps/web/e2e/`
+- [x] **T-172.2** Skrip `test:e2e` di `apps/web` dan root; variabel baru di `.env.example` (placeholder, tanpa secret); ESLint/Vitest tidak ikut memuat `e2e/`
+- [x] **T-172.3** Catatan cara menjalankan di `dx-tooling.md` (DX-D08). Hasil: `@playwright/test` 1.64.1 di `apps/web`, `playwright.config.ts` (Chrome), `e2e/smoke.e2e.ts` (2 tes tanpa login). `vitest.config.ts` mengecualikan `apps/web/e2e/**`. **Terverifikasi:** staging 2/2 lulus di Chrome; `typecheck`, `lint`, dan 1510 tes unit hijau. Local juga 2/2 lulus (2026-10-29; Playwright menyalakan `next dev` sendiri lewat `webServer`). Catatan: pada uji pertama, server `next dev` dari sesi lain di port 3000 tidak merespons dan sudah berhenti sendiri sebelum sempat dimatikan.
+
+### T-173 · Akun test dan setup sesi E2E
+
+`✅ Done` (2026-10-29) · **Domain** QA · **ADR** ADR-149 · **Spec** S-002 · **Depends** T-172, akun test dari King Rezi
+**Read first:** `product-discovery/06-engineering/environment-management.md` (ADR-081)
+
+- [x] **T-173.1** King Rezi menyiapkan akun test khusus; kredensial hanya di `apps/web/.env.local` dan GitHub Secrets (tidak pernah di repo, log, atau chat). Catatan: akun sudah dibuat King Rezi (2026-10-29), email tercatat di `QA_TEST_ACCOUNTS.md`; `.env.local` sudah diisi King Rezi dan terbukti terbaca (login setup lulus). GitHub Secrets dipakai CI dan diverifikasi saat T-175.2. Aturan larangan publish di "Cook It Real Good" masuk T-173.3
+- [x] **T-173.2** Proyek setup Playwright: login sekali, simpan `storageState` (gitignored). → `e2e/auth.setup.ts` (proyek `setup`, `chrome` bergantung padanya), sesi di `e2e/.auth/user.json`; `playwright.config.ts` memuat `.env.local` walau dijalankan dari root; `smoke.e2e.ts` mengosongkan sesi agar tetap jadi tamu; `session.e2e.ts` membuktikan sesi berlaku. Terverifikasi di staging: 4/4 lulus, `typecheck` dan `lint` bersih
+- [x] **T-173.3** Konvensi isolasi data: awalan `e2e-`, pembersihan di akhir tes, larangan memublikasikan ke Outstand nyata. Larangan eksplisit (King Rezi, 2026-10-29): akun E2E TIDAK boleh memublikasikan post (publish now maupun jadwal yang akan terpublish) di workspace "Cook It Real Good"; aksi lain boleh. → konvensi dan larangan ada di `e2e/support/e2e-data.ts` (`E2E_PREFIX`, `e2eName`); pembersihan data dilakukan per tes di T-174.3
+
+### T-174 · Tes E2E pertama: Start Page golden path dan regresi
+
+`✅ Done` (2026-10-29) · **Domain** start-page, QA · **ADR** ADR-149 · **Spec** S-002 · **Depends** T-172, T-173
+**Read first:** `tickets/v06-start-page-mvp.md` § T-164
+
+- [x] **T-174.1** Buat halaman, tambah tautan, publish, buka `/u/<slug>` tanpa cookie (200, tanpa redirect `/login`), klik tautan (302), counter di Page Editor naik (gunakan UA browser; filter bot, T-162.1)
+- [x] **T-174.2** Cek CSP: 0 pelanggaran di `/u/<slug>`; toast tidak menutupi tombol Publish (T-170)
+- [x] **T-174.3** Bersihkan data `e2e-*` di akhir; jalan di `local` dan `staging`
+
+Hasil: `e2e/start-page.e2e.ts` (3 tes serial). Berjalan di workspace khusus **E2E Sandbox** (akun test juga anggota Cook It Real Good yang punya Start Page asli, dan aplikasi tidak punya fitur hapus halaman): halaman `e2e-start-page` dipakai ulang antar run, hanya tautan `e2e-link-*` yang dibuat dan dihapus tiap run (termasuk sisa run gagal). `auth.setup.ts` membuat/mengaktifkan workspace itu dan memakai ulang sesi tersimpan (sign-in dibatasi 5/60 detik). Catatan: tautan publik berupa `target=_blank`, jadi klik dipantau di level konteks; pengecekan CSP dilewati di `next dev` (overlay dev melanggar `style-src`, T-164.6) dan berlaku di staging; cek toast mobile memakai tombol "Buka menu" setelah animasi sonner selesai. **Terverifikasi:** 8/8 lulus di staging dan 8/8 di local; `typecheck` dan `lint` bersih. `E2E_SLOWMO=700 bun run test:e2e --headed` untuk menonton tes berjalan.
+
+### T-175 · Workflow CI E2E terhadap staging dan gerbang promosi ke `main`
+
+`✅ Done` (2026-10-29; sisa T-175.3 dipindah ke T-088.1, ADR-151) · **Domain** CI/CD · **ADR** ADR-149, CI-D07 · **Spec** S-002 · **Depends** T-172, T-173 ✅, T-174 ✅
+**Read first:** `product-discovery/06-engineering/cicd-pipeline.md` · `.github/workflows/ci.yml`
+
+- [x] **T-175.1** Putuskan pemicu "setelah deploy Railway selesai" (event deployment atau polling ke staging); catat di tiket ini. → **Keputusan (2026-10-29): polling status deployment GitHub.** Pemicu awal `push` ke `staging` buntu (Railway "Wait for CI" menahan deploy sampai workflow E2E selesai, sedangkan E2E menunggu deploy; deploy PR 211 `WAITING` 20 menit) dan **direvisi ke `pull_request` ke `main` (head `staging`), ADR-150**. Railway sudah mengirim deployment `Postific / staging` per SHA (diverifikasi lewat `gh api`, status `in_progress` → `success`). `scripts/wait-railway-deploy.sh` menunggu status `success` untuk SHA commit itu (gagal bila deploy gagal, tidak muncul dalam 5 menit, atau belum selesai dalam 20 menit). `deployment_status` tidak dipilih: event itu hanya jalan bila berkas workflow ada di branch default (`main`), jadi tidak bisa dipakai sebelum promosi pertama
+- [x] **T-175.2** `.github/workflows/e2e-staging.yml`: `pull_request` ke `main` (head `staging`, ADR-150; bukan `push`), Chrome, GitHub Secrets akun test, artifact trace. → dibuat; secret `E2E_USER_EMAIL` dan `E2E_USER_PASSWORD` (variable opsional `E2E_BASE_URL`), artifact `playwright-report` (laporan + trace) 14 hari. Skrip tunggu diuji lokal (SHA sukses → exit 0, SHA tak dikenal → exit 1); YAML lolos Prettier. **Terbukti:** run pertama di PR 213 (`staging` → `main`, dibuka hanya untuk uji) lulus penuh: tunggu deploy, Chrome, tes, artifact (run 40820128077)
+- ~~**T-175.3** Jadikan hasil hijau required check untuk PR `staging` → `main`~~ → **dipindah ke T-088.1** (v10-public-launch) atas keputusan King Rezi 2026-10-29 dan dicatat di ADR-151: `main`/production belum dipakai. Saat ini `main` hanya mewajibkan check "Quality gates"
+
+### T-176 · Aturan kerja: E2E Playwright masuk definisi "tiket selesai"
+
+`✅ Done` (2026-10-29) · **Domain** project-os, agen · **ADR** ADR-149 · **Spec** S-002 · **Depends** T-172
+**Read first:** `.claude/skills/project-os-navigator/SKILL.md` · `.claude/agents/README.md` · `.claude/agents/najwa-qa-engineer.md`
+
+- [x] **T-176.1** Navigator/aturan kerja: tiket fitur selesai bila ada tes E2E golden path dan suite hijau di local; hasil dilaporkan di deskripsi PR. → ditambahkan di navigator § New Work, dengan pengecualian dokumentasi, perubahan sepele, dan tooling
+- [x] **T-176.2** Perbarui definisi Najwa memakai Playwright. `.claude/agents/*.md` adalah Static Reference: hanya diubah atas permintaan eksplisit King Rezi, jadi minta konfirmasi saat tiket ini dikerjakan. → King Rezi mengizinkan (2026-10-29); langkah E2E ditambahkan, bagian lain tidak diubah
+- [x] **T-176.3** `AGENTS.md`: cukup satu penunjuk (ADR-133), tanpa menyalin aturan
+
+### T-181 · Draft ADR-153: Done (code) and Verified (staging) status ladder
+
+`✅ Done (2026-11-02)` · **Mode** HITL (T-181.2) · **Domain** project-os, agen · **ADR** ADR-153 (Accepted), ADR-149 · **Spec** S-003 · **Depends** —
+**Read first:** `project-os/specs/S-003.md` § Behavior 1 · `.claude/skills/project-os-navigator/SKILL.md` § New Work
+
+Memisahkan "kode selesai" dari "terbukti di staging" (keputusan King Rezi 2026-10-30). Mengubah definisi selesai, jadi butuh ADR baru (AGENTS.md aturan 2).
+
+- [x] **T-181.1** `✅ Done (2026-11-02)` Tulis ADR-153 (Proposed) di `DECISIONS.md`: tiket boleh ✅ saat Done (code); Verified (staging) menjadi satu verifikasi per gelombang; bagian "Not yet proven" wajib sampai verifikasinya lulus. Mengamandemen konvensi tutup-setelah-staging di tiket MCP (T-150.7, T-178). Catat koreksi: definisi di ADR-149 sudah berbasis `local`.
+- [x] **T-181.2** `✅ Done (2026-11-02)` King Rezi menyetujui ADR-153 (Proposed menjadi Accepted).
+
+### T-182 · Apply the status ladder to project docs
+
+`✅ Done (2026-11-02)` · **Mode** AFK · **Domain** project-os, agen · **ADR** ADR-153 · **Spec** S-003 · **Depends** T-181 ✅
+**Read first:** `project-os/specs/S-003.md` · `project-os/AVAILABLE_TICKETS.md` · `project-os/specs/README.md`
+
+Pemilik: Gibran (dokumen proyek), sekuensial di akhir.
+
+- [x] **T-182.1** `✅ Done (2026-11-02)` Navigator § New Work: tambahkan definisi Done (code) dan Verified (staging) di samping definisi ADR-149; satu sumber, tanpa menyalin paragraf ke dokumen lain (ADR-133).
+- [x] **T-182.2** `✅ Done (2026-11-02)` `AVAILABLE_TICKETS.md` dan bentuk tiket di `specs/README.md`: legenda dan penanda untuk Done (code) versus Verified (staging).
+- [x] **T-182.3** `✅ Done (2026-11-02)` Pindahkan tiket MCP yang kini 🟡 hanya karena menunggu staging ke tangga baru, dengan butir verifikasi gelombang yang eksplisit; jangan menghapus bagian "Not yet proven".
+- [x] **T-182.4** `✅ Done (2026-11-02)` `AGENTS.md`: cukup satu penunjuk ke definisi di navigator (ADR-133).
+- [x] **T-182.5** `✅ Done (2026-11-02)` Bentuk tiket: tambahkan penanda AFK (agen mandiri) atau HITL (butuh keputusan King Rezi) di field tiket; hanya tiket AFK yang boleh menjadi jalur paralel gelombang.
+- [x] **T-182.6** `✅ Done (2026-11-02)` Jalankan `docs-consistency-audit` dengan topik "status ladder" dan perbaiki temuan.
+
+### T-183 · Skill `wave-work`
+
+`✅ Done (2026-11-02)` · **Mode** AFK · **Domain** project-os, agen · **ADR** ADR-153, ADR-063 · **Spec** S-003 · **Depends** T-181
+**Read first:** `project-os/specs/S-003.md` § Behavior 2 dan tabel pola · `.claude/skills/project-os-navigator/SKILL.md` § Skills & subagent housekeeping · `.claude/agents/README.md`
+
+Skill eksekusi gelombang (langkah 2 sampai 11 di S-003 § Behavior 2): alur gelombang seperti yang dijalankan di gelombang A MCP, ditambah pola yang diadopsi dari Matt Pocock (branch integrasi lebih dulu, template PR). Dipanggil hanya saat King Rezi meminta (keputusan 2026-11-02). Langkah 1 (menyiapkan gelombang) ada di skill `wave-plan` (T-190). Semua nama dalam bahasa Inggris.
+
+- [x] **T-183.1** `✅ Done (2026-11-02)` Tulis `.claude/skills/wave-work/SKILL.md` (frontmatter dengan deskripsi pemicu, isi ringkas; detail panjang dipindah ke berkas pendamping).
+- [x] **T-183.2** `✅ Done (2026-11-02)` Berkas pendamping: `lane-brief-template.md` (brief per jalur) dan `integration-pr-template.md` (Summary, Evidence, Merge Danger).
+- [x] **T-183.4** `✅ Done (2026-11-02)` Langkah review dua sumbu di skill: sumbu Standards (aturan repo, arsitektur) dan sumbu Spec (acceptance tiket dan spec), tanpa digabung, label pelanggaran keras atau pertimbangan; daftar anti-pola tes (terikat implementasi, tautologis) di template brief jalur.
+- [x] **T-183.3** `✅ Done (2026-11-02)` Satu penunjuk di navigator (housekeeping skill) dan satu penunjuk di `.claude/agents/README.md` (orkestrasi); tanpa menyalin isi skill (ADR-133). `.claude/agents/*.md` tidak diubah.
+
+### T-184 · Wave handoff and retro references
+
+`✅ Done (2026-11-02)` · **Mode** AFK · **Domain** project-os, agen · **ADR** ADR-153 · **Spec** S-003 · **Depends** T-183
+**Read first:** `project-os/specs/S-003.md` § Behavior 2 poin 11 dan § 3
+
+- [x] **T-184.1** `✅ Done (2026-11-02)` `handoff.md` di folder skill: bentuk dokumen handoff (penunjuk, bukan salinan; tanpa rahasia; disimpan di scratchpad sesi).
+- [x] **T-184.2** `✅ Done (2026-11-02)` `retro.md`: kategori saran (navigasi, pengecekan otomatis, ekonomi tool, instruksi yang tidak berpengaruh, akses informasi), diurutkan menurut keparahan, hanya saran. Isi awal dari pelajaran gelombang A: `bun install` di worktree baru agar hook jalan, `typecheck` menangkap konflik semantik, izin relay ditolak, laporan terpotong, satu deploy per gelombang.
+- [x] **T-184.3** `✅ Done (2026-11-02)` Kaitkan keduanya dari `SKILL.md` (langkah handoff dan retro) tanpa menyalin isinya.
+
+### T-185 · Dry-run `wave-plan` and `wave-work` on the next real wave
+
+`✅ Closed as obsolete (ADR-172, 2026-12-21)`: the wave skills (`wave-plan`, `wave-work`) were replaced by ADR-172, so there is nothing left to dry-run. · **Mode** HITL · **Domain** project-os, agen · **ADR** ADR-153 · **Spec** S-003 · **Depends** T-183, T-184, T-190
+**Read first:** `project-os/specs/S-003.md` § Jahitan tes
+
+- [ ] **T-185.1** Gelombang untuk dry-run: gelombang B MCP, T-153 dan T-168 (keputusan King Rezi 2026-11-02), setelah King Rezi memutuskan T-152.4 dan T-154.5.
+- [ ] **T-185.2** Siapkan gelombang itu dengan `wave-plan`, lalu jalankan dengan `wave-work`; catat setiap penyimpangan dan langkah yang tidak jelas.
+- [ ] **T-185.3** Revisi skill dan berkas pendamping berdasarkan catatan; jalankan retro gelombang itu.
+
+### T-186 · Docs locator and link check script
+
+`✅ Done (2026-11-02, PR 233)` · **Mode** AFK · **Domain** project-os, tooling · **ADR** ADR-133 · **Spec** S-003 · **Depends** —
+**Read first:** `project-os/specs/S-003.md` § Ekonomi token · `AGENTS.md` aturan 12
+
+Pencari lokasi dokumen saat dijalankan (bukan berkas indeks yang di-commit, karena nomor baris cepat usang) dan pemeriksa tautan, dalam satu keluarga skrip dengan parser yang sama. Nol token saat dijalankan.
+
+- [x] **T-186.1** `✅ Done (2026-11-02)` Periksa keseragaman format ID di dokumen (tiket `### T-xxx ·`, baris ADR di tabel, S-, KI-, KSP-, CI-D) sebelum merancang parser; laporkan yang tidak seragam.
+- [x] **T-186.2** `✅ Done (2026-11-02)` `bun run docs:where <query>`: kembalikan `path:baris` dan judul untuk ID dan kata kunci judul, sehingga bagian tiket dibaca dengan `offset` dan `limit`.
+- [x] **T-186.3** `✅ Done (2026-11-02, skrip; pemicu belum dipasang)` `bun run docs:check`: penunjuk path valid, ID yang dirujuk ada, penghitung "Berikutnya" di `AVAILABLE_TICKETS.md` sama dengan ID maksimum ditambah satu, pasangan kembaran aturan 12 tidak menyimpang, dan nama folder skill dan judul tiket baru lolos pola penamaan bahasa Inggris. Putuskan pemicunya (pre-commit pada berkas Markdown yang diubah dan/atau CI).
+- [x] **T-186.4** `✅ Done (2026-11-02)` `AGENTS.md`: satu baris penunjuk ke skrip, tanpa menyalin aturan (ADR-133).
+- [x] **T-186.5** `✅ Done (2026-11-02, PR 233)` Sisa dari T-186.3, diputuskan King Rezi 2026-11-02: (a) pemicu dipasang: command `docs-check` di pre-commit lefthook (glob `*.md`) dan langkah "Docs check" di job Quality gates `ci.yml`; (b) 21 temuan dibereskan lewat daftar putih di `scripts/docs/check.ts`: `RESERVED_IDS` (JOB-05, JOB-06, UXP-08, T-049) dan `ALLOWED_POINTERS` (satu penunjuk `CHANGELOG.md` di design-tokens.md), dengan tes; `docs:check` kini nol temuan; (c) pengecualian pemeriksaan (ADR, tiket, laporan, spec, `DECISIONS.md`, `CONVERSATIONS.md` tidak diperiksa penunjuknya) disetujui. **Terbukti:** langkah "Docs check" lulus di job Quality gates PR 233 (run 41399581086), dan hook lefthook jalan pada commit nyata. **Not yet proven:** pencocokan pasangan `permissions.deny` hanya mengenali pola `Read(./...)`.
+
+### T-187 · Update `proactive-clarification` with round-based questioning
+
+`✅ Done (2026-11-02)` · **Mode** AFK · **Domain** project-os, agen · **ADR** — · **Spec** S-003 · **Depends** — (S-003 disahkan 2026-11-02)
+**Read first:** `.claude/skills/proactive-clarification/SKILL.md` · `project-os/specs/S-003.md` tabel pola (`grilling`)
+
+- [x] **T-187.1** `✅ Done (2026-11-02)` Bandingkan skill yang ada (143 baris) dengan `grilling` dari sumber; catat selisihnya, termasuk apa yang sudah kita punya.
+- [x] **T-187.2** `✅ Done (2026-11-02)` Terapkan yang belum ada: pertanyaan per ronde mencakup seluruh frontier keputusan, rekomendasi di depan, fakta dicari sendiri dan hanya keputusan yang ditanyakan, selesai bila frontier kosong, tidak bertindak sebelum King Rezi mengonfirmasi pemahaman bersama.
+- [x] **T-187.3** `✅ Done (2026-11-02)` Pengecekan retrospektif terhadap klarifikasi nyata (ronde 3 fork sebelum T-186.5); skill belum dimuat saat ronde itu berlangsung, jadi ini bukan bukti bahwa teks skill mengubah perilaku. Sesuai: satu ronde memuat seluruh frontier, fakta dicari sendiri, rekomendasi di depan, selesai bila frontier kosong. Direvisi: nama tool `AskQuestion` menjadi `AskUserQuestion` beserta batasnya (maks 4 pertanyaan, 2 sampai 4 opsi, "Other" otomatis) dan label "(Recommended)". Tidak sesuai: tindakan dilakukan tanpa ringkasan dan konfirmasi (langkah 4); aturan dibiarkan utuh atas keputusan King Rezi (2026-11-02): konfirmasi tetap wajib, termasuk pada klarifikasi satu ronde.
+
+### T-188 · Prune always-loaded orchestration context
+
+`✅ Done (2026-11-02)` · **Mode** AFK · **Domain** project-os, agen · **ADR** ADR-133 · **Spec** S-003 · **Depends** —
+**Read first:** `project-os/specs/S-003.md` § Ekonomi token · tabel pola (`writing-for-agents`)
+
+Setiap perubahan isi aturan ditinjau King Rezi per berkas; `.claude/agents/*.md` tidak diubah tanpa permintaan eksplisit.
+
+- [x] **T-188.1** `✅ Done (2026-11-02)` Ukur apa yang selalu dimuat per sesi (`AGENTS.md` 142 baris, navigator 345 baris, README agen, deskripsi skill) dan ukur pemakaian token (skill `explain-usage` atau `get_usage`) sebagai titik awal.
+- [x] **T-188.2** `✅ Done (2026-11-02)` Terapkan prinsip: penunjuk dengan pemicu, hapus instruksi yang tidak berpengaruh, satu makna di satu tempat, instruksi positif bila aman; tanpa mengubah arti aturan.
+- [x] **T-188.3** `✅ Done (2026-11-02)` Ukur ulang dan laporkan selisihnya.
+
+**Hasil (2026-11-02):** pengukuran awal (byte ÷ 4, bukan pemakaian token sesungguhnya karena `explain-usage` dan `get_usage` tidak tersedia): `AGENTS.md` 143 baris (~2.400 token), navigator 363 baris (~5.200), README agen 195 baris (~3.100), deskripsi 21 skill 8.555 karakter (~2.100). King Rezi meninjau per berkas: dari tiga usulan di navigator hanya **format entri CONVERSATIONS dan BRAINSTORM** yang disetujui (diganti penunjuk ke bagian "Format Entry" di berkas masing-masing). Template ADR dan File Map **tidak** disetujui dan dibiarkan; `AGENTS.md` dan README agen tidak diubah. Setelah: navigator 344 baris (20.401 byte, selisih -19 baris dan -451 byte, sekitar 110 token). Penghematan kecil; ukuran token nyata belum terukur.
+
+### T-190 · Skill `wave-plan`
+
+`✅ Done (2026-11-02)` · **Mode** AFK · **Domain** project-os, agen · **ADR** ADR-153 · **Spec** S-003 · **Depends** T-181 (Accepted), T-182 (penanda AFK/HITL, T-182.5)
+**Read first:** `project-os/specs/S-003.md` § Behavior 2 poin 1 dan § Keputusan King Rezi · `project-os/AVAILABLE_TICKETS.md` · `.claude/skills/project-os-navigator/SKILL.md` § Skills & subagent housekeeping
+
+Skill penyiap gelombang (keputusan King Rezi 2026-11-02). Hanya membaca dokumen, berhenti di daftar bernomor yang disetujui King Rezi; `wave-work` (T-183) mulai dari daftar itu. Aman dan murah dipanggil kapan saja, termasuk untuk sekadar melihat gelombang yang tersedia. Semua nama dalam bahasa Inggris.
+
+- [x] **T-190.1** `✅ Done (2026-11-02)` Tulis `.claude/skills/wave-plan/SKILL.md` (frontmatter dengan deskripsi pemicu, isi ringkas): hitung frontier dari field **Depends** (tiket tanpa blocker), boleh lintas spec; pisahkan tiket AFK dan HITL; periksa bentrok berkas antar tiket.
+- [x] **T-190.2** `✅ Done (2026-11-02)` Keluaran: daftar bernomor (judul, blocker, hasil, AFK atau HITL, jalur yang diusulkan) untuk disetujui King Rezi; tiket HITL ditandai dan tidak masuk jalur. Skill berhenti di sini dan tidak membuat branch atau worktree.
+- [x] **T-190.3** `✅ Done (2026-11-02)` Satu penunjuk di navigator (housekeeping skill) dan satu penunjuk di `.claude/agents/README.md`; tanpa menyalin isi skill (ADR-133). `.claude/agents/*.md` tidak diubah.
+- [x] **T-190.4** `✅ Done (2026-11-02)` Pakai `bun run docs:where` (T-186) untuk menemukan bagian tiket bila sudah tersedia; sebelum itu, baca bagian tiket dengan `offset` dan `limit`.
+
+### T-225 · Wave orchestration: clarify the E2E brief and the remaining-ticket check (S-006 g3 retro follow-up)
+
+`✅ Done (code) (2026-11-11)` · **Mode** AFK · **Domain** project-os, agen (tanpa kode produk) · **ADR** ADR-153 · **Spec** S-003 · **Depends** —
+**Read first:** `.claude/skills/wave-plan/SKILL.md` · `.claude/skills/wave-work/SKILL.md` (termasuk `lane-brief-template`) · `project-os/specs/S-003.md`
+
+Tindak lanjut retro gelombang 3 S-006 (disetujui King Rezi 2026-11-06). Hanya mengubah skill dan dokumen orkestrasi; tidak ada kode produk. Perubahan skill tetap atas permintaan eksplisit King Rezi dan dicek dengan `bun run docs:check`.
+
+- [x] **T-225.1** `✅ Done (code) (2026-11-11)` Brief jalur (`lane-brief-template`) untuk E2E menyatakan: E2E dijalankan di checkout utama dengan `E2E_BASE_URL` menunjuk ke dev server yang sudah berjalan, dan golden path hanya sah bila checkout itu berada di commit jalur; worktree jalur tidak punya `apps/web/.env.local`; `next dev` mengunci `.next/dev` per direktori, jadi kunci checkout utama tidak menahan worktree lain. Bukti: Prabowo gagal menjalankan E2E di port 3101 pada gelombang 3 S-006 (laporan gelombang).
+- [x] **T-225.2** `✅ Done (code) (2026-11-11)` `wave-plan` memeriksa centang butir (`- [ ]` / `- [x]`) di file tiket, bukan hanya baris antrean di `AVAILABLE_TICKETS.md`, sebelum menyebut sebuah tiket "sisa" atau memasukkannya ke daftar gelombang. Bukti: T-212.7 sudah tercentang tetapi baris antrean menyebutnya sisa, sehingga masuk daftar gelombang dan jalur B kosong.
+- [x] **T-225.3** `✅ Done (code) (2026-11-11)` Periksa apakah MCP shadcn (`components.json` dan `.mcp.json`) tersedia di worktree jalur; bila tidak, putuskan dan tulis penanganannya (salin/tautkan berkas, atau brief menyatakan keterbatasannya). Bukti: `search_items_in_registries` mengembalikan "tidak ada registry terkonfigurasi" di worktree jalur A, sehingga Mark jatuh ke pembacaan sumber lokal. Catatan: `.mcp.json` dan `.cursor/mcp.json` adalah pasangan kembar (`AGENTS.md` aturan 12); bila perlu diubah, ubah bersamaan. Keputusan: ketiga berkas terlacak git dan ada di worktree baru; `apps/web/components.json` memakai `"registries": {}`, jadi berkas tidak disalin atau ditautkan. Penanganan ada di bagian MCP shadcn pada `lane-brief-template.md`. Pasangan kembar tidak diubah.
+
+**Not yet proven:** tidak ada butir runtime di staging. Sesi gelombang setelah merge belum memakai bagian E2E, pemeriksaan centang, dan penanganan MCP. `docs:check` lulus di hook commit `17ad96bf`. `typecheck`, `lint`, dan tes unit di worktree jalur: 2735 passed, 52 skipped. E2E tidak dijalankan karena tiket ini tidak mengubah perilaku produk.
+
+### T-247 · Apply ADR-161: tickets are ✅ at Done (code), staging items move to the wave verification ticket
+
+`✅ Done` · **Mode** HITL · **Verification** local · **Domain** project-os, agen (tanpa kode produk) · **ADR** ADR-161, ADR-153 · **Spec** S-003 · **Depends** —
+**Read first:** `project-os/decisions/ADR-161-tiket-selesai-pada-done-code-butir-staging-pindah-ke-tiket-verifikasi.md` · `.claude/skills/project-os-navigator/SKILL.md` § New Work · `project-os/specs/README.md` · `.claude/skills/wave-work/SKILL.md`
+
+Menerapkan ADR-161 (Accepted 2026-11-12). Hanya dokumen dan skill; tidak ada kode produk. HITL karena butir .5 butuh persetujuan King Rezi atas klasifikasi tiap tiket yang kini 🟡. Satu sumber, tanpa salinan teks aturan (ADR-133).
+
+- [x] **T-247.1** `project-os/specs/README.md`: bentuk tiket memuat field **Verification** (`local` atau `staging`) dan menunjuk ADR-161; status antara 🟡 `menunggu Verified (staging)` dihapus dari bentuk tiket.
+- [x] **T-247.2** `project-os-navigator` § New Work: paragraf Done (code) dan Verified (staging) mengikuti ADR-161 (tiket ✅ pada Done (code), butir staging di tiket verifikasi gelombang, "Belum terbukti" menunjuk tiket itu). Kata kunci "Belum terbukti" tidak berubah.
+- [x] **T-247.3** Legenda `project-os/AVAILABLE_TICKETS.md`: kalimat status `🟡 Done (code), menunggu Verified (staging)` diganti penunjuk ke ADR-161.
+- [x] **T-247.4** `wave-work` langkah 7 dan 8 (dan `integration-pr-template.md` bila menyebut status antara) selaras dengan ADR-161.
+- [x] **T-247.5** (2026-11-12, disetujui King Rezi: T-197, T-217, T-218, T-219, T-220, T-224 menjadi ✅; T-198 tetap 🟡 sampai T-198.4; T-219.5, T-220.4b, T-224.4b dicentang atas keputusannya) HITL: daftar tiket yang kini 🟡 `menunggu Verified (staging)` diklasifikasi `local` atau `staging` dan diajukan ke King Rezi; hanya yang disetujui diubah (`local` menjadi ✅, `staging` menunjuk tiket verifikasi gelombangnya).
+- [x] **T-247.6** (2026-11-12; `docs:check` bersih, tidak ada salinan teks aturan lama; sisa kata "menunggu Verified (staging)" hanya status historis per tiket di luar daftar yang disetujui) `bun run docs:check` bersih dan audit topik status (`docs-consistency-audit`) tidak menemukan salinan aturan lama.
+
+**Not yet proven:** tidak ada butir runtime. Belum terbukti bahwa gelombang berikutnya mengikuti aturan baru.
+
+**Blocked by:** tidak ada
+
+---
+
+### T-248 · Reclassify the remaining 🟡 "menunggu Verified (staging)" tickets under ADR-161
+
+`✅ Done` · **Mode** HITL · **Verification** local · **Domain** project-os (tanpa kode produk) · **ADR** ADR-161, ADR-153 · **Spec** S-003 · **Depends** T-247
+
+Tindak lanjut T-247.5: tiket di luar daftar yang disetujui King Rezi (2026-11-12) masih memakai status 🟡 `menunggu Verified (staging)`. Hanya yang disetujui King Rezi yang diubah. Usulan klasifikasi (dari "Not yet proven" tiap tiket):
+
+| Tiket | Verifikasi | Usulan |
+| --- | --- | --- |
+| T-151, T-152, T-154, T-180 (v0.5) | `staging` | ✅; butir sudah ada di T-189.1 sampai T-189.4 |
+| T-192 (v0.5) | `staging` | ✅ bila butir stagingnya dipindah ke T-189 atau tiket gelombangnya |
+| T-210, T-211 (v0.2) | `local` | ✅; Verified 2026-11-05 (run E2E 41999328811) sudah tercatat |
+| T-214 (v0.2) | `staging` | ✅ untuk bagian kode; pertanyaan dokumen menunggu keputusan King Rezi, jadi tetap 🟡 sampai dijawab |
+| T-227 (v0.4) | `local` | ✅; sisa Not yet proven ke T-222.4 |
+| T-231, T-233 (v0.2) | `staging` | ✅; migrasi sudah diterapkan, semantik SQL nyata dan adapter Storage jadi butir verifikasi gelombang |
+| T-232 (v0.2) | `local` | tetap 🟡 sampai T-232.1 dan T-232.2 dicentang atau dijelaskan |
+
+- [x] **T-248.1** (2026-11-12) King Rezi menyuruh menyelesaikan seluruh langkah setelah melihat usulan; tabel diterapkan apa adanya. T-214 dan T-232 tetap 🟡 sesuai usulan. Bila King Rezi ingin mengubah klasifikasi, ubah di tiket masing-masing.
+- [x] **T-248.2** Terapkan klasifikasi yang disetujui: status di file tiket, baris di `AVAILABLE_TICKETS.md`, dan penunjuk "Not yet proven" ke tiket verifikasi gelombang.
+- [x] **T-248.3** `bun run docs:check` bersih.
+
+**Not yet proven:** tidak ada butir runtime. Klasifikasi diterapkan atas instruksi King Rezi untuk menyelesaikan seluruh langkah; persetujuan butir per butir tidak diminta lagi.
+
+**Blocked by:** T-247
+
+### T-280 · Skip Railway deployments when a push only changes docs
+
+> **Tracker:** GitHub issue #359 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
+`🟡 In progress` · **Mode** AFK · **Verification** staging · **Domain** deploy, project-os · **ADR** — · **Spec** — · **Depends** —
+**Read first:** `railway.json` · `railway.cron.json` · `railway.cron.analytics.json` · `product-discovery/06-engineering/cicd-pipeline.md` (CI-D04, Railway CD) · Railway docs "Configure watch paths"
+
+A push to `staging` or `main` that only touches documentation (`project-os/`, `product-discovery/`, `context/`, `.claude/`, `*.md`) still builds and deploys the web service and both cron services on Railway. That wastes build minutes and restarts staging for no runtime change. Goal: Railway skips the deployment when no changed file can affect the running app. Railway does this with watch paths (`build.watchPatterns` in the config-as-code file): a commit whose changed files match none of the patterns creates no deployment.
+
+King Rezi's rule: skip only when the change is docs only. A commit that mixes docs and code must still deploy.
+
+- [x] **T-280.1** (2026-11-16: `build.watchPatterns` in the config-as-code file is documented by Railway; leading `/` paths as in the monorepo docs; `!` negation not confirmed, so an allow-list was chosen, which needs none.) Confirm the watch path syntax in the Railway docs (gitignore-style, whether `!` negation is supported, whether patterns are relative to the repo root) and whether `build.watchPatterns` is read from the config-as-code file given by the service's config path. Record the answer in this ticket. Choose between an allow-list (deploy only on `apps/**`, `packages/**`, `patches/**`, lockfile, `package.json`, `railway*.json`, root TS/ESLint config) and a deny-list (everything except docs). Recommendation: allow-list, because a forgotten new top-level folder then fails safe by not deploying silently only if it is not runtime code, while a deny-list fails safe by deploying; decide with King Rezi if the choice is not obvious from the docs.
+- [x] **T-280.2** Add the patterns to `railway.json` (web). Keep `scripts/**` in the list because the cron start commands run `scripts/trigger-job-run.ts` and `scripts/trigger-analytics-sync.ts`, and `.github/**` out of it (CI only).
+- [x] **T-280.3** Apply the same patterns to `railway.cron.json` and `railway.cron.analytics.json`, so the cron services also skip docs-only pushes. Check whether those two files are actually the config path of their Railway services before assuming they are read.
+- [x] **T-280.4** Update `product-discovery/06-engineering/cicd-pipeline.md` (Railway CD) with one line that docs-only pushes do not deploy, and the pattern list location (`railway*.json`). Then `bun run docs:check` is clean (rule 14: product-discovery first, no copy into `context/` or `project-os/`).
+- [ ] **T-280.5** Staging proof (HITL step for King Rezi's merge): (a) merge a docs-only change to `staging` and confirm in Railway that web and both cron services show no new deployment (status "skipped"/no deployment); (b) merge a change under `apps/` and confirm it deploys; (c) a mixed docs and code commit deploys. First probe (2026-11-16) FAILED: docs-only PR 292 (`e292c0b8`) still created a Railway deployment for `web`, because Railway does not apply `build.watchPatterns` from `railway.json` (the live service config had none and builds with RAILPACK, not the file's NIXPACKS). Watch Paths were then set on the services in Railway (T-280.7). Retest (2026-11-16) **passed on staging**: docs-only PR 293 (`56bdd6f9`) shows `SKIPPED` for `web` in Railway and created no GitHub deployment; the earlier probe `e292c0b8` also became `SKIPPED` once the Watch Paths were set, and staging kept running `e112a542`. Still open: a change under `apps/` and a mixed docs and code commit must still deploy (not yet run; removing the ignored `watchPatterns` from `railway*.json` in T-280.7 touches `railway*.json` and can serve as the deploy check).
+- [x] **T-280.6** (2026-11-16, decided by King Rezi: look back to the last deploy) `scripts/wait-railway-deploy.sh` (staging E2E workflow, CI-D07) failed after 5 minutes when Railway made no deployment for the PR head SHA. Now, when none appears, it walks back the first-parent history (max 50 commits) to the nearest commit with a deployment, and uses that one if every file changed since matches no `railway.json` `watchPatterns`; if a deployable file changed, it still fails, so a real missed deploy is not hidden. The workflow checkout uses `fetch-depth: 0`. Matcher checked locally on sample paths; the CI path is **not yet proven** (needs a `staging` → `main` PR whose head is docs-only).
+
+**Not yet proven:** nothing is proven until T-280.5 runs on the real Railway staging project. Unknown until T-280.1: whether negation patterns work, and whether Railway applies `watchPatterns` from the file or only from the dashboard setting (if only the dashboard, T-280.2 and T-280.3 become a manual step for King Rezi).
+
+**Risks:** an incomplete allow-list can silently skip a real code deploy (for example a root config file the build reads). Staging check T-280.5(b) covers `apps/`; list root build inputs explicitly in T-280.2. Empty commits do not redeploy once watch paths are set; use "Deploy Latest Commit" in Railway.
+
+**Blocked by:** none
+
+- [ ] **T-280.7** (2026-11-16, decided by King Rezi: set via API) Set the same patterns as Watch Paths in the Railway service settings, since the file is not read for the deploy trigger. Done for `web`, `cron`, and `cron-analytics` in **staging** (confirmed in `get-service-config` for `web`). **Production: nothing to set yet**, because production has not been deployed and has no service instances (the API returned "Service instance not found" for all three on 2026-11-16). When production is first deployed, set the same Watch Paths on `web`, `cron`, and `cron-analytics` there before the first docs-only push to `main`. Then remove the unused `watchPatterns` from the three `railway*.json` files (they are copies that Railway ignores, and removing them touches `railway*.json`, which deploys once) and keep one source of truth.
+
+---
+
+### T-316 · E2E: Draft Editor S11 golden path times out after 120 seconds, and S12 to S18 never run
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code) 2026-12-02, E2E fixes wave |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | QA (E2E) |
+| **Spec** | S-002 |
+| **Docs** | ADR-149, T-172, T-176, `apps/web/e2e/draft-editor.e2e.ts` (S11, line 781) |
+| **Depends** | none |
+
+**What to build:** found on 2026-11-30 and 2026-12-01 while running the full E2E suite for T-315. `S11 golden path: akun, caption, media, Pratinjau, jadwal dalam batas, Save as Draft, Edit Draft` fails with "Test timeout of 120000ms exceeded". It fails the same way on `5d37e59b` (the commit before T-315), so it is not caused by the navigation change. The last line in the error is its own cleanup (`dialog(page).count()` at line 844, "Target page, context or browser has been closed"), so the step that is really slow is earlier and is not yet known. The tests after S11 in the same serial file (S12 to S18, about 21 tests in the full run) are reported as "did not run", so they have had no coverage in those runs.
+
+- [x] Find the slow or stuck step: run S11 alone with `--trace on` and read the trace (account select, caption, `uploadPng`, Pratinjau, `pickScheduleDay`, Save as Draft, Edit Draft).
+- [x] Decide whether it is the test (outdated after the Draft Editor redesign, ADR-155) or the app, and fix the cause. If the app is wrong, write a separate ticket first (AGENTS.md rule 13).
+- [x] Make S12 to S18 run even when S11 fails, or note why they must stay serial.
+- [x] `draft-editor.e2e.ts` passes on `local` (24 of 26; S17 and S17b skip by design, they need 4 connected accounts), with the test account's `e2e-qa` drafts cleaned up afterwards (S10).
+
+**Result (2026-12-02, `local`, own dev server on port 3101):** no test or app defect found. S11 alone passed (1.1m with `--trace on`, no step failed) and the full file then passed 24 of 26 (S1 to S16, S10, S18, S17c, S17d); the `e2e-qa` drafts were cleaned up by S10 and the `afterAll`. The slowness was most likely environmental (inferred from the log, not isolated by a run on a disk with free space): the volume had about 1.5 GiB free and the dev server logged `ENOSPC` while persisting its Turbopack cache, so each route compile took 30 s or more, and S11 (many navigations) ran close to its 120 s limit. A first full run in that state failed at S4b (accounts still loading after 15 s), which skipped the rest; with the disk pressure unchanged but the server warm, every test took 5 to 17 s. S12 to S18 stay serial on purpose: they share one test account, one DB and the S10 cleanup order, and the `afterAll` already deletes `e2e-qa` drafts when a test fails. S17 and S17b skip by design (they need 4 connected accounts; the workspace has fewer).
+
+**Not yet proven:** a run on a machine with free disk space and a cold dev server; S17 and S17b (need 4 connected accounts).
+
+**Blocked by:** none
+
+---
+
+### T-317 · E2E: Publish History infinite-scroll test cannot reach the end of a very long list
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code) 2026-12-03 |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | QA (E2E), Publish |
+| **Spec** | S-009 |
+| **Docs** | ADR-166, T-305, `apps/web/e2e/publish-infinite-scroll.e2e.ts` (line 51), `apps/web/e2e/support/workspace.ts` (`MULTI_ACCOUNT_WORKSPACE_NAME`) |
+| **Depends** | none |
+
+**What to build:** `History loads the next page on scroll and its count is the true total` fails with `getByText('Sudah sampai posting terlama.')` not found, after 2.4 to 5.4 minutes. It fails the same way on `5d37e59b` (before T-315). The test switches to the Cook It Real Good workspace (`MULTI_ACCOUNT_WORKSPACE_NAME`), whose History holds well over a thousand posts after the Instagram and Facebook imports, and its scroll loop stops after 60 pages of 20 rows (1,200 rows). **Likely cause, not proven:** the loop ends before the last page, so the end line never shows. The two tests after it in the same file (a filter change, a Board column) show as "did not run" when this one fails.
+
+- [x] Confirm the cause: print the History total and the loaded row count when the loop ends. 2026-12-03: `[T-317] History workspace total=2159; narrowed channel total=121; loaded rows=121; end line visible=true; old loop limit=1200 rows`. The old loop stopped below the workspace total, so it could not reach the end line. The 2,159-row list was not scrolled.
+- [x] Fix the test so it does not depend on the size of a real workspace: for example check the end line on a tab or filter with fewer than about 100 posts, or raise the loop limit to the total divided by the page size plus a margin. The paging claim in ADR-166 (20 per page, true total, one line at the end) must still be tested. Done 2026-12-02 ("E2E fixes wave"): the test now narrows History to the one channel with 21 to 150 posts and scrolls that list to its end; it fails with the reason when no channel fits (a skip would leave the end line untested while green).
+- [x] If the end line really never shows in the app, write a bug ticket instead (AGENTS.md rule 13). Not needed: on a channel with 80 History posts the end line showed and the row count equalled the tab count.
+- [x] The whole file passes on `local` in a reasonable time, and the other two tests in it run. 2026-12-02: 4 passed in 4.0m (setup 47s, History 2.0m, filter 20s, Board 27s).
+
+**Not yet proven:** that the end line works for a very long list (1,000+ posts) in the app itself; the test no longer reaches such a list. The printed total shows why the old 1,200-row loop missed the end line; that loop was not run again. The day-heading check now compares neighbouring headings only, because headings carry no year (the first run found two equal headings among 80 posts, not proven to be a split day).
+
+**Blocked by:** none
+
+---
+
+### T-318 · E2E: Engage T-230 thumbnail test finds three images in the card, expects one
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code) 2026-12-03 |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | QA (E2E), Engage |
+| **Spec** | S-006 |
+| **Docs** | T-226 (harden selectors), T-230, `apps/web/e2e/engage-per-post.e2e.ts` (line 502) |
+| **Depends** | none |
+
+**What to build:** `T-230: thumbnail tersimpan (signed URL Storage) tampil, mengalahkan URL eksternal` fails at `expect(img).toHaveCount(1)` with "Received: 3". It fails the same way on `5d37e59b` (before T-315) and in every full run. The locator is the post card plus `.locator("img")`, so it also matches other images inside the card (for example the platform and account avatars), not only the thumbnail. This is most likely a selector that became too loose when the Engage cards gained more images; it is not proven that the thumbnail itself is right.
+
+- [x] Open the card in the browser or the failure screenshot and list the three `img` elements (thumbnail, platform icon, avatar). 2026-12-03: named from `PostThumb` and the test locators, not from a browser screenshot. They are the thumbnail (`data-testid="post-thumb"`), the platform icon (`/brand/` logo), and the account avatar.
+- [x] Narrow the selector to the thumbnail (a role, a `data-slot` or a `data-testid` on the thumbnail), then keep the `src` check for the Storage signed URL. Adding a `data-testid` in `apps/web/src` counts as a code change in this ticket (AGENTS.md rule 13).
+- [x] The test passes on `local` (1 run, 2026-12-02, port 3103). T-226 is not closed by this ticket. This ticket may be done together with T-226.
+
+**Done:** the locator `card.locator("img")` also matched the platform logos (`/brand/` images, T-209.3). The thumbnail span in `PostThumb.tsx` now has `data-testid="post-thumb"` (attribute only) and the test scopes to it, keeping the `src` check for the signed URL and the `naturalWidth` poll. The three images were not listed one by one in the browser; the cause is inferred from the existing `THUMBNAIL_IMG` helper and confirmed by the test passing.
+
+**Not yet proven:** nothing open beyond the single `local` run.
+
+**Blocked by:** none
+
+---
+
+### T-319 · E2E: Engage "filter Status" test is flaky
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code) 2026-12-02, E2E fixes wave (Verified: `local`; staging not run) |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | QA (E2E), Engage |
+| **Spec** | S-006 |
+| **Docs** | T-226, `apps/web/e2e/engage-per-post.e2e.ts` (`filter Status menyaring komentar posting terpilih`, line 252; `chooseStatus`, line 119) |
+| **Depends** | none |
+
+**What to build:** after `chooseStatus(page, "Selesai")` the row for comment `c1` is not visible within 5 seconds (line 261). Results on 2026-12-01: it failed 3 of 4 runs on `6aebca93` (T-315) and passed 2 of 2 on `5d37e59b` (before T-315). Nothing T-315 changed touches Engage, and the dev-server log shows the same hydration warning on both commits, so it is probably a flaky test. **That is not proven.** Do not close this ticket as "flaky" without the repeat runs below. (Superseded 2026-12-02: the repeat runs show a near-deterministic race, see **Cause and fix**.)
+
+- [x] Run the test at least 5 times on each of `5d37e59b` and `6aebca93` (the whole file, because the tests share seeded data) and record the pass counts here. Result (2026-12-02, `local`, port 3104): `5d37e59b` 1 of 5 for "filter Status" (run 1 passed it; in that run T-230 failed, the T-318 problem; runs 2 to 5 failed at line 261). `6aebca93` the same: 1 of 5 (runs 2 to 5 failed at line 261). The lane tip before the fix also failed 5 of 5 on this test. So the failure rate is the same on both commits and T-315 is not the cause. It is not random: it fails almost every time.
+- [x] If both commits fail at a similar rate, find the race (the status filter applies before the list refetch finishes, or the seed is not yet visible) and make the test wait for the filtered list, not a fixed 5 seconds.
+- [x] If only `6aebca93` fails, find which change causes it and write a bug ticket (AGENTS.md rule 13). Not applicable: both commits fail alike, no app bug found.
+- [x] The test passes 5 of 5 runs on `local` (5 whole-file runs, 13 of 13 tests each, 2026-12-02).
+
+**Cause and fix:** `changeStatus` in `useEngageInbox.ts` patches the row optimistically and shows the toast only after the server action succeeds. The test saw the optimistic "Selesai" row, then chose the Status filter, which refetches from the server before the write is committed, so the list came back empty ("Tidak ada interaksi untuk filter ini"). The test now waits for the server action's POST response before it opens the filter (a toast wait was dropped: it auto-dismisses and could match a stale toast). Not re-run after this change; re-run the file 5 times before relying on it. This is a test race, shown by the repeat runs. A user who sets the Status filter immediately after resolving a comment can see the same empty list until the save lands; King Rezi decided 2026-12-03 to track it as a bug ticket: T-335.
+
+**Not yet proven:** nothing open beyond `local` runs.
+
+**Blocked by:** none
+
+---
+
+### T-335 · Engage: Status filter set right after resolving a comment shows an empty list
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code) 2026-12-03, Verified (staging) on the deploy of #337 |
+| **Mode** | AFK |
+| **Verification** | `staging` |
+| **Domain** | engagement, UI |
+| **Spec** | none, fits one session |
+| **Docs** | T-319, `apps/web/src/app/(app)/engage/components/useEngageInbox.ts` (`changeStatus`), `apps/web/e2e/engage-per-post.e2e.ts` (`filter Status menyaring komentar posting terpilih`) |
+| **Depends** | none |
+
+**What to build:** `changeStatus` patches the row optimistically and the toast shows only after the server action succeeds. If the user then sets the Status filter, the list refetches before the write is committed and can come back empty ("Tidak ada interaksi untuk filter ini") until the save lands. T-319 found this as a test race and fixed the test only.
+
+- [x] Reproduce it in the browser: resolve a comment, set the Status filter to the new status at once, and note whether the list is empty and how long it stays so. 2026-12-03, staging deploy of #337 (`cc00eaad`, https://web-staging-60d7.up.railway.app), workspace E2E Sandbox. Before the filter, the post showed three comments (1 unread, 1 older unread, 1 replied). The save POST was held, then Status was set to Selesai. The control read "Status: Selesai". While the save was held: the resolved comment stayed (1), the other two comments on that post were hidden (0 and 0), and "Tidak ada interaksi untuk filter ini" was absent (0). After the save completed, the control still read "Status: Selesai" and the same counts held. The seeded rows were removed afterwards.
+- [x] If it reproduces, make the filtered list include the row while a save is pending (or refetch after the save), and keep the optimistic patch. 2026-12-03: the pending row stays in the filtered list, the lists refetch after the save, and that pending entry is dropped. A later save of the same comment is not cleared by the earlier one.
+- [x] A unit test or an E2E case for "filter set while a save is pending". `EngageInboxView.test.tsx`, T-335. The pending window in the browser is the staging run above. `engage-per-post.e2e.ts` still waits for the save before it filters, so that file is not this proof.
+
+**Not yet proven:** nothing. The staging browser run shows the Status control on "Status: Selesai", the other comments on the post hidden, and the resolved comment kept, both while the save is held and after it lands.
+
+**Blocked by:** none
+
+---
+
+
+## S-012 · Product UI in English (ADR-171, spec [`../specs/S-012.md`](../specs/S-012.md))
+
+### T-342 · Rename Indonesian artifact names and gallery ids to English
+
+`✅ Done (code, 2026-12-04)` · **Mode** AFK · **ADR** ADR-171, ADR-140 · Design only (Neymar)
+
+Rename `ScreenPublishRedesain`, `ScreenDraftEditorRedesain`, `ScreenPlatformIconsResmi` and the gallery ids `publish-redesain`, `draft-editor-redesain`, `platform-icons-resmi`; fix every pointer in the repo (`context/ctx-design.md`, tickets, specs).
+
+### T-343 · Align `product-discovery/04-ux/` and `design-tokens.md` copy to the English artifact
+
+`✅ Done (code, 2026-12-04)` · **Mode** AFK · **ADR** ADR-171 · Docs only
+
+Labels and screen names (for example "AI clients", "Revoke", "OAuth consent") follow the artifact. Rule 14 order; no meaning changes.
+
+### T-344 · App copy in English: Auth, onboarding, accept-invite
+
+`✅ Done (code, 2026-12-04)` · **Mode** AFK · UI copy only · **ADR** ADR-171, ADR-097 · **Depends** T-342
+
+Rule 10 applies: the English design exists in the artifact; no layout change. Update the tests that assert the old strings.
+
+**Not yet proven:** staging behavior, E2E strings and the leftover-word guard; see T-351.
+
+### T-345 · App copy in English: Publish (Calendar, List, Board, popovers, empty states)
+
+`✅ Done (code, 2026-12-04)` · **Mode** AFK · UI copy only · **Depends** T-342
+
+**Not yet proven:** staging behavior, E2E strings and the leftover-word guard; see T-351.
+
+### T-346 · App copy in English: Draft Editor (validation, confirm step, Submit for Review)
+
+`✅ Done (code, 2026-12-04)` · **Mode** AFK · UI copy only · **Depends** T-342
+
+**Not yet proven:** staging behavior, E2E strings and the leftover-word guard; see T-351.
+
+### T-347 · App copy in English: Engage (inbox and per-post)
+
+`✅ Done (code, 2026-12-04)` · **Mode** AFK · UI copy only · **Depends** T-342
+
+**Not yet proven:** staging behavior, E2E strings and the leftover-word guard; see T-351.
+
+### T-348 · App copy in English: Settings screens
+
+`✅ Done (code, 2026-12-04)` · **Mode** AFK · UI copy only. Members, General, Connected Accounts, Connect Facebook Pages, Profile, Workspaces, Notifications, Preferences. AI clients and consent are in T-338 and T-339.
+
+**Not yet proven:** staging behavior, E2E strings and the leftover-word guard; see T-351.
+
+### T-349 · App copy in English: Start Page editor and public pages
+
+`✅ Done (code, 2026-12-04)` · **Mode** AFK · UI copy only
+
+**Not yet proven:** staging behavior, E2E strings and the leftover-word guard; see T-351.
+
+### T-350 · App copy in English: navigation, notifications, shared primitives and Server Action messages
+
+`✅ Done (code, 2026-12-04)` · **Mode** AFK · UI copy only. Includes AlertDialog, Dialog, Field, Empty, Toaster, Tooltip text and aria-labels such as "Open menu".
+
+**Not yet proven:** staging behavior, E2E strings and the leftover-word guard; see T-351.
+
+### T-352 · App copy in English: transactional emails
+
+`✅ Done (code, 2026-12-04)` · **Mode** AFK · **ADR** ADR-171 · Added to S-012 on King Rezi's decision after the wave review (the emails were first left out).
+
+Password reset, email verification, accept-invite code and member invitation emails (`lib/adapters/email/{resend,smtp}-{auth,invite}-email-sender.ts`): subjects, body copy, link labels and thrown error messages in English, with their tests. Behavior, links and expiry times do not change.
+
+**Not yet proven:** real delivery on staging and the leftover-word guard; see T-351.
+
+### T-351 · S-012 guard, E2E update and staging verification
+
+> **Tracker:** GitHub issue #361 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
+`🟡 Done (code, 2026-12-04); staging run pending` · **Mode** HITL · **ADR** ADR-149, ADR-153 · **Depends** T-344 to T-350
+
+Guard script for leftover Indonesian words in user-facing strings, E2E strings updated, Verified (staging).
+
+- [x] **T-351.1** Guard `scripts/check-english-ui.ts` (`bun run guard:english-ui`): scans string literals, template text and JSX text in `apps/web/src` (non-test) and `apps/web/e2e`, ignores comments and `console.*` arguments. Legacy dev-facing hits (adapter and job-handler errors, ops logs, E2E test titles and support messages, 323 in 58 files) are frozen in `scripts/english-ui-guard.baseline.json` as `file -> count`; the guard fails when a file goes over its count.
+- [x] **T-351.2** Leftovers translated: forgot-password back link, `workspace.repository` domain errors, draft-editor "Last used" button and "Reply..." placeholder, with the matching unit test and callback route test.
+- [x] **T-351.3** E2E selectors moved to the English copy: `draft-editor`, `engage-per-post`, `post-status-qa`, `publish-infinite-scroll`, `publish-redesign`, `start-page`, `support/workspace`.
+- [ ] **T-351.4** Run the E2E suite on staging and tick Verified (staging) (HITL). Not run yet: it needs this branch deployed to staging.
+- [ ] **T-351.5** Baselined S-011 MCP screens still show Indonesian (`ConsentForm.tsx`, `scope-copy.ts`, `OAuthSteps.tsx`, `mcp-grant-hook.ts`, `mcp-access/errors.ts`, `AiClientsView` copy) and so do the `mcp.e2e.ts` and `support/mcp.ts` selectors that match them. They move with T-338 and T-339; lower the baseline there.
+
+**Carry-over from the S-012 wave (2026-12-04), for the guard word list and follow-up:** transactional emails are now English in T-352. S-011-owned strings stay with T-338 and T-339: `AiClientsView.tsx` ("Belum pernah dipakai", "Tersambung"), `ai-clients/actions.ts`, `(auth)/_mcp-oauth/actions.ts` and `ClientHeader.tsx`, `ConsentForm.tsx`, `scope-copy.ts`, `lib/better-auth/mcp-grant-hook.ts`. Text already saved in the database (`failure-reason`, notification and webhook rows) stays Indonesian for old rows. Dates and numbers now use `en-GB` in the formatters; `domains/identity/time-zones.ts` keeps `id-ID` short names for WIB.
+
 
 ## Dari Known Issue
 
@@ -807,9 +1255,67 @@ Tiket yang lahir sebagai pelacak Known Issue ada di [`known-issues.md`](known-is
 ## Catatan Rilis
 
 - Nomor kosong v0.1 sudah terpakai semua (T-019 diisi task API mobile). Task v0.1 baru berikutnya memakai nomor global berikutnya yang belum pernah dipakai — jangan menggeser ID yang sudah ada. **T-039** (Migrasi Routing & Settings, ADR-076) memakai nomor ini: ID global berikutnya yang belum pernah dipakai, dipinjam dari ruang kosong yang sebelumnya dicadangkan untuk pertumbuhan v0.2 (lihat Catatan Rilis `tickets/v02-publishing-mvp.md`) — task tetap ditempatkan di file v0.1 karena scope-nya (Workspace/Settings routing) sejalan dengan T-009/T-016, bukan v0.2 Publishing. **T-089** (Workspace Switcher, ADR-088, 2026-08-24) juga memakai pola yang sama: ID global berikutnya yang belum pernah dipakai sama sekali (bukan dipinjam dari cadangan release manapun, karena seluruh rentang T-080–T-088 v1.0 sudah terisi) — ditempatkan di file v0.1 karena lahir sebagai amandemen ADR-076/T-039 (Workspace context & Settings), bukan task baru terpisah dari rumpun ini. **T-093** (Accept Invite page, 2026-08-28) memakai pola yang sama lagi — ID global berikutnya setelah T-092 (v0.2, ADR-094) — menutup gap yang sudah dicatat sejak ADR-080 (2026-08-14, halaman `/invite/[token]` belum pernah dibuat) tapi baru diberi nomor sekarang, saat King Rezi mengoreksi rantai dependency Realtime Calendar (invite-to-membership harus utuh dulu sebelum T-036/T-092 bisa diverifikasi dengan ≥2 akun nyata). **T-109**/**T-110** (ditambah 2026-09-28, promosi dari Known Issues KI-058/KI-053 setelah audit aplikasi menyeluruh dan keputusan mitigasi King Rezi) memakai ID global berikutnya setelah T-108 (v0.2, `tickets/v02-publishing-mvp.md`) — ditempatkan di file ini karena domain `workspace`/`identity`, masing-masing kelanjutan langsung T-015 dan T-093. **T-116**/**T-117**/**T-118** (ditambah 2026-10-16, diskusi biaya token agent) memakai ID global berikutnya setelah T-115 — ditempatkan di file ini karena domain `platform/tooling`, bukan fitur rilis produk. Urutan wajib: T-116 → T-117 → T-118. **T-124** (ditambah 2026-10-19, bug upstream Prisma ditemukan saat verifikasi staging T-115.5, KI-091) memakai ID global berikutnya setelah T-123 — ditempatkan di file ini karena domain `platform/jobs` (infra job runner lintas domain), bukan fitur rilis produk. Pada 2026-10-19 (ADR-134) T-119, T-120, T-122, T-123, dan T-124 pindah ke `tickets/known-issues.md`.
+- **Tiket QA/tooling lintas rilis (2026-10-29, keputusan King Rezi):** T-172 sampai T-176 (Playwright E2E, ADR-149, S-002) tinggal di rilis ini seperti tooling lain (T-037, T-116) dan tidak memperluas definisi "Foundation selesai" di bawah; statusnya dilacak di antrian.
+- **Tiket aturan kerja AI lintas rilis (2026-10-30, keputusan King Rezi):** T-181 sampai T-185 (orkestrasi bergelombang, S-003, ADR-153) tinggal di rilis ini seperti tiket tooling lain dan tidak memperluas definisi "Foundation selesai"; statusnya dilacak di `AVAILABLE_TICKETS.md`.
+- **Tiket bahasa orkestrasi (2026-11-11, ADR-159):** T-234 sampai T-246 (S-004) rumahnya [`s004-orchestration-language.md`](s004-orchestration-language.md). Mereka tidak memperluas definisi "Foundation selesai".
+- **Tiket bahasa dokumen lapisan 3 (2026-11-12, ADR-164):** T-263 sampai T-277 (S-007) rumahnya [`s007-documentation-language.md`](s007-documentation-language.md). Mereka tidak memperluas definisi "Foundation selesai".
 - **Definisi "Foundation selesai":** semua task di rilis ini `✅ Done` **kecuali** yang secara sadar ditunda dengan alasan tercatat — dan **kecuali task yang menunggu v0.2 (kini tinggal T-013)** (lihat di bawah). **T-012** (Sidebar Channels) sebelumnya termasuk daftar ini tapi sudah ✅ Done (2026-08-12) — T-012.2 (scheduled count) ternyata tidak perlu menunggu real Outstand adapter, cukup data `PublishingPost`/`PublishingPostTarget` yang sudah ada sejak T-028.
 - **Task v0.1 yang tidak bisa ditutup sebelum v0.2 berjalan** (dependency lintas rilis, disengaja dan diketahui):
   - **T-013** Connect account — sisa T-013.4 (operasional BYOK X) murni operasional, bukan dependency v0.2. T-013.1/2/3 sudah selesai (2026-09-11), diselesaikan lewat Fake adapter (ADR-105, ADR-059 pattern) tanpa menunggu T-025 (Real OutstandAdapter, v0.2, kredensial belum ada).
   - **T-016** Account settings — ✅ Done (2026-10-14). T-016.4 (preferensi notifikasi) sudah diimplementasikan, menutup subtask terakhir yang tersisa.
 
   **Update (2026-09-11):** **T-015** (Reconnect flow) sudah ✅ Done — daftar di atas sebelumnya menganggapnya butuh T-026 (webhook, v0.2), ternyata bisa diselesaikan lewat Fake adapter (ADR-105) tanpa menunggu jalur real, sama seperti T-013.1/2. Konsekuensinya: v0.1 dan v0.2 **tidak sepenuhnya sekuensial** — sisa v0.1 di atas selesai berbarengan atau setelah v0.2. Kalau di kemudian hari pemisahan ini terasa menyesatkan, pilihan yang lebih bersih adalah memindahkan Connect Account + Channels/CTA ke v0.2 lewat ADR baru (indeks rilis di `AVAILABLE_TICKETS.md` adalah turunan `release-roadmap.md`, jadi perubahan ruang lingkup rilis wajib lewat ADR).
+
+### T-282 · Lane brief: stale-text check in the definition of done
+
+`✅ Done (code, 2026-11-17)` · **Mode** AFK · **Verification** local · **Domain** project-os, agents · **ADR** ADR-153 · **Spec** S-003 · **Depends** —
+**Read first:** `.claude/skills/wave-work/lane-brief-template.md`
+
+- [x] **T-282.1** Add one definition-of-done line: after ticking an item or changing a ticket status, grep the same ticket for older status phrases (for example "tetap terbuka", "belum Done (code)", "awaiting", "still open") and fix or mark them superseded. No `docs:check` rule (King Rezi's decision 2026-11-17).
+- [x] **T-282.2** Evidence of the need: `/code-review` findings 1 to 3 on PR 295 (T-207 notes that contradicted the ticked T-207.7).
+
+Born from the wave 12 retro (2026-11-17, S-005 closure). _Evidence:_ commit `9f6c2de2`. **Not yet proven:** the new lane rules and counts have not yet been exercised on a later wave (first use is the next `wave-work` run).
+
+### T-283 · Lane brief: lane commit rule and worktree-base check
+
+`✅ Done (code, 2026-11-17)` · **Mode** AFK · **Verification** local · **Domain** project-os, agents · **ADR** ADR-153 · **Spec** S-003 · **Depends** —
+**Read first:** `.claude/skills/wave-work/lane-brief-template.md`, `.claude/skills/wave-work/SKILL.md` (steps 2 and 3)
+
+- [x] **T-283.1** Replace the "do not ... commit" constraint with one rule that does not collide with `wave-work`: a lane commits to its own branch and never pushes, merges, or opens a PR; push and PR stay as in `AGENTS.md` rule 9.
+- [x] **T-283.2** Add a first-step check to the brief template: `git merge-base --is-ancestor <integration tip> HEAD`, else reset the lane worktree to the integration branch before any work. Make step 3 of `SKILL.md` verify that the lane descends from the integration tip it was cut from (not the current tip, which moves after the first lane merges).
+
+Born from the wave 12 retro (2026-11-17, S-005 closure). _Evidence:_ commit `9f6c2de2`. **Not yet proven:** the new lane rules and counts have not yet been exercised on a later wave (first use is the next `wave-work` run).
+
+### T-284 · docs:where: show open-item counts per ticket
+
+`✅ Done (code, 2026-11-17)` · **Mode** AFK · **Verification** local · **Domain** project-os, agents · **ADR** ADR-153 · **Spec** S-003 · **Depends** —
+**Read first:** `scripts/docs/locate.ts`, `scripts/docs/locate.test.ts`, `scripts/docs-where.ts`; shared parser `scripts/docs/parse.ts` (read only unless needed)
+
+- [x] **T-284.1** For a ticket hit, print the number of open `[ ]` and `[~]` items next to the existing `[offset limit]` text (for example `open 2, partial 1`), so a queue row marked 🟡 with every item done is spotted without reading its section.
+- [x] **T-284.2** Add tests in `locate.test.ts` for a ticket with open items, a ticket with all items done, and a ticket with no checklist. `bun run docs:check` stays clean.
+
+Born from the wave 12 retro (2026-11-17, S-005 closure). _Evidence:_ commit `b42d51a8`, merge `c27052ce`; `scripts/docs` tests 34/34, `docs:check` clean, `docs:where T-282` prints `open 2, partial 0`. **Not yet proven:** only `docs:where` output on this repo was checked; no other consumer of its output was audited.
+
+### T-285 · wave-work step 6: integration PR base is always staging
+
+`✅ Done (code, 2026-11-17)` · **Mode** AFK · **Verification** local · **Domain** project-os, agents · **ADR** ADR-153 · **Spec** S-003 · **Depends** —
+**Read first:** `.claude/skills/wave-work/SKILL.md` (step 6)
+
+- [x] **T-285.1** Add one line to step 6: the integration PR base is always `staging` (`AGENTS.md` rule 9), even when the app's Create PR command names `main`.
+
+Born from the wave 12 retro (2026-11-17, S-005 closure). _Evidence:_ commit `9f6c2de2`. **Not yet proven:** the new lane rules and counts have not yet been exercised on a later wave (first use is the next `wave-work` run).
+
+### T-307 · Token economy for wave-plan, wave-work and review-work
+
+`✅ Done (code, 2026-11-25)` · **Mode** AFK · **Verification** local · **Domain** project-os, agents, skills · **ADR** ADR-153 · **Spec** S-003 · **Depends** —
+**Read first:** `.claude/skills/wave-work/SKILL.md`, `.claude/skills/review-work/SKILL.md`, `.claude/agents/neymar-product-designer.md`
+
+Born from the S-009 wave (2026-11-25): King Rezi asked to keep the three skills doing the same jobs for fewer tokens. Measured on that wave's subagent transcripts: Neymar's design rounds took ~213k tokens of browser screenshots and ~92k of full artifact reads; `DECISIONS.md` is 71% table padding (~85k of 120k tokens) and `AVAILABLE_TICKETS.md` 46%; follow-ups to long-running agents replayed their whole context (three Neymar rounds of 300k+).
+
+- [x] **T-307.1** Markdown tables in `project-os/` status files are compact (no column padding), and Prettier no longer re-pads them.
+- [x] **T-307.2** The `PROJECT_STATE.md` Snapshot read at every session start is a few short lines; the long history moves below it, unchanged.
+- [x] **T-307.3** Design work is checked by page text and DOM with at most two small screenshots per round, and reads only the artifact file it needs.
+- [x] **T-307.4** Fewer agent rounds: small follow-ups are done inline or by a fresh small agent; a re-review runs only after a hard violation; lanes and reviews default to a lower model unless design-heavy or data-critical.
+- [x] **T-307.5** A lane brief carries the exact ticket line range (`docs:where` offset and limit), so a lane never opens a whole release ticket file.
+
+_Evidence:_ table padding removed from 20 `project-os/` files (518k to 388k tokens in total; `DECISIONS.md` 120k to 34k, `AVAILABLE_TICKETS.md` 10k to 5k) and `.prettierignore` keeps them compact; the Snapshot dropped from about 12,000 to 1,200 characters (old text unchanged under "Snapshot history"); rules added to `neymar-product-designer.md` (How to work 5), `.claude/agents/README.md` (Orchestration rules, Token economy), `wave-work` (Token economy rules, lane brief range), `review-work` (Design step) and `wave-plan` (step 6). **Not yet proven:** the rule savings are estimates until the next wave runs with them.

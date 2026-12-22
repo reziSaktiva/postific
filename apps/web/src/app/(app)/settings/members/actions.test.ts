@@ -118,15 +118,13 @@ describe("members server actions", () => {
     it("translates a domain error into { error } instead of throwing", async () => {
       getSessionMock.mockResolvedValue({ user: { id: "user-1" } });
       vi.spyOn(WorkspaceService.prototype, "removeMember").mockRejectedValue(
-        new AuthorizationError(
-          "Hanya Owner atau Admin yang bisa menghapus anggota.",
-        ),
+        new AuthorizationError("Only an Owner or Admin can remove members."),
       );
 
       const result = await removeMemberAction(TARGET_MEMBER_ID);
 
       expect(result).toEqual({
-        error: "Hanya Owner atau Admin yang bisa menghapus anggota.",
+        error: "Only an Owner or Admin can remove members.",
       });
       expect(revalidatePathMock).not.toHaveBeenCalled();
     });
@@ -161,7 +159,7 @@ describe("members server actions", () => {
         "not-a-role" as MemberRole,
       );
 
-      expect(result).toEqual({ error: "Role tidak valid." });
+      expect(result).toEqual({ error: "Invalid role." });
       expect(inviteMemberSpy).not.toHaveBeenCalled();
       expect(getSessionMock).not.toHaveBeenCalled();
     });
@@ -178,7 +176,7 @@ describe("members server actions", () => {
         "carrier-pigeon" as "copy-link" | "email",
       );
 
-      expect(result).toEqual({ error: "Metode undangan tidak valid." });
+      expect(result).toEqual({ error: "Invalid invitation method." });
       expect(inviteMemberSpy).not.toHaveBeenCalled();
     });
 
@@ -186,7 +184,7 @@ describe("members server actions", () => {
       getSessionMock.mockResolvedValue({ user: { id: "user-1" } });
       vi.spyOn(WorkspaceService.prototype, "inviteMember").mockRejectedValue(
         new ConflictError(
-          "Email ini sudah menjadi anggota aktif workspace ini.",
+          "This email is already an active member of this workspace.",
         ),
       );
 
@@ -197,7 +195,7 @@ describe("members server actions", () => {
       );
 
       expect(result).toEqual({
-        error: "Email ini sudah menjadi anggota aktif workspace ini.",
+        error: "This email is already an active member of this workspace.",
       });
       expect(sendMemberInvitationEmailMock).not.toHaveBeenCalled();
       expect(revalidatePathMock).not.toHaveBeenCalled();
@@ -265,7 +263,7 @@ describe("members server actions", () => {
       );
 
       expect(result).toEqual({
-        error: "Undangan sudah dibuat, tetapi email gagal dikirim.",
+        error: "The invitation was created, but the email could not be sent.",
         token: "tok-123",
         inviteLink: "https://app.test/invite/tok-123",
       });
@@ -277,9 +275,7 @@ describe("members server actions", () => {
         token: "tok-123",
       } as Awaited<ReturnType<WorkspaceService["inviteMember"]>>);
       sendMemberInvitationEmailMock.mockRejectedValue(
-        new AuthorizationError(
-          "Hanya Owner atau Admin yang bisa mengundang anggota.",
-        ),
+        new AuthorizationError("Only an Owner or Admin can invite members."),
       );
 
       const result = await inviteMemberAction(
@@ -289,7 +285,7 @@ describe("members server actions", () => {
       );
 
       expect(result).toEqual({
-        error: "Hanya Owner atau Admin yang bisa mengundang anggota.",
+        error: "Only an Owner or Admin can invite members.",
         token: "tok-123",
         inviteLink: "https://app.test/invite/tok-123",
       });
@@ -319,7 +315,7 @@ describe("members server actions", () => {
         "updateMemberRole",
       ).mockRejectedValue(
         new AuthorizationError(
-          "Hanya Owner atau Admin yang bisa mengubah role anggota.",
+          "Only an Owner or Admin can change member roles.",
         ),
       );
 
@@ -329,7 +325,7 @@ describe("members server actions", () => {
       );
 
       expect(result).toEqual({
-        error: "Hanya Owner atau Admin yang bisa mengubah role anggota.",
+        error: "Only an Owner or Admin can change member roles.",
       });
       expect(revalidatePathMock).not.toHaveBeenCalled();
     });

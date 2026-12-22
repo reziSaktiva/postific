@@ -1,6 +1,8 @@
-import { ContentStatus } from "@postific/shared";
+import { ContentStatus, LIST_PAGE_SIZE } from "@postific/shared";
 import type {
   ConnectedAccountId,
+  CursorPage,
+  PageCursor,
   MediaId,
   MemberRole,
   PostId,
@@ -13,6 +15,7 @@ import { resolveConnectionDisplayStatus } from "@/domains/workspace";
 import { ConflictError, NotFoundError } from "@/lib/utils/errors";
 import {
   assertPostMutable,
+  canSaveOrDeleteInStatus,
   isReadonlyTerminalStatus,
   READONLY_TERMINAL_CONFLICT_MESSAGE,
 } from "../readonly-terminal-status";
@@ -21,10 +24,33 @@ import type {
   CalendarItemRecord,
   HistoryItemRecord,
   IPublishingRepository,
+  PostCreationSource,
+  PublishPostSelection,
   PublishingPostRecord,
+  QueueItemRecord,
   SchedulePostTargetInput,
 } from "../repositories/publishing.repository";
+import {
+  APPROVAL_LIST_STATUSES,
+  DRAFT_LIST_STATUSES,
+} from "./group-approval-items";
+import {
+  summarizeHistoryMetrics,
+  type HistoryMetricsSummary,
+} from "./history-metrics-summary";
+import type { QueueSuggestionAccount } from "./get-best-time-suggestions.use-case";
+import {
+  BOARD_COLUMN_KEYS,
+  BOARD_COLUMN_SELECTION,
+  type BoardColumn,
+  type BoardColumnKey,
+} from "./group-board-columns";
+import {
+  publishTabSelection,
+  type PublishListFilter,
+} from "./publish-list-page-query";
 import { groupQueueItemsByDate, type QueueGroup } from "./group-queue-items";
+import type { PublishListTab } from "./parse-publish-view-state";
 import { resolvePostPerformancePeriodRange } from "./post-performance-period-range";
 import { sortCalendarItemsByEffectiveDate } from "./sort-calendar-items";
 
@@ -95,6 +121,22 @@ interface AuthorPort {
 }
 
 /**
+ * Port lokal untuk cross-domain `publishing` -> `mcp-access` (T-157) — pola
+ * sama `AuthorPort`: `mcp-access` konkret TIDAK diimport; composition root
+ * menyuplai adapter tipis di atas `McpAccessService.getClientNames`.
+ * Opsional — tanpa port, `createdViaClientName` selalu `null`.
+ *
+ * Mengembalikan peta `clientId -> clientName` untuk klien yang namanya
+ * ditemukan; klien tanpa nama tidak ada di peta.
+ */
+export interface McpClientNamePort {
+  getClientNames(
+    workspaceId: WorkspaceId,
+    clientIds: string[],
+  ): Promise<Map<string, string>>;
+}
+
+/**
  * Satu item Calendar hasil `PublishingService.listCalendarPosts` —
  * `CalendarItemRecord` mentah dari repository + `metrics`. `metrics`
  * bermakna dua kondisi berbeda by design (KSP-02-F08 — metrik hanya
@@ -138,6 +180,36 @@ export interface HistoryDetailItem extends HistoryItemRecord {
 }
 
 /**
+ * One card of List · History (T-289, S-008): `HistoryItemRecord` plus the
+ * stored metrics of each target, overlaid at service level like
+ * `HistoryDetailItem`. `metrics` is absent when no `PostMetricsPort` is
+ * supplied, `null` for a `Failed` post (never fetched), `[]` for a post with
+ * no ingested row yet.
+ */
+export interface HistoryListItem extends HistoryItemRecord {
+  metrics?: PostMetricsRecord[] | null;
+  /**
+   * One-line summary of `metrics` for the card (counts summed, engagement
+   * rate averaged); `null` when there is no stored row. Absent together with
+   * `metrics`.
+   */
+  metricsSummary?: HistoryMetricsSummary | null;
+}
+
+/** Port the empty Queue uses for best-time suggestions (T-291). */
+interface QueueSuggestionsPort {
+  execute(input: {
+    workspaceId: WorkspaceId;
+    userId: UserId;
+    timezone: string;
+    limitPerAccount?: number;
+  }): Promise<QueueSuggestionAccount[]>;
+}
+
+/** Counts shown on the List tabs of the Publish page (T-289, S-008). */
+export type PublishListTabCounts = Record<PublishListTab, number>;
+
+/**
  * Satu baris tabel "Post Performance" `/analyze` (T-043.1, T-043.2,
  * KSP-07 — Analyze → Dashboard). Dipindahkan dari `domains/analytics/types.ts`
  * (2026-09-18, refactor Temuan 1 Ridwan Architecture Reviewer — circular
@@ -165,7 +237,7 @@ export interface HistoryDetailItem extends HistoryItemRecord {
  * chain — Real `OutstandAdapter` T-025 belum ada) TETAP disertakan di hasil
  * `getPostPerformance`, bukan di-skip. `null` berarti belum ada baris
  * `AnalyticsPostMetric` untuk kombinasi post × akun ini — caller
- * (`AnalyzeDashboard.tsx`) merender "Belum ada data" untuk baris ini, BUKAN
+ * (`AnalyzeDashboard.tsx`) merender "No data yet" untuk baris ini, BUKAN
  * memperlakukannya sebagai 0.
  */
 export interface PostPerformanceRow {
@@ -375,7 +447,7 @@ export const HISTORY_TERMINAL_STATUSES: readonly ContentStatus[] = [
 ];
 
 const DELETE_NON_DRAFT_CONFLICT_MESSAGE =
-  "Hanya post berstatus Draft yang bisa dihapus. Batalkan jadwal (Cancel Schedule) dulu untuk post yang sudah dijadwalkan, baru bisa dihapus dari Drafts.";
+  "Only posts with status Draft, In Review, or Ready to Schedule can be deleted. Cancel the schedule (Cancel Schedule) first for a scheduled post, then it can be deleted from Drafts.";
 
 /** T-091.1 — pesan read-only untuk status terminal; status non-Draft lain tetap pesan Draft-only. */
 function deleteConflictMessage(status: ContentStatus): string {
@@ -391,7 +463,49 @@ export class PublishingService {
     private readonly postMetrics?: PostMetricsPort,
     private readonly connectedAccounts?: ConnectedAccountsPort,
     private readonly authorPort?: AuthorPort,
+    private readonly mcpClientNames?: McpClientNamePort,
   ) {}
+
+  /**
+   * T-157 — lengkapi `createdViaClientName` hanya untuk item yang punya
+   * `createdViaClientId` tetapi namanya belum terisi (nama beku di post
+   * menang). Satu query batch per panggilan. Tanpa port, atau nama tak
+   * ditemukan -> `null` (UI fallback "Klien AI"); tidak pernah string kosong.
+   * Tanpa yang perlu di-resolve, `items` dikembalikan apa adanya.
+   */
+  private async withClientNames<
+    T extends {
+      createdViaClientId?: string | null;
+      createdViaClientName?: string | null;
+    },
+  >(workspaceId: WorkspaceId, items: T[]): Promise<T[]> {
+    if (!this.mcpClientNames) {
+      return items;
+    }
+    const clientIds = [
+      ...new Set(
+        items
+          .filter((item) => !item.createdViaClientName)
+          .map((item) => item.createdViaClientId)
+          .filter((id): id is string => Boolean(id)),
+      ),
+    ];
+    if (clientIds.length === 0) {
+      return items;
+    }
+    const names = await this.mcpClientNames.getClientNames(
+      workspaceId,
+      clientIds,
+    );
+
+    return items.map((item) => ({
+      ...item,
+      createdViaClientName:
+        item.createdViaClientName ||
+        (item.createdViaClientId && names.get(item.createdViaClientId)) ||
+        null,
+    }));
+  }
 
   async saveDraft(input: {
     workspaceId: WorkspaceId;
@@ -401,6 +515,8 @@ export class PublishingService {
     mediaIds?: MediaId[];
     /** KI-060 — akun tujuan. `undefined` = tidak diubah di repository. */
     targets?: SchedulePostTargetInput[];
+    /** T-152 — sumber pembuatan (tool MCP mengisi `mcp`). `undefined` = dibuat di aplikasi. */
+    source?: PostCreationSource;
   }): Promise<PublishingPostRecord> {
     return this.repository.createDraft({
       workspaceId: input.workspaceId,
@@ -408,6 +524,7 @@ export class PublishingService {
       caption: input.caption.trim(),
       ...(input.mediaIds !== undefined ? { mediaIds: input.mediaIds } : {}),
       ...(input.targets !== undefined ? { targets: input.targets } : {}),
+      ...(input.source !== undefined ? { source: input.source } : {}),
     });
   }
 
@@ -426,7 +543,80 @@ export class PublishingService {
     workspaceId: WorkspaceId,
     userId: UserId,
   ): Promise<PublishingPostRecord[]> {
-    return this.repository.listDrafts({ workspaceId }, userId);
+    const drafts = await this.repository.listDrafts({ workspaceId }, userId);
+    return this.withClientNames(workspaceId, drafts);
+  }
+
+  /**
+   * List · Drafts tab (T-289): `Draft` and `Ready to Schedule`
+   * (`DRAFT_LIST_STATUSES`, the one definition the counts use too).
+   */
+  async listDraftsTab(
+    workspaceId: WorkspaceId,
+    userId: UserId,
+  ): Promise<PublishingPostRecord[]> {
+    const drafts = await this.listDrafts(workspaceId, userId);
+    return drafts.filter((post) => DRAFT_LIST_STATUSES.has(post.status));
+  }
+
+  /**
+   * List · Approvals tab (T-289): `In Review` posts with their targets, read
+   * in one repository query (S-008 final-fix).
+   */
+  async listApprovals(
+    workspaceId: WorkspaceId,
+    userId: UserId,
+  ): Promise<CalendarItemRecord[]> {
+    const items = await this.repository.listApprovalItems(
+      { workspaceId },
+      userId,
+    );
+    return this.withClientNames(workspaceId, items);
+  }
+
+  /**
+   * List · Queue tab (T-286, T-291): the scheduled groups, plus best-time
+   * suggestions only when nothing is scheduled. `suggestions` is the
+   * composition root's port (analytics + workspace); it is not called while
+   * the Queue has posts. Outstand is not called.
+   */
+  async getQueueWithSuggestions(
+    workspaceId: WorkspaceId,
+    userId: UserId,
+    timeZone: string,
+    suggestions: QueueSuggestionsPort,
+    limitPerAccount?: number,
+  ): Promise<{ groups: QueueGroup[]; suggestions: QueueSuggestionAccount[] }> {
+    const groups = await this.listQueue(workspaceId, userId, timeZone);
+    if (groups.length > 0) {
+      return { groups, suggestions: [] };
+    }
+    return {
+      groups,
+      suggestions: await suggestions.execute({
+        workspaceId,
+        userId,
+        timezone: timeZone,
+        limitPerAccount,
+      }),
+    };
+  }
+
+  /**
+   * T-201.2 — pintasan "Terakhir dipakai" di Draft Editor: id akun tujuan
+   * dari post terbaru workspace (tanpa duplikat, urutan dipertahankan).
+   * Akun yang sudah terputus atau tidak ada disaring di sisi UI
+   * (`resolveLastUsedIds`). Workspace tanpa post bertarget mengembalikan `[]`.
+   */
+  async getLastUsedAccountIds(
+    workspaceId: WorkspaceId,
+    userId: UserId,
+  ): Promise<ConnectedAccountId[]> {
+    const ids = await this.repository.findLatestPostTargetAccountIds(
+      { workspaceId },
+      userId,
+    );
+    return [...new Set(ids)];
   }
 
   async getDraftById(
@@ -439,7 +629,7 @@ export class PublishingService {
       userId,
     );
     if (!post) {
-      throw new NotFoundError("Draft tidak ditemukan.");
+      throw new NotFoundError("Draft not found.");
     }
     return post;
   }
@@ -487,7 +677,7 @@ export class PublishingService {
       // cancelSchedule/schedulePost/publishNow yang melempar ConflictError
       // untuk balapan serupa.
       throw new ConflictError(
-        "Draft tidak bisa diperbarui — post tidak ditemukan atau statusnya bukan Draft.",
+        "The post can't be updated — it was not found or its status is not Draft, In Review, or Ready to Schedule.",
       );
     }
     return post;
@@ -510,9 +700,9 @@ export class PublishingService {
    * asumsi awal sesi T-035.1) — King Rezi mengonfirmasi eksplisit lewat
    * `AskUserQuestion`: post `Scheduled` tidak boleh dihapus langsung, harus
    * di-Cancel Schedule dulu (T-030, kembali ke `Draft`) baru bisa dihapus
-   * dari Drafts. Karena itu HANYA post berstatus `ContentStatus.Draft` yang
-   * boleh dihapus — status lain (`InReview`/`ReadyToSchedule`/`Scheduled`/
-   * `Published`/`Failed`) ditolak `ConflictError`. Dua lapis guard (defense-
+   * dari Drafts. T-297 (2026-11-24) melebarkan whitelist ke `Draft`,
+   * `InReview`, dan `ReadyToSchedule` (peran sama); `Scheduled` dan terminal
+   * (`Published`/`Failed`/`Imported`) tetap ditolak `ConflictError`. Dua lapis guard (defense-
    * in-depth, pola sama `updateDraft`/`cancelSchedule`): (1) di sini, fetch
    * dulu via `findDraftById` supaya pesan error informatif tanpa menunggu
    * round-trip write; (2) di repository, `softDeletePost` query Prisma-nya
@@ -540,9 +730,9 @@ export class PublishingService {
       userId,
     );
     if (!existing) {
-      throw new NotFoundError("Post tidak ditemukan.");
+      throw new NotFoundError("Post not found.");
     }
-    if (existing.status !== ContentStatus.Draft) {
+    if (!canSaveOrDeleteInStatus(existing.status)) {
       throw new ConflictError(deleteConflictMessage(existing.status));
     }
 
@@ -559,12 +749,10 @@ export class PublishingService {
         { workspaceId: input.workspaceId, postId: input.postId },
         userId,
       );
-      if (recheck && recheck.status !== ContentStatus.Draft) {
+      if (recheck && !canSaveOrDeleteInStatus(recheck.status)) {
         throw new ConflictError(deleteConflictMessage(recheck.status));
       }
-      throw new NotFoundError(
-        "Post tidak ditemukan atau sudah dihapus sebelumnya.",
-      );
+      throw new NotFoundError("Post not found or already deleted.");
     }
     return post;
   }
@@ -595,13 +783,18 @@ export class PublishingService {
    * `scheduledAt`, murni urutan ascending waktu publish (tanpa reorder
    * manual, tanpa status chip — cakupan Queue seragam Scheduled saja).
    * `userId` (RLS, KI-026 follow-up) — acting user untuk `withCurrentUser`.
+   * `timeZone` (T-147) — zona IANA untuk kunci tanggal grup.
    */
   async listQueue(
     workspaceId: WorkspaceId,
     userId: UserId,
+    timeZone: string,
   ): Promise<QueueGroup[]> {
     const items = await this.repository.listQueue({ workspaceId }, userId);
-    return groupQueueItemsByDate(items);
+    return groupQueueItemsByDate(
+      await this.withClientNames(workspaceId, items),
+      timeZone,
+    );
   }
 
   /**
@@ -630,7 +823,10 @@ export class PublishingService {
     },
     userId: UserId,
   ): Promise<CalendarPostItem[]> {
-    const items = await this.repository.listCalendarPosts(input, userId);
+    const items = await this.withClientNames(
+      input.workspaceId,
+      await this.repository.listCalendarPosts(input, userId),
+    );
     const sorted = sortCalendarItemsByEffectiveDate(items);
 
     const publishedPostIds = sorted
@@ -649,6 +845,229 @@ export class PublishingService {
           ? (metricsByPost.get(item.id) ?? [])
           : null,
     }));
+  }
+
+  /**
+   * Board (T-290, S-008, S-009): the first page of each of the five Board
+   * columns with the true number of cards in it. Counts come from one
+   * `countPostsByStatus` query, never from the page length.
+   */
+  async listBoardColumns(
+    workspaceId: WorkspaceId,
+    userId: UserId,
+  ): Promise<BoardColumn<CalendarItemRecord>[]> {
+    const [pages, counts] = await Promise.all([
+      Promise.all(
+        BOARD_COLUMN_KEYS.map((column) =>
+          this.listBoardColumnPage({ workspaceId, column }, userId),
+        ),
+      ),
+      this.repository.countPostsByStatus(
+        {
+          workspaceId,
+          statuses: BOARD_COLUMN_KEYS.flatMap(
+            (key) => BOARD_COLUMN_SELECTION[key].statuses,
+          ),
+        },
+        userId,
+      ),
+    ]);
+    return BOARD_COLUMN_KEYS.map((key, index) => ({
+      key,
+      page: pages[index],
+      total: BOARD_COLUMN_SELECTION[key].statuses.reduce(
+        (sum, status) => sum + (counts.get(status) ?? 0),
+        0,
+      ),
+    }));
+  }
+
+  /** One page (`LIST_PAGE_SIZE`) of one Board column (S-009). */
+  async listBoardColumnPage(
+    input: {
+      workspaceId: WorkspaceId;
+      column: BoardColumnKey;
+      cursor?: PageCursor | null;
+    },
+    userId: UserId,
+  ): Promise<CursorPage<CalendarItemRecord>> {
+    return this.postPage(
+      {
+        workspaceId: input.workspaceId,
+        ...BOARD_COLUMN_SELECTION[input.column],
+      },
+      input.cursor,
+      userId,
+    );
+  }
+
+  /** One page of rows with MCP client names completed (S-009). */
+  private async postPage(
+    selection: PublishPostSelection,
+    cursor: PageCursor | null | undefined,
+    userId: UserId,
+  ) {
+    const page = await this.repository.listPostPage(
+      { ...selection, cursor, limit: LIST_PAGE_SIZE },
+      userId,
+    );
+    return {
+      items: await this.withClientNames(selection.workspaceId, page.items),
+      nextCursor: page.nextCursor,
+    };
+  }
+
+  /** One page of a List tab under its filter; empty when the filter keeps nothing. */
+  private async tabPage(
+    input: {
+      workspaceId: WorkspaceId;
+      tab: PublishListTab;
+      filter: PublishListFilter;
+      cursor?: PageCursor | null;
+    },
+    userId: UserId,
+  ) {
+    const selection = publishTabSelection(input.tab, input.filter);
+    if (!selection) return { items: [], nextCursor: null };
+    return this.postPage(
+      { workspaceId: input.workspaceId, ...selection },
+      input.cursor,
+      userId,
+    );
+  }
+
+  /**
+   * List · Queue, one page (S-009): scheduled posts, soonest first. A post
+   * without a publish time cannot be in the Queue and is left out.
+   */
+  async listQueuePage(
+    input: {
+      workspaceId: WorkspaceId;
+      filter: PublishListFilter;
+      cursor?: PageCursor | null;
+    },
+    userId: UserId,
+  ): Promise<CursorPage<QueueItemRecord>> {
+    const page = await this.tabPage({ ...input, tab: "queue" }, userId);
+    return {
+      items: page.items.flatMap((item) =>
+        item.scheduledAt
+          ? [
+              {
+                id: item.id,
+                caption: item.caption,
+                scheduledAt: item.scheduledAt,
+                createdAt: item.createdAt,
+                targets: item.targets.map((target) => ({
+                  id: target.id,
+                  connectedAccountId: target.connectedAccountId,
+                  platform: target.platform,
+                  contentFormat: target.contentFormat,
+                  accountHandle: target.accountHandle,
+                })),
+                createdVia: item.createdVia,
+                createdViaClientId: item.createdViaClientId,
+                createdViaClientName: item.createdViaClientName,
+              },
+            ]
+          : [],
+      ),
+      nextCursor: page.nextCursor,
+    };
+  }
+
+  /**
+   * List · Queue tab, first page (S-009, T-291): best-time suggestions are
+   * read only when nothing at all is scheduled (no filter applies on the
+   * server's first page).
+   */
+  async getQueuePageWithSuggestions(
+    workspaceId: WorkspaceId,
+    userId: UserId,
+    timeZone: string,
+    suggestions: QueueSuggestionsPort,
+    limitPerAccount?: number,
+  ): Promise<{
+    page: CursorPage<QueueItemRecord>;
+    suggestions: QueueSuggestionAccount[];
+  }> {
+    const page = await this.listQueuePage(
+      { workspaceId, filter: { channelIds: [], source: "all", statuses: [] } },
+      userId,
+    );
+    if (page.items.length > 0) return { page, suggestions: [] };
+    return {
+      page,
+      suggestions: await suggestions.execute({
+        workspaceId,
+        userId,
+        timezone: timeZone,
+        limitPerAccount,
+      }),
+    };
+  }
+
+  /** List · Drafts, one page (S-009): `Draft` and `Ready to Schedule`, last change first. */
+  async listDraftsPage(
+    input: {
+      workspaceId: WorkspaceId;
+      filter: PublishListFilter;
+      cursor?: PageCursor | null;
+    },
+    userId: UserId,
+  ): Promise<CursorPage<HistoryItemRecord>> {
+    return this.tabPage({ ...input, tab: "drafts" }, userId);
+  }
+
+  /** List · Approvals, one page (S-009): `In Review`, last change first. */
+  async listApprovalsPage(
+    input: {
+      workspaceId: WorkspaceId;
+      filter: PublishListFilter;
+      cursor?: PageCursor | null;
+    },
+    userId: UserId,
+  ): Promise<CursorPage<HistoryItemRecord>> {
+    return this.tabPage({ ...input, tab: "approvals" }, userId);
+  }
+
+  /**
+   * List · History, one page (S-009): finished posts, newest business time
+   * first, with stored metrics like `listHistoryWithMetrics`.
+   */
+  async listHistoryPage(
+    input: {
+      workspaceId: WorkspaceId;
+      filter: PublishListFilter;
+      cursor?: PageCursor | null;
+    },
+    userId: UserId,
+  ): Promise<CursorPage<HistoryListItem>> {
+    const page = await this.tabPage({ ...input, tab: "history" }, userId);
+    return {
+      items: await this.withHistoryMetrics(page.items, userId),
+      nextCursor: page.nextCursor,
+    };
+  }
+
+  /**
+   * True total of a List tab under its filter (S-009): one count query over
+   * the rows the tab pages through.
+   */
+  async countPublishTab(
+    input: {
+      workspaceId: WorkspaceId;
+      tab: PublishListTab;
+      filter: PublishListFilter;
+    },
+    userId: UserId,
+  ): Promise<number> {
+    const selection = publishTabSelection(input.tab, input.filter);
+    if (!selection) return 0;
+    return this.repository.countPosts(
+      { workspaceId: input.workspaceId, ...selection },
+      userId,
+    );
   }
 
   /**
@@ -687,10 +1106,14 @@ export class PublishingService {
     postId: PostId,
     userId: UserId,
   ): Promise<CalendarPostItem | null> {
-    const item = await this.repository.getCalendarPostById(
+    const found = await this.repository.getCalendarPostById(
       { workspaceId, postId },
       userId,
     );
+    if (!found) {
+      return null;
+    }
+    const [item] = await this.withClientNames(workspaceId, [found]);
     if (!item) {
       return null;
     }
@@ -749,7 +1172,85 @@ export class PublishingService {
       return [];
     }
 
-    return this.repository.listHistory({ ...input, statuses }, userId);
+    return this.withClientNames(
+      input.workspaceId,
+      await this.repository.listHistory({ ...input, statuses }, userId),
+    );
+  }
+
+  /**
+   * List · History cards (T-289, S-008): `listHistory` plus the stored
+   * metrics of each post, so a card shows reach and engagement without a
+   * request per card. Same selection and order as `listHistory`.
+   */
+  async listHistoryWithMetrics(
+    workspaceId: WorkspaceId,
+    userId: UserId,
+  ): Promise<HistoryListItem[]> {
+    const items = await this.listHistory({ workspaceId }, userId);
+    return this.withHistoryMetrics(items, userId);
+  }
+
+  /**
+   * Overlay metrics on History items (see `HistoryListItem`). Without a
+   * `PostMetricsPort` the items come back unchanged.
+   */
+  private async withHistoryMetrics(
+    items: HistoryItemRecord[],
+    userId: UserId,
+  ): Promise<HistoryListItem[]> {
+    if (!this.postMetrics) {
+      return items;
+    }
+    const metricsByPost = await this.postMetrics.getPostMetricsByPosts(
+      items
+        .filter((item) => item.status !== ContentStatus.Failed)
+        .map((item) => item.id),
+      userId,
+    );
+    return items.map((item) => {
+      const metrics =
+        item.status === ContentStatus.Failed
+          ? null
+          : (metricsByPost.get(item.id) ?? []);
+      return {
+        ...item,
+        metrics,
+        metricsSummary: summarizeHistoryMetrics(metrics),
+      };
+    });
+  }
+
+  /**
+   * Counts for the List tabs (T-289): Queue = scheduled posts, Drafts =
+   * `Draft` and `Ready to Schedule`, Approvals = `In Review`, History =
+   * published, failed and imported posts. One count query
+   * (`countPostsByStatus`) over the same rows `listQueue`, `listDrafts`
+   * and `listHistory` read, so the counts equal what each tab lists without
+   * loading the lists.
+   */
+  async getListTabCounts(
+    workspaceId: WorkspaceId,
+    userId: UserId,
+  ): Promise<PublishListTabCounts> {
+    const statuses = [
+      ContentStatus.Scheduled,
+      ...DRAFT_LIST_STATUSES,
+      ...APPROVAL_LIST_STATUSES,
+      ...HISTORY_TERMINAL_STATUSES,
+    ];
+    const counts = await this.repository.countPostsByStatus(
+      { workspaceId, statuses },
+      userId,
+    );
+    const sum = (set: Iterable<ContentStatus>) =>
+      [...set].reduce((total, status) => total + (counts.get(status) ?? 0), 0);
+    return {
+      queue: sum([ContentStatus.Scheduled]),
+      drafts: sum(DRAFT_LIST_STATUSES),
+      approvals: sum(APPROVAL_LIST_STATUSES),
+      history: sum(HISTORY_TERMINAL_STATUSES),
+    };
   }
 
   /**
@@ -784,14 +1285,51 @@ export class PublishingService {
     postId: PostId,
     userId: UserId,
   ): Promise<HistoryDetailItem> {
-    const post = await this.repository.getHistoryById(
+    const found = await this.repository.getHistoryById(
+      { workspaceId, postId },
+      userId,
+    );
+    if (!found) {
+      throw new NotFoundError("Post history not found.");
+    }
+    const [post] = await this.withClientNames(workspaceId, [found]);
+    if (!post) {
+      throw new NotFoundError("Post history not found.");
+    }
+
+    return this.toHistoryDetail(post, userId);
+  }
+
+  /**
+   * Post preview (T-288, S-008): the same detail as `getHistoryById`, for a
+   * post in ANY status, because the preview opens from Calendar, Queue,
+   * History and Board cards (a scheduled post, a failed one, a draft on the
+   * Board). `null` when the post is not in this workspace or was deleted
+   * (not an error: the post can disappear while the preview is open).
+   * Metrics are only read for a published post, like `getHistoryById`.
+   */
+  async getPostPreview(
+    workspaceId: WorkspaceId,
+    postId: PostId,
+    userId: UserId,
+  ): Promise<HistoryDetailItem | null> {
+    // Not `this.getHistoryPostById`: since T-289 that also loads metrics for
+    // the History card, and `toHistoryDetail` reads them itself.
+    const post = await this.repository.getHistoryPostById(
       { workspaceId, postId },
       userId,
     );
     if (!post) {
-      throw new NotFoundError("Riwayat post tidak ditemukan.");
+      return null;
     }
+    const [found] = await this.withClientNames(workspaceId, [post]);
+    return found ? this.toHistoryDetail(found, userId) : null;
+  }
 
+  private async toHistoryDetail(
+    post: HistoryItemRecord,
+    userId: UserId,
+  ): Promise<HistoryDetailItem> {
     const [metrics, authorName] = await Promise.all([
       post.status === ContentStatus.Published && this.postMetrics
         ? this.postMetrics
@@ -844,7 +1382,7 @@ export class PublishingService {
    * sudah memproses post ini. Baris dibentuk dari `post.targets` (bukan
    * dari metrik), jadi setiap target akun selalu menghasilkan satu baris;
    * `reach`/`engagementRate` diisi `null` kalau metriknya belum ada —
-   * caller merender "Belum ada data" (T-043.4), bukan 0.
+   * caller merender "No data yet" (T-043.4), bukan 0.
    *
    * **`asOf` (T-045.1, opsional)** — titik akhir rentang, diteruskan
    * langsung ke `resolvePostPerformancePeriodRange` sebagai `now`. Dipakai
@@ -927,7 +1465,7 @@ export class PublishingService {
         // Target-level "failed" (partial failure — post tetap Published
         // kalau minimal satu target sukses) di-skip: target ini TIDAK
         // PERNAH akan punya AnalyticsPostMetric, beda dari target
-        // published yang belum ter-ingest (reach: null, "Belum ada data").
+        // published yang belum ter-ingest (reach: null, "No data yet").
         // Guard sama seperti `target.status === "published"` di
         // HistoryDetail.tsx.
         if (target.status !== "published") {
@@ -1361,7 +1899,20 @@ export class PublishingService {
     workspaceId: WorkspaceId,
     postId: PostId,
     userId: UserId,
-  ): Promise<HistoryItemRecord | null> {
-    return this.repository.getHistoryPostById({ workspaceId, postId }, userId);
+  ): Promise<HistoryListItem | null> {
+    const post = await this.repository.getHistoryPostById(
+      { workspaceId, postId },
+      userId,
+    );
+    if (!post) {
+      return null;
+    }
+    const [enriched] = await this.withClientNames(workspaceId, [post]);
+    if (!enriched) {
+      return null;
+    }
+    // T-289: List · History cards show metrics, so a Realtime patch keeps them.
+    const [withMetrics] = await this.withHistoryMetrics([enriched], userId);
+    return withMetrics ?? null;
   }
 }

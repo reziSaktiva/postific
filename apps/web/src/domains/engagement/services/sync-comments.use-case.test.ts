@@ -69,6 +69,11 @@ function createFakeAdapter(
       clicks: null,
       engagementRate: 0,
     }),
+    fetchInstagramRangeMetrics: async () => ({
+      shares: null,
+      saves: null,
+      storyViews: null,
+    }),
     fetchWorkspaceMetrics: async () => ({
       totalPosts: 0,
       totalReach: 0,
@@ -98,9 +103,15 @@ function createFakeRepository(
       isNew: true,
     }),
     markInboxItemStatus: async () => null,
+    countUnreadInboxItems: async () => 0,
     createReply: async () => {
       throw new Error("not used in this test");
     },
+    listInboxItemsPage: async () => ({ items: [], nextCursor: null }),
+    countInboxItems: async () => ({ total: 0, unread: 0 }),
+    listInboxPostGroups: async () => ({ items: [], nextCursor: null }),
+    countInboxPostGroups: async () => ({ postCount: 0, unrepliedCount: 0 }),
+    findPostIdsWithInboxItems: async () => [],
     listRepliesByInboxItemId: async () => [],
     ...overrides,
   };
@@ -319,7 +330,7 @@ describe("SyncCommentsUseCase.sync", () => {
     const notifiedUserIds = notify.mock.calls.map((call) => call[0].userId);
     expect(notifiedUserIds.sort()).toEqual([memberA, memberB].sort());
     for (const call of notify.mock.calls) {
-      expect(call[0].body).toContain("3 komentar baru");
+      expect(call[0].body).toContain("3 new comments");
     }
   });
 

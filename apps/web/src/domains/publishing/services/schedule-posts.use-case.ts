@@ -1,6 +1,7 @@
 import type {
   ConnectedAccountId,
   ContentFormat,
+  MemberRole,
   PostId,
   SocialPlatform,
   UserId,
@@ -11,8 +12,9 @@ import type { IOutstandAdapter } from "../adapters/outstand-adapter";
 import type { IJobScheduler } from "../adapters/job-scheduler";
 import { assertContentFormatAllowed } from "../content-format-matrix";
 import { assertPinterestBoardConstraints } from "../pinterest-board-constraints";
-import { assertPostMutable } from "../readonly-terminal-status";
-import { assertScheduledAtNotInPast } from "../schedule-time-constraints";
+import { assertActorCanSchedule } from "../rbac";
+import { assertPostCanBeScheduledOrPublished } from "../readonly-terminal-status";
+import { assertScheduledAtAllowed } from "../schedule-time-constraints";
 import { enqueueResolveOutcomeFallback } from "./enqueue-resolve-outcome-fallback";
 import type {
   IPublishingRepository,
@@ -105,16 +107,26 @@ export class SchedulePostsUseCase {
     workspaceId: WorkspaceId;
     postId: PostId;
     scheduledAt: Date;
+    /** Zona untuk pesan batas jadwal (zona pengguna); default UTC. */
+    timeZone?: string;
     targets: SchedulePostsTargetInput[];
     /** RLS (KI-026 follow-up) — acting user for `withCurrentUser`. */
     actingUserId: UserId;
+    /**
+     * Role member di workspace (ADR-074). Wajib: RBAC ditegakkan di sini supaya
+     * semua jalur (Server Action dan MCP `schedule_posts`) tertutup (T-252).
+     */
+    actorRole: MemberRole;
   }): Promise<PublishingPostRecord> {
+    // T-252 — RBAC dulu, sebelum pembacaan/penulisan apa pun.
+    assertActorCanSchedule(input.actorRole);
+
     // T-091.1 — tolak post terminal sebelum write, diperiksa sebelum
     // validasi format/board/waktu (code review PR #163) supaya post
     // read-only selalu dapat pesan konflik yang spesifik, bukan error
     // validasi target yang kebetulan juga invalid. Filter status di
     // `schedulePost` tetap menjadi safety net.
-    await assertPostMutable(
+    await assertPostCanBeScheduledOrPublished(
       this.repository,
       { workspaceId: input.workspaceId, postId: input.postId },
       input.actingUserId,
@@ -124,11 +136,11 @@ export class SchedulePostsUseCase {
       assertContentFormatAllowed(target.platform, target.contentFormat);
     }
     assertPinterestBoardConstraints(input.targets);
-    // T-108.2 (KI-044) — defense-in-depth: validasi client di `Modal.tsx`
+    // T-108.2 (KI-044) — defense-in-depth: validasi client di `useDraftEditorForm.ts`
     // bisa dilewati (request langsung ke Server Action, jam sistem client
     // berbeda dari server, dll). Reject di sini juga, sebelum apa pun
     // dipersist.
-    assertScheduledAtNotInPast(input.scheduledAt);
+    assertScheduledAtAllowed(input.scheduledAt, undefined, input.timeZone);
 
     const record = await this.repository.schedulePost(
       {
@@ -147,7 +159,7 @@ export class SchedulePostsUseCase {
 
     if (!record) {
       throw new ConflictError(
-        "Post tidak bisa dijadwalkan — status saat ini bukan Draft atau Ready to Schedule, salah satu akun bukan milik workspace ini, atau post tidak ditemukan.",
+        "The post can't be scheduled — its status is not Draft, In Review, or Ready to Schedule, one of the accounts does not belong to this workspace, or the post was not found.",
       );
     }
 
@@ -178,23 +190,40 @@ export class SchedulePostsUseCase {
         ...(media ? { media } : {}),
       });
 
-      await this.repository.setOutstandPostId(
-        {
-          workspaceId: input.workspaceId,
-          postId: input.postId,
-          outstandPostId: result.outstandPostId,
-        },
-        input.actingUserId,
-      );
+      // T-195.3 — post SUDAH terbentuk di Outstand (terjadwal). Kalau
+      // persist DB sesudahnya gagal, jangan biarkan Postific `failed` sambil
+      // Outstand tetap memegang post terjadwal (yang kemudian bisa terbit
+      // tanpa sepengetahuan Postific): batalkan di Outstand (best-effort)
+      // lalu lempar supaya `catch` di bawah menandai gagal.
+      try {
+        await this.repository.setOutstandPostId(
+          {
+            workspaceId: input.workspaceId,
+            postId: input.postId,
+            outstandPostId: result.outstandPostId,
+          },
+          input.actingUserId,
+        );
 
-      await Promise.all(
-        record.targets.map((scheduledTarget) =>
-          this.repository.updateTargetOutcome(
-            { postTargetId: scheduledTarget.id, status: "scheduled" },
-            input.actingUserId,
+        await Promise.all(
+          record.targets.map((scheduledTarget) =>
+            this.repository.updateTargetOutcome(
+              { postTargetId: scheduledTarget.id, status: "scheduled" },
+              input.actingUserId,
+            ),
           ),
-        ),
-      );
+        );
+      } catch (persistError) {
+        try {
+          await this.outstandAdapter.cancelScheduledPost(result.outstandPostId);
+        } catch (cancelError) {
+          console.error(
+            `[SchedulePostsUseCase] postId=${input.postId} outstandPostId=${result.outstandPostId} — persist gagal DAN pembatalan di Outstand gagal; post terjadwal mungkin masih ada di Outstand, batalkan manual:`,
+            cancelError,
+          );
+        }
+        throw persistError;
+      }
 
       scheduleResult = result;
     } catch (error) {

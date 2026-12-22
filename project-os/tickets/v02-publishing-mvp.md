@@ -41,14 +41,14 @@ Matriks format per platform (IG/FB: Post/Reel/Story · TikTok: video feed tanpa 
 
 ### T-024 · Media upload di Draft Editor
 
-| Field         | Value                                                                                                                                                                                                                                                               |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done (5/5 subtask)                                                                                                                                                                                                                                               |
-| **Domain**    | media · publishing                                                                                                                                                                                                                                                  |
-| **ADR**       | ADR-040 (media upload working copy) · ADR-107 (batas maksimum jumlah media per `ContentFormat`, T-024.4)                                                                                                                                                            |
-| **Depends**   | T-025 (Media API adapter) — **di-bypass sebagian** lewat pola Fake (rule 19 AGENTS.md, lihat catatan di bawah)                                                                                                                                                      |
-| **Terkait**   | KI-059 Resolved (verifikasi manual browser T-024.4 & T-024.5, 2026-09-15) · KI-060 Resolved (ADR-125, 2026-10-12, di luar scope T-024 literal) · KI-061 Resolved (2026-10-13, tidak ada warning UI saat media over-limit setelah ganti target akun/format, ADR-107) |
-| **Baca dulu** | `05-architecture/integration-layer.md` · `06-engineering/environment-management.md`                                                                                                                                                                                 |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (5/5 subtask) |
+| **Domain** | media · publishing |
+| **ADR** | ADR-040 (media upload working copy) · ADR-107 (batas maksimum jumlah media per `ContentFormat`, T-024.4) |
+| **Depends** | T-025 (Media API adapter) — **di-bypass sebagian** lewat pola Fake (rule 19 AGENTS.md, lihat catatan di bawah) |
+| **Terkait** | KI-059 Resolved (verifikasi manual browser T-024.4 & T-024.5, 2026-09-15) · KI-060 Resolved (ADR-125, 2026-10-12, di luar scope T-024 literal) · KI-061 Resolved (2026-10-13, tidak ada warning UI saat media over-limit setelah ganti target akun/format, ADR-107) |
+| **Read first** | `05-architecture/integration-layer.md` · `06-engineering/environment-management.md` |
 
 Kontrol lampiran media di Draft Editor sudah ada tapi **disabled** dengan keterangan "Lampiran media akan tersedia setelah OutstandAdapter Media API siap".
 
@@ -278,13 +278,13 @@ regresi. Detail: `COMPLETE_TASK.md`.
 
 ### T-038 · Toggle Fullscreen/Standard resmi di Draft Editor
 
-| Field         | Value                                                                                                                                                                                |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Status**    | ✅ Done                                                                                                                                                                              |
-| **Domain**    | publishing (UI)                                                                                                                                                                      |
-| **ADR**       | ADR-065 (amandemen ADR-052)                                                                                                                                                          |
-| **Depends**   | T-020 (modal Draft Editor sudah ada — Done)                                                                                                                                          |
-| **Baca dulu** | `decisions/ADR-065-draft-editor-toggle-fullscreen-standard-jadi-fitur-resmi-default-standard.md` · `04-ux/key-screen-patterns.md` (KSP-05) · `04-ux/navigation-patterns.md` (NP-D11) |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done |
+| **Domain** | publishing (UI) |
+| **ADR** | ADR-065 (amandemen ADR-052) |
+| **Depends** | T-020 (modal Draft Editor sudah ada — Done) |
+| **Read first** | `decisions/ADR-065-draft-editor-toggle-fullscreen-standard-jadi-fitur-resmi-default-standard.md` · `04-ux/key-screen-patterns.md` (KSP-05) · `04-ux/navigation-patterns.md` (NP-D11) |
 
 **Ditemukan sudah selesai (2026-09-10):** seluruh 4/4 subtask ternyata sudah
 terimplementasi penuh sebagai bagian tak tercatat dari **T-100** (migrasi
@@ -310,14 +310,14 @@ ADR-065. Tidak ada perubahan kode di sesi ini — murni koreksi status.
 
 ### T-025 · Real OutstandAdapter (HTTP client)
 
-| Field         | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done — KI-072 (Pinterest `board_id`) selesai diimplementasikan via ADR-118 (2026-09-25), 7/7 subtask tetap selesai                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| **Domain**    | integration                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| **ADR**       | ADR-005, ADR-019, ADR-040, ADR-059                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| **Terkait**   | KI-003, KI-015, KI-067 (sebagian resolved via ADR-112, sisa scope KI-070 Resolved), KI-068 (Resolved via ADR-113), KI-069 (Resolved via ADR-114), KI-070 (Resolved 2026-09-24 — flow multi-halaman Facebook Pages via ADR-115/ADR-116, UI Mark UI Engineer, 2 bug fix Elon Backend Engineer), KI-071 (Resolved via ADR-117, 2026-09-25), KI-072 (Resolved via ADR-118, 2026-09-25 — `listPinterestBoards` + `board_id` opsional per-post), ADR-112, ADR-113, ADR-114, ADR-115, ADR-116, ADR-117, ADR-118 (`PROJECT_STATE.md` § Known Issues) |
-| **Depends**   | T-028 ✅ (port + factory sudah ada) · kredensial Outstand asli                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| **Baca dulu** | `05-architecture/integration-layer.md`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done — KI-072 (Pinterest `board_id`) selesai diimplementasikan via ADR-118 (2026-09-25), 7/7 subtask tetap selesai |
+| **Domain** | integration |
+| **ADR** | ADR-005, ADR-019, ADR-040, ADR-059 |
+| **Terkait** | KI-003, KI-015, KI-067 (sebagian resolved via ADR-112, sisa scope KI-070 Resolved), KI-068 (Resolved via ADR-113), KI-069 (Resolved via ADR-114), KI-070 (Resolved 2026-09-24 — flow multi-halaman Facebook Pages via ADR-115/ADR-116, UI Mark UI Engineer, 2 bug fix Elon Backend Engineer), KI-071 (Resolved via ADR-117, 2026-09-25), KI-072 (Resolved via ADR-118, 2026-09-25 — `listPinterestBoards` + `board_id` opsional per-post), ADR-112, ADR-113, ADR-114, ADR-115, ADR-116, ADR-117, ADR-118 (`PROJECT_STATE.md` § Known Issues) |
+| **Depends** | T-028 ✅ (port + factory sudah ada) · kredensial Outstand asli |
+| **Read first** | `05-architecture/integration-layer.md` |
 
 Port `IOutstandAdapter` dan factory `getOutstandAdapter()` sudah ada. Factory **sengaja throw** jika `OUTSTAND_API_KEY` terisi tapi kode real adapter belum ada — bukan silent fallback ke Fake.
 
@@ -552,14 +552,14 @@ Detail teknis lengkap ada di docstring
 
 ### T-026 · Webhook handler Outstand
 
-| Field         | Value                                                                |
-| ------------- | -------------------------------------------------------------------- |
-| **Status**    | ✅ Done                                                              |
-| **Domain**    | integration                                                          |
-| **ADR**       | ADR-020, ADR-040, ADR-099, ADR-108, ADR-109                          |
-| **Terkait**   | KI-003 (via T-025), KI-015, KI-063 (baru, `publishedAt` tidak diisi) |
-| **Depends**   | T-025                                                                |
-| **Baca dulu** | `05-architecture/integration-layer.md`                               |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done |
+| **Domain** | integration |
+| **ADR** | ADR-020, ADR-040, ADR-099, ADR-108, ADR-109 |
+| **Terkait** | KI-003 (via T-025), KI-015, KI-063 (baru, `publishedAt` tidak diisi) |
+| **Depends** | T-025 |
+| **Read first** | `05-architecture/integration-layer.md` |
 
 `/api/webhooks/outstand` masih return 501. Model `OutstandWebhookEvent` sudah ada di schema, `OUTSTAND_WEBHOOK_SECRET` sudah didefinisikan di `src/lib/env.ts` tapi belum dipakai.
 
@@ -590,14 +590,14 @@ formal untuk itu.
 
 ### T-027 · Job runner + Railway Cron
 
-| Field         | Value                                                                                                                                                                                                                                                                     |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done (5/5 subtask)                                                                                                                                                                                                                                                     |
-| **Domain**    | platform                                                                                                                                                                                                                                                                  |
-| **ADR**       | ADR-022, ADR-028, ADR-032, ADR-040, ADR-108, ADR-109                                                                                                                                                                                                                      |
-| **Terkait**   | KI-003 (via T-025), KI-015, KI-025 (Railway belum pernah dibuat — job runner ini baru config-as-code, provisioning aktual masih blocked), KI-062 (baru, formula backoff `background-jobs.md` self-contradictory), KI-063 (baru, `PublishingPost.publishedAt` tidak diisi) |
-| **Depends**   | T-025                                                                                                                                                                                                                                                                     |
-| **Baca dulu** | `05-architecture/background-jobs.md` · `06-engineering/deployment-infrastructure.md`                                                                                                                                                                                      |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (5/5 subtask) |
+| **Domain** | platform |
+| **ADR** | ADR-022, ADR-028, ADR-032, ADR-040, ADR-108, ADR-109 |
+| **Terkait** | KI-003 (via T-025), KI-015, KI-025 (Railway belum pernah dibuat — job runner ini baru config-as-code, provisioning aktual masih blocked), KI-062 (baru, formula backoff `background-jobs.md` self-contradictory), KI-063 (baru, `PublishingPost.publishedAt` tidak diisi) |
+| **Depends** | T-025 |
+| **Read first** | `05-architecture/background-jobs.md` · `06-engineering/deployment-infrastructure.md` |
 
 **Selesai (2026-09-17, Elon Backend Engineer → Ridwan Architecture Reviewer 2 putaran → Najwa QA Engineer):** seluruh 5/5 subtask tuntas.
 
@@ -638,13 +638,13 @@ formal untuk itu.
 
 ### T-029 · Publish Now
 
-| Field         | Value                                                                                                            |
-| ------------- | ---------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done                                                                                                          |
-| **Domain**    | publishing                                                                                                       |
-| **ADR**       | ADR-047, ADR-039, ADR-049, ADR-059, ADR-074                                                                      |
-| **Depends**   | T-025 (untuk jalur nyata — sementara tetap via `FakeOutstandAdapter`)                                            |
-| **Baca dulu** | `04-ux/key-screen-patterns.md` (KSP-05-F12) · `04-ux/user-flows.md` (UXP-04) · `02-product/roles-permissions.md` |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done |
+| **Domain** | publishing |
+| **ADR** | ADR-047, ADR-039, ADR-049, ADR-059, ADR-074 |
+| **Depends** | T-025 (untuk jalur nyata — sementara tetap via `FakeOutstandAdapter`) |
+| **Read first** | `04-ux/key-screen-patterns.md` (KSP-05-F12) · `04-ux/user-flows.md` (UXP-04) · `02-product/roles-permissions.md` |
 
 **Update 2026-08-18 — koreksi:** belum ada di kode (`grep publishNow` nol hasil di `src/`), tapi desainnya **sudah ada** di Claude Design (project "Social Media Management") — catatan lama di sini ("belum ada... maupun di App Prototype") salah dan sudah usang:
 
@@ -669,13 +669,13 @@ Jadi T-029.4/.5/.6 di bawah **desainnya sudah tersedia** — sisa pekerjaan murn
 
 ### T-030 · Cancel Schedule + dialog konfirmasi
 
-| Field         | Value                                                                                                                                                                  |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done — bagian Queue selesai via T-032.4 (2026-08-20); bagian Calendar selesai via T-030.3 (2026-10-13)                                                              |
-| **Domain**    | publishing                                                                                                                                                             |
-| **ADR**       | ADR-049 (Tier 2)                                                                                                                                                       |
-| **Depends**   | T-028 ✅, T-032 ✅ (aksi dipicu dari Queue — selesai), T-033 ✅ (Calendar view selesai 2026-08-28, tapi tidak menambahkan entry point Cancel Schedule — lihat catatan) |
-| **Baca dulu** | `04-ux/key-screen-patterns.md`                                                                                                                                         |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done — bagian Queue selesai via T-032.4 (2026-08-20); bagian Calendar selesai via T-030.3 (2026-10-13) |
+| **Domain** | publishing |
+| **ADR** | ADR-049 (Tier 2) |
+| **Depends** | T-028 ✅, T-032 ✅ (aksi dipicu dari Queue — selesai), T-033 ✅ (Calendar view selesai 2026-08-28, tapi tidak menambahkan entry point Cancel Schedule — lihat catatan) |
+| **Read first** | `04-ux/key-screen-patterns.md` |
 
 **Catatan (2026-08-20):** T-030.1/.2/.3 sudah diimplementasikan penuh sebagai bagian **T-032.4** (lihat catatan di sana) — bukan pekerjaan terpisah. Ditutup untuk konteks Queue; ketiga checkbox di bawah ditandai selesai untuk bagian itu. Reuse `cancelScheduleAction`/`AlertDialog` yang sama untuk Calendar, bukan re-implementasi.
 
@@ -689,13 +689,13 @@ Jadi T-029.4/.5/.6 di bawah **desainnya sudah tersedia** — sisa pekerjaan murn
 
 ### T-031 · Redirect otomatis ke sub-screen tujuan setelah aksi terminal
 
-| Field         | Value                          |
-| ------------- | ------------------------------ |
-| **Status**    | ✅ Done                        |
-| **Domain**    | UI                             |
-| **ADR**       | ADR-054                        |
-| **Depends**   | T-029 ✅, T-032, T-034         |
-| **Baca dulu** | `04-ux/navigation-patterns.md` |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done |
+| **Domain** | UI |
+| **ADR** | ADR-054 |
+| **Depends** | T-029 ✅, T-032, T-034 |
+| **Read first** | `04-ux/navigation-patterns.md` |
 
 Bukan task besar berdiri sendiri — cukup diselaraskan saat task tujuannya dikerjakan.
 
@@ -712,14 +712,14 @@ Ketiga screen ini masih placeholder "Scaffold — implementasi fitur di M8".
 
 ### T-032 · Queue management
 
-| Field         | Value                                                                                                                                           |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done                                                                                                                                         |
-| **Domain**    | publishing                                                                                                                                      |
-| **ADR**       | ADR-046, ADR-083                                                                                                                                |
-| **Depends**   | T-028 ✅                                                                                                                                        |
-| **Terkait**   | KI-032 (Publish Now dari Queue belum auto-advance — `getDraftAction` belum preload target akun terjadwal)                                       |
-| **Baca dulu** | `04-ux/key-screen-patterns.md` (KSP-03, amandemen ADR-083) · `05-architecture/domain-model.md` (entity `QueueSlot` sudah dihapus dari baseline) |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done |
+| **Domain** | publishing |
+| **ADR** | ADR-046, ADR-083 |
+| **Depends** | T-028 ✅ |
+| **Terkait** | KI-032 (Publish Now dari Queue belum auto-advance — `getDraftAction` belum preload target akun terjadwal) |
+| **Read first** | `04-ux/key-screen-patterns.md` (KSP-03, amandemen ADR-083) · `05-architecture/domain-model.md` (entity `QueueSlot` sudah dihapus dari baseline) |
 
 Model Prisma `PublishingQueueSlot` sudah ada di schema **tanpa service apapun** — **jangan dipakai** untuk implementasi T-032.2 (ADR-083 menganggapnya deprecated, Queue dihitung langsung dari `PublishingPost`/`PublishingPostTarget`).
 
@@ -741,13 +741,13 @@ Model Prisma `PublishingQueueSlot` sudah ada di schema **tanpa service apapun** 
 
 ### T-033 · Calendar view
 
-| Field         | Value                                                                                                                                                                                                     |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done                                                                                                                                                                                                   |
-| **Domain**    | publishing                                                                                                                                                                                                |
-| **ADR**       | ADR-023 (manual refresh, bukan realtime — **amandemen ADR-094** untuk Calendar), ADR-046, **ADR-090** (Popover klik item, khusus Calendar; komponen dikoreksi **ADR-091** dari HoverCard menjadi Popover) |
-| **Depends**   | T-028 ✅                                                                                                                                                                                                  |
-| **Baca dulu** | `04-ux/key-screen-patterns.md` (KSP-02, direvisi per ADR-090) · `04-ux/navigation-patterns.md` (NP-D15) · `05-architecture/realtime-strategy.md`                                                          |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done |
+| **Domain** | publishing |
+| **ADR** | ADR-023 (manual refresh, bukan realtime — **amandemen ADR-094** untuk Calendar), ADR-046, **ADR-090** (Popover klik item, khusus Calendar; komponen dikoreksi **ADR-091** dari HoverCard menjadi Popover) |
+| **Depends** | T-028 ✅ |
+| **Read first** | `04-ux/key-screen-patterns.md` (KSP-02, direvisi per ADR-090) · `04-ux/navigation-patterns.md` (NP-D15) · `05-architecture/realtime-strategy.md` |
 
 Data kalender **tidak** realtime — pakai manual refresh (ADR-023 membatasi Realtime hanya untuk tabel `notifications`).
 
@@ -789,14 +789,14 @@ Data kalender **tidak** realtime — pakai manual refresh (ADR-023 membatasi Rea
 
 ### T-034 · Publishing History + detail post
 
-| Field         | Value                                                                                                                                                                                                                                                                                                                     |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done                                                                                                                                                                                                                                                                                                                   |
-| **Domain**    | publishing                                                                                                                                                                                                                                                                                                                |
-| **ADR**       | ADR-046, ADR-092, ADR-103                                                                                                                                                                                                                                                                                                 |
-| **Depends**   | T-026 ✅ (status akhir datang dari webhook — sudah Done 2026-09-07, tidak lagi memblokir)                                                                                                                                                                                                                                 |
-| **Terkait**   | KI-048 (Resolved 2026-09-08 — App Prototype diwire + desain dikonfirmasi King Rezi), KI-049 (gap `failedAt`/`failureReason`), KI-050 (gap meta author di halaman detail post), KI-051 (Badge shadcn belum ada varian success), KI-052 (Resolved 2026-10-12 — hydration warning `formatRelativeTime` di `HistoryList.tsx`) |
-| **Baca dulu** | `04-ux/key-screen-patterns.md`                                                                                                                                                                                                                                                                                            |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done |
+| **Domain** | publishing |
+| **ADR** | ADR-046, ADR-092, ADR-103 |
+| **Depends** | T-026 ✅ (status akhir datang dari webhook — sudah Done 2026-09-07, tidak lagi memblokir) |
+| **Terkait** | KI-048 (Resolved 2026-09-08 — App Prototype diwire + desain dikonfirmasi King Rezi), KI-049 (gap `failedAt`/`failureReason`), KI-050 (gap meta author di halaman detail post), KI-051 (Badge shadcn belum ada varian success), KI-052 (Resolved 2026-10-12 — hydration warning `formatRelativeTime` di `HistoryList.tsx`) |
+| **Read first** | `04-ux/key-screen-patterns.md` |
 
 Route `/publish/history` dan `/publish/history/[postId]` sudah ada sebagai placeholder.
 
@@ -941,13 +941,13 @@ hydration warning pada `formatRelativeTime` di `HistoryList.tsx`
 
 ### T-035 · Delete Post + dialog konfirmasi
 
-| Field         | Value                          |
-| ------------- | ------------------------------ |
-| **Status**    | ✅ Done (2026-09-10)           |
-| **Domain**    | publishing                     |
-| **ADR**       | ADR-049 (Tier 2)               |
-| **Depends**   | T-022 ✅                       |
-| **Baca dulu** | `04-ux/key-screen-patterns.md` |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (2026-09-10) |
+| **Domain** | publishing |
+| **ADR** | ADR-049 (Tier 2) |
+| **Depends** | T-022 ✅ |
+| **Read first** | `04-ux/key-screen-patterns.md` |
 
 **Scope T-035.3 dipersempit eksplisit oleh King Rezi (2026-09-10, lewat
 `AskUserQuestion`)** — bukan asumsi AI: entry point Delete Post **hanya di
@@ -1000,13 +1000,13 @@ King Rezi di browser asli kalau ingin memastikan 100%.
 
 ### T-036 · In-app notification + Supabase Realtime
 
-| Field         | Value                                                                                                                                                                                                                                                   |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done                                                                                                                                                                                                                                                 |
-| **Domain**    | notification                                                                                                                                                                                                                                            |
-| **ADR**       | ADR-023, ADR-030 (Supabase JWT)                                                                                                                                                                                                                         |
-| **Depends**   | T-026 ✅ (sumber event notifikasi) · T-093 ✅ (accept-invite — butuh ≥2 akun nyata di satu workspace untuk verifikasi notifikasi antar-user, rantai ditetapkan 2026-08-28 saat merencanakan ADR-094; T-093 sudah Done 2026-08-31, tidak lagi memblokir) |
-| **Baca dulu** | `05-architecture/realtime-strategy.md` · `apps/web/src/lib/better-auth/supabase-jwt.ts`                                                                                                                                                                 |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done |
+| **Domain** | notification |
+| **ADR** | ADR-023, ADR-030 (Supabase JWT) |
+| **Depends** | T-026 ✅ (sumber event notifikasi) · T-093 ✅ (accept-invite — butuh ≥2 akun nyata di satu workspace untuk verifikasi notifikasi antar-user, rantai ditetapkan 2026-08-28 saat merencanakan ADR-094; T-093 sudah Done 2026-08-31, tidak lagi memblokir) |
+| **Read first** | `05-architecture/realtime-strategy.md` · `apps/web/src/lib/better-auth/supabase-jwt.ts` |
 
 `Basic Notifications` berstatus **Should Have** di `mvp-definition.md` — ditempatkan di rilis ini karena hasil publish (`post.published` / `post.error`) tidak berguna tanpa cara memberi tahu pengguna. Domain `notification/` masih stub kosong; model `Notification` sudah ada di schema.
 
@@ -1212,13 +1212,15 @@ controlled) benar-benar menutup panel (`sheet-content` hilang dari DOM).
 
 ### T-037 · Perkaya aturan coding di `context/ctx-development.md`
 
-| Field         | Value                                                                                    |
-| ------------- | ---------------------------------------------------------------------------------------- |
-| **Status**    | 🟡 In Progress — kontinu by design, snapshot kedua (T-037.4–.6) sudah dicatat 2026-10-13 |
-| **Domain**    | DX                                                                                       |
-| **ADR**       | ADR-034                                                                                  |
-| **Depends**   | —                                                                                        |
-| **Baca dulu** | `06-engineering/dx-tooling.md` · `context/ctx-development.md`                            |
+> **Tracker:** GitHub issue #341 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
+| Field | Value |
+| --- | --- |
+| **Status** | 🟡 In Progress — kontinu by design, snapshot kedua (T-037.4–.6) sudah dicatat 2026-10-13 |
+| **Domain** | DX |
+| **ADR** | ADR-034 |
+| **Depends** | — |
+| **Read first** | `06-engineering/dx-tooling.md` · `context/ctx-development.md` |
 
 Berjalan **kontinu** selama rilis ini, bukan sekali selesai: setiap kali konvensi baru muncul dari praktik nyata (bukan teori), catat ke `ctx-development.md` supaya lapisan konteks yang dibaca setiap agent tidak menjadi basi. Prioritas rendah — tidak memblokir rilis.
 
@@ -1233,6 +1235,8 @@ Berjalan **kontinu** selama rilis ini, bukan sekali selesai: setiap kali konvens
 
 **Snapshot kedua (2026-10-13):** T-037.4–.6 dicatat sebagai aturan #18–#20 di `context/ctx-development.md` (section "Dari praktik yang sudah terbukti di kode"), plus dua butir checklist sebelum task kode selesai. Aturan git bergeser jadi #21–#22. Preseden diverifikasi di kode: `toActionError` / `ExternalServiceError` di `lib/utils/errors.ts` dan `getOutstandAdapter()`; `withCurrentUser` di `lib/prisma/with-current-user.ts` (dipakai repository publishing, workspace, analytics, media, notification, engagement); port baru tanpa awalan `I` (`PostMediaLookupPort`, `EnqueueAnalyticsSyncAccountsPort`). Detail panjang tetap di `code-conventions.md` (CC-D01, CC-D02, CC-D04) — file konteks hanya menyimpan aturan operasional. Task tetap `🟡 In Progress`.
 
+**Snapshot ketiga (2026-11-02, gelombang C2 S-003):** konvensi E2E dari praktik nyata dicatat sebagai aturan #21–#23 di `context/ctx-development.md`: gerbang hidrasi (T-193.2, `waitUntilHydrated`), opt-in env untuk tes yang menulis ke staging (`E2E_MCP_SCHEDULE`, `E2E_MCP_DRAFTS`, `E2E_MCP_UPLOAD`), dan tes penghabis kuota paling akhir. Aturan git bergeser jadi #24–#25. Preseden dibaca di `apps/web/e2e/support/mcp.ts` dan `mcp.e2e.ts`. Keputusan King Rezi (2026-11-02): "hijau" untuk T-153.4, T-155.7, T-156.5, T-157.1 berarti run staging (`workflow_dispatch`), karena `mcp.e2e.ts` tidak bisa jalan lokal. Task tetap `🟡 In Progress`.
+
 **Koreksi review (2026-10-13):** aturan #18 dibatasi ke Server Action yang mengembalikan `{ error }` — `markNotificationReadAction` (`void` + `redirect`) dan `getCalendarPostAction` (`null`) tidak dipaksa lewat `toActionError()`. Aturan #19 mencakup baca dan tulis, dan query di dalam callback wajib memakai client `tx`. Catatan 2026-09-08 tidak lagi menyebut nomor #18 sebagai butir Testing.
 
 ---
@@ -1241,13 +1245,13 @@ Berjalan **kontinu** selama rilis ini, bukan sekali selesai: setiap kali konvens
 
 ### T-090 · Import Posts dari Social Account (status `Imported`, read-only)
 
-| Field         | Value                                                                                                                                                                                                                    |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Status**    | ✅ Done (5/5 subtask, 2026-10-08)                                                                                                                                                                                        |
-| **Domain**    | publishing                                                                                                                                                                                                               |
-| **ADR**       | ADR-093                                                                                                                                                                                                                  |
-| **Depends**   | T-013.1–.3 ✅ (Connect Account — trigger otomatis; sisa T-013.4 operasional) · T-025 (real adapter, Fake dulu pola ADR-059) · T-034 (History, untuk tampilan lengkap — bagian Calendar bisa jalan duluan tanpa menunggu) |
-| **Baca dulu** | `05-architecture/integration-layer.md` · `05-architecture/background-jobs.md` · `05-architecture/domain-model.md` · `decisions/ADR-093-import-posts-dari-social-account-status-imported-read-only.md`                    |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (5/5 subtask, 2026-10-08) |
+| **Domain** | publishing |
+| **ADR** | ADR-093 |
+| **Depends** | T-013.1–.3 ✅ (Connect Account — trigger otomatis; sisa T-013.4 operasional) · T-025 (real adapter, Fake dulu pola ADR-059) · T-034 (History, untuk tampilan lengkap — bagian Calendar bisa jalan duluan tanpa menunggu) |
+| **Read first** | `05-architecture/integration-layer.md` · `05-architecture/background-jobs.md` · `05-architecture/domain-model.md` · `decisions/ADR-093-import-posts-dari-social-account-status-imported-read-only.md` |
 
 Outstand punya endpoint berbayar `POST /v1/social-accounts/{id}/imports` untuk menarik post yang dibuat langsung di platform sosial (bukan lewat tool kita) — ditemukan saat diskusi Realtime Calendar (2026-08-28), dikerjakan sebagai fitur terpisah (ADR-093). Tiga jalur trigger (otomatis saat connect, periodik cron harian, manual dari Settings) dengan pengaman biaya berlapis karena endpoint ini berbayar — lihat ADR-093 untuk detail lengkap tiap keputusan.
 
@@ -1325,14 +1329,14 @@ Test unit final: 3 kasus baru (resolve lewat owner lookup; owner lookup kosong �
 
 ### T-112 · Wiring `IOutstandAdapter.importPosts`/`fetchImportJobStatus` ke endpoint Outstand sungguhan
 
-| Field         | Value                                                                                                                                                                                                                                       |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done (5/5 subtask, 2026-10-09)                                                                                                                                                                                                           |
-| **Domain**    | integration                                                                                                                                                                                                                                 |
-| **ADR**       | ADR-093, ADR-119 (pola stub-throw "throw loud" alih-alih Fake di produksi), ADR-123 (wiring sungguhan — breaking change signature `fetchImportJobStatus` + pemetaan status `partial`)                                                       |
-| **Terkait**   | T-090 ✅ (seluruh plumbing aplikasi — DB, job trigger, UI — sudah selesai dan terverifikasi; task ini HANYA menyisakan panggilan HTTP sungguhannya)                                                                                         |
-| **Depends**   | `OUTSTAND_API_KEY` (sudah tersedia) · verifikasi wire-format `POST /v1/social-accounts/{id}/imports` terhadap OpenAPI spec resmi Outstand (belum pernah dilakukan — beda dari endpoint lain di `RealOutstandAdapter` yang sudah)            |
-| **Baca dulu** | `05-architecture/integration-layer.md` · `decisions/ADR-093-import-posts-dari-social-account-status-imported-read-only.md` · `apps/web/src/lib/adapters/outstand/real-outstand-adapter.ts` (docstring `importPosts`/`fetchImportJobStatus`) |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (5/5 subtask, 2026-10-09) |
+| **Domain** | integration |
+| **ADR** | ADR-093, ADR-119 (pola stub-throw "throw loud" alih-alih Fake di produksi), ADR-123 (wiring sungguhan — breaking change signature `fetchImportJobStatus` + pemetaan status `partial`) |
+| **Terkait** | T-090 ✅ (seluruh plumbing aplikasi — DB, job trigger, UI — sudah selesai dan terverifikasi; task ini HANYA menyisakan panggilan HTTP sungguhannya) |
+| **Depends** | `OUTSTAND_API_KEY` (sudah tersedia) · verifikasi wire-format `POST /v1/social-accounts/{id}/imports` terhadap OpenAPI spec resmi Outstand (belum pernah dilakukan — beda dari endpoint lain di `RealOutstandAdapter` yang sudah) |
+| **Read first** | `05-architecture/integration-layer.md` · `decisions/ADR-093-import-posts-dari-social-account-status-imported-read-only.md` · `apps/web/src/lib/adapters/outstand/real-outstand-adapter.ts` (docstring `importPosts`/`fetchImportJobStatus`) |
 
 Ditemukan King Rezi (2026-10-08) saat testing manual "Sync Now" lewat browser+DB
 Supabase dev sungguhan (akun Facebook "Cook It Real Good") — awalnya dikira
@@ -1481,14 +1485,14 @@ konsisten semangat ADR-123, bukan amandemen keputusannya).
 
 ### T-113 · Simpan `outstandPostId` untuk post hasil Import supaya comment-nya ikut ter-sync ke Engage Inbox
 
-| Field         | Value                                                                                                                                                                                                                                                                                                                         |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done (4/4 subtask, 2026-10-15)                                                                                                                                                                                                                                                                                             |
-| **Domain**    | integration                                                                                                                                                                                                                                                                                                                   |
-| **ADR**       | — (bug fix, melengkapi desain yang sudah ada di ADR-093/ADR-113/ADR-123, bukan mengubah baseline)                                                                                                                                                                                                                             |
-| **Terkait**   | KI-090, T-090, T-051 (`SyncCommentsUseCase`), T-112                                                                                                                                                                                                                                                                           |
-| **Depends**   | — (seluruh plumbing Import Posts & comment sync sudah selesai; ini murni mengisi satu field yang hilang)                                                                                                                                                                                                                      |
-| **Baca dulu** | `apps/web/src/lib/adapters/outstand/real-outstand-adapter.ts` (`fetchImportJobStatus`, docstring `GET /v1/posts`) · `apps/web/src/lib/repositories/publishing/publishing.repository.ts` (`upsertImportedPosts`, `listSyncablePostsByConnectedAccount`) · `apps/web/src/domains/engagement/services/sync-comments.use-case.ts` |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (4/4 subtask, 2026-10-15) |
+| **Domain** | integration |
+| **ADR** | — (bug fix, melengkapi desain yang sudah ada di ADR-093/ADR-113/ADR-123, bukan mengubah baseline) |
+| **Terkait** | KI-090, T-090, T-051 (`SyncCommentsUseCase`), T-112 |
+| **Depends** | — (seluruh plumbing Import Posts & comment sync sudah selesai; ini murni mengisi satu field yang hilang) |
+| **Read first** | `apps/web/src/lib/adapters/outstand/real-outstand-adapter.ts` (`fetchImportJobStatus`, docstring `GET /v1/posts`) · `apps/web/src/lib/repositories/publishing/publishing.repository.ts` (`upsertImportedPosts`, `listSyncablePostsByConnectedAccount`) · `apps/web/src/domains/engagement/services/sync-comments.use-case.ts` |
 
 Promosi dari **KI-090** (ditemukan King Rezi 2026-10-15). Comment pada post
 hasil **Import Posts** (status `Imported`, T-090) tidak pernah masuk ke
@@ -1602,14 +1606,14 @@ lingkungan dev, perlu diselidiki terpisah kalau relevan ke depan.
 
 ### T-114 · Backfill otomatis `outstandPostId` untuk post Imported lama saat Sync Now/periodik berjalan
 
-| Field         | Value                                                                                                                                                                                                                                                                                   |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done (5/5 subtask, 2026-10-15)                                                                                                                                                                                                                                                       |
-| **Domain**    | integration                                                                                                                                                                                                                                                                             |
-| **ADR**       | — (perluasan T-113, bukan perubahan baseline)                                                                                                                                                                                                                                           |
-| **Terkait**   | T-113, KI-090, T-090, T-051                                                                                                                                                                                                                                                             |
-| **Depends**   | T-113 ✅                                                                                                                                                                                                                                                                                |
-| **Baca dulu** | `apps/web/src/domains/publishing/services/import-posts-trigger.use-case.ts` (`runImportSync`) · `apps/web/src/lib/repositories/publishing/upsert-imported-posts.ts` · `apps/web/src/lib/adapters/outstand/real-outstand-adapter.ts` (`fetchImportJobStatus`, docstring `GET /v1/posts`) |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (5/5 subtask, 2026-10-15) |
+| **Domain** | integration |
+| **ADR** | — (perluasan T-113, bukan perubahan baseline) |
+| **Terkait** | T-113, KI-090, T-090, T-051 |
+| **Depends** | T-113 ✅ |
+| **Read first** | `apps/web/src/domains/publishing/services/import-posts-trigger.use-case.ts` (`runImportSync`) · `apps/web/src/lib/repositories/publishing/upsert-imported-posts.ts` · `apps/web/src/lib/adapters/outstand/real-outstand-adapter.ts` (`fetchImportJobStatus`, docstring `GET /v1/posts`) |
 
 T-113 (2026-10-15) hanya memperbaiki `outstandPostId` untuk post Imported
 **baru ke depan** — post Imported yang sudah ada SEBELUM fix itu tetap
@@ -1705,14 +1709,16 @@ menjangkau seluruh post, data-nya saja yang kosong.
 
 ### T-115 · Wiring cron harian Import Posts Trigger periodik (`triggerPeriodicForAccounts`) ke job runner produksi
 
-| Field         | Value                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | 🟡 In Progress (4/5, sisa T-115.5)                                                                                                                                                                                                                                                                                                                                                                                                       |
-| **Domain**    | integration                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| **ADR**       | — (menuntaskan desain yang SUDAH Accepted di ADR-093 poin 7, bukan keputusan baru)                                                                                                                                                                                                                                                                                                                                                       |
-| **Terkait**   | T-090, T-048 (pola fan-out JOB-04 dijadikan referensi langsung), T-112, KI-088                                                                                                                                                                                                                                                                                                                                                           |
-| **Depends**   | T-090 ✅, T-112 ✅ (plumbing Import Posts manual/auto sudah lengkap & terverifikasi; task ini murni menyambung jalur periodik yang sejak awal memang didesain tapi belum pernah di-wire)                                                                                                                                                                                                                                                 |
-| **Baca dulu** | `apps/web/src/domains/publishing/services/import-posts-trigger.use-case.ts` (`triggerPeriodicForAccounts`, `runImportSync`) · `apps/web/src/domains/analytics/services/enqueue-analytics-sync.ts` (pola fan-out `executeIfDue` yang akan di-reuse) · `apps/web/src/app/api/jobs/run/route.ts` (composition root tempat handler didaftarkan) · `decisions/ADR-093-import-posts-dari-social-account-status-imported-read-only.md` (poin 7) |
+> **Tracker:** GitHub issue #342 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
+| Field | Value |
+| --- | --- |
+| **Status** | 🟡 In Progress (4/5, sisa T-115.5) |
+| **Domain** | integration |
+| **ADR** | — (menuntaskan desain yang SUDAH Accepted di ADR-093 poin 7, bukan keputusan baru) |
+| **Terkait** | T-090, T-048 (pola fan-out JOB-04 dijadikan referensi langsung), T-112, KI-088 |
+| **Depends** | T-090 ✅, T-112 ✅ (plumbing Import Posts manual/auto sudah lengkap & terverifikasi; task ini murni menyambung jalur periodik yang sejak awal memang didesain tapi belum pernah di-wire) |
+| **Read first** | `apps/web/src/domains/publishing/services/import-posts-trigger.use-case.ts` (`triggerPeriodicForAccounts`, `runImportSync`) · `apps/web/src/domains/analytics/services/enqueue-analytics-sync.ts` (pola fan-out `executeIfDue` yang akan di-reuse) · `apps/web/src/app/api/jobs/run/route.ts` (composition root tempat handler didaftarkan) · `decisions/ADR-093-import-posts-dari-social-account-status-imported-read-only.md` (poin 7) |
 
 Ditemukan King Rezi (2026-10-16) lewat diskusi "apakah post native Facebook
 otomatis masuk Postific?" — jawaban **pada tanggal itu** adalah tidak.
@@ -1800,13 +1806,13 @@ bahwa job jalan. Cron menit memanggil `executeIfDue()`.
 
 ### T-091 · Post `Published`/`Failed` jadi read-only (tidak bisa dibuka ke Draft Editor)
 
-| Field         | Value                                                                                                                        |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done — T-091.1 selesai (2026-10-13), T-091.2 selesai (2026-10-13)                                                         |
-| **Domain**    | publishing                                                                                                                   |
-| **ADR**       | — (bug-fix, tidak mengubah baseline — ditemukan bersamaan sesi ADR-093 tapi sengaja ditrack terpisah, lihat ADR-093 Context) |
-| **Depends**   | T-033.8 ✅ (Popover, tempat celah ini ditemukan)                                                                             |
-| **Baca dulu** | `apps/web/src/app/(app)/publish/calendar/components/CalendarPostPopover.tsx`                                                 |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done — T-091.1 selesai (2026-10-13), T-091.2 selesai (2026-10-13) |
+| **Domain** | publishing |
+| **ADR** | — (bug-fix, tidak mengubah baseline — ditemukan bersamaan sesi ADR-093 tapi sengaja ditrack terpisah, lihat ADR-093 Context) |
+| **Depends** | T-033.8 ✅ (Popover, tempat celah ini ditemukan) |
+| **Read first** | `apps/web/src/app/(app)/publish/calendar/components/CalendarPostPopover.tsx` |
 
 Ditemukan saat diskusi ADR-093 (2026-08-28): post berstatus `Published`/`Failed` — dikirim lewat tool kita sendiri, **bukan** hasil import — saat ini masih bisa dibuka ke Draft Editor lewat CTA "Buka Draft Editor" di Popover Calendar (`CalendarPostPopover.tsx:174-182`, tidak ada pengecualian status). Post yang sudah live di platform sosial seharusnya tidak bisa diedit lagi dari sini.
 
@@ -1823,13 +1829,13 @@ Ditemukan saat diskusi ADR-093 (2026-08-28): post berstatus `Published`/`Failed`
 
 ### T-092 · Realtime Calendar/Queue/Drafts/History via Supabase Realtime
 
-| Field         | Value                                                                                                                                                                                                                              |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done                                                                                                                                                                                                                            |
-| **Domain**    | publishing                                                                                                                                                                                                                         |
-| **ADR**       | ADR-094 (amandemen RT-D01/RT-D02)                                                                                                                                                                                                  |
-| **Depends**   | **T-036** (hard dependency — wiring generic Supabase Realtime + Better Auth↔Supabase JWT bridge dibangun di sana dulu, task ini reuse) · T-034 (khusus T-092.6, History belum dibangun)                                            |
-| **Baca dulu** | `05-architecture/realtime-strategy.md` · `05-architecture/database-strategy.md` (RLS Policy Pattern) · `05-architecture/auth-architecture.md` · `decisions/ADR-094-perluasan-supabase-realtime-publishing-posts-granular-patch.md` |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done |
+| **Domain** | publishing |
+| **ADR** | ADR-094 (amandemen RT-D01/RT-D02) |
+| **Depends** | **T-036** (hard dependency — wiring generic Supabase Realtime + Better Auth↔Supabase JWT bridge dibangun di sana dulu, task ini reuse) · T-034 (khusus T-092.6, History belum dibangun) |
+| **Read first** | `05-architecture/realtime-strategy.md` · `05-architecture/database-strategy.md` (RLS Policy Pattern) · `05-architecture/auth-architecture.md` · `decisions/ADR-094-perluasan-supabase-realtime-publishing-posts-granular-patch.md` |
 
 Lahir dari diskusi King Rezi soal kolaborasi tim ala Buffer (user A ubah draft/schedule, user B lihat langsung tanpa refresh manual) — dirancang terpisah dari fitur Import Posts (T-090/T-091, ADR-093). Channel per-workspace (`publishing_posts:{workspaceId}`, event `INSERT`/`UPDATE`, filter `workspace_id`), strategi update **granular client-side patch** (bukan full `router.refresh()`) — lihat ADR-094 untuk detail lengkap tiap keputusan.
 
@@ -2057,14 +2063,14 @@ menjadi syaratnya (T-092.3–T-092.6) — **KI-057 Resolved**, lihat
 
 ### T-104 · Konsistensi kriteria status Drafts — `listDrafts` vs granular patch Realtime
 
-| Field         | Value                                                                                                                        |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done                                                                                                                      |
-| **Domain**    | publishing                                                                                                                   |
-| **ADR**       | ADR-094 (kriteria tampilan Drafts)                                                                                           |
-| **Terkait**   | T-092.5 (granular patch Realtime — Drafts, tempat gap ini ditemukan)                                                         |
-| **Depends**   | —                                                                                                                            |
-| **Baca dulu** | `decisions/ADR-094-perluasan-supabase-realtime-publishing-posts-granular-patch.md` · `tickets/v02-publishing-mvp.md` § T-092 |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done |
+| **Domain** | publishing |
+| **ADR** | ADR-094 (kriteria tampilan Drafts) |
+| **Terkait** | T-092.5 (granular patch Realtime — Drafts, tempat gap ini ditemukan) |
+| **Depends** | — |
+| **Read first** | `decisions/ADR-094-perluasan-supabase-realtime-publishing-posts-granular-patch.md` · `tickets/v02-publishing-mvp.md` § T-092 |
 
 Ditemukan saat implementasi **T-092.5** (granular patch Realtime — Drafts)
 oleh Prabowo Feature Engineer: `PublishingService.listDrafts` (dipakai
@@ -2105,14 +2111,14 @@ task/subtask formal baru di sini.
 
 ### T-106 · Hapus `FakeOutstandAdapter` dari jalur produksi
 
-| Field         | Value                                                                                                                                                                                                                                            |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Status**    | ✅ Done (2026-09-25) — T-106.5 menutup sisa data Fake/mock                                                                                                                                                                                       |
-| **Domain**    | integration                                                                                                                                                                                                                                      |
-| **ADR**       | ADR-119 (amandemen ADR-059)                                                                                                                                                                                                                      |
-| **Terkait**   | T-025 ✅ (real adapter sudah ada) · T-028 (factory + Fake awal)                                                                                                                                                                                  |
-| **Depends**   | T-025 ✅ · `OUTSTAND_API_KEY` terisi di setiap proses yang menjalankan app (lokal, Railway staging, cron)                                                                                                                                        |
-| **Baca dulu** | `decisions/ADR-119-hapus-fake-outstand-adapter-wajib-api-key.md` · `decisions/ADR-059-fake-outstandadapter-persistensi-nyata-schedule-tanpa-kredensial-outstand-asli.md` · `apps/web/src/lib/adapters/outstand/index.ts` · `AGENTS.md` aturan 19 |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (2026-09-25) — T-106.5 menutup sisa data Fake/mock |
+| **Domain** | integration |
+| **ADR** | ADR-119 (amandemen ADR-059) |
+| **Terkait** | T-025 ✅ (real adapter sudah ada) · T-028 (factory + Fake awal) |
+| **Depends** | T-025 ✅ · `OUTSTAND_API_KEY` terisi di setiap proses yang menjalankan app (lokal, Railway staging, cron) |
+| **Read first** | `decisions/ADR-119-hapus-fake-outstand-adapter-wajib-api-key.md` · `decisions/ADR-059-fake-outstandadapter-persistensi-nyata-schedule-tanpa-kredensial-outstand-asli.md` · `apps/web/src/lib/adapters/outstand/index.ts` · `AGENTS.md` aturan 19 |
 
 King Rezi meminta (2026-09-25) `FakeOutstandAdapter` dihilangkan dari jalur
 produksi. Sebelumnya `getOutstandAdapter()` fallback ke Fake saat
@@ -2145,13 +2151,13 @@ memakai double lokal di file tes (bukan singleton Fake). Rule 19 `AGENTS.md`
 
 ### T-107 · Isi `PublishingPost.publishedAt`/`failedAt`/`failureReason` di jalur mark outcome
 
-| Field         | Value                                                                                                                                                                                          |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done (2026-09-28)                                                                                                                                                                           |
-| **Domain**    | publishing                                                                                                                                                                                     |
-| **ADR**       | —                                                                                                                                                                                              |
-| **Depends**   | T-027 ✅, T-029 ✅, T-034 ✅                                                                                                                                                                   |
-| **Baca dulu** | `05-architecture/domain-model.md` · `apps/web/src/domains/publishing/repositories/publishing.repository.ts` (`markPostPublished`/`markPostFailed`)                                             |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (2026-09-28) |
+| **Domain** | publishing |
+| **ADR** | — |
+| **Depends** | T-027 ✅, T-029 ✅, T-034 ✅ |
+| **Read first** | `05-architecture/domain-model.md` · `apps/web/src/domains/publishing/repositories/publishing.repository.ts` (`markPostPublished`/`markPostFailed`) |
 | **Ditemukan** | KI-049 (2026-09-08, Ridwan Architecture Reviewer, review T-034.1) + KI-063 (2026-09-17, Najwa QA Engineer, verifikasi T-027) — digabung satu task karena root cause & lokasi kode sama persis. |
 
 **Gap:** kolom `publishedAt`/`failedAt`/`failureReason` ada di schema Prisma `PublishingPost` tapi tidak pernah ditulis — `markPostPublished` hanya meng-update `status`, begitu juga `markPostFailed`. UI History punya fallback (`item.publishedAt ?? item.updatedAt`) jadi tidak berdampak visual sekarang, tapi data historis kosong permanen untuk seluruh post yang sudah tayang/gagal. Pesan error final per akun tetap ada lewat `HistoryItemTargetRecord.error` (KI-049 catat ini sebagai sumber data yang benar untuk sekarang) — task ini tidak mengubah itu, hanya mengisi field level-post yang selama ini kosong.
@@ -2180,13 +2186,13 @@ independen dari T-107.
 
 ### T-108 · Validasi Schedule tidak boleh ke waktu yang sudah lewat pada tanggal hari ini
 
-| Field         | Value                                                                                                               |
-| ------------- | ------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done (2026-09-28)                                                                                                |
-| **Domain**    | publishing · UI                                                                                                     |
-| **ADR**       | —                                                                                                                   |
-| **Depends**   | T-100 ✅ (Draft Editor `Modal.tsx` saat ini)                                                                        |
-| **Baca dulu** | `apps/web/src/app/(app)/components/draft-editor/Modal.tsx` (step Schedule)                                          |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (2026-09-28) |
+| **Domain** | publishing · UI |
+| **ADR** | — |
+| **Depends** | T-100 ✅ (Draft Editor `Modal.tsx` saat ini) |
+| **Read first** | `apps/web/src/app/(app)/components/draft-editor/Modal.tsx` (step Schedule) |
 | **Ditemukan** | KI-044 (2026-09-03, Najwa QA Engineer, verifikasi T-100.3) — sudah ada sejak sebelum migrasi shadcn, bukan regresi. |
 
 **Gap:** tidak ada validasi yang mencegah user men-Schedule post ke waktu yang sudah lewat pada tanggal hari ini (mis. jadwalkan jam 08:00 padahal sekarang sudah jam 11:48) — post berhasil masuk Queue tanpa penolakan/warning apa pun.
@@ -2206,14 +2212,14 @@ PASS (tidak regresi), boundary case PASS.
 
 ### T-111 · Restrukturisasi layout preview media post asli (History Detail & Post asal Engage)
 
-| Field         | Value                                                                                                                                                                  |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done (8/8 subtask, 2026-10-07) — restrukturisasi layout preview media (desktop + mobile, History Detail & Post asal Engage) tuntas total, menutup KI-083 sepenuhnya |
-| **Domain**    | publishing · engagement · UI                                                                                                                                           |
-| **ADR**       | —                                                                                                                                                                      |
-| **Depends**   | T-034.3 ✅, T-056 ✅, KI-082 Resolved (PR #144, wajib merge ke `staging` dulu sebelum T-111 dimulai — konfirmasi King Rezi)                                            |
-| **Baca dulu** | `04-ux/key-screen-patterns.md` · Claude Design project "Social Media Management" (`templates/publish-history-detail.html`, `templates/engage-inbox.html`)              |
-| **Ditemukan** | KI-083 (2026-10-06, King Rezi, setelah review hasil KI-082) — Promoted to T-111.                                                                                       |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (8/8 subtask, 2026-10-07) — restrukturisasi layout preview media (desktop + mobile, History Detail & Post asal Engage) tuntas total, menutup KI-083 sepenuhnya |
+| **Domain** | publishing · engagement · UI |
+| **ADR** | — |
+| **Depends** | T-034.3 ✅, T-056 ✅, KI-082 Resolved (PR #144, wajib merge ke `staging` dulu sebelum T-111 dimulai — konfirmasi King Rezi) |
+| **Read first** | `04-ux/key-screen-patterns.md` · Claude Design project "Social Media Management" (`templates/publish-history-detail.html`, `templates/engage-inbox.html`) |
+| **Ditemukan** | KI-083 (2026-10-06, King Rezi, setelah review hasil KI-082) — Promoted to T-111. |
 
 **Gap:** fix KI-082 (lihat di atas) menambahkan thumbnail media di kedua lokasi, tapi dalam kotak crop kecil berukuran tetap (`h-30 w-full object-contain` di History Detail; `size-11 object-contain` di Post asal Engage). King Rezi menilai ini belum merepresentasikan post asli dengan baik — media perlu tampil dengan **lebar dan tinggi sesuai ukuran aslinya**, menyerupai tampilan post di platform sosial medianya, bukan dipaksa masuk ke kotak kecil.
 
@@ -2226,7 +2232,7 @@ PASS (tidak regresi), boundary case PASS.
 
 **Urutan eksekusi (konfirmasi King Rezi, 2026-10-06):** PR #144 (KI-082) wajib merge ke `staging` dulu — T-111 TIDAK dikerjakan di atas branch/PR yang sama, baru dimulai setelah merge.
 
-- [x] **T-111.1** ✅ Done (2026-10-07, 3 revisi sama hari — final) — Claude Design: rancang ulang `templates/publish-history-detail.html` jadi **Modal/Dialog** (bukan hanya ubah ukuran media di struktur lama) — dikerjakan di sesi utama (bukan Neymar subagent, `DesignSync` gagal dimuat lagi di sesi subagent, pola sama § "Keterbatasan teknis" `.claude/agents/README.md`, izin eksplisit King Rezi 2026-10-06). Primitive FINAL: `.dialog-md-backdrop`+`.dialog-md` dengan **`.dialog-fs-header`+`.dialog-fs-body` SAJA — TIDAK PAKAI `.dialog-fs-footer`** (2 iterasi sempat pakai footer — "Published via X"/"Go to post", lalu list "Hasil per Akun" dengan scroll sendiri — keduanya dibatalkan: dua area scroll terpisah dalam satu dialog tidak enak dilihat, King Rezi). `.dialog-fs-body` (satu-satunya scroll area) berisi berurutan: caption → media natural-size → `.history-post-divider` → "Hasil per Akun" (paling bawah). Tiap baris "Hasil per Akun" punya **avatar+badge platform miliknya sendiri** (class `.history-target-account`, reuse `.channel-avatar-wrap`/`.channel-avatar`/`.channel-badge` dari sidebar, 28px/12px) menggantikan `.platform-dot`+nama platform generik — akurat per-target (draft paling awal sempat taruh 1 avatar representatif "target pertama published" di atas body — ambigu, sudah dibuang). LOCKED PATTERN, lihat komentar HTML di file + readme.md Screens section untuk riwayat lengkap 3 iterasi. **Catatan implementasi T-111.2:** caption perlu utility "linkify" baru (parse URL/#hashtag jadi `<a>`), belum ada di `apps/web/src` — scope kode baru, bukan sekadar styling.
+- [x] **T-111.1** ✅ Done (2026-10-07, 3 revisi sama hari — final) — Claude Design: rancang ulang `templates/publish-history-detail.html` jadi **Modal/Dialog** (bukan hanya ubah ukuran media di struktur lama) — dikerjakan di sesi utama (bukan Neymar subagent, `DesignSync` gagal dimuat lagi di sesi subagent, pola sama § "Technical limitation" `.claude/agents/README.md`, izin eksplisit King Rezi 2026-10-06). Primitive FINAL: `.dialog-md-backdrop`+`.dialog-md` dengan **`.dialog-fs-header`+`.dialog-fs-body` SAJA — TIDAK PAKAI `.dialog-fs-footer`** (2 iterasi sempat pakai footer — "Published via X"/"Go to post", lalu list "Hasil per Akun" dengan scroll sendiri — keduanya dibatalkan: dua area scroll terpisah dalam satu dialog tidak enak dilihat, King Rezi). `.dialog-fs-body` (satu-satunya scroll area) berisi berurutan: caption → media natural-size → `.history-post-divider` → "Hasil per Akun" (paling bawah). Tiap baris "Hasil per Akun" punya **avatar+badge platform miliknya sendiri** (class `.history-target-account`, reuse `.channel-avatar-wrap`/`.channel-avatar`/`.channel-badge` dari sidebar, 28px/12px) menggantikan `.platform-dot`+nama platform generik — akurat per-target (draft paling awal sempat taruh 1 avatar representatif "target pertama published" di atas body — ambigu, sudah dibuang). LOCKED PATTERN, lihat komentar HTML di file + readme.md Screens section untuk riwayat lengkap 3 iterasi. **Catatan implementasi T-111.2:** caption perlu utility "linkify" baru (parse URL/#hashtag jadi `<a>`), belum ada di `apps/web/src` — scope kode baru, bukan sekadar styling.
 - [x] **T-111.2** ✅ Done (2026-10-07) — Implementasi kode T-111.1 (`apps/web`, domain `publishing`, `HistoryDetail.tsx`)
 - [x] **T-111.3** ✅ Done (2026-10-07, 2 revisi — final: kartu Instagram-style + avatar per-row + caption tanpa truncate) — Claude Design: rancang ulang `templates/engage-inbox.html` § `.post-context` — dikerjakan di sesi utama (sama seperti T-111.1, `DesignSync` tidak dicoba lagi di subagent Neymar). Draft pertama (COLUMN sederhana) diganti jadi **kartu ala post Instagram**: lebar TETAP 360px, DI-CENTER (`margin:0 auto`) di desktop, melebar penuh (`width:100%`) hanya ≤768px. Terbagi 2 sisi: atas `.post-context-media-wrap` (media RASIO 1:1, `object-fit:cover`) + 2 tombol carousel (`.post-context-carousel-btn` prev/next, ‹ › konsisten `.schedcal-nav`) melayang di atas badan gambar — HANYA 1 gambar tampil sekaligus (index ditangani T-111.4); bawah `.post-context-content`: label "Post asal" → **avatar+badge platform+nama akun** (`.post-context-account`, reuse PERSIS `.history-target-account` dari T-111.1 — `.channel-avatar-wrap`/`.channel-avatar`/`.channel-badge`, 28px/12px) → **caption TIDAK truncate lagi** (`.post-context-cap`, beda dari T-056 lama yang truncate 1 baris — sekarang wrap multi-baris penuh) → "Go to post →" (TIDAK berubah dari T-056). **Sengaja beda** dari History Detail (modal penuh, media unconstrained, bukan square/carousel) sesuai klarifikasi scope King Rezi 2026-10-06. Fallback no-media: `.post-context-nomedia` (bukan kartu 1:1, full-width, tidak di-center, tetap pakai avatar+caption-no-truncate yang sama), konsisten T-056 (media di-omit sepenuhnya). LOCKED PATTERN, lihat komentar HTML di file + readme.md Screens section.
 - [x] **T-111.4** ✅ Done (2026-10-07) — Implementasi kode T-111.3 (`apps/web`, domain `engagement`, `EngageInboxView.tsx`)
@@ -2269,7 +2275,7 @@ scope T-111 yang disetujui King Rezi):**
 
 - [x] **T-111.5** ✅ Done (2026-10-07) — Desain mobile Engage Inbox (Claude Design)
   - **Domain:** UI
-  - **Baca dulu:** `templates/engage-inbox.html` (Claude Design, versi desktop-only saat ini) · `04-ux/key-screen-patterns.md`
+  - **Read first:** `templates/engage-inbox.html` (Claude Design, versi desktop-only saat ini) · `04-ux/key-screen-patterns.md`
   - **Gap (ditemukan King Rezi, 2026-10-07, review ulang T-111 setelah 4/4 subtask desktop Done):** T-111 sebelumnya ditandai selesai 100%, tapi desain mobile untuk restrukturisasi media preview belum pernah ditentukan/dikunci. Verifikasi langsung ke CSS asli Claude Design (`styles.css`): `.inbox-shell` (grid `.thread-list` 340px + `.thread-detail` 1fr, dipakai halaman `/engage`) **tidak punya breakpoint mobile sama sekali** — satu-satunya aturan mobile yang ada di `@media (max-width:768px)` cuma `.post-context{width:100%; margin-left:0; margin-right:0}` (kartu "Post asal" doang, bukan keseluruhan layout 2-kolom thread-list+thread-detail). Di layar sempit, grid 2 kolom itu berisiko overflow horizontal — sempat dilaporkan Najwa QA Engineer saat QA T-111.4 sebagai "pre-existing dari T-053, bukan regresi T-111.4", tapi memang belum pernah didesain ulang untuk mobile. Belum ada pola "master-detail mobile" (mis. thread-list jadi full-screen dulu, push ke detail saat item dipilih, lalu tombol back — atau pola lain) yang didesain di Claude Design untuk Engage Inbox — ini keputusan desain baru, bukan sekadar resize CSS.
   - **Wajib AGENTS.md rule 17:** ini task UI/UX-related — implementasi kode (T-111.6) tidak boleh dimulai sebelum desain mobile ini dikunci di Claude Design (Neymar Product Designer atau King Rezi langsung), sama persis gate yang berlaku untuk T-111.1/T-111.3 sebelumnya.
   - **Keputusan (King Rezi, 2026-10-07, via `AskUserQuestion` — proactive-clarification sebelum menulis kode apapun):** **push navigation** — di ≤768px `.inbox-shell` berhenti jadi grid 2 kolom, satu panel (`.thread-list` atau `.thread-detail`) ditampilkan full-width sekaligus lewat state `data-mobile-view` ("list" default, "detail" setelah tap satu `.thread-item`), dengan tombol back (reuse PERSIS `.settings-back-btn` dari header `.settings-sidebar`) untuk kembali. Opsi lain yang DITOLAK: full-screen sheet/modal (reuse Dialog T-111.1), dan segmented tab switch (2 tab manual, tanpa auto-switch). Filter bar `.inbox-filter` (3 `<select>`) **tetap 3 dropdown**, cuma di-stack vertikal full-width — opsi "collapse ke 1 tombol Filter" DITOLAK. Dikerjakan langsung di `templates/engage-inbox.html` + `styles.css` + `readme.md` (sesi utama, pola sama T-111.1/T-111.3 — `DesignSync` tidak dicoba lagi di subagent Neymar). **SENGAJA TIDAK termasuk scope:** migrasi `.app-shell > .sidebar` halaman ini ke pola Mobile Shell (`.mobile-topbar`, KI-042) — dikonfirmasi saat eksplorasi bahwa pola itu baru ada sebagai demo standalone di `components/navigation-mobile.html`, belum di-retrofit ke screen real manapun (termasuk `publish-queue.html` dkk) — gap terpisah, bukan bagian T-111. LOCKED PATTERN, detail lengkap di komentar `styles.css` (cari "T-111.5") + entri Screens `readme.md`.
@@ -2282,7 +2288,7 @@ scope T-111 yang disetujui King Rezi):**
 
 - [x] **T-111.7** ✅ Done (2026-10-07) — Desain mobile History Detail (Claude Design)
   - **Domain:** UI
-  - **Baca dulu:** `templates/publish-history-detail.html` (Claude Design, Dialog LOCKED PATTERN T-111.1)
+  - **Read first:** `templates/publish-history-detail.html` (Claude Design, Dialog LOCKED PATTERN T-111.1)
   - **Gap (ditemukan King Rezi, 2026-10-07, review ulang T-111 setelah 4/4 subtask desktop Done):** Dialog (`.dialog-md{width:min(560px,92vw); max-height:82vh}`) secara angka computed-responsive (pakai `vw`) tapi belum pernah divalidasi VISUAL di viewport mobile sungguhan — apakah padding/layout tetap enak dilihat di layar kecil, apakah perlu jadi full-screen sheet alih-alih dialog mengambang, dst. Ini keputusan desain, bukan cuma resize CSS.
   - **Keputusan (King Rezi, 2026-10-07):** Dialog **TETAP floating `.dialog-md`** di semua ukuran — opsi full-screen sheet yang sempat direkomendasikan DITOLAK ("sisanya sudah bagus"). Scope final yang dikunci cuma 2 fix: (a) cegah scroll horizontal — `overflow-wrap:anywhere` pada caption + `overflow-x:hidden` pada `.dialog-md`, di-scope page-local `@media (max-width:768px)`; (b) `.history-target-row` ("Hasil per Akun") dipecah jadi 2 baris di mobile via flex-wrap+order (markup HTML tidak berubah) — baris 1: avatar+nama+chip, baris 2: pesan error/aksi. Sudah dicek `apps/web/src`: tidak ada reuse class `.history-target-row`/`.history-target-account` di luar Claude Design (cuma referensi nama class di komentar `ChannelAvatarBadge.tsx`), jadi T-111.8 aman mengikuti pola ini langsung tanpa migrasi tambahan. LOCKED PATTERN di `templates/publish-history-detail.html`.
 
@@ -2295,14 +2301,14 @@ scope T-111 yang disetujui King Rezi):**
 
 ### T-125 · Default view Calendar jadi Monthly/Bulan
 
-| Field         | Value                                                                                                            |
-| ------------- | ---------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done (2026-10-19)                                                                                             |
-| **Domain**    | publishing · UI                                                                                                  |
-| **ADR**       | — (ubah default, bukan baseline — kedua view `week`/`month` sudah didesain & diimplementasikan penuh sejak T-33) |
-| **Terkait**   | T-033 (Calendar view)                                                                                            |
-| **Depends**   | T-033 ✅                                                                                                         |
-| **Baca dulu** | `apps/web/src/domains/publishing/services/parse-calendar-view-state.ts`                                          |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (2026-10-19) |
+| **Domain** | publishing · UI |
+| **ADR** | — (ubah default, bukan baseline — kedua view `week`/`month` sudah didesain & diimplementasikan penuh sejak T-033) |
+| **Terkait** | T-033 (Calendar view) |
+| **Depends** | T-033 ✅ |
+| **Read first** | `apps/web/src/domains/publishing/services/parse-calendar-view-state.ts` |
 
 Diminta King Rezi (2026-10-19): saat buka `/publish/calendar` tanpa query
 param `?view=`, tampilan default yang muncul sekarang `week` (ADR-046,
@@ -2317,14 +2323,14 @@ logic), tidak melalui evaluasi delegasi subagent (ADR-063).
 
 ### T-126 · Imported posts tampil di Publish → History
 
-| Field         | Value                                                                                                                                                                                                                                            |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Status**    | ✅ Done (2026-10-19)                                                                                                                                                                                                                             |
-| **Domain**    | publishing · UI                                                                                                                                                                                                                                  |
-| **ADR**       | ADR-093 (status `Imported`, "tampil di Calendar & History" — bagian History belum pernah dieksekusi)                                                                                                                                             |
-| **Terkait**   | T-090 (Imported — Calendar sudah ditampilkan, T-090 poin 6; History sengaja tetap dikecualikan), T-034 (History)                                                                                                                                 |
-| **Depends**   | T-090 ✅                                                                                                                                                                                                                                         |
-| **Baca dulu** | `apps/web/src/domains/publishing/services/publishing.service.ts` (`HISTORY_TERMINAL_STATUSES`, `listHistory`) · `apps/web/src/app/(app)/publish/history/history-status.ts` · Claude Design project "Postific" (`templates/publish-history.html`) |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (2026-10-19) |
+| **Domain** | publishing · UI |
+| **ADR** | ADR-093 (status `Imported`, "tampil di Calendar & History" — bagian History belum pernah dieksekusi) |
+| **Terkait** | T-090 (Imported — Calendar sudah ditampilkan, T-090 poin 6; History sengaja tetap dikecualikan), T-034 (History) |
+| **Depends** | T-090 ✅ |
+| **Read first** | `apps/web/src/domains/publishing/services/publishing.service.ts` (`HISTORY_TERMINAL_STATUSES`, `listHistory`) · `apps/web/src/app/(app)/publish/history/history-status.ts` · Claude Design project "Postific" (`templates/publish-history.html`) |
 
 Diminta King Rezi (2026-10-19): post berstatus `Imported` (post native yang
 ditarik dari Outstand, lihat ADR-093) ingin ikut muncul di halaman History.
@@ -2358,14 +2364,14 @@ selalu punya `publishedAt`), belum dikunci King Rezi — perlu
 
 ### T-128 · Default view Home & Analyze jadi Monthly/Bulan
 
-| Field         | Value                                                                                                                         |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done (2026-10-19)                                                                                                          |
-| **Domain**    | analytics · UI                                                                                                                |
-| **ADR**       | — (ubah default, bukan baseline — kedua period `weekly`/`monthly` sudah didesain & diimplementasikan penuh sejak T-042/T-043) |
-| **Terkait**   | T-125 (pola sama untuk Calendar), T-042.3–T-042.5 (Dashboard Home), T-043–T-047 (Analyze)                                     |
-| **Depends**   | T-042 ✅, T-043 ✅                                                                                                            |
-| **Baca dulu** | `apps/web/src/app/(app)/page.tsx`, `apps/web/src/app/(app)/analyze/page.tsx`                                                  |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (2026-10-19) |
+| **Domain** | analytics · UI |
+| **ADR** | — (ubah default, bukan baseline — kedua period `weekly`/`monthly` sudah didesain & diimplementasikan penuh sejak T-042/T-043) |
+| **Terkait** | T-125 (pola sama untuk Calendar), T-042.3–T-042.5 (Dashboard Home), T-043–T-047 (Analyze) |
+| **Depends** | T-042 ✅, T-043 ✅ |
+| **Read first** | `apps/web/src/app/(app)/page.tsx`, `apps/web/src/app/(app)/analyze/page.tsx` |
 
 Diminta King Rezi (2026-10-19): saat buka halaman Home (`/`) dan Analyze
 (`/analyze`), selector rentang waktu default yang muncul sekarang `weekly`
@@ -2384,14 +2390,14 @@ kategorinya seperti T-125, tidak melalui evaluasi delegasi subagent (ADR-063).
 
 ### T-129 · Imported posts ikut dihitung di Analyze
 
-| Field         | Value                                                                                                                                      |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Status**    | ✅ Done (2026-10-19) — scope Analyze (T-129.1) saja. Follow-up Home dipindah jadi KI-093/T-130 (`known-issues.md`), lihat catatan di bawah |
-| **Domain**    | publishing · analytics                                                                                                                     |
-| **ADR**       | — (membalik keputusan sesi T-126/koreksi PR 183, bukan baseline arsitektur)                                                                |
-| **Terkait**   | T-126 (History menampilkan Imported — sumber keputusan sebelumnya yang dibalik di sini), T-090/ADR-093 (status `Imported`)                 |
-| **Depends**   | T-126 ✅                                                                                                                                   |
-| **Baca dulu** | `apps/web/src/domains/publishing/services/publishing.service.ts` (`HISTORY_TERMINAL_STATUSES`, `getPostPerformance`)                       |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (2026-10-19) — scope Analyze (T-129.1) saja. Follow-up Home dipindah jadi KI-093/T-130 (`known-issues.md`), lihat catatan di bawah |
+| **Domain** | publishing · analytics |
+| **ADR** | — (membalik keputusan sesi T-126/koreksi PR 183, bukan baseline arsitektur) |
+| **Terkait** | T-126 (History menampilkan Imported — sumber keputusan sebelumnya yang dibalik di sini), T-090/ADR-093 (status `Imported`) |
+| **Depends** | T-126 ✅ |
+| **Read first** | `apps/web/src/domains/publishing/services/publishing.service.ts` (`HISTORY_TERMINAL_STATUSES`, `getPostPerformance`) |
 
 King Rezi bertanya (2026-10-19) kenapa post `Imported` tidak muncul di Home
 dan Analyze. Investigasi menemukan dua akar masalah berbeda:
@@ -2427,14 +2433,14 @@ Known Issue terbuka, bukan subtask di tiket ini.
 
 ### T-131 · Bedakan request body Import Posts per trigger (cron harian / connect akun / manual Settings)
 
-| Field         | Value                                                                                                                                                                                                                                                                                                                                                                       |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done (5/5 subtask)                                                                                                                                                                                                                                                                                                                                                       |
-| **Domain**    | publishing                                                                                                                                                                                                                                                                                                                                                                  |
-| **ADR**       | — (parameter tuning atas desain existing ADR-093 poin 5/7/9, bukan keputusan arsitektur baru)                                                                                                                                                                                                                                                                               |
-| **Terkait**   | T-090, T-112, T-115 (tiga entry point `ImportPostsTriggerUseCase` yang parameternya diubah di sini), T-132, T-133                                                                                                                                                                                                                                                           |
-| **Depends**   | T-115.1–.4 ✅ (sisa T-115.5 tidak memblokir; cron sudah wired ke job runner produksi; tiket ini murni mengubah nilai `since`/`until`/`limit` masing-masing trigger, bukan wiring baru)                                                                                                                                                                                      |
-| **Baca dulu** | `apps/web/src/domains/publishing/services/import-posts-trigger.use-case.ts` (`triggerAuto`, `triggerPeriodicForAccounts`, `executeQueuedPeriodicImport`, `triggerManual`, `periodicImportSince`, `defaultSince`, `DEFAULT_IMPORT_LOOKBACK_DAYS`, `DEFAULT_IMPORT_LIMIT`) · `decisions/ADR-093-import-posts-dari-social-account-status-imported-read-only.md` (poin 5, 7, 9) |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (5/5 subtask) |
+| **Domain** | publishing |
+| **ADR** | — (parameter tuning atas desain existing ADR-093 poin 5/7/9, bukan keputusan arsitektur baru) |
+| **Terkait** | T-090, T-112, T-115 (tiga entry point `ImportPostsTriggerUseCase` yang parameternya diubah di sini), T-132, T-133 |
+| **Depends** | T-115.1–.4 ✅ (sisa T-115.5 tidak memblokir; cron sudah wired ke job runner produksi; tiket ini murni mengubah nilai `since`/`until`/`limit` masing-masing trigger, bukan wiring baru) |
+| **Read first** | `apps/web/src/domains/publishing/services/import-posts-trigger.use-case.ts` (`triggerAuto`, `triggerPeriodicForAccounts`, `executeQueuedPeriodicImport`, `triggerManual`, `periodicImportSince`, `defaultSince`, `DEFAULT_IMPORT_LOOKBACK_DAYS`, `DEFAULT_IMPORT_LIMIT`) · `decisions/ADR-093-import-posts-dari-social-account-status-imported-read-only.md` (poin 5, 7, 9) |
 
 **Konteks (diskusi King Rezi, 2026-10-20):** ketiga entry point Import Posts
 (`triggerAuto` on-connect, cron harian T-115, `triggerManual` tombol "Sync
@@ -2443,11 +2449,11 @@ Outstand (`since`/`until`/`limit`) identik di ketiganya, bedanya cuma cara
 `since` dihitung. King Rezi ingin ketiganya benar-benar berbeda kebijakan,
 dikonfirmasi lewat `AskUserQuestion`:
 
-| Trigger                | `since` baru                                                                                                                                                                                 | `until` | `limit` baru    |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | --------------- |
-| Cron harian            | **Mana yang lebih jauh ke belakang** antara watermark terakhir dan 24 jam lalu (pengaman anti-gap — kalau cron sempat gagal/terlewat, tetap mengejar dari watermark, bukan terpotong 24 jam) | now     | 100 (tetap)     |
-| Saat connect akun      | 1 tahun lalu (dari 90 hari)                                                                                                                                                                  | now     | 1000 (dari 100) |
-| Manual tombol Settings | watermark terakhir (tetap) — default 1 tahun kalau akun belum pernah sync (ikut baris di atas, bukan 90 hari lagi)                                                                           | now     | 1000 (dari 100) |
+| Trigger | `since` baru | `until` | `limit` baru |
+| --- | --- | --- | --- |
+| Cron harian | **Mana yang lebih jauh ke belakang** antara watermark terakhir dan 24 jam lalu (pengaman anti-gap — kalau cron sempat gagal/terlewat, tetap mengejar dari watermark, bukan terpotong 24 jam) | now | 100 (tetap) |
+| Saat connect akun | 1 tahun lalu (dari 90 hari) | now | 1000 (dari 100) |
+| Manual tombol Settings | watermark terakhir (tetap) — default 1 tahun kalau akun belum pernah sync (ikut baris di atas, bukan 90 hari lagi) | now | 1000 (dari 100) |
 
 **Catatan biaya (perlu diverifikasi saat implementasi):** endpoint
 `POST /v1/social-accounts/{id}/imports` ditandai "BERBAYAR" di ADR-093,
@@ -2468,14 +2474,14 @@ dikonfirmasi ke Outstand.
 
 ### T-132 · Klasifikasi jenis konten (Story/Reel/Feed) hasil Import Posts via Outstand Analytics
 
-| Field         | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Status**    | ✅ Selesai (2026-10-20)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| **Domain**    | publishing · integration                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| **ADR**       | **ADR-135** (Accepted) — perluasan kontrak ACL `IOutstandAdapter.fetchPostMetrics`/`FetchPostMetricsResult` (AGENTS.md #2, perubahan shape kontrak publik domain)                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| **Terkait**   | T-090, T-041 (gap `FetchPostMetricsResult` sudah tercatat sejak redesain 2026-08-26, follow-up ini belum pernah dikerjakan), T-131, T-133                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| **Depends**   | — (independen dari T-131 — bisa paralel; T-133 butuh tiket ini selesai dulu)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| **Baca dulu** | `packages/shared/src/contracts/outstand-adapter.ts` (`FetchPostMetricsResult`, baris 393-416 — baca komentar gap-nya dulu) · `packages/shared/src/enums.ts` (`ContentFormat` — `Post`/`Reel`/`Story`/`Pin` SUDAH ada, tidak perlu enum baru) · `apps/web/src/lib/adapters/outstand/real-outstand-adapter.ts` (`fetchPostMetrics`) · `apps/web/src/lib/repositories/publishing/upsert-imported-posts.ts` (`targetCreateFields`, baris 327-338 — hardcode `contentFormat: ContentFormat.Post`) · `apps/web/src/domains/publishing/services/backfill-outstand-post-ids.use-case.ts` (pola best-effort T-114 yang direuse di sini) |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Selesai (2026-10-20) |
+| **Domain** | publishing · integration |
+| **ADR** | **ADR-135** (Accepted) — perluasan kontrak ACL `IOutstandAdapter.fetchPostMetrics`/`FetchPostMetricsResult` (AGENTS.md #2, perubahan shape kontrak publik domain) |
+| **Terkait** | T-090, T-041 (gap `FetchPostMetricsResult` sudah tercatat sejak redesain 2026-08-26, follow-up ini belum pernah dikerjakan), T-131, T-133 |
+| **Depends** | — (independen dari T-131 — bisa paralel; T-133 butuh tiket ini selesai dulu) |
+| **Read first** | `packages/shared/src/contracts/outstand-adapter.ts` (`FetchPostMetricsResult`, baris 393-416 — baca komentar gap-nya dulu) · `packages/shared/src/enums.ts` (`ContentFormat` — `Post`/`Reel`/`Story`/`Pin` SUDAH ada, tidak perlu enum baru) · `apps/web/src/lib/adapters/outstand/real-outstand-adapter.ts` (`fetchPostMetrics`) · `apps/web/src/lib/repositories/publishing/upsert-imported-posts.ts` (`targetCreateFields`, baris 327-338 — hardcode `contentFormat: ContentFormat.Post`) · `apps/web/src/domains/publishing/services/backfill-outstand-post-ids.use-case.ts` (pola best-effort T-114 yang direuse di sini) |
 
 **Konteks (investigasi 2026-10-20, dikonfirmasi King Rezi):** endpoint
 import Outstand (`GET /v1/posts`, `GET /v1/posts/{id}`) **tidak punya field
@@ -2524,14 +2530,14 @@ bug.
 
 ### T-133 · Backfill retroaktif Import Posts lama + verifikasi dukungan resmi Import per platform
 
-| Field         | Value                                                                                                                                                                                                                            |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done — T-133.2/.3 dieksekusi dan T-133.4 diverifikasi browser (2026-10-23); Pinterest keterbatasan eksplisit (T-133.1)                                                                                                        |
-| **Domain**    | publishing · integration                                                                                                                                                                                                         |
-| **ADR**       | —                                                                                                                                                                                                                                |
-| **Terkait**   | T-131, T-132, T-114 (pola backfill existing direuse untuk migrasi satu-kali), T-130/T-134/T-135/T-136 (blocker, lihat catatan di bawah)                                                                                          |
-| **Depends**   | T-131 ✅ (selesai), T-132 ✅ (selesai)                                                                                                                                                                                           |
-| **Baca dulu** | `apps/web/src/domains/publishing/services/backfill-outstand-post-ids.use-case.ts` (T-114, pola migrasi satu-kali yang direuse) · `apps/web/src/domains/publishing/services/import-posts-trigger.use-case.ts` · hasil T-131/T-132 |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done — T-133.2/.3 dieksekusi dan T-133.4 diverifikasi browser (2026-10-23); Pinterest keterbatasan eksplisit (T-133.1) |
+| **Domain** | publishing · integration |
+| **ADR** | — |
+| **Terkait** | T-131, T-132, T-114 (pola backfill existing direuse untuk migrasi satu-kali), T-130/T-134/T-135/T-136 (blocker, lihat catatan di bawah) |
+| **Depends** | T-131 ✅ (selesai), T-132 ✅ (selesai) |
+| **Read first** | `apps/web/src/domains/publishing/services/backfill-outstand-post-ids.use-case.ts` (T-114, pola migrasi satu-kali yang direuse) · `apps/web/src/domains/publishing/services/import-posts-trigger.use-case.ts` · hasil T-131/T-132 |
 
 **Konteks:** dua gap yang perlu dibereskan untuk akun yang SUDAH terhubung
 sebelum T-131/T-132 ada:
@@ -2638,14 +2644,14 @@ ulang — tidak ada pekerjaan kode tersisa untuk membuka blocker ini.
 
 ### T-142 · Bug 🔴: History mengelompokkan, mengurutkan, dan menjam kartu memakai `updatedAt` (kolom audit), bukan `publishedAt`
 
-| Field         | Value                                                                                                                                                                                                                                                                                                                                                                             |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done (PR 193) — keputusan produk T-142.1 (2026-10-23); T-142.2/T-142.3 digugurkan; verifikasi browser oleh King Rezi 2026-10-23                                                                                                                                                                                                                                                |
-| **Domain**    | publishing · UI                                                                                                                                                                                                                                                                                                                                                                   |
-| **ADR**       | tidak perlu (T-142.3 gugur): hanya mengganti kolom kunci, bukan baseline arsitektur                                                                                                                                                                                                                                                                                               |
-| **Terkait**   | ADR-093 (Imported tampil di History), T-034 (History), T-133 (backfill 1 tahun yang memunculkan bug), T-143 / KI-102 (import periodik, menambah baris Imported ber-`updatedAt` baru)                                                                                                                                                                                              |
-| **Depends**   | —                                                                                                                                                                                                                                                                                                                                                                                 |
-| **Baca dulu** | `apps/web/src/domains/publishing/services/group-history-items.ts` · `apps/web/src/app/(app)/publish/history/history-list-row.ts` · `apps/web/src/app/(app)/publish/history/HistoryList.tsx` · `listHistory` di `apps/web/src/lib/repositories/publishing/publishing.repository.ts` (`orderBy updatedAt desc` di sekitar baris 828; baris ~251 adalah `listDrafts`, bukan History) |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (PR 193) — keputusan produk T-142.1 (2026-10-23); T-142.2/T-142.3 digugurkan; verifikasi browser oleh King Rezi 2026-10-23 |
+| **Domain** | publishing · UI |
+| **ADR** | tidak perlu (T-142.3 gugur): hanya mengganti kolom kunci, bukan baseline arsitektur |
+| **Terkait** | ADR-093 (Imported tampil di History), T-034 (History), T-133 (backfill 1 tahun yang memunculkan bug), T-143 / KI-102 (import periodik, menambah baris Imported ber-`updatedAt` baru) |
+| **Depends** | — |
+| **Read first** | `apps/web/src/domains/publishing/services/group-history-items.ts` · `apps/web/src/app/(app)/publish/history/history-list-row.ts` · `apps/web/src/app/(app)/publish/history/HistoryList.tsx` · `listHistory` di `apps/web/src/lib/repositories/publishing/publishing.repository.ts` (`orderBy updatedAt desc` di sekitar baris 828; baris ~251 adalah `listDrafts`, bukan History) |
 
 **Bug (dilaporkan King Rezi 2026-10-23, setelah verifikasi):** di Publish
 -> History semua post tercatat di grup tanggal hari ini, padahal seharusnya
@@ -2694,14 +2700,14 @@ konsisten (sort lokal sama dengan `orderBy` server).
 
 ### T-144 · Zona waktu tampilan Publish → History/Calendar/Queue memakai Asia/Jakarta (WIB tetap), bukan UTC
 
-| Field         | Value                                                                                                                                                                                                                                                                                                                                                                                                       |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done (2026-10-23, PR 194) — keputusan King Rezi 2026-10-23 (via AskUserQuestion)                                                                                                                                                                                                                                                                                                                         |
-| **Domain**    | publishing · UI                                                                                                                                                                                                                                                                                                                                                                                             |
-| **ADR**       | tidak ada ADR existing yang menetapkan UTC untuk tampilan Publish (grep `DECISIONS.md` dan `decisions/`: satu-satunya "UTC" eksplisit ada di ADR-136, window bulanan Home/Analytics, di luar scope tiket ini). Komentar kode yang menyebut konvensi UTC hanya konvensi kode. Belum ada timezone per workspace. Bila nanti timezone per workspace dibuat, itu butuh ADR baru; ADR-136 tidak diubah tiket ini |
-| **Terkait**   | T-142 (PR 193, asal temuan), ADR-136 (window bulanan UTC, tidak disentuh)                                                                                                                                                                                                                                                                                                                                   |
-| **Depends**   | T-142                                                                                                                                                                                                                                                                                                                                                                                                       |
-| **Baca dulu** | `apps/web/src/domains/publishing/services/group-history-items.ts` · `group-queue-items.ts` · `calendar-range.ts` · `apps/web/src/app/(app)/publish/history/HistoryList.tsx` · `QueueList.tsx` · `CalendarToolbar.tsx` · `CalendarAgendaList.tsx`                                                                                                                                                            |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (2026-10-23, PR 194) — keputusan King Rezi 2026-10-23 (via AskUserQuestion) |
+| **Domain** | publishing · UI |
+| **ADR** | tidak ada ADR existing yang menetapkan UTC untuk tampilan Publish (grep `DECISIONS.md` dan `decisions/`: satu-satunya "UTC" eksplisit ada di ADR-136, window bulanan Home/Analytics, di luar scope tiket ini). Komentar kode yang menyebut konvensi UTC hanya konvensi kode. Belum ada timezone per workspace. Bila nanti timezone per workspace dibuat, itu butuh ADR baru; ADR-136 tidak diubah tiket ini |
+| **Terkait** | T-142 (PR 193, asal temuan), ADR-136 (window bulanan UTC, tidak disentuh) |
+| **Depends** | T-142 |
+| **Read first** | `apps/web/src/domains/publishing/services/group-history-items.ts` · `group-queue-items.ts` · `calendar-range.ts` · `apps/web/src/app/(app)/publish/history/HistoryList.tsx` · `QueueList.tsx` · `CalendarToolbar.tsx` · `CalendarAgendaList.tsx` |
 
 **Asal:** code review PR 193 (T-142) temuan #1.
 
@@ -2739,14 +2745,14 @@ dirapikan.
 
 ### T-145 · `occurredAt` tersimpan untuk pengurutan History di database
 
-| Field         | Value                                                                                                                                              |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done (2026-10-23, PR 194) — migrasi terterap di DB dan urutan History terverifikasi; dua catatan review tersisa di bawah                        |
-| **Domain**    | publishing · database                                                                                                                              |
-| **ADR**       | cek saat T-145.1: perubahan skema/baseline data bisa butuh ADR baru; catat keputusannya di tiket                                                   |
-| **Terkait**   | T-142 (PR 193, asal temuan), T-144                                                                                                                 |
-| **Depends**   | T-142 (PR 193) merged                                                                                                                              |
-| **Baca dulu** | `listHistory` di `apps/web/src/lib/repositories/publishing/publishing.repository.ts` · `compareHistoryItemsDesc` · `apps/web/prisma/schema.prisma` |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (2026-10-23, PR 194) — migrasi terterap di DB dan urutan History terverifikasi; dua catatan review tersisa di bawah |
+| **Domain** | publishing · database |
+| **ADR** | cek saat T-145.1: perubahan skema/baseline data bisa butuh ADR baru; catat keputusannya di tiket |
+| **Terkait** | T-142 (PR 193, asal temuan), T-144 |
+| **Depends** | T-142 (PR 193) merged |
+| **Read first** | `listHistory` di `apps/web/src/lib/repositories/publishing/publishing.repository.ts` · `compareHistoryItemsDesc` · `apps/web/prisma/schema.prisma` |
 
 **Asal:** code review PR 193 temuan #4.
 
@@ -2802,14 +2808,14 @@ kecil (satu baris per post), terapkan di luar jam sibuk.
 
 ### T-146 · Input jadwal draft editor memakai zona waktu browser, tampilan Publish sudah WIB
 
-| Field         | Value                                                                                                                                    |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ✅ Done 2026-10-23 (atas pernyataan King Rezi setelah verifikasi browser)                                                                |
-| **Domain**    | publishing · UI                                                                                                                          |
-| **ADR**       | tidak ada; bila King Rezi memutuskan zona per workspace, butuh ADR baru                                                                  |
-| **Terkait**   | T-144 (asal temuan, review Ridwan temuan 2), ADR-136 (tidak disentuh)                                                                    |
-| **Depends**   | T-144                                                                                                                                    |
-| **Baca dulu** | `apps/web/src/app/(app)/components/draft-editor/Modal.tsx` · `schedule-time-constraints` · `apps/web/src/domains/publishing/wib-time.ts` |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done 2026-10-23 (atas pernyataan King Rezi setelah verifikasi browser) |
+| **Domain** | publishing · UI |
+| **ADR** | tidak ada; bila King Rezi memutuskan zona per workspace, butuh ADR baru |
+| **Terkait** | T-144 (asal temuan, review Ridwan temuan 2), ADR-136 (tidak disentuh) |
+| **Depends** | T-144 |
+| **Read first** | `apps/web/src/app/(app)/components/draft-editor/Modal.tsx` · `schedule-time-constraints` · `apps/web/src/domains/publishing/wib-time.ts` |
 
 **Asal:** review Ridwan T-144 temuan 2.
 
@@ -2836,14 +2842,14 @@ penafsiran waktu yang berubah, bukan tampilan.
 
 ### T-147 · Zona waktu per pengguna (tampilan dan input mengikuti lokasi pengguna)
 
-| Field         | Value                                                                                                          |
-| ------------- | -------------------------------------------------------------------------------------------------------------- |
-| **Status**    | ⏳ Belum dimulai                                                                                               |
-| **Domain**    | publishing · UI · DB                                                                                           |
-| **ADR**       | butuh ADR baru (zona per pengguna vs per workspace belum diputuskan); belum dibuat                             |
-| **Terkait**   | T-144, T-145, T-146                                                                                            |
-| **Depends**   | T-146                                                                                                          |
-| **Baca dulu** | `apps/web/src/domains/publishing/wib-time.ts` · `draft-editor/Modal.tsx` · kolom `occurred_at` (migrasi T-145) |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (2026-10-28) |
+| **Domain** | publishing · UI · DB |
+| **ADR** | [ADR-146](../decisions/ADR-146-zona-waktu-per-pengguna-tersimpan-di-db-dan-dipakai-untuk-tampilan-dan-input-jadwal.md) |
+| **Terkait** | T-144, T-145, T-146, T-168 |
+| **Depends** | T-146 |
+| **Read first** | `apps/web/src/domains/publishing/wib-time.ts` · `draft-editor/Modal.tsx` · kolom `occurred_at` (migrasi T-145) |
 
 **Latar:** King Rezi ingin waktu mengikuti lokasi pengguna. Saat ini WIB tetap: T-144 (konstanta di `wib-time.ts`, dipakai server untuk kelompok tanggal History/Queue dan rentang Calendar), T-145 (kolom `occurred_at` di DB), T-146 (input jadwal ditafsirkan WIB).
 
@@ -2853,13 +2859,1589 @@ penafsiran waktu yang berubah, bukan tampilan.
 - Setelan zona harus tersimpan (DB), karena server tidak tahu zona browser.
 - UI setelan zona UI/UX-related: cek artifact Postific dan galeri Postific Design Review (ADR-140) dulu sebelum kode (aturan 10).
 
-- [ ] **T-147.1** Keputusan King Rezi (pengguna vs workspace) + ADR
-- [ ] **T-147.2** Desain: cek/buat rancangan UI setelan zona di artifact Postific
-- [ ] **T-147.3** Model/setelan zona tersimpan (Prisma + migrasi)
-- [ ] **T-147.4** Refactor `wib-time` menjadi zona dinamis (tampilan, input, kelompok tanggal, rentang Calendar)
-- [ ] **T-147.5** Cek dampak `occurred_at` (kolom generated terkait zona atau tidak)
-- [ ] **T-147.6** Test
-- [ ] **T-147.7** Verifikasi King Rezi
+- [x] **T-147.1** Keputusan King Rezi (pengguna vs workspace) + ADR
+- [x] **T-147.2** Desain: rancangan field Zona waktu di Settings → Profile dibuat Neymar dan dikonfirmasi King Rezi di galeri Postific Design Review (2026-10-28). Pola terkunci: `Select` shadcn berkelompok per wilayah di dalam `Field` (bukan Combobox, tanpa pencarian), item "Asia/Jakarta (WIB, UTC+7)", simpan lewat tombol Simpan Perubahan yang ada
+- [x] **T-147.3** Model/setelan zona tersimpan: `User.timeZone` + `User.timeZoneSource` (`pending|legacy|detected|manual`), migrasi `20261028130000_t147_user_time_zone` (diterapkan ke DB dev 2026-10-28)
+- [x] **T-147.4** Refactor `wib-time` menjadi zona dinamis (tampilan, input, kelompok tanggal, rentang Calendar)
+- [x] **T-147.5** Cek dampak `occurred_at`: kolom generated hanya memakai kolom timestamptz (UTC) dan tidak terkait zona, jadi tidak perlu migrasi; pengelompokan tanggal dihitung di aplikasi dengan zona pengguna
+- [x] **T-147.6** Test (1505 lulus, tsc/eslint/prettier bersih; review Ridwan: 1 bug ProfileForm basi + 1 callsite `formatConnectedDate` diperbaiki)
+- [x] **T-147.8** Perbaikan `/code-review` PR #204: query zona di layout ikut `Promise.all` + `getCachedSession`; opsi zona tidak dihitung ulang tiap pilihan; migrasi `20261028140000_t147_user_time_zone_source_check` (CHECK `time_zone_source`, belum diterapkan) + validasi saat baca; `isValidTimeZone` satu sumber di `lib/time`; tes `detectTimeZoneAction`. Tidak dikerjakan: memindah helper `wib-time` ke `lib/time` dengan nama netral (refactor lintas ~20 file); tes komponen `TimeZoneAutoDetect`/`ProfileForm` (vitest berlingkungan node, tanpa jsdom)
+- [x] **T-147.7** Verifikasi King Rezi: "sudah sesuai" di browser (2026-10-28)
+
+Tindak lanjut: MCP (`lib/mcp/format.ts` `toWibIso` + read-tools) masih WIB tetap, dicatat sebagai **T-168** (ADR-146 § 6).
+
+---
+
+## Redesain Draft Editor mengikuti pola Buffer, Tahap 1 (ADR-155, spec S-005)
+
+Rancangan dikonfirmasi King Rezi 2026-11-03 di galeri Postific Design Review. Urutan kerja: T-199 dan T-200 bisa jalan paralel; T-201 setelah T-199; T-202 setelah T-199, T-200, T-201; T-203 setelah T-199; T-204 setelah T-203; T-205 setelah T-199 dan T-202; T-206 setelah T-201 sampai T-205; T-207 terakhir. Kapabilitas di luar ADR-155 dan addendum-nya tidak masuk (lihat "Di luar spec" di S-005).
+
+### T-199 · Draft Editor foundation: add shadcn `calendar` and `accordion`, split `Modal` into module components without changing behaviour
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code, 2026-11-04, atas keputusan King Rezi); belum Verified (staging) |
+| **Mode** | AFK |
+| **Domain** | draft editor · UI |
+| **Spec** | S-005 |
+| **Docs** | ADR-155 dan addendum 2026-11-03, ADR-097, KSP-05 (hasil pembaruan 2026-11-03), S-005, `apps/web/.claude/CLAUDE.md` (workflow shadcn) |
+| **Depends** | — |
+
+**Gate rancangan:** dikonfirmasi King Rezi 2026-11-03 di galeri Postific Design Review.
+
+**What to build:** dasar teknis redesain. Komponen shadcn yang dibutuhkan terpasang, dan `Modal` yang berisi seluruh state form (sekitar 1.770 baris) dipecah menjadi komponen modul tanpa perubahan perilaku yang terlihat pemakai.
+
+- [x] **T-199.1** Pasang `calendar` lewat workflow CLI/MCP shadcn (discover-first: cek registry dan dokumen komponen, jangan menebak props); sesuaikan dengan token Stone.
+- [x] **T-199.2** Pasang `accordion` dengan cara yang sama.
+- [x] **T-199.3** Pecah `Modal` menjadi komponen modul bertanggung jawab tunggal (baris channel, editor dan media, blok jaringan, panel Pratinjau, footer, ringkasan konfirmasi, dialog Resume); state form dan aksi tetap berpusat di satu tempat; entry point tetap tidak berisi business logic (aturan 3 `AGENTS.md`).
+- [x] `(2026-11-04)` **T-199.4** Perilaku tidak berubah: `typecheck`, `lint`, dan seluruh tes yang ada hijau; suite E2E yang ada tetap hijau.
+
+**Catatan hasil (jalur A, gelombang 1):**
+
+- T-199.1 dan T-199.2: dipasang dengan `bunx shadcn@latest add calendar accordion` dari `apps/web`. CLI menulis `import { cn } from "cn"` dan menambah paket npm `cn` (kekeliruan registry); impor diganti ke `@/lib/utils` dan paket `cn` dibuang. Dependensi baru yang sah: `react-day-picker` dan `date-fns`. Kelas `h-full w-full` di `calendar.tsx` diganti `size-full` oleh lint (setara). `button` tidak ditimpa.
+- T-199.3: `Modal.tsx` tinggal `DraftEditorModal` (cangkang Dialog, varian Standard/Fullscreen, snapshot tutup). State, efek, nilai turunan, dan aksi form dipusatkan di `useDraftEditorForm.ts`; `DraftEditorForm.tsx` hanya menyusun komponen modul: `EditorHeader`, `FormAlerts`, `CaptionEditor`, `MediaSection`, `AccountSelector` (berisi `ChannelRow`, `NetworkBlock`, `PinterestFields`), `ScheduleSection`, `ConfirmationSummary`, `EditorFooter`, `ResumeDialog`. Konstanta dan helper bersama ada di `form-shared.ts`. Export `DraftEditorModal`, Context, dan `Mount` tidak berubah.
+- Panel Pratinjau belum ada di kode sekarang, jadi belum ada komponen yang bisa dipecah untuk itu; dibuat di tiket berikutnya (T-201).
+- Catatan review Standards (Ridwan, 2026-11-03, nol pelanggaran keras): (a) setiap `shadcn add` berikutnya wajib diikuti `grep 'from "cn"'` dan `git diff` pada `button.tsx`, karena registry masih mengisi `cn` dan menawarkan menimpa `button.tsx`; (b) `useDraftEditorForm.ts` (805 baris, sekitar 55 field kembalian) kandidat pemecahan sub-hook (mis. `usePinterestBoards`, `useDraftMedia`, turunan validasi) saat tiket redesain berikutnya menyentuhnya, sambil menjaga state di satu hook induk; (c) `react-day-picker` dan `date-fns` baru dipakai mulai T-202 dan T-205, ukur chunk Draft Editor saat itu; (d) komentar domain yang menunjuk `Modal.tsx` sebagai mirror client sudah diarahkan ke `useDraftEditorForm.ts` dan `ScheduleSection.tsx` di branch integrasi.
+
+**Bukti staging (2026-11-03):** PR 250 (base staging) di-squash-merge atas perintah King Rezi setelah CI "Quality gates" hijau (bersama T-200); run CI staging 41611048959, deploy staging commit `0b7ac823` success di Railway. Najwa menjalankan spec Playwright 13 tes (1 setup login + 12 skenario) terhadap staging setelah deploy: 13 passed, dua kali (42s dan 41s). Ini bukti browser pertama untuk kode hasil refactor T-199/T-200. Rincian cakupan dan batasnya di T-207. Status Done (code) dan Verified (staging) TIDAK dinaikkan oleh dokumen ini: keputusan ada di King Rezi (lihat T-207, alasan: ADR-149 meminta suite hijau di `local`, bukan staging; ADR-153 meminta `/code-review`, Ridwan, dan QA tanpa temuan terbuka untuk gelombang). T-199.4 tetap tidak dicentang.
+
+**Penutupan (2026-11-04):** King Rezi menetapkan Done (code) setelah verifikasi gelombang 0 di `local` (ADR-149). Di `local` pada kode `7956ea8d`: `typecheck`, `lint`, dan 2.226 tes unit hijau; `draft-editor.e2e.ts` 13 passed pada run pertama. Run berikutnya menemukan bug redirect Save as Draft dari Queue (T-208, KI-108), yang diperbaiki di branch integrasi (S4 lulus 3 dari 3, spec penuh 13 passed, 2.239 tes unit hijau). Tes tema `/u/e2e-start-page` gagal hanya di `next dev` lokal (CSP mode dev) dan lulus di staging; bukan bagian S-005. Suite lengkap lain (`session`, `smoke`, `start-page`, `theme` untuk `/login`) hijau; hasil `mcp.e2e.ts` di run lokal tidak diperiksa (tidak tampil di keluaran yang disaring), jadi tidak diklaim hijau. Verified (staging) menyusul sekali untuk seluruh S-005 (ADR-153, T-207.6).
+
+**Not yet proven (jangan diasumsikan):**
+
+- (Diperbarui 2026-11-03: spec staging 13 tes lulus untuk perilaku browser, lihat "Bukti staging" di atas; yang bawah ini catatan awal.) Suite E2E Playwright dan tampilan di browser sungguhan belum dijalankan untuk T-199 (butuh `.env.local` dan login akun uji; tidak ada di worktree). Suite E2E yang ada juga tidak menyentuh Draft Editor. Kesetaraan perilaku dibuktikan dengan perbandingan DOM dan panggilan aksi antara `Modal.tsx` lama dan baru di jsdom (sementara, tidak di-commit), bukan dengan mata di browser.
+- Tidak ada tes permanen baru: refactor murni, dan tes yang hanya mengintip struktur internal komponen hasil pecahan sengaja tidak ditambah.
+- Spec staging menguji perilaku browser, bukan struktur kode hasil pecahan T-199. E2E belum dijalankan terhadap kode lokal (lihat catatan lingkungan di T-207).
+
+**Blocked by:** tidak ada
+
+---
+
+### T-200 · Reel requires a video media rule (amends ADR-154)
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code, 2026-11-03, atas keputusan King Rezi); belum Verified (staging) |
+| **Mode** | AFK |
+| **Domain** | publishing · MCP · draft editor |
+| **Spec** | S-005 |
+| **Docs** | ADR-155 addendum B.1, ADR-154, ADR-121, ADR-039, KSP-05 (hasil pembaruan 2026-11-03), S-005, `content-format-matrix` |
+| **Terkait** | T-197 (jenis media yang dulu belum ditegakkan) |
+| **Depends** | — |
+
+**Gate rancangan:** dikonfirmasi King Rezi 2026-11-03 di galeri Postific Design Review (pesan dan perilaku opsi Reel nonaktif; tampilannya dikerjakan di T-202).
+
+**What to build:** Reel (Facebook dan Instagram) hanya sah dengan satu video. Pelanggaran ditolak di server untuk setiap jalur Schedule dan Publish Now, dan klien menyediakan hasil aturan yang sama untuk dipakai blok jaringan.
+
+- [x] `(2026-11-03)` **T-200.1** Cek dokumen Outstand per jaringan (Instagram Reel, Facebook Reel): jenis dan jumlah media yang diterima. Catat hasilnya di tiket ini; bila dokumen tidak eksplisit, tulis di "Not yet proven" dan tanyakan ke King Rezi sebelum menegakkan.
+
+  **Hasil T-200.1 (2026-11-03, dokumen dibaca mentah dari outstand.so):**
+
+  - **Facebook Reel: eksplisit.** `docs/configurations/facebook`, bagian "Reels Limitations": "One video, no images - a Reel is exactly one video." Tabel format: Reel "Exactly one video, no images, no multiple media." Reel ditentukan lewat `publishAsReel: true` (adapter kita sudah mengirimnya).
+  - **Instagram Reel: TIDAK eksplisit.** `docs/configurations/instagram` tidak memuat kalimat "Reel wajib tepat satu video". Yang ada: "Video posts / Reels (through Instagram's publishing API)" (satu butir daftar yang sama untuk video biasa dan Reel), tabel Reels hanya berisi kontainer MOV atau MP4, durasi 3 detik sampai 15 menit, dan rasio 9:16; "Reels only - a cover image can only be set on a single-video post" (aturan cover, bukan aturan jumlah media). Dokumen Instagram tidak punya flag Reel (Story punya `publishAsStory`), dan adapter kita juga tidak mengirim flag apa pun untuk Instagram Reel versus Post. Jadi "satu video" untuk Instagram adalah kesimpulan dari contoh dan aturan cover, bukan pernyataan dokumen.
+  - Keputusan King Rezi (2026-11-03): tegakkan SATU aturan untuk Facebook dan Instagram (ADR-155 addendum B.1); Instagram tetap tercatat belum terbukti di dokumen Outstand dan belum diuji di akun nyata.
+
+- [x] `(2026-11-03)` **T-200.2** Domain `content-format-matrix`: tambah aturan jenis media untuk pasangan platform dan format Reel (satu video), beserta pesan "Reel membutuhkan satu video. Ganti media dengan video, atau pilih format Post atau Story." Tes unit per platform, termasuk media gambar, campuran, dan lebih dari satu video.
+- [x] `(2026-11-03)` **T-200.3** Tegakkan di server: `scheduleDraftAction`, `publishNowAction`, dan jalur MCP `schedule_posts`. Save as Draft tetap boleh melanggar (draft boleh tidak lengkap). Tes unit untuk tiap jalur.
+- [x] `(2026-11-03)` **T-200.4** Sediakan fungsi murni yang sama untuk klien (dipakai T-202 untuk menonaktifkan opsi Reel dan menampilkan pesan); tidak ada logika duplikat.
+- [x] `(2026-11-03)` **T-200.5** Perbarui bagian "Not yet proven" T-197 (jenis media Reel kini ditegakkan; YouTube tetap belum).
+
+**Catatan implementasi (2026-11-03):**
+
+- Domain: `reelMediaConstraintMessage`, `assertReelMediaRule`, `isVideoOnlyReelTarget`, dan `REEL_REQUIRES_VIDEO_MESSAGE` di `content-format-matrix.ts`. Fungsi yang sama dipakai server dan klien (T-202: kirim satu target `{platform, contentFormat: Reel}` dan media terpilih). Media kosong mengembalikan `null` (itu urusan batas minimum); GIF, gambar, campuran, lebih dari satu media, dan media tanpa jenis melanggar.
+- Server: `scheduleDraftAction` dan `publishNowAction` (jenis media dari media yang dikirim, atau dari media draft tersimpan bila `mediaIds` tidak dikirim, tanpa migrasi); MCP `schedule_posts` lewat `ScheduleContentsUseCase.planContent`, sebelum kuota dan sebelum draft dibuat. Save as Draft tidak dicek. Deskripsi tool MCP memuat aturannya.
+- Untuk dua media atau lebih (dua video, atau gambar dan video), server menolak lewat batas maksimum Reel yang lama (pesan "melebihi batas maksimum 1") karena batas itu dicek lebih dulu; pesan Reel muncul di server untuk satu gambar atau satu GIF. Fungsi murni klien mengembalikan pesan Reel untuk semua pelanggaran, termasuk dua media atau lebih.
+- Media draft tersimpan (`mediaIds` tidak dikirim): `scheduleDraftAction` dan `publishNowAction` kini membaca media draft sekali dan memvalidasi keberadaan dan kepemilikannya (`resolveDraftMediaIds`, pesan sama) untuk SEMUA format, karena ID di `PublishingPost.mediaIds` (kolom `UUID[]` tanpa foreign key) tidak dilepas saat media dihapus (`DeleteMediaUseCase`). Sebelumnya ID yang hilang baru ketahuan setelah post dipersist dan Outstand dipanggil, lalu post ditandai Failed. Penyebab dasarnya (penghapusan media tidak melepas ID dari draft lain) belum diperbaiki dan di luar lingkup T-200.
+- Aturan Reel hanya dijaga di Server Action dan `ScheduleContentsUseCase`, tidak di `SchedulePostsUseCase` dan `PublishNowUseCase`: use case itu baru membaca media setelah post dipersist (dan tipenya tidak ada di `PostMediaItemForPublish`), jadi menaruh aturan di sana butuh pembacaan media tambahan sebelum persist atau menandai post Failed. Tidak dipaksakan.
+
+**Bukti staging (2026-11-03):** merge bersama T-199 lewat PR 250 (CI "Quality gates" hijau, deploy staging `0b7ac823` success). Spec Playwright (13 passed) hanya menyentuh banner "Instagram tanpa media" dan radio Post/Reel/Story; aturan Reel wajib satu video TIDAK diuji langsung di browser maupun lewat publish nyata. Review: Ridwan tanpa temuan terbuka; `/code-review` PR 250 memberi 4 catatan non-blocker (gating klien menunggu T-202.3, `type` media opsional, `listByIds` tambahan untuk draft tersimpan, blok Schedule/Publish Now terduplikasi). **Done (code) ditetapkan King Rezi (2026-11-03)** setelah hasil di atas, tanpa suite E2E hijau di `local` (ADR-149; login lokal gagal) dan tanpa Verified (staging); keduanya tetap terbuka dan menjadi bagian T-207.
+
+**Not yet proven (jangan diasumsikan):**
+
+- Aturan "Reel wajib video" adalah keputusan King Rezi (ADR-155 addendum B.1); kalimat eksplisit di dokumen Outstand per jaringan diperiksa di T-200.1.
+- Instagram: dokumen Outstand tidak eksplisit bahwa Reel butuh tepat satu video (hasil T-200.1); hanya Facebook yang eksplisit. Aturan Instagram Reel ditegakkan sebagai keputusan King Rezi, belum terbukti di dokumen Outstand dan belum diuji di akun Instagram nyata (apakah Outstand atau Instagram menolak Reel bergambar belum diketahui).
+- Penegakan hanya diuji dengan tes unit (domain, use-case, Server Action, definisi tool MCP) dan CI hijau; belum diverifikasi di browser staging untuk skenario Reel dengan gambar, maupun dengan publish nyata ke Outstand.
+- Jenis media untuk platform lain (YouTube, TikTok) belum ditegakkan.
+- Di antara T-200 dan T-202, Modal Draft Editor masih mengizinkan memilih Reel dengan media gambar; server menolak saat Schedule atau Publish Now (pesan Reel untuk satu gambar atau GIF, pesan batas maksimum untuk dua media atau lebih). Modal baru baru sinkron dengan server setelah T-202.
+
+**Blocked by:** tidak ada
+
+---
+
+### T-201 · Draft Editor channel row: Channels popover, Last used, All, avatar chips
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code, 2026-11-12); Verification `staging` (ADR-161), butir di T-249 |
+| **Mode** | AFK |
+| **Domain** | draft editor · UI |
+| **Spec** | S-005 |
+| **Docs** | ADR-155 dan addendum 2026-11-03, KSP-05 dan KSP-D04 (hasil pembaruan 2026-11-03), NP-D14, ADR-125, S-005 |
+| **Depends** | T-199 |
+
+**Gate rancangan:** dikonfirmasi King Rezi 2026-11-03 di galeri Postific Design Review.
+
+**What to build:** pemilihan akun di atas editor. Pemakai memilih akun lewat popover, melihat hasilnya sebagai chip avatar, dan bisa menambah atau melepas akun tanpa request jaringan.
+
+- [x] **T-201.1** Popover Channels: pencarian, "Pilih semua", daftar centang (avatar, badge platform, nama, status koneksi), dan tautan "Hubungkan akun". _Bukti (2026-11-05, jalur B gelombang 7):_ `DraftEditorForm.screens.test.tsx` ("T-201.1 popover" dan "Pilih semua", empat akun termasuk Disconnected) dan E2E S14 di browser dengan data nyata (daftar, Terhubung, pencarian tanpa hasil, Pilih semua dicentang dan dibatalkan, tautan ke `/settings/connected-accounts`).
+- [x] **T-201.2** Pintasan "Terakhir dipakai" dan "Semua". Tentukan sumber data "Terakhir dipakai" dari data yang sudah ada tanpa migrasi; bila butuh penyimpanan baru, berhenti dan tanya King Rezi. **Keputusan King Rezi (2026-11-04):** sumbernya akun dari post terbaru workspace (semua pemakai, semua status), lewat query baca baru tanpa migrasi. Logika murni dan UI sudah ada (commit `fea312f8`); penghubung ke data dikerjakan di jalur A2 (commit `320a5f39`, `69f5884a`): query `findLatestPostTargetAccountIds` memilih post terbaru berdasarkan `createdAt` yang tidak dihapus dan punya target; post berstatus `Imported` TIDAK dihitung (keputusan King Rezi 2026-11-04, setelah semula diputuskan ikut: `createdAt` post impor adalah waktu sinkron, jadi satu batch impor menimpa pilihan multi-akun terakhir). _Bukti (2026-11-05):_ tes integrasi Postgres `find-latest-post-target-account-ids.integration.test.ts` (6 tes: post terbaru menurut `createdAt` dengan urutan target, post rekan berstatus Scheduled ikut, `Imported` yang lebih baru dilewati, soft delete dan post tanpa target dilewati, post workspace lain tidak bocor dan non-member tidak melihat apa pun lewat RLS; opt-in `PUBLISHING_DB_TEST=1`, tiap tes mandiri (post dikosongkan sebelum tiap tes), fixture dihapus dan dicek nol sisa; ini bukti manual, bukan CI: `PUBLISHING_DB_TEST=1` tidak dinyalakan di jalur CI mana pun sampai ada jalur yang menyalakannya; filter `Imported` dibuang sementara membuat tiga tes gagal), `DraftEditorForm.screens.test.tsx` (pintasan mengisi chip dari data server) dan E2E S14 (tombol "Terakhir dipakai (1)" muncul dari DB sandbox dan mengisi chip). Not yet proven: `EXPLAIN` dan indeks (lihat di bawah). _Bukti indeks (gelombang 9, 2026-11-05, DB staging bersama, izin langsung King Rezi di chat 2026-11-05: "saya mengizinkan semuanya kecuali publish post di account cook it real good"; dilanjutkan "jalankan"):_ indeks parsial dengan predikat `status <> 'imported'` (migrasi `20261105100000`) TIDAK dipakai pada rencana generik (parameter `$2`; 562 buffer, 60 ms), maka diganti migrasi `20261105110000_t201_latest_target_index_literal_predicate` (indeks `(workspace_id, created_at DESC) WHERE deleted_at IS NULL`, nama `publishing_posts_workspace_id_created_at_live_idx`; keduanya sudah diterapkan). `EXPLAIN (ANALYZE, BUFFERS)` generik sesudahnya: `Index Scan` pada indeks baru lalu `Nested Loop Semi Join`, berhenti di entri pertama, 5 buffer, 2,0 ms. Not yet proven: perilaku pada workspace jauh lebih besar (data staging 495 post terbesar) dan SQL yang sebenarnya dikirim Prisma (disetarakan dengan tangan).
+- [x] **T-201.3** Setelah ada pilihan, baris menciut menjadi chip avatar plus tombol "+ Tambah akun"; chip bisa dilepas. _Bukti:_ `DraftEditorForm.screens.test.tsx` ("T-201.3": dua chip, Tambah akun, chip dilepas satu per satu, tanpa Server Action baru) dan E2E S13 (browser: chip, Tambah akun, chip dilepas mengosongkan Pratinjau).
+- [x] **T-201.4** Akun Disconnected tetap tampil dan boleh dicentang, dengan peringatan dan aksi Reconnect; Schedule dan Publish Now tidak diblokir karenanya (ADR-155 addendum B.2). _Bukti:_ `DraftEditorForm.screens.test.tsx` ("T-201.4": badge Disconnected dan Reconnect di popover, checkbox aktif, chip dan blok memberi peringatan, Publish Now aktif untuk Facebook Disconnected dengan caption). Hanya tes komponen: workspace E2E hanya punya satu akun Instagram aktif, jadi tidak ada bukti browser; Schedule memakai gerbang kesiapan yang sama (`getActionReadiness`, tidak bergantung status koneksi).
+- [x] **T-201.5** Quick Compose dari sidebar membuka modal dengan akun yang di-hover sudah terpilih (NP-D14); simpan akun tujuan draft tetap berjalan (ADR-125). _Bukti:_ E2E S15 (hover baris akun di sidebar, klik "Buat post baru untuk", chip terisi tanpa dialog Resume dan tanpa pintasan, Save as Draft, Edit Draft menampilkan chip yang sama) dan `DraftEditorForm.screens.test.tsx` ("T-201.5": `preSelectedAccountId` memilih akun, tidak memanggil query Terakhir dipakai, payload `saveDraftAction` memuat target akun itu).
+- [x] **T-201.6** Tes unit untuk logika pemilihan (fungsi murni: pilih semua, terakhir dipakai, filter pencarian, status koneksi). Perilaku komponen dibuktikan di E2E T-207.
+
+- [x] **T-201.7** Edit Draft: chip akun terisi dari data draft tersimpan (akun, format, dan opsi Pinterest, ADR-125) sama seperti sebelum redesain; New Post dan Quick Compose tidak terpengaruh. Tes unit untuk pemetaan data draft ke pilihan akun.
+
+**Catatan hasil (jalur A, A2, gelombang S-005, 2026-11-04):** komponen dan logika di `draft-editor/` (`ChannelRow.tsx`, `AccountSelector.tsx`, `account-selection.ts` + tes, `useDraftEditorForm.ts`), query `findLatestPostTargetAccountIds` (repository, service, `getLastUsedAccountIdsAction`), tanpa migrasi. Commit lokal: `fea312f8`, `320a5f39`, `69f5884a`, perbaikan review `1c894453`. Review Ridwan dua putaran: nol pelanggaran keras. Perbaikan atas review: ARIA popover (daftar centang biasa), "Pilih semua" mempertahankan akun Disconnected yang sudah dicentang, query "Terakhir dipakai" dilewati di mode edit, komentar kontrak urutan target.
+
+**Not yet proven (jangan diasumsikan):**
+
+- **Verifikasi staging dan butir browser di bawah dipegang T-249** (ADR-161); coret di sini saat T-249 lulus.
+- Query "Terakhir dipakai": `EXPLAIN (ANALYZE, BUFFERS)` dijalankan di DB staging bersama (2026-11-05, gelombang 9). Pada data sekarang (616 post, terbesar 495) query murah; indeks parsial pertama (`20261105100000`, predikat `status <> 'imported'`) tidak terpakai pada rencana generik, jadi diganti `20261105110000` (lihat bukti pada T-201.2: 60 ms turun ke 2 ms, 562 ke 5 buffer). Not yet proven: perilaku pada workspace jauh lebih besar dan SQL yang sebenarnya dikirim Prisma (disetarakan dengan tangan). Tes `latest-target-index-migration.test.ts` hanya dokumentasi tekstual migrasi dan repository, bukan bukti planner; migrasi `20261105100000` dibiarkan utuh karena sudah diterapkan (checksum Prisma).
+- Browser hanya dengan satu akun Instagram aktif: popover dengan banyak platform, akun Disconnected, dan chip peringatan hanya terbukti di jsdom (`DraftEditorForm.screens.test.tsx`).
+- Tampilan visual popover dan chip (terang dan 375px) belum diperiksa satu per satu; mode gelap popover tercakup S16. _Review manual King Rezi 2026-11-05, PR 257:_ popover Channels di mode gelap "sudah sesuai" (diamati manual di browser, bukan diukur dan bukan tes otomatis; hanya butir popover Channels mode gelap, bukan terang, 375px, chip, atau Disconnected).
+
+**Blocked by:** T-199
+
+---
+
+### T-202 · Draft Editor: editor, media, and per-network blocks (format, Pinterest fields, validation banners)
+
+> **Tracker:** GitHub issue #349 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
+| Field | Value |
+| --- | --- |
+| **Status** | 🟡 In Progress (merged ke staging lewat PR 253; butir `[~]` belum terbukti tes) |
+| **Mode** | AFK |
+| **Domain** | draft editor · UI |
+| **Spec** | S-005 |
+| **Docs** | ADR-155 dan addendum 2026-11-03, ADR-039, ADR-107, ADR-121, ADR-154, KSP-05 dan KSP-D12 (hasil pembaruan 2026-11-03), S-005 |
+| **Depends** | T-199, T-200, T-201 |
+
+**Gate rancangan:** dikonfirmasi King Rezi 2026-11-03 di galeri Postific Design Review.
+
+**What to build:** bagian kiri modal di bawah baris channel: editor caption, area media, dan blok pengaturan per jaringan dengan validasi inline.
+
+- [x] **T-202.1** Editor caption dan area media (thumbnail plus dropzone); toolbar hanya "Lampirkan media" (tanpa emoji dan hashtag). _Bukti:_ E2E S14 (dropzone, satu aksi "Lampirkan media", tanpa tombol emoji atau hashtag), S3, S11 dan S12 (unggah gambar, thumbnail dengan tombol hapus, hapus lewat dialog konfirmasi), dan `DraftEditorForm.screens.test.tsx` ("T-202.1", unggahan menjadi thumbnail dan hitungan 1/10).
+- [x] **T-202.2** `(2026-11-12)` Blok per jaringan berbentuk akordeon (satu terbuka, lainnya baris ringkas); bila hanya satu akun terpilih, blok selalu terbuka tanpa akordeon. _Bukti perilaku (jsdom):_ `DraftEditorForm.screens.test.tsx` (dua akun: tepat satu pemicu `aria-expanded`, klik membuka blok lain dan menutup yang lama, klik blok terbuka tidak menutupnya; satu akun: tanpa pemicu akordeon, blok langsung terlihat; blok aktif yang dibuang mengikuti `network-blocks-state.test.ts`). Satu akun terbukti di browser (S7b, S11). `(2026-11-12, jalur B gelombang 10)` Tes E2E S18 ditambahkan di `draft-editor.e2e.ts` (dua akun: tepat satu `aria-expanded=true`, klik blok lain membuka dan menutup yang lama, klik blok terbuka tidak menutupnya; satu akun: tanpa pemicu), tetapi workspace "E2E Sandbox" hanya punya satu akun Instagram (`turanilkerl`), jadi S18 terlewati di `local` dan belum pernah lulus maupun diuji gagal (jangan hitung S18 hijau sebelum berjalan tanpa skip sekali; selektor `button[aria-expanded]` bisa ikut menghitung Select Pinterest). **Terbukti di browser `local` (2026-11-12, cabang `feature/s005-follow-ups`):** S18 berjalan tanpa skip di workspace nyata "Cook It Real Good" (Facebook dan TikTok; hanya membaca, tanpa simpan atau publish): dua akun menghasilkan dua pemicu akordeon dengan tepat satu `aria-expanded=true`, klik blok lain membuka dan menutup yang lama, pemicu blok yang terbuka `aria-disabled=true` (tidak bisa ditutup, diperiksa bukan diklik), melepas satu akun lewat chip menghapus semua pemicu. Pembaruan: klik blok terbuka sengaja tidak dilakukan karena Radix menonaktifkannya.
+- [x] **T-202.3** Radio format Post/Reel/Story (ADR-039) di dalam blok; opsi yang tidak sah dinonaktifkan; Reel nonaktif dengan pesan dari T-200 bila media bukan satu video.
+- [x] **T-202.4** Field Pinterest (board, judul, link) di dalam blok; perilaku data sama dengan sebelumnya. _Bukti (jsdom):_ `DraftEditorForm.screens.test.tsx` ("T-202.4": Pin Title, Destination Link, dan Board muncul di blok tanpa radio format, board dimuat lewat `listPinterestBoardsAction`, payload `saveDraftAction` memuat `{pinTitle, pinLink, boardId}` dengan format `pin`). Tidak ada bukti browser: workspace E2E tidak punya akun Pinterest.
+- [x] **T-202.5** Banner validasi kuning inline: validasi per jaringan (media wajib, board, Reel) di dalam blok; validasi lintas jaringan (Story dengan caption campur, lebih dari satu akun Pinterest) di atas editor. Aturan tetap ADR-107, ADR-121, ADR-154, dan T-200; hanya letaknya yang pindah. _Bukti:_ `DraftEditorForm.screens.test.tsx` (banner "Instagram tanpa media" tampil sekali dan di dalam blok jaringan; banner lintas jaringan "satu akun Pinterest" tampil sebelum judul "Pengaturan per jaringan", bukan di blok; banner board Pinterest di blok) dan E2E S7b dan S12 (banner Instagram tanpa media dan pesan Reel di browser). Story dengan caption campur hanya terbukti di fungsi murni (`network-validation.test.ts`), belum di komponen.
+- [x] **T-202.6** Tes unit untuk fungsi validasi per jaringan dan lintas jaringan (hasil per kombinasi akun, format, dan media).
+
+**Catatan hasil (jalur A gelombang 3, 2026-11-04):** `NetworkBlocks.tsx` (akordeon shadcn, satu blok selalu terbuka; satu akun = blok statis), `NetworkBlock.tsx` (radio format, field Pinterest, banner per jaringan), `CaptionEditor.tsx` dan `MediaSection.tsx` (komposer dengan dropzone dan thumbnail), `FormAlerts.tsx` (`ValidationBanner` token `warning`), `network-validation.ts` + tes (32 tes; sumber tunggal aturan board Pinterest, minimum media, Story dengan caption campur, dan Reel T-200), `action-readiness.ts` + tes (kapan Schedule dan Publish Now aktif). `useDraftEditorForm.ts` dipecah: `useDraftMedia.ts` dan `usePinterestBoards.ts` (state tetap di hook induk, API kembalian hanya bertambah). Commit lokal: `f62e90d8`, `7899d350`, `e21ae4db`, dan commit `action-readiness`. Review Ridwan: nol pelanggaran keras; perbaikan atas review: tiga validasi lama yang terduplikasi dihapus, urutan blok jaringan mengikuti chip, sisa `{}` JSX dibersihkan.
+
+**Keputusan King Rezi (2026-11-04):** aturan Reel (T-200) menahan Schedule dan Publish Now di klien (`getActionReadiness`); Save as Draft tetap boleh melanggar. Dampak: draft lama berformat Reel dengan gambar harus mengganti media atau format dulu sebelum Schedule atau Publish Now, dan Publish Now dari Queue tidak lompat otomatis ke konfirmasi untuk kasus itu.
+
+**Not yet proven (jangan diasumsikan):**
+
+- Akordeon dengan dua akun terbukti di browser `local` (S18, 2026-11-12, lihat T-202.2); belum di staging (T-249.5). Tampilan banner kuning di terang (gelap tercakup S8b yang memindai kontras). Blok yang terbuka saat chip diklik: klik chip belum membuka blok jaringannya (butuh perubahan di `ChannelRow.tsx`), tidak ada tes karena perilakunya memang belum ada.
+- Blok jaringan di browser hanya satu akun (S7b, S11, S12 menegaskan radio format, banner, dan Reel); Pinterest dan banyak akun hanya jsdom.
+- `accordion.tsx` (T-199) memakai selektor `data-open:`/`data-closed:` yang tidak cocok dengan `data-state` Radix, jadi animasi buka-tutup dan latar item bawaan tidak aktif; latar ditambal di `NetworkBlocks.tsx`. Akar masalahnya di T-210.
+- Impor domain di `network-validation.ts` lewat jalur dalam, bukan barrel `domains/publishing/index.ts` (preseden ada di hook lama); belum diseragamkan.
+- Banner validasi memakai `role="alert"`, bisa diumumkan asertif tiap kali pelanggaran muncul saat mengetik.
+
+**Blocked by:** T-199, T-200, T-201
+
+---
+
+### T-203 · Draft Editor live preview: panel shell, toggle, empty state, Facebook and Instagram
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code, 2026-11-12); Verification `staging` (ADR-161), butir di T-249 |
+| **Mode** | AFK |
+| **Domain** | draft editor · UI |
+| **Spec** | S-005 |
+| **Docs** | ADR-155 dan addendum 2026-11-03 (Decision 5), KSP-05 dan KSP-D02 (hasil pembaruan 2026-11-03), S-005 |
+| **Depends** | T-199 |
+
+**Gate rancangan:** dikonfirmasi King Rezi 2026-11-03 di galeri Postific Design Review.
+
+**What to build:** panel Pratinjau di sisi kanan yang diperbarui saat mengetik, dengan Pratinjau Facebook dan Instagram yang dirakit dari komponen dan token Postific (bukan aset atau markup Buffer).
+
+- [x] **T-203.1** Kerangka panel kanan, pemilih Pratinjau per akun terpilih, dan toggle Pratinjau di header. _Bukti:_ E2E S11 dan S13 (panel "Pratinjau" di browser), `DraftEditorForm.screens.test.tsx` ("T-203.1": toggle di header menyembunyikan dan menampilkan panel; dua akun: pemilih Pratinjau (shadcn `Select` sejak T-211.4, semula tab) mengganti kartu, melepas akun aktif jatuh ke akun tersisa).
+- [x] **T-203.2** Keadaan kosong saat belum ada akun terpilih, yang menjelaskan apa yang perlu diisi. Dengan akun tetapi tanpa isi, kartu tampil dengan placeholder caption (keputusan King Rezi 2026-11-04: ikuti rancangan, bukan frasa "atau tanpa isi" di spec awal). _Bukti:_ E2E S13 (keadaan kosong "Pratinjau tampil di sini" di browser, hilang setelah akun dipilih, kembali setelah chip dilepas) dan `DraftEditorForm.screens.test.tsx` (teks penjelas keadaan kosong; akun tanpa caption menampilkan kartu lalu teks yang diketik menggantikan placeholder).
+- [x] **T-203.3** Pratinjau Facebook. _Bukti (jsdom):_ `DraftEditorForm.screens.test.tsx` (kartu "Pratinjau Facebook Post" memuat nama akun dan caption yang diketik) dan `preview-model.test.ts`. Tidak ada bukti browser: sandbox tidak punya akun Facebook.
+- [x] **T-203.4** Pratinjau Instagram (mengikuti format yang dipilih bila rancangan membedakannya). _Bukti:_ `DraftEditorForm.screens.test.tsx` (kartu Instagram Post, lalu Story dan Reel mengganti kartu dan label "Instagram · Story/Reel" saat radio format diubah), E2E S11 dan S16 (kartu Instagram dengan caption di browser).
+- [x] **T-203.5** Pratinjau dihitung di klien dan hidup saat mengetik atau mengganti media, tanpa request jaringan. _Bukti:_ `DraftEditorForm.screens.test.tsx` (setelah media terunggah, dua kali mengetik memperbarui Pratinjau dan jumlah panggilan Server Action tidak bertambah; mengganti format memperbarui kartu) dan E2E S11 (Pratinjau memuat caption yang diketik di browser).
+- [x] **T-203.6** Tes tampilan atau tes unit untuk pemetaan data post ke Pratinjau (ADR-155 Consequences).
+
+**Catatan hasil (jalur B, B2, gelombang S-005, 2026-11-04):** `PreviewPanel.tsx`, `FacebookPreview.tsx`, `InstagramPreview.tsx`, `VerticalPreview.tsx` (Reel dan Story), `preview-shared.tsx`, `preview-model.ts` + tes, toggle di `EditorHeader.tsx`, dua kolom di `DraftEditorForm.tsx`. Token baru `--media-scrim` dan `--media-foreground` (terang dan gelap) di `globals.css`. Commit lokal: `eb818a57`, `1c894453`, `ce83045c`. Review Ridwan dua putaran: nol pelanggaran keras. Perbedaan dari rancangan yang disengaja: ilustrasi keadaan kosong diganti `EmptyMedia` berikon, lebar panel `w-96` (384px) karena lint melarang nilai arbitrer.
+
+**Not yet proven (jangan diasumsikan):**
+
+- **Verifikasi staging dan butir browser di bawah dipegang T-249** (ADR-161); coret di sini saat T-249 lulus.
+- Tampilan visual Pratinjau di browser (terang, lebar dialog, scroll): E2E menegaskan isi, bukan tampilan; gelap tercakup S8b dan S16. Pratinjau Facebook dan pemilih Pratinjau per akun (kini `Select`, T-211.4) hanya terbukti di jsdom (sandbox satu akun Instagram).
+- Panel dan toggle disembunyikan di bawah `md` dan saat Confirmation Summary: tab "Editor | Pratinjau" 375px ada di T-206, panel tetap terlihat di ringkasan ada di T-205.5.
+- Platform selain Facebook dan Instagram menampilkan kartu netral "belum tersedia" (bukan kartu generik T-204).
+- Perbaikan 2026-11-05: `ChannelRow` dan `PreviewPanel` kini dites lewat `DraftEditorForm` (`DraftEditorForm.screens.test.tsx`).
+
+**Blocked by:** T-199
+
+---
+
+### T-204 · Draft Editor preview for TikTok, Pinterest, generic card, and brand guideline check
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code, 2026-11-17); Verification `staging` (ADR-161), items in T-249 (T-249.3, T-249.7); the logo follow-up lives in T-209 |
+| **Mode** | HITL (keputusan King Rezi bila pedoman merek menunjukkan risiko) |
+| **Domain** | draft editor · UI |
+| **Spec** | S-005 |
+| **Docs** | ADR-155 dan addendum 2026-11-03 (Decision 5, addendum C), KSP-05 (hasil pembaruan 2026-11-03), S-005 |
+| **Depends** | T-203 |
+
+**Gate rancangan:** dikonfirmasi King Rezi 2026-11-03 di galeri Postific Design Review.
+
+**What to build:** Pratinjau TikTok dan Pinterest yang meniru tampilan aslinya, dan kartu generik untuk platform lain. Logo dan badge platform dipakai sesuai pedoman merek masing-masing.
+
+- [x] **T-204.1** Pratinjau TikTok.
+- [x] **T-204.2** Pratinjau Pinterest (memakai board, judul, dan link dari blok jaringan).
+- [x] **T-204.3** Kartu generik untuk platform lain.
+- [x] **T-204.4** Cek pedoman merek logo dan badge tiap platform (Facebook, Instagram, TikTok, Pinterest). Catat hasilnya di tiket ini; bila ada risiko, King Rezi memutuskan sebelum rilis. _(2026-11-17: the check was done and recorded 2026-11-04 in the T-204.4 note below; King Rezi decided on 2026-11-04 to replace the platform icons with official logos, as recorded in the T-209 section "Ditemukan (2026-11-04)". The replacement itself is T-209 and does not block this item. Coverage is partial: Facebook, Instagram and Pinterest were summarised from official pages; TikTok was not verified (secondary sources only, T-209.2 open); the other platforms in the T-209 research table were not fully read. See "Not yet proven".)_
+- [x] **T-204.5** Tes tampilan atau tes unit untuk pemetaan data ke ketiga Pratinjau.
+
+**Catatan hasil (jalur B gelombang 3, 2026-11-04):** `TikTokPreview.tsx`, `PinterestPreview.tsx` (board, judul, link dari blok), `GenericPreview.tsx`, `PreviewPanel.tsx` dan `preview-model.ts` + tes diperluas (kind `tiktok`, `pinterest-pin`, `generic`), token `--brand-pinterest` di `globals.css`. Commit lokal: `8b6e15f6`, penyambung data Pinterest di `DraftEditorForm.tsx`. Review Ridwan: nol pelanggaran keras.
+
+**T-204.4 (cek pedoman merek, dicek 2026-11-04, ringkasan dengan kata sendiri, sumber di halaman resmi):** Meta (Facebook, Instagram): memakai aset merek butuh persetujuan Meta dan hanya file resmi; logo tidak boleh diwarnai ulang. Pinterest: pakai badge "P", tanpa efek, tidak menyiratkan endorsement. TikTok: pedoman resmi wajib dipatuhi tetapi isinya belum terverifikasi (hanya sumber sekunder). `PLATFORM_ICON` memakai ikon react-icons berwarna di tab, chip, dan pemilih akun, yang bukan file resmi: berisiko menurut pedoman Meta. **Keputusan King Rezi (2026-11-04): ganti dengan logo resmi, tindak lanjut di T-209 (HITL).** Tombol "Simpan" merah di Pratinjau Pinterest: risiko tiruan merek, dinilai di T-209.4.
+
+**Bukti tes T-204.1, .2, .3, .5 (jalur C gelombang 9, 2026-11-05):** `PreviewPanel.test.tsx` (16 tes lewat batas publik `PreviewPanel`: kartu TikTok, pin Pinterest dengan judul/host link/board per akun dan keadaan board kosong/dimuat/gagal, kartu generik untuk X, LinkedIn, YouTube, Threads) dan `DraftEditorForm.preview.test.tsx` (3 tes: isian blok Pinterest, akun TikTok, akun X tampil di Pratinjau lewat form). Pemetaan murni `buildPostPreview` sudah punya tes di `preview-model.test.ts`. Uji mutasi manual: merusak pencocokan board, filter protokol link, trim judul, pemilihan kartu TikTok, label kartu generik, dan penyambungan judul/link/board (di `PreviewPanel.tsx` dan `DraftEditorForm.tsx`) membuat tes gagal. Tidak ada bug komponen yang ditemukan; komponen Pratinjau tidak diubah.
+
+**Not yet proven (jangan diasumsikan):**
+
+- T-204.4 is ticked as a check done and decided (partial coverage: TikTok unverified, other platforms not fully read), not as a fixed result: the official-logo replacement is T-209 (T-209.3 done in code; T-209.2 TikTok guidelines open; staging proof in T-249.7).
+- Tampilan visual ketiga Pratinjau di browser (tes memeriksa isi dan label, bukan tampilan; hanya struktur kode dibandingkan dengan rancangan).
+- Kartu TikTok memakai teks "suara asli" dan angka rel aksi "0" sebagai hiasan tetap: tidak diuji dan bukan data pemakai.
+- Pedoman TikTok dan tafsir pelanggaran logo (ringkasan, belum dibaca langsung di halaman pedoman).
+- Format Reel dan Story dari platform selain Facebook dan Instagram memakai kartu generik.
+
+**Blocked by:** T-203
+
+---
+
+### T-205 · Draft Editor footer and schedule: Set schedule popover, actions, Confirmation Summary with preview
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code, 2026-11-13); Verification `staging` (ADR-161), items in T-249 |
+| **Mode** | AFK |
+| **Domain** | draft editor · publishing · UI |
+| **Spec** | S-005 |
+| **Docs** | ADR-155 dan addendum 2026-11-03, ADR-154, ADR-146, ADR-054, ADR-047, ADR-074, KSP-05 dan KSP-D05 (hasil pembaruan 2026-11-03), S-005 |
+| **Depends** | T-199, T-202 |
+
+**Gate rancangan:** dikonfirmasi King Rezi 2026-11-03 di galeri Postific Design Review.
+
+**What to build:** footer modal berisi Save as Draft, tombol "Atur jadwal", Schedule, dan Publish Now, dengan Confirmation Summary yang menampilkan Pratinjau di sampingnya.
+
+- [x] **T-205.1** `(2026-11-05, bukti)` Tombol "Atur jadwal" membuka popover: Calendar (hari lampau dan hari di atas 30 hari nonaktif), input jam, label zona waktu ("WIB" pada rancangan), dan penjelasan batas. Setelah diisi, tombol menampilkan jadwalnya, mis. "Rab, 4 Nov · 10:00 WIB". Tanpa "Next Available". _Bukti:_ `EditorFooter.test.tsx` (popover, hari lampau dan setelah batas nonaktif, jam bawaan, tanpa Next Available) dan E2E S7, S7b, S11 di browser (popover di dalam modal, label "· 10:00 WIB" di tombol, hari ke-31 nonaktif); popover dalam mode gelap tercakup S16. Popover di 375px belum diperiksa.
+- [x] **T-205.2** `(2026-11-04)` Pesan validasi jadwal tampil di footer dekat kontrol jadwal; batas 30 hari dan masa lampau mengikuti `schedule-time-constraints` (ADR-154), penafsiran zona mengikuti ADR-146. _Bukti:_ `DraftEditorForm.screens.test.tsx` (memilih hari ini dengan jam 00:00 lewat UI memunculkan pesan "sudah lewat" di dalam footer dan menahan Schedule), `useDraftEditorForm.test.tsx` (lampau dan lewat 30 hari menyebut batas), `EditorFooter.test.tsx` (pesan di footer). Hari lewat 30 hari tidak bisa dipilih lewat Calendar sehingga pesannya hanya terbukti di tes hook.
+- [x] **T-205.3** `(2026-11-04)` Save as Draft (boleh tanpa media; akun tujuan tersimpan, ADR-125). _Bukti:_ E2E S4 (hanya caption, tanpa akun dan media, redirect ke Drafts, draft muncul), S11 (dengan akun, media, dan jadwal; Edit Draft memulihkan akun, format, media) dan `DraftEditorForm.screens.test.tsx` (payload `saveDraftAction` memuat target akun, termasuk lewat Quick Compose).
+- [x] **T-205.4** `(2026-11-04)` Schedule dan Publish Now sesuai RBAC (ADR-047, ADR-074), aktif hanya bila validasi lulus. _Evidence (2026-11-13, wave 11, closed on King Rezi's decision):_ "enabled only when validation passes" is proven by `action-readiness.test.ts`, `DraftEditorForm.screens.test.tsx` and E2E S7 and S7b. RBAC interpretation (King Rezi, 2026-11-12): Account Owner, Admin and Creator may all Schedule and Publish Now (ADR-074, `roles-permissions.md`), so buttons are not disabled per role. Server-side enforcement: Publish Now through `assertActorCanPublishNow` (`publishNowAction`, `PublishNowUseCase`); Schedule through `assertActorCanSchedule` (`domains/publishing/rbac.ts`) in `scheduleDraftAction` (T-251), `SchedulePostsUseCase` and `ScheduleContentsUseCase` (T-252, so the MCP `schedule_posts` path is covered). Tests: `actions.schedule-rbac.test.ts`, `schedule-posts.use-case.test.ts`, `schedule-contents.use-case.test.ts`, `schedule-tools.test.ts`, `publish-now.use-case.test.ts` (unknown role rejected before repository and adapter; the rejection test the older text called missing exists) and `useDraftEditorForm.terminal.test.tsx`. Run 2026-11-13: 5 files, 113 tests passed. _Not yet proven:_ the RBAC message text rendered in the UI notice (only the generic error path is tested, with a non-RBAC message, and only for Schedule); the real role-header to action path (tests mock the role); behaviour per role in a browser (no role can be rejected while only the three allowed roles exist). Stale code comment at `footer-actions.ts:13-18` (says Schedule has no server check) goes to the S-005 follow-up ticket.
+- [x] **T-205.5** `(2026-11-04)` Confirmation Summary (KSP-05-F06, KSP-D05) dengan panel Pratinjau tetap terlihat (ADR-155 addendum B.5).
+- [x] **T-205.6** `(2026-11-04)` Redirect setelah aksi terminal mengikuti ADR-054; tanpa "Create Another". _Bukti:_ `useDraftEditorForm.terminal.test.tsx` (tiga aksi terminal dari tiap layar asal: push ke tujuan ADR-054 atau refresh di tempat; aksi yang ditolak server tidak menutup editor), `terminal-destination.test.ts`, E2E S4 dan S11 (Save as Draft berakhir di `/publish/drafts` di browser); tidak ada teks "Create Another" di `apps/web/src`. Redirect Schedule dan Publish Now hanya terbukti di tes hook: E2E tidak menjalankannya karena akan mengirim ke akun media sosial nyata (T-195).
+- [x] **T-205.7** `(2026-11-04)` Tes unit untuk logika tombol (aktif atau nonaktif per validasi dan peran) dan label jadwal.
+
+- [x] **T-205.8** `(2026-11-04)` Aksi per status: Edit Draft dan post `Scheduled` mengikuti perilaku yang berlaku sekarang (KSP-05 State Handling); post `Published`, `Failed`, dan `Imported` tidak dibuka di Draft Editor (T-091); status chip di header tetap menampilkan status konten. Tes unit untuk logika aksi per status. _Bukti:_ `footer-actions.test.ts`, `useDraftEditorForm.test.tsx` (Draft dan Scheduled dibuka; Published, Failed, Imported menutup editor), `DraftEditorForm.screens.test.tsx` (Edit Draft: heading, chip status Draft dan Scheduled, caption terisi; Published, Failed, Imported memicu `close` tanpa form terisi) dan E2E S5 dan S11 (Edit Draft di browser). Post Scheduled di browser tidak dibuka: membuatnya butuh Schedule nyata.
+
+**Catatan implementasi (2026-11-04, jalur A gelombang 4, belum di-commit):** `ScheduleSection` kini tombol "Atur jadwal" di footer dengan popover shadcn `Calendar` (locale `id`, `disabled` sebelum hari ini dan setelah batas 30 hari, `startMonth`/`endMonth` membatasi navigasi, "hari ini" dihitung di zona pengguna), input jam, label zona, penjelasan batas, "Hapus jadwal" dan "Selesai"; pilih tanggal tanpa jam memberi jam bawaan 10:00 seperti rancangan. Pesan validasi jadwal pindah dari badan form ke footer (`FormAlerts` tidak lagi memuatnya). Logika murni di `schedule-label.ts` (label tombol, ringkasan, batas Calendar, label zona WIB/WITA/WIT atau nama pendek Intl) dan `footer-actions.ts` (aktif atau nonaktif tombol, jumlah peringatan, teks bantuan, status yang boleh dibuka). `ConfirmationSummary` mengikuti rancangan (kartu Caption, Akun dengan format, Waktu dengan zona) dan panel Pratinjau tetap tampil selama ringkasan. Hook menutup editor bila draft yang dimuat berstatus `Published`, `Failed`, atau `Imported` (pengaman; pintu masuk sudah menyaringnya).
+
+**Keputusan King Rezi (2026-11-12):** Schedule mendapat pemeriksaan peran di server seperti Publish Now, dikerjakan di T-251; T-205.4 tetap `[~]` sampai T-251 selesai. **RBAC (T-205.4), tafsir:** peran Account Owner, Admin, dan Creator semuanya boleh Schedule dan Publish Now (ADR-074, `roles-permissions.md`), jadi tombol tidak dinonaktifkan per peran; penegakan di server hanya ada untuk Publish Now (`assertActorCanPublishNow`, penolakan tampil sebagai notice galat); Schedule sebelumnya tidak punya pengecekan peran di server (temuan review Ridwan 2026-11-04); ditutup di T-251 (Server Action) dan T-252 (use case, jalur MCP). Klien belum punya konteks peran; bila peran baru ditambah, UI perlu sumber peran terlebih dulu.
+
+**Bukti (unit dan jsdom, belum browser):** tes unit `schedule-label` dan `footer-actions`; tes render `EditorFooter` (label jadwal, popover, hari lampau dan hari setelah batas 30 hari nonaktif, jam bawaan, Hapus jadwal, tanpa Next Available, status read-only mengunci aksi), `ConfirmationSummary`, `DraftEditorForm` (Pratinjau tetap ada saat ringkasan dan setelah Batal), dan hook (pesan jadwal lampau dan lewat 30 hari, Edit Draft per status). **Not yet proven (diperbarui 2026-11-05):** popover jadwal di layar sempit 375px; Schedule dan Publish Now sampai redirect nyata di browser (menunggu T-195, akan mengirim ke akun nyata); penolakan RBAC (lihat T-205.4). Popover di modal dan mode gelap sudah terbukti (E2E S7b, S11, S16; E2E dijalankan di `local` 2026-11-05).
+
+**Blocked by:** T-199, T-202
+
+---
+
+### T-206 · Draft Editor variants and screens: Standard 1120px, Fullscreen, Resume dialog, narrow screen, dark mode
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code, 2026-11-12); Verification `staging` (ADR-161), butir di T-249 |
+| **Mode** | AFK |
+| **Domain** | draft editor · UI |
+| **Spec** | S-005 |
+| **Docs** | ADR-155 dan addendum 2026-11-03, ADR-065, ADR-052, KSP-05 (F13) dan KSP-D02 (hasil pembaruan 2026-11-03), S-005 |
+| **Depends** | T-201, T-202, T-203, T-204, T-205 |
+
+**Gate rancangan:** dikonfirmasi King Rezi 2026-11-03 di galeri Postific Design Review.
+
+**What to build:** seluruh varian tampilan Draft Editor yang sudah dikonfirmasi.
+
+- [x] **T-206.1** Standard 1120px (naik dari 960px; default tetap Standard) dan Fullscreen lewat toggle di header; pilihan tidak dipersist (ADR-065).
+- [x] **T-206.2** Dialog Resume tetap modal (KSP-05-F13) dengan teks deskripsi dirapikan, tanpa ID KSP atau ADR di UI. Hanya caption yang kembali; akun dan media tidak.
+- [x] **T-206.3** Layar sempit (375px): modal penuh, tab "Editor | Pratinjau" di bawah header, footer ditumpuk, toggle Fullscreen dan Pratinjau di header disembunyikan.
+- [x] **T-206.4** Mode gelap: seluruh zona, Pratinjau, popover, dan banner memakai token tema; tidak ada kedipan terang. _Bukti:_ E2E S8b (pindai kontras elemen teks dialog, tidak ada yang kurang dari 3, latar dialog gelap, Fullscreen dan dialog Resume diambil gambarnya) dan E2E S16 (baru, 2026-11-05): `requestAnimationFrame` menyampel latar efektif dialog, popover, dan panel Pratinjau pada setiap frame sejak sebelum modal dibuka sampai Fullscreen, luminans maksimum tiap permukaan di bawah 0,2 (terukur 0,019 pada 143, 31, dan 128 sampel); dijalankan dengan skema terang tes yang sama gagal (luminans 1), jadi pengukurnya sensitif. Tidak terbukti: Pratinjau TikTok, Pinterest, generik, dan tab Pratinjau 375px dalam mode gelap (sandbox tidak punya akunnya).
+- [x] **T-206.5** Tes unit untuk logika varian (mis. visibilitas toggle per lebar layar) bila ada logika murni.
+
+**Hasil (2026-11-04, jalur A gelombang 5, belum di-commit):** (1) `Modal.tsx`: Standard `min(1120px, 94vw)` dengan tinggi `min(100dvh - 40px, 820px)`; Fullscreen diperbaiki dengan `sm:max-w-none` (akar temuan QA: `sm:max-w-md` bawaan `DialogContent`), terukur 1280x720 di viewport 1280x720. (2) `dialog-layout.ts` (logika murni, 6 tes): layar sempit (viewport 767px atau kurang, setara `md` seperti sebelum redesain; keputusan King Rezi 2026-11-04) memaksa modal penuh, menyembunyikan toggle Pratinjau dan Fullscreen, dan memunculkan tab "Editor | Pratinjau" (kecuali layar konfirmasi). `PreviewPanel` punya `placement` `side` (384px) atau `full` (tab). Footer sempit: help text disembunyikan, trigger jadwal selebar penuh, tiga tombol berbagi baris. (3) `ResumeDialog`: deskripsi "Ada draft New Post yang belum disimpan dari sesi sebelumnya. Hanya caption yang tersimpan; akun dan media perlu dipilih lagi." tanpa ID KSP/ADR (sesuai rancangan Postific). (4) Perbaikan sampingan: `<p>` berisi `<div>` skeleton di Pratinjau Facebook/Instagram/Generic memicu error hydration; diganti `span`. Rancangan acuan: kartu `ScreenDraftEditorRedesign` (skenario 10 sampai 12). **Terbukti:** `bun run typecheck`, `eslint apps/web`, `vitest run` (2411 lulus) hijau; E2E `draft-editor.e2e.ts` terhadap `local` (`E2E_BASE_URL=http://localhost:3000`, `next dev` worktree): 13 passed (login, S1 sampai S10 termasuk S7 dan S7b yang baru pertama kali berjalan, `test.fail` S2 dihapus), S1 menegaskan lebar 1120px, S6 menegaskan teks Resume, S8a menegaskan tab dan toggle di 375px tanpa overflow (daftar elemen meluap kosong), S8b tanpa elemen kontras kurang dari 3. Screenshot di `apps/web/test-results/draft-editor` (terabaikan git). **Not yet proven:** "tanpa kedipan terang" T-206.4 hanya diukur dari warna latar dialog sesudah render dan tampilan screenshot, bukan rekaman frame saat mount (karena itu `[~]`); ambang 767px viewport menyimpang dari rancangan (ambang 640px pada lebar modal lewat container query), dipilih supaya kolom form tidak menyempit di 641 sampai 767px; belum diverifikasi di browser pada lebar itu; mode gelap Pratinjau tiap jaringan (TikTok, Pinterest, tab Pratinjau 375px) tidak diperiksa satu per satu; tidak diuji di staging dan tidak ada post Scheduled atau publish nyata di E2E (S7b berhenti di Batal).
+
+**Temuan QA lama (Najwa, 2026-11-03, staging, kode sebelum refactor):** Fullscreen di desktop (lebar viewport 640px atau lebih) hanya selebar 448px dan menempel di kiri, bukan menutupi viewport seperti KSP-05. Penyebabnya `DialogContent` bawaan membawa `sm:max-w-md` yang mengalahkan `max-w-none` tanpa prefiks; kode ini sudah ada di `Modal.tsx` lama dan ikut terbawa refactor T-199 tanpa perubahan. Perbaiki di T-206.1 dan buktikan di T-207.1. Pada viewport 375px checkbox akun terukur meluber horizontal sedikit tanpa scroll halaman (aksesibilitas ringan, juga lama).
+
+**Not yet proven:** tampilan Standard, Fullscreen, dan 375px di browser nyata dan verifikasi staging dipegang T-249 (ADR-161).
+
+**Blocked by:** T-201 sampai T-205
+
+---
+
+### T-207 · Draft Editor redesign QA and verification (E2E, review, Done (code), Verified (staging))
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code, 2026-11-17); Verified (staging) in T-249 |
+| **Mode** | HITL (verifikasi staging oleh King Rezi) |
+| **Domain** | draft editor · QA |
+| **Spec** | S-005 |
+| **Docs** | ADR-155 dan addendum 2026-11-03, ADR-149, ADR-153, KSP-05 (hasil pembaruan 2026-11-03), S-005 |
+| **Depends** | T-206 |
+
+**Gate rancangan:** dikonfirmasi King Rezi 2026-11-03 di galeri Postific Design Review.
+
+**What to build:** bukti bahwa redesain berjalan dari ujung ke ujung, dan penutupan lewat tangga status ADR-153.
+
+- [x] **T-207.1** Perbarui tes Playwright E2E alur Draft Editor (ADR-149, S-002): golden path pilih akun, isi caption dan media, lihat Pratinjau, atur jadwal dalam batas, Save as Draft, buka kembali lewat Edit Draft; tambah layar sempit dan mode gelap. Tidak mempublikasikan ke akun media sosial nyata.
+- [x] **T-207.2** Suite E2E hijau di `local`; hasil di deskripsi PR. (Bagian hijau di `local` terbukti; hasil di deskripsi PR menunggu PR.) _2026-11-17, checked with `gh pr view <n> --json body`:_ the merged PR descriptions record the green local run of the Draft Editor suite `apps/web/e2e/draft-editor.e2e.ts` in their Evidence section: PR 260 (wave 9) "E2E `local` (workspace E2E Sandbox): `draft-editor.e2e.ts` 22 passed, 2 skipped"; PR 257 (wave 7) "E2E `draft-editor.e2e.ts` di `local`: 21 lulus, 2 ter-skip (S17, S17b butuh 4 akun terhubung)"; PR 258 (wave 8) "`draft-editor.e2e.ts -g S17`: S17, S17b, S17c, S17d lulus 5 dari 5 tiga run di Cook It Real Good". PR 253 (wave 3) records 13 passed with S2 as the expected `test.fail`. Honest limit: the skipped tests (S17, S17b need 4 connected accounts; S17/S17b/S18 skip on the one-account E2E Sandbox) are not proven by these runs; the PR 282 description records no local suite run (no product change, S18 skipped).
+- [x] **T-207.3** Review `/code-review` dan Ridwan (arsitektur) tanpa temuan terbuka. (Ridwan selesai. `/code-review` level high dijalankan 2026-11-05 pada commit `b10ea9b6` (draft-editor, T-211/T-212): 5 temuan, tidak ada bug baru; semuanya sudah tercatat sebagai sisa pertimbangan Ridwan di T-212 (offset UTC untuk hari ini, notasi zona tidak seragam, tes kasus tepi) atau bukti E2E yang menunggu env. Diff gelombang 8 terhadap staging hanya berisi catatan tiket (nol baris kode), jadi `/code-review` tidak dijalankan ulang pada gelombang 8; tetap terbuka sampai temuan ditutup atau dibuatkan tiket.) _Gelombang 9 (2026-11-05):_ Ridwan atas diff gelombang 9: Standards bersih; 2 pelanggaran keras (teks tiket T-201 dan status T-212) dan 7 pertimbangan, semuanya ditindaklanjuti di commit perbaikan gelombang 9 (komentar migrasi lama sengaja tidak diubah karena checksum Prisma; temuan S4c/S4b dicatat sebagai bukti "tidak regresi"). Diff gelombang 9 hanya tes, migrasi, dan catatan (nol baris kode produk), jadi `/code-review` tidak dijalankan ulang.
+- [x] **T-207.4** QA Najwa lolos (termasuk RBAC per peran, Disconnected, Reel dengan gambar, jadwal di batas 30 hari, Edit Draft dengan akun, format, dan opsi Pinterest terisi dari data tersimpan, status read-only `Published`/`Failed`/`Imported` sesuai T-091, dan post `Scheduled` sama seperti sebelum redesain). (Gelombang 8 jalur A, 2026-11-05, `local`, workspace E2E Sandbox, Admin: Reel gambar, batas 30 hari, Edit Draft, `Imported` read-only, dan `Scheduled` lolos; RBAC Owner/Creator, Disconnected, `Published`/`Failed` di browser, dan Pinterest TIDAK TERUJI karena data Sandbox tidak ada. Lihat "Hasil gelombang 8 jalur A" di bawah. Gelombang 9 jalur F, 2026-11-05: semua unsur yang tidak teruji di gelombang 8 kini terbukti di `local` lewat data semai (lihat "Hasil gelombang 9 jalur F"), dengan batas yang tertulis di sana; dicentang.)
+- [x] **T-207.5** `typecheck`, `lint`, dan tes hijau. Status T-199 sampai T-206 menjadi Done (code). _Gelombang 9:_ `typecheck`, `lint`, dan tes hijau (2.487 lulus). Status Done (code): T-199 sampai T-203, T-205, T-206 tercentang penuh; T-204 menunggu T-204.4 (HITL, diteruskan ke T-209), tidak memblokir S-005 karena itu pedoman merek, bukan perilaku.
+- [x] **T-207.6** Verified (staging) satu kali per gelombang (ADR-153): verifikasi King Rezi di staging; tanpa akun media sosial nyata untuk post Scheduled sebelum T-195 selesai. _Bukti:_ Verified (staging) gelombang 9, 2026-11-05: deploy `f6b720da` sukses; workflow E2E staging `workflow_dispatch` run 41999328811 hijau (67 passed, 3 skipped, secret Creator terisi); `post-status-qa.e2e.ts` 13 passed terhadap staging (workspace E2E Sandbox, tanpa Outstand dan tanpa Cook It Real Good). Dijalankan agen atas delegasi King Rezi ("saya mengizinkan semuanya"); cakupan E2E, bukan pengamatan manual King Rezi, jadi pengamatan manual tetap dipersilakan.
+- [x] **T-207.7** Pastikan baseline `product-discovery/04-ux/` (KSP-05, KSP-D02, NP-D11) masih sesuai hasil akhir; selisih dilaporkan ke King Rezi, bukan diubah diam-diam. _Catatan 2026-11-05 (keputusan King Rezi atas review PR 257):_ baseline KSP-05-F14 dan KSP-D02 diselaraskan ke pemilih Pratinjau `Select` lewat ADR-156 (NP-D11 tidak berubah); galeri desain (artifact Postific) sedang diperbarui Neymar. Butir tetap terbuka sampai selisih lain (penutupan sidebar di Fullscreen, footer "Atur jadwal" saat kosong) dikonfirmasi. _(Closed 2026-11-17, see below.)_
+      _Wave 11 (2026-11-13), still open:_ the comparison of KSP-05, KSP-D02 and NP-D11 with the implemented editor found 15 differences (code-only comparison, no browser). Decisions by King Rezi: the narrow breakpoint stays 767px (baseline wording "640px" is wrong); Scheduled, Published and Failed state rows are rewritten to match T-091 (Scheduled opens as Edit Draft with an empty picker and is cancelled from Queue; Published, Failed and Imported are not opened in the editor, see History Detail). Neymar checked the Postific Design Review (`s/draft-editor-redesign.html`, redesign screen only): the status badge and toggles are hidden on the Confirmation Summary and the footer order is Atur jadwal, Save as Draft, Publish Now, Schedule, so the baseline is wrong in both items and no code change is needed. The baseline wording fixes (including items 3, 4, 5, 10, 11, 12, 14, 15) need one ADR addendum and a new S-005 follow-up ticket (rule 13), planned for the next wave; this item was to close when they are applied. _(2026-11-17: superseded. King Rezi accepted the wave 12 re-check D1 to D12 as shipped behaviour and closed T-207.7; applying the wording is T-281. The wave 12 list has 12 deltas against 15 here, and the repo does not itemise how the 15 map onto D1 to D12, so T-281.1 must compare both lists.)_ Remaining wording-only differences for that ticket (baseline file `product-discovery/04-ux/key-screen-patterns.md`): (3) F05/F16 must describe the empty "Atur jadwal" state, the "pilih jam" partial state, and that only Schedule (not Publish Now) waits for a schedule; (4) F05 zone label is the user's zone, WIB/WITA/WIT for Indonesian zones and UTC+N otherwise (ADR-146, T-213.2); (5) F16 schedule validation also covers past time; (10) F10 persists only the unsaved caption, not the whole form; (11) F10 also blocks Escape and outside click; (12) F04 shortcuts show only while nothing is selected, and "Pilih semua (n)" counts connected accounts only; (14) the footer has left help text ("N akun · M peringatan"); (15) the Standard card is `min(1120px, 94vw)` wide and `min(100dvh - 40px, 820px)` high.
+      _Delta report confirmed by King Rezi (2026-11-17, wave 12): D1 to D12 are accepted as the shipped behaviour, so this item is closed. Aligning the baselines through an ADR-155 addendum is T-281. The full list is in the section "T-207.7 delta report" below, after this checklist._
+
+**T-207.7 delta report, confirmed by King Rezi (2026-11-17, wave 12, `s005-closure` lane; code and baseline reading only, no browser; no file in `product-discovery/` was edited, baseline alignment is T-281):** baseline = `product-discovery/04-ux/key-screen-patterns.md` (KSP-05, KSP-D02) and `navigation-patterns.md` (NP-D11) as they stand after the S-007 translation (`7cc951e1`); result = ADR-155 with addendum, ADR-156, `project-os/specs/S-005.md`, and `apps/web/src/app/(app)/components/draft-editor/`. The baseline wording fixes decided in wave 11 have **not** been applied yet (no ADR addendum or follow-up ticket exists for them), so the deltas below are the wave 11 list re-checked against the current code, plus one new delta (D12). Paths below are relative to `draft-editor/` unless noted.
+
+- **D1 (KSP-05 Functional Zones "Narrow screen" and State Handling "Narrow screen"):** baseline says below 640px. Result: `max-width: 767px` (`dialog-layout.ts`, `NARROW_VIEWPORT_MAX_WIDTH`). King Rezi decided in wave 11 that 767px stays; only the baseline wording is wrong.
+- **D2 (KSP-05-F05, F16):** baseline describes the "Atur jadwal" button only once filled and says "Schedule and Publish Now are disabled until valid". Result: empty state shows the `Atur jadwal` label; Schedule stays disabled until both date and time are set and valid, while Publish Now stays enabled without any schedule (`action-readiness.ts`: `isReadyToPublishNow: common`; `footer-actions.ts`; `EditorFooter.tsx`). The partial "pilih jam" state is also not described. This is the "footer Set schedule when empty" candidate.
+- **D3 (KSP-05-F05):** baseline says the time zone label defaults to WIB (ADR-146). Result: the user's zone (`useUserTimeZone`), labelled WIB, WITA or WIT for Indonesian zones and `UTC+N` for others (`schedule-label.ts`: `getTimeZoneLabel`, `getUtcOffsetLabel`; T-213.2).
+- **D4 (KSP-05-F16, State Handling "Validation failed"):** baseline names only the 30-day limit for schedule validation. Result: a time already past is also rejected with its own message (`apps/web/src/domains/publishing/schedule-time-constraints.ts`, line 26 message; used in `useDraftEditorForm.ts`, `scheduleTimeMessage`).
+- **D5 (KSP-05-F10):** baseline says unsaved New Post "form state" persists via localStorage and does not mention how Close is triggered. Result: only the caption is persisted (`Context.tsx`: `persistUnsavedNewPost(caption)`); Escape and outside click are blocked, so Close is the only exit (`Modal.tsx`: `onEscapeKeyDown` and `onInteractOutside` call `preventDefault`).
+- **D6 (KSP-05-F04):** baseline lists the shortcuts "Terakhir dipakai" and "Semua" without a condition and "Pilih semua" without a scope. Result: the shortcuts render only while nothing is selected (`ChannelRow.tsx`: `!hasSelection`), and "Pilih semua (n)" counts connected accounts only (`selectAllConnectedIds`).
+- **D7 (KSP-05 Functional Zones diagram and Footer text):** baseline draws `[Save as Draft]` at the far left and `[Atur jadwal] [Publish Now] [Schedule]` on the right, with no help text. Result: left help text "N akun · M peringatan" (hidden on narrow screens), and the right group order is Atur jadwal, Save as Draft, Publish Now, Schedule (`EditorFooter.tsx`, `footer-actions.ts`: `getFooterHelpText`). Neymar's check of the Postific Design Review in wave 11 agrees with the code, so the baseline diagram is wrong.
+- **D8 (KSP-05-F07 "always visible", F06):** baseline says the Status Indicator is always visible. Result: the status chip and the Preview and Fullscreen toggles are hidden on the Confirmation Summary (`EditorHeader.tsx`: `pendingAction ? null : ...`; `dialog-layout.ts`: `showVariantToggle` and `showPreviewToggle` are `!isConfirming`). Matches the design per wave 11.
+- **D9 (KSP-05 State Handling rows Status Scheduled, Published, Failed):** baseline says Scheduled shows "Edit Schedule / Unschedule", Published is read-only with "view on the platform", Failed shows "Retry or Edit". Result: Scheduled opens as Edit Draft with an empty schedule picker (cancelled from Queue), and Published, Failed and Imported are never opened in the editor (`footer-actions.ts`: `isEditableInDraftEditor`; `apps/web/src/domains/publishing/readonly-terminal-status.ts`; T-091); the editor has no Unschedule, Retry or view-on-platform controls. Wave 11 decision: rewrite the rows to match T-091. Also KSP-05-F10 says "Edit Draft ... changes are lost", which matches.
+- **D10 (KSP-05 Identity note, Functional Zones, NP-D11 "1120px"):** baseline says the Standard card is 1120px wide. Result: `min(1120px, 94vw)` wide and `min(100dvh - 40px, 820px)` high (`Modal.tsx`, `style` of `DialogContent`). 1120px holds on desktop; the narrower viewport and the height cap are not in the baseline.
+- **D11 (KSP-05-F11):** baseline says Reel is disabled when the media is not video. Result: disabled when media exists and is not exactly one video, with two reason codes `reel-non-video-media` and `reel-multiple-videos` (`network-validation.ts`: `getFormatOptionState`; rule T-200, ADR-154).
+- **D12 (KSP-05-F13, new in this report):** baseline says the Resume dialog shows whenever New Post is opened and unsaved state exists. Result: it is skipped when New Post is opened with a pre-selected account (Quick Compose from the Channels sidebar), per the ADR-058 addendum point 9 (`Context.tsx`: `openNewPost` returns before `readUnsavedNewPost`). KSP-05 Entry Points already mentions Quick Compose but not this exception.
+- **No difference (evidence checked):** closing the sidebar in Fullscreen. Baseline and NP-D11 say Fullscreen covers the whole viewport including the sidebar; result: `Modal.tsx` Fullscreen `DialogContent` is `top-0 left-0 h-dvh w-screen` above the Radix overlay, so the sidebar is covered, not unmounted; full-viewport size was proven in `local` in wave 6 (T-206.1) and not re-observed in a browser here. Also matching: toggle not persisted and defaults to Standard, KSP-D02 two zones plus footer, the Preview picker as a shadcn `Select` (ADR-156), NP-D11 modal overlay with the two variants, F08/F09 destinations (`terminal-destination.ts`: Drafts, Queue, and Calendar as the temporary Publish Now destination, as the baseline states), Confirmation Summary labels "Konfirmasi & Jadwalkan" and "Konfirmasi & Publish" with the "Sekarang" row (`EditorFooter.tsx`, `ConfirmationSummary.tsx`), Edit Draft leaving the schedule picker empty (`useDraftEditorForm.ts` never loads `scheduleDate` from the server).
+- **Not checked:** F06 behaviour on narrow screens (Preview stays visible), F14 empty-state texts, F15 summary rows of collapsed accordion blocks, the baseline Account Selector pattern text, and the Postific design artifact (only Neymar's wave 11 check is cited). Decision needed from King Rezi: apply D1 to D12 as one baseline-wording ADR addendum plus a new S-005 follow-up ticket (rule 13), or accept a subset; no change is made until then.
+
+**Bukti QA staging (2026-11-03, setelah PR 250 dan deploy `0b7ac823`):** Najwa menyusun spesifikasi `apps/web/e2e/draft-editor.e2e.ts` (dimuat PR ini; 13 tes: 1 setup login + 12 skenario S1-S10 termasuk S7b, S8a, S8b) terhadap staging: 13 passed (Najwa 42s; sesi utama menjalankan berkas yang sama dua kali, 41s dan 53s setelah perbaikan review). Cakupan: New Post dari Drafts, toggle Fullscreen/Standard tidak dipersist, upload dan hapus media dengan dialog konfirmasi, Save as Draft, Edit Draft tanpa dialog Resume, Resume/Mulai Baru, validasi Schedule/Publish Now, ringkasan konfirmasi (Batal, tanpa eksekusi), layar 375px tanpa overflow halaman/dialog, mode gelap tanpa elemen kontras <3, jalur sidebar dari Calendar, pembersihan draft e2e-qa. Screenshot di `apps/web/test-results/draft-editor`. Ini mengisi sebagian T-207.1 (golden path; Pratinjau, jadwal popover, dan Pinterest belum ada karena T-201 sampai T-205 belum dikerjakan); T-207.1 belum dicentang.
+
+**Batas bukti dan temuan (jangan dilebih-lebihkan):**
+
+1. Fullscreen hanya selebar 448px dari viewport 1280px (tinggi penuh). S2 lulus karena hanya mencetak angka dan tidak menegaskan lebar penuh. Temuan sama dengan T-206; tetap TERBUKA (perbaikan di T-206.1, bukti di T-207).
+2. S8a: satu elemen `BUTTON.peer` (kemungkinan checkbox akun, `size-4`) tercatat meluap; tidak ada overflow horizontal halaman maupun dialog.
+3. Aturan Reel wajib satu video (T-200) tidak diuji langsung; hanya banner "Instagram tanpa media" dan radio Post/Reel/Story yang tercakup.
+4. Spec menguji perilaku browser di staging, bukan struktur kode hasil pecahan T-199, dan bukan `local` (ADR-149 menghendaki suite hijau di `local`).
+5. File PNG yatim `e2e-qa-*-b.png` di Storage workspace E2E Sandbox tidak diperiksa ulang; run ini membersihkan media lewat UI.
+6. Keputusan status T-199 (Done (code) / Verified (staging)) ada di King Rezi; T-200 sudah ditetapkan Done (code) oleh King Rezi (lihat T-200), belum Verified (staging).
+
+7. Review dan pemeriksaan tambahan (2026-11-03): Ridwan tanpa temuan terbuka untuk PR 250; `/code-review` PR 250 dan PR 251 memberi catatan non-blocker. Pemeriksaan manual di localhost (sesi browser sudah login) mengonfirmasi Fullscreen 517px dari 1766px, banner validasi Instagram, dan dialog Resume; bukan pengganti suite E2E di `local`.
+8. Setelah review PR 251: S2 kini menegaskan lebar dan tinggi Fullscreen dan ditandai `test.fail` (bug T-206 terbuka; hapus penandanya saat diperbaiki), S8b menegaskan tanpa kontras <3, S1 menegaskan tanpa dialog Resume, S7b memilih akun Instagram lewat nama, dan pembersihan draft e2e-qa juga berjalan di `afterAll`. S8a tetap hanya menegaskan tanpa overflow halaman dan dialog; daftar elemen meluap (satu `BUTTON.peer`) dicetak, tidak ditegaskan.
+9. Spec ini ikut gerbang E2E `main` secara otomatis (pola `*.e2e.ts`, ADR-150), mengunggah media ke Storage staging, dan memakai teks UI bahasa Indonesia. Apakah ia sengaja ikut gerbang atau dipisah dulu sampai stabil adalah keputusan King Rezi; belum diputuskan.
+
+**Saran retro (hanya saran, tidak mengubah aturan):** brief jalur sebaiknya melarang `git switch` di checkout utama; E2E lokal harus eksplisit `E2E_BASE_URL=http://localhost:3000` (`.env.local` mengarah ke staging); worktree lama di `.claude/worktrees/` kandidat pembersihan hanya atas izin King Rezi.
+
+**Catatan lingkungan QA (2026-11-03):** `apps/web/.env.local` mengarahkan `E2E_BASE_URL` ke staging, sehingga `bun run test:e2e` tanpa override menjalankan tes terhadap staging, bukan kode lokal. Untuk target lokal tulis `E2E_BASE_URL=http://localhost:3000` secara eksplisit. Login E2E ke localhost gagal pada sesi QA ini ("Invalid password"; `E2E_USER_PASSWORD` tidak cocok untuk Better Auth lokal), jadi E2E lokal untuk Draft Editor belum pernah dijalankan (dikonfirmasi lagi 2026-11-03: `auth.setup.ts` tetap di `/login`). Spesifikasinya kini ada di `e2e/draft-editor.e2e.ts` dan lulus terhadap staging (kode PR 250). Satu file PNG 1x1 yatim `e2e-qa-*-b.png` tertinggal di Storage workspace E2E Sandbox dari run yang gagal; hapus saat pembersihan.
+
+**Hasil jalur A gelombang 6 (2026-11-04, `local`):** E2E Draft Editor hijau di `local` pada tiga run berturut-turut (login E2E lokal berhasil). Cakupan: golden path (akun, caption, media, Pratinjau, jadwal dalam batas dan hari ke-31 nonaktif, Save as Draft, Edit Draft dengan akun, format, media, dan Pratinjau), Reel dengan gambar, Fullscreen penuh viewport (T-206.1 terbukti diperbaiki), tanpa overflow di 375px, dan pindai kontras mode gelap dengan akun dan Pratinjau. Typecheck, lint, dan tes unit hijau.
+
+**T-206.4 (mode gelap), bukti jujur:** pindai kontras (ambang 3) atas heading, label, tombol, textarea, `p`, dan `span` di modal dengan Instagram terpilih dan Pratinjau terbuka tanpa temuan; latar dialog gelap. Dialog Resume dan Fullscreen hanya diambil screenshot. Bukan audit WCAG.
+
+**Hasil gelombang 6 (2026-11-04), bukti jujur:**
+
+- **E2E (T-207.2):** spec Draft Editor 16 tes (S1 sampai S13) hijau di `local`, empat run berturut-turut tanpa flaky atau retry setelah perbaikan. Typecheck, lint, dan tes unit hijau. Hasil di deskripsi PR menunggu PR dibuat.
+- **Review (T-207.3):** Ridwan (Standards) selesai tanpa pelanggaran keras, sembilan pertimbangan, semuanya ditangani (centang T-201.3 dan sejenisnya diturunkan ke `[~]`, jeda tetap di E2E diganti penantian kondisi, dan lainnya). `/code-review` belum dijalankan, jadi T-207.3 tetap terbuka.
+- **QA Najwa (T-207.4), lolos:** RBAC Admin; Reel gambar dan video; jadwal batas 30 hari per jam; Edit Draft (akun, format Story, media); `Imported` read-only; post `Scheduled` setara pra-redesain (dari kode dan perilaku); Pratinjau Instagram dan keadaan kosong; baris channel; Quick Compose; Resume; Fullscreen; layar 375px; mode gelap (editor, popover, Calendar).
+- **QA Najwa, TIDAK TERUJI (data Sandbox hanya satu akun Instagram):** RBAC Owner dan Creator di browser; akun Disconnected; `Published` dan `Failed` read-only di browser; opsi Pinterest tersimpan; Pratinjau TikTok, Pinterest, Facebook, dan generik; mode gelap Pinterest dan TikTok. Karena itu T-207.4 tidak dicentang.
+
+**Butir keputusan King Rezi (selisih kecil dari artifact desain; keputusan 2026-11-05: kode diselaraskan ke rancangan, dikerjakan di T-212):**
+
+1. Pesan Reel dengan gambar lebih panjang dari rancangan.
+2. Label zona waktu tampil "WIB (Asia/Jakarta)", rancangan "(UTC+7)".
+3. Teks bantuan unggah menampilkan "(ADR-107)" di UI.
+4. Reel tanpa media memakai banner generik.
+5. Pesan Reel nonaktif belum memakai `aria-describedby`.
+
+**Review manual King Rezi (2026-11-05, PR 257, gelombang 7):** King Rezi menyatakan "sudah sesuai" untuk (1) pemilih Pratinjau 4 akun di desktop dan 375px (T-211.4), (2) popover jadwal di terang, gelap, dan 375px (T-211.1), (3) popover Channels di mode gelap (T-201). Bukti ini manual di browser, bukan E2E (S17 dan S17b tetap ter-skip) dan bukan pengukuran. Belum direview dan tetap terbuka: akun Disconnected, Pinterest dan YouTube, RBAC Owner dan Creator, status read-only dan `Scheduled`. T-207.4, T-207.5, T-207.6 tidak dicentang; tidak ada perubahan status Done (code) atau Verified (staging) (ADR-153).
+
+**Keputusan King Rezi (2026-11-05) atas review PR 257:**
+
+1. Lima butir keputusan di atas: "kalau belum sesuai harus disesuaikan lagi", artinya kode diselaraskan ke rancangan artifact. Dikerjakan di T-212 (teks persis rancangan diisi dari laporan Neymar).
+2. Urutan akun berbalik setelah Edit Draft dipulihkan (Instagram lalu Facebook menjadi Facebook lalu Instagram): **diterima** King Rezi sebagai perilaku, tanpa tiket.
+3. Pemilih Pratinjau `Select` dicatat di baseline lewat ADR-156 (lihat T-207.7). Galeri desain diperbarui Neymar.
+4. Review 2026-11-04: King Rezi menyatakan temuannya sudah dikerjakan dan sesuai (T-211). Tidak ada Known Issue terbuka dari review itu dan tidak ada KI baru.
+5. T-195.3 (Retry post terjadwal masa depan): diputuskan **tolak** (lihat `known-issues.md`, T-195.3).
+
+**T-207.5, T-207.6, T-207.7** tetap terbuka. Status T-199 sampai T-206 menjadi Done (code) hanya bila semua butirnya terbukti, keputusan King Rezi. T-207 tetap In Progress. _(Historic note from 2026-11-05; superseded 2026-11-17: T-207.5, T-207.6 and T-207.7 are ticked and T-207 is Done (code).)_
+
+**Hasil audit T-207.7 (gelombang 8 jalur D, 2026-11-05; pembacaan baseline lawan kode, bukan browser; baseline tidak diubah, butir tetap terbuka menunggu King Rezi):** selisih yang ditemukan, semua untuk diputuskan King Rezi: (1) **Layar sempit**: KSP-05 menyebut di bawah 640px; kode memakai `max-width: 767px` (`dialog-layout.ts`, `NARROW_VIEWPORT_MAX_WIDTH`), jadi 640 sampai 767px sudah memakai tab Editor | Pratinjau dan toggle disembunyikan. (2) **Fullscreen**: baseline "sidebar tertutup total"; kode menutupinya secara visual (`DialogContent` `w-screen h-dvh`, overlay Radix di bawah), sidebar tidak dilepas dari DOM; setara tampilan, bukan "ditutup" harfiah, dan belum diamati di browser oleh saya. (3) **Footer "Atur jadwal" saat kosong**: F05 hanya menjelaskan tombol setelah diisi; kode menampilkan label `Atur jadwal`, menonaktifkan Schedule sampai tanggal dan jam terisi (`action-readiness.ts`), sementara Publish Now tetap aktif tanpa jadwal; F16 berbunyi "Schedule dan Publish Now nonaktif sampai valid" tanpa membedakan keduanya. (4) **F05 "default WIB"**: kode memakai zona waktu pengguna (ADR-146) dan menulis `WIB (UTC+7)` hanya untuk zona WIB; zona lain ditulis `UTC+N` (T-213.2), tidak ada di baseline. (5) **F05/KSP-05 State Handling** "Schedule Picker tetap kosong saat Edit Draft": cocok dengan kode (`scheduleDate` tidak dimuat dari server), tetap terdokumentasi benar. (6) **Pesan batas footer**: baseline F16 hanya menyebut "di luar batas 30 hari"; teks bulan Inggris dan nama IANA (T-213.3) tidak ada di baseline. Cocok tanpa selisih: Standard 1120px, toggle tidak dipersist, Resume hanya New Post, F14 `Select` (ADR-156), F04 pintasan "Terakhir dipakai" dan "Pilih semua", NP-D11, KSP-D02. Tidak diperiksa: F10 (Close pada Edit Draft membuang perubahan), perilaku Confirmation Summary di layar sempit (F06: Pratinjau tetap terlihat).
+
+**Not yet proven:** (1) T-207.2: resolved 2026-11-17, the PR descriptions record the green local run (see T-207.2); (2) T-207.3 dan T-207.4 milik koordinator; (3) Pratinjau TikTok, Pinterest, kartu generik, blok Pinterest, dan akordeon lebih dari satu akun tidak diuji E2E; (4) Reel dengan video asli, akun Disconnected, RBAC per peran, dan post `Scheduled`, `Published`, `Failed`, `Imported` tidak diuji E2E; (5) mode gelap untuk popover jadwal, Calendar, Pinterest dan TikTok tidak dipindai (popover jadwal di gelap, terang, dan 375px dan popover Channels di gelap sudah "sesuai" menurut review manual King Rezi 2026-11-05, PR 257: diamati manual, bukan dipindai atau diukur; Calendar, Pinterest, TikTok tetap tidak dipindai); (6) Close pada Edit Draft membuang perubahan (KSP-05-F10) belum ditegaskan; (7) _historic (2026-11-05), superseded 2026-11-17:_ butir T-201 sampai T-206 yang waktu itu tidak dicentang belum punya bukti tes; kini T-199 sampai T-206 dan T-207 berstatus Done (code) (2026-11-17), bukti yang tersisa hanya di staging (T-249); (8) T-207.7: closed 2026-11-17. King Rezi accepted differences D1 to D12 (section "T-207.7 delta report") as the shipped behaviour; the baselines still carry the old wording until T-281. The comparison was code and baseline reading only, no browser.
+
+**Hasil gelombang 8 jalur A (2026-11-05, `local`, bukti jujur):**
+
+- **QA Najwa (T-207.4), lolos (Sandbox, Admin, satu akun Instagram):** Reel dengan gambar (opsi nonaktif, pesan, `aria-describedby`, Publish Now tetap aktif untuk Post); jadwal batas 30 hari (hari ke-29 dan ke-30 aktif, ke-31 nonaktif, hari ke-30 pukul 10:00 diterima; jam 23:59 hari ke-30 tidak diperiksa); Edit Draft (akun, format Story, media, caption, Pratinjau kembali terisi); `Imported` read-only di History dan Calendar (di Draft Editor hanya dibuktikan tes unit); `Scheduled` (dua post MCP yang sudah ada; "Buka Draft Editor" membuka Edit Draft terisi; jadwal tidak dipulihkan ke "Atur jadwal", setara pra-redesain di `5abfd54f` menurut pembacaan kode); 284 tes unit draft-editor hijau. Tanpa Publish Now/Schedule dan tanpa membuat post Scheduled; media dan draft e2e-qa dibersihkan.
+- **TIDAK TERUJI:** RBAC Owner dan Creator (akunnya di workspace Insvire, di luar Sandbox), akun Disconnected, `Published` dan `Failed` read-only di browser (hanya tes unit), opsi Pinterest tersimpan, Pratinjau TikTok/Pinterest/Facebook/YouTube. Butuh workspace dengan data itu.
+- **T-207.3:** diff gelombang 8 tanpa kode; tidak ada review ulang.
+- `typecheck` dan `lint` hijau (2026-11-05).
+
+**Hasil gelombang 9 jalur F (2026-11-05, `local`, workspace E2E Sandbox, bukti jujur):** spec baru `apps/web/e2e/post-status-qa.e2e.ts` + `e2e/support/seed-db.ts` (semai dan bersihkan sendiri lewat `DATABASE_URL`, role runtime dengan RLS, akun test sebagai member aktif; hanya workspace "E2E Sandbox" dan baris berawalan `e2e-qa-seed-` / `e2e-seed-`; tanpa Outstand, tanpa publish/schedule/Publish Now/Retry). Data semai: post `published`, `failed`, `imported` (ditulis langsung ke DB), akun Facebook `disconnected`, akun Pinterest, draft Pinterest (board, judul, link di `platform_options`), draft pada akun Disconnected. Semua dihapus di `afterAll` (diperiksa: 0 post semai, 1 akun Sandbox tersisa).
+
+- **Owner dan Creator (12 tes, hijau, dua kali di Owner):** `Published` dan `Failed` di Calendar: popover tanpa "Buka Draft Editor" dan "Batalkan Jadwal", catatan read-only, "Lihat Detail" membuka History Detail (isi dan tanpa tombol edit); `Imported` read-only di Calendar; Edit Draft Pinterest: caption, "Pin Title", "Destination Link" terisi dari data tersimpan, format Pin; Edit Draft akun Disconnected: alert "Akun ini terputus.", chip bertanda, Schedule nonaktif, popover akun menampilkan badge Disconnected dan tautan Reconnect ke `/settings/connected-accounts`; Draft Editor baru: Save as Draft aktif, Schedule dan Publish Now tampil.
+- **Pinterest, board:** nama board terpilih dari data tersimpan terbukti (Owner dan Creator) HANYA dengan akun Pinterest memakai id Outstand nyata milik Cook It Real Good (hanya daftar board dibaca, tidak ada tulis; baris semai ada beberapa menit lalu dihapus), lewat env `E2E_PINTEREST_OUTSTAND_ID`, `E2E_PINTEREST_BOARD_ID`, `E2E_PINTEREST_BOARD_NAME`. Tanpa env itu (mode bawaan, id palsu) daftar board gagal dimuat (Outstand 400) dan hanya judul, link, format yang ditegaskan; run bawaan hijau.
+- **Admin:** akun test adalah Owner di Sandbox, Admin di Sandbox adalah akun King Rezi tanpa kredensial E2E. Peran akun test diubah sementara menjadi Admin (dan Admin menjadi Owner), lalu DIPULIHKAN (diperiksa: owner `rezisaktiva.dev`, admin `rezi@insvire.com`, creator `locasocks08`). Probe sementara (dihapus, tidak ada di repo): Settings hanya "Simpan" (tanpa "Transfer Ownership" dan "Hapus Workspace"), Members punya Invite/Change Role/Remove, Connected Accounts punya Connect/Sync/Disconnect, Billing tanpa tombol; suite Owner (6 tes) hijau sebagai Admin. Pemeriksaan Admin ini manual satu kali, bukan tes yang dapat diulang di CI.
+- **Diulang di gelombang ini (`draft-editor.e2e.ts` tanpa S7b: 22 passed, 2 skipped S17/S17b yang memang ter-skip):** golden path, Edit Draft (akun, format, media, Pratinjau), Reel dengan gambar (S12), batas 30 hari (S11), mode gelap, 375px. S7b dilewati sengaja karena menekan Schedule/Publish Now untuk membuka ringkasan konfirmasi (larangan gelombang ini).
+- **Temuan untuk King Rezi (bukan diperbaiki):** pada draft dengan akun Disconnected terpilih, tombol Publish Now AKTIF (Schedule nonaktif karena jadwal kosong), baik Owner maupun Creator. Kode UI (`action-readiness.ts`) tidak mempertimbangkan akun terputus; penolakan server untuk akun tidak aktif ada di `schedule-contents.use-case.ts` tetapi jalur Publish Now dari Draft Editor tidak diuji karena tombolnya tidak boleh ditekan. Perlu keputusan: nonaktifkan di UI atau terima penolakan server. **Penyelesaian (gelombang 9):** ini perilaku yang DIMAKSUDKAN, bukan bug: ADR-155 addendum B.2 (persetujuan King Rezi) menetapkan Schedule dan Publish Now tidak diblokir karena akun Disconnected; penolakan akun tidak aktif tetap di server. Tidak ada perubahan kode.
+- **TIDAK TERUJI:** post `Scheduled` tidak diulang (bukti gelombang 8 tetap); `Published`/`Failed`/`Imported` hanya dibuka dari Calendar dan History Detail, tidak dibuka lewat Edit Draft pada URL langsung (dijaga tes unit T-091); Draft Editor untuk post terminal tidak ada pintu UI; Pratinjau TikTok/Facebook/YouTube; mode gelap Pinterest/TikTok; jalur server Publish Now/Schedule sebagai Creator atau akun Disconnected; Calendar di kasus tanggal semai lintas bulan (semai memakai 1 sampai 3 hari lalu, tampil di bulan berjalan; tes bisa gagal pada awal bulan tanpa data bulan lalu terlihat).
+
+**Blocked by:** T-206
+
+---
+
+### T-209 · Replace platform icons with official brand logo files (T-204.4 follow-up)
+
+> **Tracker:** GitHub issue #350 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
+| Field | Value |
+| --- | --- |
+| **Status** | 🟡 In Progress (T-209.3 selesai; T-209.1 sebagian, T-209.2 terbuka, T-209.5 sebagian) |
+| **Mode** | HITL (unduhan file logo dan izin merek di tangan King Rezi) |
+| **Domain** | UI · platform icons |
+| **Spec** | S-005 (tindak lanjut T-204.4) |
+| **Docs** | ADR-155 addendum C, ADR-097, ADR-148, `platform-icons.tsx`, hasil cek pedoman merek di T-204 |
+| **Depends** | T-204 |
+
+**Ditemukan (2026-11-04)** saat cek pedoman merek T-204.4: `PLATFORM_ICON` (`platform-icons.tsx`, react-icons berwarna) dipakai di tab, chip, dan pemilih akun, padahal pedoman Meta mewajibkan file logo resmi dan persetujuan, dan Pinterest, TikTok punya aturan sendiri. **Keputusan King Rezi (2026-11-04):** ganti dengan logo resmi dari kit merek tiap platform; nama platform tetap sebagai teks.
+
+- [~] **T-209.1** `(2026-11-12)` **Diunduh agen atas perintah langsung King Rezi** ("saya memerintahkan anda untuk mengunduhnya sendiri"). Hasil di folder terisolasi di luar repo (scratchpad sesi; berkas tidak di-commit): Bluesky `bluesky_media_kit_logo_transparent_1/3/4.svg` (~780 B, dari `bsky.social/about/brand-assets/butterfly/`); Facebook `Facebook-Brand-Asset-Pack.zip` (337 KB; hanya PNG 2084x2084 dan `.ai`, tanpa SVG); Instagram `IG_brand_asset_pack_2023.zip` (34,6 MB; glif SVG hitam 1,7 KB dan putih 1,8 KB, glif gradien 10,9 MB terlalu berat); Threads `Threads-Brand-Resource-Center.zip` (1,5 MB; SVG hitam dan putih, juga versi wordmark); LinkedIn `in-logo.zip` (47 KB; PNG `LI-In-Bug`, `InBug-White`, `InBug-Black`, 635 sampai 840 px); YouTube `youtube-icon.zip` (8,9 MB; PNG 1255x1075 merah, hitam, putih, plus EPS/AI/PDF). Sumber: tautan ZIP di halaman resmi (`meta.com/brand/resources/...` lewat CDN `fbcdn.net`, `content.linkedin.com`, `gstatic.com`). **Tidak terunduh:** X (halaman toolkit menampilkan tantangan bot Cloudflare, tidak dilewati), Pinterest (portal `pinterest-assets.com` dinamis tanpa tautan berkas langsung), TikTok (ditahan: izin tertulis dan Brand Hub belum terbaca, T-209.2). **Catatan persetujuan:** tautan ZIP Meta diambil langsung dari halaman tanpa mencentang kotak persetujuan di antarmuka; ketentuan Meta (dan perjanjian LinkedIn untuk unduhan itu) tetap berlaku untuk pemakaian, King Rezi yang menanggungnya dan perlu membaca ketentuannya sebelum T-209.3. Dahulu: King Rezi mengunduh atau menyetujui unduhan file logo resmi dari kit merek Facebook, Instagram, TikTok, Pinterest (dan platform lain yang tampil: X, LinkedIn, YouTube, Threads, Bluesky bila ada), serta mengurus izin yang disyaratkan (Meta meminta persetujuan). Agen tidak mengunduh tanpa izin eksplisit (nama berkas, sumber, ukuran). **Keputusan King Rezi (2026-11-12):** agen boleh mengunduh; tetap sebut daftar (nama berkas, sumber, ukuran) dan tunggu persetujuan King Rezi atas daftar itu sebelum unduhan pertama. Persetujuan Meta tetap diurus King Rezi.
+- [ ] **T-209.2** Baca pedoman resmi TikTok secara lengkap (isi aturannya belum terverifikasi di T-204; hanya sumber sekunder) dan catat aturan warna, ruang kosong, dan larangannya di tiket ini.
+- [x] **T-209.3** `(2026-11-12)` **Keputusan King Rezi (satu per satu) dan galeri v20 dikonfirmasi:** (1) logo tetap ikon polos, tanpa tautan; (2) logo resmi dipakai hanya bila cukup besar menurut kit merek, selain itu glif lama; (3) Instagram monokrom (hitam di terang, putih di gelap); (4) LinkedIn dan YouTube tetap berwarna di mode gelap; (5) campuran logo resmi dan glif lama untuk X, Pinterest, TikTok diterima sementara. **Dikerjakan:** `PLATFORM_ICON` tetap memakai `Icon` (kontrak `IconType` tidak berubah, sekitar 20 pemakai tidak disentuh); `Icon` untuk Instagram, Facebook, LinkedIn, YouTube, Threads dibungkus `withOfficialLogo` (`apps/web/src/app/(app)/components/platform-logos.tsx`), yang memakai berkas di `apps/web/public/brand/platforms/` (SVG Instagram dan Threads hitam dan putih apa adanya; PNG Facebook 128 px, YouTube dan LinkedIn 160 px hanya diperkecil proporsional) atau jatuh ke glif react-icons bila di bawah minimum (Facebook lebar 16 px, LinkedIn tinggi 21 px). Akibat di kode saat ini: Facebook resmi hanya di ukuran 16 px ke atas (menu Hubungkan akun, blok jaringan, Analyze), LinkedIn glif lama di semua ukuran (kotak maksimum 18 px), Instagram, Threads, YouTube resmi di semua ukuran. Prop `color` diabaikan pada logo resmi (tanpa pewarnaan ulang). Mode gelap lewat dua `<img>` dengan kelas `dark:hidden` dan `hidden dark:block`. X, Pinterest, TikTok tetap glif lama (aset X dan Pinterest tidak terunduh, TikTok ditahan). Ikon tautan Start Page di luar cakupan.
+- [x] **T-209.4** `(2026-11-12)` **Keputusan King Rezi: netralkan warna; galeri v19 dikonfirmasi. Selesai di kode:** `PinterestPreview.tsx` memakai `bg-primary text-primary-foreground` (tes di `PreviewPanel.test.tsx`); token `--brand-pinterest` tetap di `globals.css`, tanpa pemakai lain di `apps/web/src` (hapus bila tak ada rencana). Penilaian awal: Tombol "Simpan" merah di Pratinjau Pinterest dan elemen tiruan merek lain di Pratinjau: nilai risikonya terhadap pedoman (menyiratkan keterkaitan) dan laporkan keputusan ke King Rezi. **Penilaian (tafsiran saya, bukan pernyataan resmi platform):** `PinterestPreview.tsx:42` menampilkan `span` statis (bukan tombol) berwarna `bg-brand-pinterest` berlabel "Simpan" di pojok gambar, meniru tampilan tombol Save Pinterest di dalam mockup pratinjau. Pedoman Pinterest yang terbaca (riset 2026-11-12) menolak elemen merek yang menyiratkan kemitraan dan meminta lencana disertai tautan ke profil sendiri; mockup pratinjau bukan lencana, tetapi meniru tampilan platform (pedoman LinkedIn serupa: jangan meniru look and feel). Risiko: rendah sampai sedang, belum terbukti melanggar. Opsi untuk King Rezi: (a) biarkan, (b) ganti warna jadi netral token (tanpa merah merek) dan pertahankan label, (c) hapus elemen. Menunggu keputusan King Rezi.
+- [~] **T-209.5** `(2026-11-12)` **Terbukti:** `typecheck`, `lint` bersih, `vitest` 2771 lulus (8 tes baru `platform-logos.test.tsx`: rasio kotak, minimum merek, jatuh ke glif lama, varian terang dan gelap, platform yang tetap glif lama); di browser `local` (Playwright, tangkapan layar dibaca) Instagram resmi tampil hitam di terang dan putih di gelap pada badge 9 px di popover Channels, gambar termuat. **Not yet proven:** tampilan Facebook 16 px dan YouTube di layar nyata (sandbox hanya punya akun Instagram), 375px, dan hasil di staging (T-249.7); varian gambar mode lain dimuat malas, jadi beralih tema bisa berkedip sekali. `typecheck`, `lint`, tes hijau; tampilan di browser (terang dan gelap) dan E2E bila ada.
+
+**Riset kit merek (2026-11-12, hanya halaman resmi, tidak ada yang diunduh):** (Pinterest, X, YouTube, TikTok sebagian tak terbaca.)
+
+| Platform | Akses | Berkas | Catatan aturan |
+| --- | --- | --- | --- |
+| Facebook | unduh langsung setelah centang persetujuan (`meta.com/brand/resources/facebook/logo/`) | `Facebook-Brand-Asset-Pack` (ZIP) | biru atau putih, min 16px, ruang kosong 1/4 lebar, tanpa warna lain |
+| Instagram | idem (`.../instagram/instagram-brand/`) | `IG_brand_asset_pack_2023.zip` | warna, ukuran minimum, larangan glif: BELUM TERVERIFIKASI |
+| Threads | idem (`.../threads/`) | `Threads-Brand-Resource-Center.zip` | pedoman rinci "segera"; ruang kosong lebar ikon/4 |
+| TikTok | izin tertulis dimuka (developers.tiktok.com); Brand Hub tak terbaca (JavaScript, mungkin login) | `logo-pack.zip` | aturan warna, ukuran, larangan: BELUM TERVERIFIKASI (T-209.2 tetap terbuka) |
+| Pinterest | halaman pedoman memuat portal aset | EPS dan PNG (tanpa SVG) | pakai lencana, dengan ajakan dan tautan ke profil sendiri; tanpa tautan berarti menyiratkan kemitraan |
+| X | persetujuan Trademark Guidelines (halaman 403, dari snippet) | SVG/PNG hitam atau putih | hanya hitam atau putih |
+| LinkedIn | unduh zip setelah menerima perjanjian; panduan menyebut perlu lisensi merek | "[in] Logo" | min 21px layar; jangan menyiratkan afiliasi |
+| YouTube | `brand.youtube` tak terbaca | tidak diketahui | tanpa ubah warna; wajib tertaut ke konten YouTube |
+| Bluesky | unduh langsung tanpa persetujuan (`bsky.social/about/support/icons`) | `bluesky_media_kit_logo_transparent_1..4` (SVG dan PNG) | boleh sebagai ikon sosial tertaut ke profil; warna biru, putih, hitam |
+
+Meta menyebut jangan memakai logo dari pencarian web, jadi glif react-icons bukan pengganti sah. **Daftar unduhan yang diusulkan (belum ada yang diunduh; menunggu persetujuan King Rezi per daftar):** Tier A: Bluesky `_1.svg` dan `_3/_4.svg`, tiga ZIP Meta, LinkedIn "[in] Logo" (setelah King Rezi menerima soal lisensi). Tier B (King Rezi memastikan di browser lebih dulu): X, YouTube, Pinterest. Tier C (tahan): TikTok `logo-pack.zip` sampai izin dan Brand Hub terbaca. Isi dalam ZIP tidak terlihat, jadi berkas glif yang dipakai dipilih setelah unduhan pertama. Aturan yang tersirat ke produk: platform yang meminta tautan ke profil (Pinterest, YouTube, Bluesky) dapat bertabrakan dengan ikon tanpa tautan di tab, chip, dan pemilih akun; putuskan di T-209.3.
+
+**Not yet proven (jangan diasumsikan):** apakah pemakaian logo saat ini benar-benar melanggar (tafsir ringkasan, belum dibaca langsung di halaman pedoman); aturan TikTok.
+
+**Blocked by:** T-204
+
+---
+
+### T-210 · Fix `data-open`/`data-closed` selectors that do not match Radix `data-state` in vendored shadcn components
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code); Verification `local` (ADR-161) |
+| **Mode** | AFK |
+| **Domain** | UI · shadcn components |
+| **Spec** | tidak ada (temuan review T-202) |
+| **Docs** | ADR-097, `apps/web/.claude/CLAUDE.md`, `apps/web/src/components/ui/accordion.tsx` |
+| **Depends** | — |
+
+**Ditemukan (2026-11-04)** oleh review Ridwan atas gelombang 3: `accordion.tsx` (T-199) memakai `data-open:` dan `data-closed:`, tetapi Radix Accordion (react-accordion 1.2.20) hanya memancarkan `data-state="open|closed"`, jadi latar item terbuka dan animasi buka-tutup tidak aktif. Pola yang sama muncul di `alert-dialog`, `sheet`, `popover`, `select`, `dropdown-menu`, dan `tooltip`; dugaan: preset `radix-maia` bercampur dengan konvensi Base UI. Belum terbukti di browser.
+
+- [x] **T-210.1** Inventaris selektor `data-open:`/`data-closed:` di `components/ui/` dan periksa atribut yang benar-benar dipancarkan tiap komponen Radix (jangan menebak).
+- [x] **T-210.2** (tidak perlu, premis keliru, lihat temuan) Perbaiki ke selektor `data-state` yang berlaku (atau tambahkan varian Tailwind kustom), tanpa mengubah tampilan komponen lain secara tak sengaja; cek tampilan terang dan gelap.
+- [x] **T-210.3** (tidak ada tambalan: `NetworkBlocks.tsx` tidak memuat `data-[state=open]`; `bg-muted/50` di baris 109 adalah latar kontainer statis) Hapus tambalan `data-[state=open]:bg-muted/50` di `NetworkBlocks.tsx` bila akar masalahnya sudah teratasi.
+- [x] **T-210.4** `typecheck`, `lint`, tes hijau; verifikasi tampilan di browser dan E2E bila ada.
+
+**Hasil T-210.1 (2026-11-04, jalur B):** premis tiket **tidak terbukti**. `shadcn/tailwind.css` (shadcn 4.19.1, di-import `globals.css` baris 16) mendefinisikan `@custom-variant data-open|data-closed|data-checked|data-unchecked|data-active|data-disabled` yang masing-masing mencocokkan `[data-state="open"]` (dst.) ATAU atribut boolean Base UI. Bukti: Tailwind CLI v4.3.4 mengompilasi `data-open:animate-accordion-down` menjadi `.data-open\:animate-accordion-down:where([data-state="open"]), ...:where([data-open]:not([data-open="false"]))`. Radix accordion 1.2.20 memancarkan `data-state` pada Item dan Content (diperiksa di `dist/index.mjs`). Maka `data-open:`/`data-closed:`/`data-checked:`/`data-active:` di `accordion`, `alert-dialog`, `sheet`, `popover`, `select`, `dropdown-menu`, `tooltip`, `radio-group`, `tabs`, `sidebar` valid dan **tidak diubah**. Tooltip tetap punya `data-[state=delayed-open]` terpisah (benar). Belum diverifikasi: tampilan di browser (bukti memakai kompilasi CSS, bukan layar). Tidak ada perubahan kode.
+
+**Hasil T-210.4 (2026-11-04):** typecheck, lint, dan tes unit hijau. Akordeon diverifikasi di browser terang dan gelap: item terbuka berlatar `muted/50` dan animasi `accordion-down`/`accordion-up` berjalan. Tidak ada perubahan kode.
+
+**Catatan temuan di luar lingkup (belum diputuskan King Rezi, bukan tiket baru):** teks peringatan panjang terpotong di baris akordeon yang tertutup (TikTok, Instagram, YouTube).
+
+**Not yet proven (jangan diasumsikan):** E2E Draft Editor khusus akordeon; tampilan di viewport mobile; persepsi animasi oleh pemakai; apakah komponen selain accordion benar-benar terdampak.
+
+**Blocked by:** tidak ada
+
+---
+
+### T-211 · Draft Editor: Calendar fills the schedule popover width, and non-overlapping preview account picker
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code); Verification `local` (ADR-161), Verified 2026-11-05; T-211.6 tercentang (E2E S17 sampai S17d hijau 3 run di Cook It Real Good; S17 dan S17b belum terbukti di E2E Sandbox) |
+| **Mode** | HITL (T-211.2 keputusan komponen dan T-211.3 konfirmasi rancangan di galeri adalah milik King Rezi; T-211.1 bisa AFK setelah tiket disetujui) |
+| **Domain** | draft editor · UI |
+| **Spec** | S-005 (temuan review integrasi King Rezi sebelum merge PR 256) |
+| **Docs** | ADR-155, ADR-097, ADR-140, KSP-05 dan KSP-D02, `apps/web/.claude/CLAUDE.md`, artifact Postific (kartu `ScreenDraftEditorRedesign`) |
+| **Depends** | T-205 (popover jadwal), T-203 (panel Pratinjau) |
+
+**Ditemukan (2026-11-04)** oleh King Rezi saat meninjau integrasi UI Draft Editor sebelum merge PR 256. Diukur di staging (build gelombang 5) dengan 4 akun terpilih:
+
+1. **Calendar tidak mengisi popover jadwal.** `PopoverContent` selebar 320px dengan padding 16px (isi 288px), sedangkan Calendar selebar 224px (7 kolom x `--cell-size` 32px): `Calendar` membuka `root` dengan `w-fit`. Sisa 64px kosong di kanan. Rancangan artifact memakai popover 336px dan grid 7 kolom `1fr` yang mengisi lebar.
+2. **Pemilih Pratinjau berantakan.** `PreviewPanel.tsx` memakai `Tabs`/`TabsList variant="line"` dengan `flex-wrap` untuk akun terpilih. `TabsList` membawa tinggi tetap `group-data-horizontal/tabs:h-9` (36px) dari `tabs.tsx`; `h-auto` tidak menimpanya karena variannya berbeda. Saat label tidak muat satu baris, tab turun baris dan menimpa kartu Pratinjau di bawahnya. **Rancangan artifact memakai pola yang sama** (`TabsList` dengan `flexWrap`), jadi akar masalahnya juga ada di rancangan, bukan hanya di kode.
+
+**What to build:** popover jadwal yang kalendernya mengisi lebar dan persis sama dengan rancangan; serta pemilih Pratinjau per akun yang rapi di 1 sampai banyak akun, termasuk dua akun dengan platform sama, di Standard, Fullscreen, dan 375px.
+
+- [x] **T-211.1** `Done (code)` Calendar mengisi lebar popover jadwal. _Review manual King Rezi 2026-11-05, PR 257:_ popover jadwal "sudah sesuai" di terang, gelap, dan 375px (diamati manual, bukan diukur, bukan E2E). Popover selebar 336px seperti rancangan (`.de2-sched`, setara `w-84`, tanpa nilai arbitrer) dan `Calendar` dengan `root` selebar kontainer sehingga 7 kolom mengisi lebar. Tampilan harus **persis sama dengan artifact** (permintaan King Rezi). Periksa di terang dan gelap, dan di layar sempit (`max-w-[calc(100vw-1rem)]` seperti rancangan). Gate rancangan: sudah ada di artifact; yang diubah hanya kode.
+- [x] **T-211.2** **Keputusan King Rezi (2026-11-04): `Select`** (opsi B). Dropdown shadcn `Select` dengan ikon platform dan handle di tiap item menggantikan `Tabs`; alasan: handle selalu terbaca untuk akun satu platform dan tidak ada baris yang membungkus. Opsi yang tidak dipilih dan perbandingannya ada di bawah.
+- [x] **T-211.3** Selesai (Neymar, dikonfirmasi King Rezi di galeri). Perbarui artifact desain Postific (Neymar, wajib baca `claude-design-scope-discipline` dulu, jangan mengubah default atau state lain): ganti pola pemilih Pratinjau di kartu `ScreenDraftEditorRedesign` sesuai keputusan T-211.2, dan perbaiki tinggi `TabsList` bila Tabs tetap dipakai. Konfirmasi King Rezi di galeri "Postific Design Review" sebelum kode.
+- [x] **T-211.4** `Done (code)` Terapkan pola terpilih di `PreviewPanel.tsx` (cek `apps/web/src/components/ui/` dulu; bila komponen belum ada, ikuti workflow shadcn discover-first). Judul header tetap menampilkan platform dan format akun aktif; `resolveActivePreviewAccountId` tidak berubah. _Review manual King Rezi 2026-11-05, PR 257:_ pemilih Pratinjau dengan 4 akun "sudah sesuai" di desktop dan 375px, tidak menimpa kartu Pratinjau (diamati manual; E2E S17 dan S17b tetap ter-skip, jadi bukan bukti E2E).
+- [x] **T-211.5** `Done (code), belum dijalankan` Tes (S17 dan S17b pemilih 4 akun, S17c dan S17d Calendar dengan 1 akun, di `draft-editor.e2e.ts`; unit T-203.1 diubah ke Select): E2E menegaskan pemilih tidak menimpa kartu Pratinjau (kotak pemilih dan kartu tidak beririsan) dengan 4 akun, dan kolom hari Calendar mengisi lebar popover; unit bila ada logika murni baru. Tambah ke `draft-editor.e2e.ts`, jangan mempublikasikan ke akun nyata.
+- [x] **T-211.6** `typecheck`, `lint`, tes hijau; verifikasi di browser (terang, gelap, 375px) dan E2E tiga run hijau di `local`. (Verifikasi browser sudah ada lewat review manual King Rezi 2026-11-05, PR 257, lihat Not yet proven; E2E tiga run hijau: lihat "Hasil gelombang 8, S17 di Cook It Real Good" di bawah, tercapai di workspace Cook It Real Good (bukan Sandbox) atas izin King Rezi. `typecheck` dan `lint` hijau 2026-11-05.) Dicentang dengan syarat: S17 dan S17b belum terbukti di workspace E2E Sandbox, yang hanya punya 1 akun.
+
+**Pilihan komponen pemilih Pratinjau (T-211.2), rekomendasi saya:**
+
+| Opsi | Komponen shadcn | Kelebihan | Kekurangan |
+| --- | --- | --- | --- |
+| A (rekomendasi agen, tidak dipilih) | `ToggleGroup` `type="single"` varian `outline` dengan ikon platform (dan avatar kecil bila perlu) plus `Tooltip` berisi nama akun | Selalu satu baris, ringkas untuk 2 sampai banyak akun, senada dengan chip akun di baris channel. Header Pratinjau sudah menyebut akun dan format aktif | Dua akun satu platform hanya dibedakan lewat avatar dan tooltip; semantik radio (`role="radiogroup"`), bukan tab |
+| B | `Select` dengan ikon platform dan handle di tiap item | Paling aman untuk banyak akun dan platform sama, handle selalu terbaca | Tidak terlihat sekilas akun mana saja yang ada; satu klik lebih banyak |
+| C | `Tabs` tetap, tetapi satu baris `overflow-x-auto`, label dipersingkat jadi ikon pada tab non-aktif | Perubahan kode terkecil, semantik tab tetap | Menggulir horizontal di panel 384px; rancangan harus ikut diubah juga |
+
+Alasan A: pemilih ini hanya mengganti kartu yang ditampilkan, bukan berpindah antar panel isi, jadi semantik `Tabs` tidak terlalu penting; ikon tidak pernah membungkus baris sehingga masalah tumpang tindih hilang. Bila King Rezi memprioritaskan keterbacaan handle untuk akun satu platform, pilih B.
+
+**Not yet proven (diperbarui 2026-11-05, gelombang 7 jalur A):** (1) E2E S17, S17b, S17c, S17d belum pernah dijalankan: worktree tidak punya `apps/web/.env.local` (pembacaan secret ditolak aturan proteksi), sehingga `next dev` gagal `DATABASE_URL is required`. Tiga run hijau di `local` (T-211.6) menunggu env. (2) ~~Tampilan di browser (terang, gelap, 375px) belum dilihat~~ Tercakup review manual King Rezi 2026-11-05, PR 257 ("sudah sesuai"): popover jadwal di terang, gelap, dan 375px; pemilih Pratinjau 4 akun di desktop dan 375px, tidak menimpa kartu. Ini pengamatan manual, bukan pengukuran dan bukan E2E; sebelumnya hanya terbukti lewat typecheck, lint, dan unit (278 hijau). (3) Pemilih Pratinjau tidak beririsan dengan kartu belum terbukti oleh E2E di browser (secara manual sudah sesuai menurut King Rezi 2026-11-05, lihat (2)): S17 dan S17b melewatkan diri (`test.skip`) karena workspace E2E hanya punya 1 akun Instagram dan butuh workspace dengan 4 akun atau lebih (jsdom tidak punya layout, jadi tes unit tidak membuktikan tata letak). QA manual Najwa 2026-11-05 di workspace 4 akun melihat `Select` 3 opsi bergantian benar di desktop dan 375px (pengamatan, bukan pengukuran); Calendar (S17c, S17d) cukup 1 akun dan harus dibuktikan di browser; memilih akun di form tidak memublikasikan apa pun. (4) (Pengamatan manual King Rezi di 375px sesuai, 2026-11-05; tetap belum diukur.) Batas lebar memakai `max-w-(--radix-popover-content-available-width)` (bukan `calc(100vw-1rem)` rancangan, karena lint melarang nilai arbitrer); setara dengan `collisionPadding` 8, belum diukur di 375px. (5) Sisa daftar lama: perilaku Select dengan lebih dari 6 akun, dan persis-sama dengan artifact hanya terukur lewat tampilan (artifact memakai grid buatan sendiri).
+
+**Hasil gelombang 8 jalur A (2026-11-05, `local`, `E2E_BASE_URL=http://localhost:3000`):** `bunx playwright test e2e/draft-editor.e2e.ts -g S17` tiga run berturut-turut: S17c (Calendar mengisi popover, desktop) dan S17d (375px) hijau 3 dari 3 (5-7 detik tiap tes); S17 dan S17b ter-skip di ketiga run (`test.skip`: workspace E2E Sandbox hanya punya 1 akun, butuh 4). Maka T-211.6 tetap terbuka: tiga run hijau hanya tercapai untuk Calendar; pemilih Pratinjau 4 akun belum pernah dibuktikan E2E dan butuh workspace E2E dengan 4 akun atau lebih (keputusan King Rezi: menambah akun test ke Sandbox atau memisahkan workspace).
+
+**Hasil gelombang 8, S17 di Cook It Real Good (2026-11-05, `local`, atas izin langsung King Rezi di chat):** konvensi `e2e-data.ts` melarang tes memublikasikan di workspace itu; S17 sampai S17d hanya memilih akun lalu menutup dialog (tanpa Save, Schedule, Publish Now), sehingga diizinkan. Dijalankan lewat salinan sementara `draft-editor.e2e.ts` (tidak di-commit, sudah dihapus) yang memindahkan workspace aktif ke Cook It Real Good dan mengganti pengaman teks "E2E Sandbox" ke "Cook It Real Good" (di langkah `afterEach` diganti pemeriksaan URL karena nama workspace tidak tampil di 375px). Run pertama: S17 lolos, S17b gagal di langkah pembersihan (bukan di pemeriksaan tata letak): `fill("")` pada Caption timeout karena di 375px Caption tersembunyi selama tab Pratinjau aktif; langkah itu belum pernah berjalan karena S17b selalu ter-skip di Sandbox. Perbaikan di `draft-editor.e2e.ts` (S17b): klik tab "Editor" sebelum mengosongkan Caption. Sesudah perbaikan, `-g S17` (setup + S17, S17b, S17c, S17d) lulus 5 dari 5 pada tiga run berturut-turut (sekitar 44 sampai 48 detik per run; S17 dan S17b memakai 4 akun nyata). Not yet proven: S17 dan S17b di workspace E2E Sandbox (hanya 1 akun, tes tetap ter-skip di sana); afterEach menghapus draft berawalan `e2e-` di Cook It Real Good dan hasil penghapusannya tidak diverifikasi.
+
+**Blocked by:** T-211.3 (konfirmasi rancangan King Rezi) untuk T-211.4 sampai T-211.6; T-211.1 tidak terblokir.
+
+---
+
+### T-212 · Draft Editor: align five small UI differences to the design artifact (T-207 King Rezi decision items)
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code): T-212.1 sampai T-212.7 tercentang (verifikasi browser teramati, gelombang 8 dan 9); Verified (staging) menunggu ADR-153 |
+| **Mode** | AFK |
+| **Domain** | draft editor · UI (UI/UX-related) |
+| **Spec** | S-005 (keputusan King Rezi 2026-11-05 atas review PR 257, butir keputusan T-207) |
+| **Docs** | ADR-155, ADR-107, ADR-097, ADR-140, KSP-05-F11 dan F16, `apps/web/.claude/CLAUDE.md`, artifact Postific (kartu `ScreenDraftEditorRedesign`), T-207 (lima butir keputusan) |
+| **Depends** | T-211 |
+
+**Gate rancangan (UI/UX-related, `AGENTS.md` aturan 10):** rancangan sudah ada di artifact Postific dan dikonfirmasi King Rezi. Bila sebuah butir ternyata ambigu (lebih dari satu pola valid dan rancangan tidak mengunci), **STOP** dan tanya King Rezi lewat `AskUserQuestion`; jangan menebak. Teks persis rancangan sudah diisi dari laporan Neymar (artifact Postific v37, galeri v14); jangan menulis teks tebakan.
+
+**Keputusan King Rezi (2026-11-05):** lima selisih kecil di T-207 ("kalau belum sesuai harus disesuaikan lagi") harus diselaraskan ke rancangan, bukan rancangan ke kode.
+
+**What to build:** lima butir tampilan di Draft Editor yang kodenya masih berbeda dari artifact desain.
+
+- [x] **T-212.1** Pesan Reel dengan gambar (Reel nonaktif karena media bukan video) memakai teks persis rancangan. Teks bantuan: `Reel nonaktif karena media berupa gambar. Reel membutuhkan video.` Banner destructive (`Alert`, hanya `AlertTitle`): `Reel membutuhkan satu video. Ganti media dengan video, atau pilih format Post atau Story.`
+- [x] **T-212.2** Label zona waktu di popover jadwal mengikuti rancangan, bukan "WIB (Asia/Jakarta)". Tetap mengikuti zona waktu pengguna (ADR-146); hanya format label yang berubah. Teks persis: `Waktu dibaca di zona waktu Anda: WIB (UTC+7).`; baris Jam hanya `WIB`; teks batas `Jadwal maksimal 30 hari ke depan: tanggal setelah {tgl} {bln} {thn} dinonaktifkan. Hari ini {hari, tgl bln}, {jam} WIB.`
+- [x] **T-212.3** Hilangkan "(ADR-107)" dari teks bantuan unggah di UI; rujukan ADR tidak boleh tampil ke pengguna. Teks persis: `Maks. {maxMedia} media untuk format yang sedang dipilih — 50MB per file.` Keputusan King Rezi: dihapus di desain dan kode (artifact Postific v37 dan galeri v14 sudah diperbarui Neymar).
+- [x] **T-212.4** Reel tanpa media: rancangan memakai pesan generik `{Label} tidak bisa dipublish tanpa media. Tambahkan minimal 1 gambar atau video.`; kode sudah sesuai, tidak diubah. Catatan: untuk Instagram Reel bunyi banner tidak menyebut "Reel" (bunyi rancangan).
+- [x] **T-212.5** Radio Reel nonaktif memakai `aria-describedby` yang menunjuk ke teks bantuan, sehingga alasan nonaktif terbaca pembaca layar. Keputusan King Rezi: ditambahkan di kode; rancangan tidak mengunci.
+- [x] **T-212.6** Tes: unit/komponen menegaskan teks butir 1 sampai 4 dan `aria-describedby` butir 5; E2E S12 menegaskan teks baru plus `toHaveAccessibleDescription`. Berkas di bagian Hasil implementasi.
+- [x] **T-212.7** `typecheck`, `lint`, tes hijau (lihat Hasil implementasi). Verifikasi browser (terang, gelap, 375px) teramati dua putaran: gelombang 8 jalur A untuk butir 1 sampai 5, gelombang 9 jalur A untuk banner destructive Reel dan banner Reel tanpa media. Batas pembandingan dengan artifact: lihat "Hasil T-212.7 (gelombang 9 jalur A)".
+
+**Hasil implementasi (Mark, commit `1b8b48d5`):** kode di `NetworkBlock.tsx`, `ScheduleSection.tsx`, `schedule-label.ts` (helper `getUtcOffsetLabel`, `formatZoneWithOffset`, `formatScheduleLimitText`), dan `MediaSection.tsx`. Tes: `DraftEditorForm.screens.test.tsx` (3 tes baru), `EditorFooter.test.tsx`, `schedule-label.test.ts`, E2E S12 di `draft-editor.e2e.ts` (teks baru plus `toHaveAccessibleDescription`). Hasil koordinator: `typecheck`, `lint`, dan 2450 tes unit hijau; E2E `draft-editor.e2e.ts` di local 21 lulus 2 skip (S17, S17b).
+
+**Keputusan (2026-11-05, koordinator atas permintaan King Rezi, "tolong kamu yang tentukan"):** (a) Reel nonaktif karena lebih dari satu video tetap memakai teks lama "Reel nonaktif. {alasan domain}"; teks rancangan ("Reel nonaktif karena media berupa gambar...") hanya benar untuk media gambar. (b) Ikon `Alert02Icon` pada banner Reel destructive dipertahankan: rancangan tidak melarang dan konsisten dengan banner validasi lain.
+
+**Hasil review (2026-11-05, commit `1b8b48d5` dan perbaikan `8a66d16e`):** `/code-review` 4 temuan: (1) jam popover basi, diperbaiki dengan render ulang tiap 30 detik saat popover terbuka; (2) teks Reel khusus gambar, tidak diubah karena domain hanya punya satu pesan `REEL_REQUIRES_VIDEO_MESSAGE` tanpa kode sebab; (3) duplikasi nama bulan dan hitung batas dua kali, diperbaiki dengan helper `getShortDateNames` dan parameter bounds; (4) dua gaya banner, diperbaiki dengan prop `variant` di `ValidationBanner`. Review Ridwan: 0 pelanggaran keras, 9 pertimbangan; yang sudah tertutup: banner dan jam basi; sisanya di "Not yet proven". Hasil: `typecheck`, `lint`, 2450 tes unit hijau; E2E `draft-editor.e2e.ts` di local 21 lulus 2 skip (S17, S17b).
+
+**Not yet proven:**
+
+- T-212.7: terbukti di browser (gelombang 8 dan 9); sisa yang tidak teramati dicatat di "Hasil T-212.7" (render artifact berdampingan, ukuran piksel).
+- QA gelombang 9 (jalur F, 2026-11-05, `local`): `draft-editor.e2e.ts` 22 passed dan 2 skipped (S17, S17b; S7b dilewati karena menekan Schedule dan Publish Now), mencakup Reel gambar, batas 30 hari, 375px, dan mode gelap; `/code-review` dan Ridwan sudah (lihat "Hasil review" di bawah).
+- E2E tidak menegaskan tampilan visual banner (varian merah); tes unit banner destructive hanya memeriksa teks.
+- Sisa pertimbangan Ridwan (sekarang tiket **T-213**, status di sana; butir i, ii, iv, v, vi sudah Done (code), butir iii menunggu keputusan King Rezi): (i) label selisih UTC dihitung untuk hari ini, bukan tanggal jadwal, sehingga zona ber-DST seperti America/New_York bisa keliru (tak berdampak pada WIB, WITA, WIT); (ii) penulisan zona tidak seragam dalam satu popover ("UTC+8" di deskripsi, "GMT+8" di baris Jam); (iii) pesan batas di footer (`formatLimit` di `domains/publishing/schedule-time-constraints.ts`) masih memakai bulan Inggris dan nama IANA ("3 Dec 2026 14:20 (Asia/Jakarta)"), bertentangan dengan arah T-212.2; (iv) tes belum mencakup zona negatif, DST, dan zona tak valid; (v) tes banner destructive hanya memeriksa teks, bukan varian merahnya; (vi) `getFormatOptionState` sebaiknya mengembalikan kode sebab Reel nonaktif alih-alih diturunkan di tampilan.
+- Verified (staging) mengikuti ADR-153.
+
+**Hasil T-212.7 (gelombang 8 jalur A, 2026-11-05, dev server lokal, skrip Playwright sementara dengan sesi test tersimpan; teks dan screenshot, bukan pengukuran piksel):** terang, gelap (kelas `dark` terpasang), dan 375px. Dibandingkan dengan artifact Postific (kartu `ScreenDraftEditorRedesign`, `preview.html`): (1) Reel dengan gambar: radio Reel nonaktif, teks `Reel nonaktif karena media berupa gambar. Reel membutuhkan video.` sama; (2) popover jadwal memuat `Waktu dibaca di zona waktu Anda: WIB (UTC+7).`, baris Jam `WIB`, dan `Jadwal maksimal 30 hari ke depan: tanggal setelah 5 Des 2026 dinonaktifkan. Hari ini Kam, 5 Nov, 13:16 WIB.` sama dengan template; (3) teks unggah `Maks. 10 media untuk format yang sedang dipilih — 50MB per file.` tanpa "(ADR-107)"; (4) Reel tanpa media: banner `Instagram tidak bisa dipublish tanpa media. Tambahkan minimal 1 gambar atau video.` sama (diamati di 375px saja); (5) `toHaveAccessibleDescription` pada radio Reel sama dengan teks bantuan. Screenshot di scratchpad sesi (bukan di repo). **Tidak teramati di browser:** banner destructive `Reel membutuhkan satu video. Ganti media dengan video, atau pilih format Post atau Story.` (pemicunya tidak saya jalankan; hanya tes unit), banner Reel tanpa media di terang dan gelap, dan kemiripan gaya visual persis dengan artifact (tidak diukur). Dua run 375px awal gagal karena skrip saya, sehingga hingga dua file PNG `e2e-qa-t212-375.png` mungkin tertinggal di Storage Sandbox (belum dicek). Butir T-212.7 belum dicentang penuh karena banner destructive belum teramati.
+
+**Keputusan selisih banner (gelombang 9, 2026-11-05, di bawah delegasi King Rezi):** artifact menampilkan banner pesan akun sebagai `Alert variant="destructive"` tanpa ikon, sedangkan kode memakai kuning (`warning`) untuk "tanpa media" (bisa dilengkapi pemakai) dan destructive hanya untuk Reel-bukan-video (konflik format), dengan ikon. Kode DIPERTAHANKAN; artifact yang diselaraskan ke kode lewat T-215 (bukan kode ke artifact), karena pembedaan peringatan dan galat lebih informatif dan ikon membantu pembaca layar. Teks pesan sudah sama.
+
+**Hasil T-212.7 (gelombang 9 jalur A, 2026-11-05, dev server lokal `next dev`, skrip Playwright sementara dengan sesi test tersimpan, workspace E2E Sandbox; tidak ada publish/schedule; skrip dan screenshot tidak ada di repo):** pemicu: pilih akun Instagram, pilih radio Reel saat media kosong, lalu unggah satu PNG (media dihapus lewat UI di akhir tiap putaran; ketiga putaran lulus, sehingga tidak ada file tersisa). Teramati di terang (1280px), gelap (kelas `dark` terpasang), dan 375px: (1) banner Reel tanpa media, teks `Instagram tidak bisa dipublish tanpa media. Tambahkan minimal 1 gambar atau video.`, `data-variant="warning"` (kuning); (2) banner Reel dengan gambar, teks persis `Reel membutuhkan satu video. Ganti media dengan video, atau pilih format Post atau Story.`, `data-variant="destructive"`, dengan ikon peringatan; screenshot memperlihatkan kartu putih (gelap: kartu gelap) dengan teks cokelat tua, bukan merah terang. Gaya terhitung: terang teks `rgb(88, 65, 62)` latar `rgb(255, 255, 255)`; gelap teks `rgb(220, 192, 188)` latar `rgb(36, 35, 37)`. Warna teks itu sama dengan token artifact `--color-error` (`#58413e` terang, `#dcc0bc` gelap di `project/tokens.css`), jadi tampilan "destructive" memang cokelat kemerahan redup pada tema Stone, bukan bug. Perbandingan dengan artifact: dibandingkan lewat sumber `preview.html` (kartu `ScreenDraftEditorRedesign`) dan token, bukan render berdampingan: `preview.html` tidak bisa saya render lokal (butuh pembungkus runtime design system; layar kosong), jadi screenshot artifact tidak ada. **Dua selisih ditemukan dari sumber artifact, tidak diubah (di luar butir T-212.7, butuh keputusan King Rezi atau tiket):** (a) di artifact semua banner pesan akun (`k: 'msg'`, termasuk Instagram tanpa media, kartu `igNoMedia`) memakai `Alert variant="destructive"` tanpa ikon, sedangkan kode memakai varian kuning (`warning`) untuk banner tanpa media dan hanya Reel-bukan-video yang destructive; T-212.4 mencatat teksnya sesuai, tetapi warna varian tidak sama; (b) ikon pada banner destructive Reel dipertahankan oleh keputusan koordinator (b) di atas, sedangkan artifact tidak menggambar ikon. **Tidak teramati:** render artifact berdampingan, pengukuran piksel jarak/radius, banner untuk Reel dengan lebih dari satu video, dan Reel dengan video asli (hanya PNG yang diunggah).
+
+**Blocked by:** T-211
+
+---
+
+### T-213 · Draft Editor: remaining Ridwan review items from T-212 (zone label, footer limit message, tests, Reel reason code)
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code) T-213.1, .2, .4, .5, .6; T-213.3 DIBATALKAN (gelombang 9, 2026-11-05) |
+| **Mode** | AFK untuk butir i, ii, iv, v, vi; butir iii HITL (teks rancangan bertentangan dengan arah T-212.2, keputusan King Rezi) |
+| **Domain** | draft editor · publishing (UI/UX-related) |
+| **Spec** | S-005 (tindak lanjut review Ridwan T-212, gelombang 8 jalur D) |
+| **Docs** | ADR-155, ADR-146, ADR-132, ADR-097, ADR-140, `apps/web/.claude/CLAUDE.md`, artifact Postific (kartu `ScreenDraftEditorRedesign`), T-212 |
+| **Depends** | T-212 |
+
+**Ditemukan (2026-11-05)** oleh review Ridwan atas T-212: 9 pertimbangan, 3 sudah tertutup di T-212; enam sisanya dicatat di "Not yet proven" T-212 tanpa tiket. Tiket ini menampungnya (ADR-132: tiket sebelum baris kode pertama).
+
+**Gate rancangan (UI/UX-related, `AGENTS.md` aturan 10):** butir ii dan iii mengubah teks yang terlihat pengguna. Teks wajib persis rancangan; bila rancangan tidak mengunci atau bertentangan, **STOP** untuk butir itu dan tanya King Rezi. Jangan menebak.
+
+**What to build:**
+
+- [x] **T-213.1** `Done (code)` (butir i) Label selisih UTC di popover jadwal dihitung pada tanggal jadwal (instan jadwal), bukan hari ini, sehingga zona ber-DST (mis. America/New_York) tidak keliru. Tanpa tanggal terpilih, memakai `now`.
+- [x] **T-213.2** `Done (code)` (butir ii) Penulisan zona seragam dalam satu popover: deskripsi dan baris Jam sama-sama memakai notasi `UTC+N` untuk zona tanpa singkatan resmi (rancangan memakai `WIB (UTC+7)` dan `WIB`; notasi `UTC` dipakai rancangan, `GMT` tidak muncul di rancangan).
+- [x] **T-213.3** (butir iii) Pesan batas di footer (`formatLimit` di `domains/publishing/schedule-time-constraints.ts`): **TERBLOKIR, menunggu keputusan King Rezi.** Rancangan (`scheduleMsg` di `ScreenDraftEditorRedesign/preview.html`) mengunci teks yang sama dengan kode sekarang: `Jadwal maksimal 30 hari dari sekarang. Pilih waktu paling lambat {tgl} {bln Inggris} {thn} {jam} (Asia/Jakarta).` Mengubahnya ke bulan Indonesia dan "WIB (UTC+7)" berarti menyimpang dari rancangan; artifact harus diubah lebih dulu (Neymar, konfirmasi King Rezi di galeri) atau butir ini dibatalkan. **DIBATALKAN (gelombang 9, 2026-11-05, di bawah delegasi King Rezi):** teks pesan batas tetap sama dengan rancangan (bulan Inggris, "(Asia/Jakarta)"); tidak ada perubahan kode atau artifact. Alasan: mengubah teks berarti menyimpang dari rancangan yang sudah dikonfirmasi tanpa nilai tambah yang cukup.
+- [x] **T-213.4** `Done (code)` (butir iv) Tes `schedule-label.test.ts` dan tes domain untuk zona negatif (America/New_York), DST (selisih berbeda antara tanggal musim panas dan dingin), dan zona tak valid.
+- [x] **T-213.5** `Done (code)` (butir v) Tes banner destructive memeriksa varian merahnya (kelas `destructive`), bukan hanya teks; varian peringatan tidak memakai kelas itu.
+- [x] **T-213.6** `Done (code)` (butir vi) `getFormatOptionState` mengembalikan kode sebab Reel nonaktif (`reasonCode`); tampilan memetakan kode ke teks, tidak lagi menurunkan sebab dari `mediaItems`.
+- [x] **T-213.7** `typecheck`, `lint`, tes unit, dan `docs:check` hijau (2026-11-05, lihat Hasil implementasi).
+
+**Hasil implementasi (gelombang 8 jalur D, 2026-11-05, belum di-commit):**
+
+- T-213.1: helper `getScheduleZoneInstant` di `schedule-label.ts`; `ScheduleSection.tsx` memakai instan jadwal (tanggal jadwal, tengah hari bila jam kosong, `now` bila tanggal tak sah atau zona tak dikenal) untuk deskripsi popover dan baris Jam.
+- T-213.2: `getTimeZoneLabel` menulis zona tanpa singkatan resmi sebagai `UTC+N` (bukan `GMT+N`), sehingga deskripsi, baris Jam, tombol footer, dan ringkasan seragam. Singkatan Intl seperti `EST` tidak diubah. `formatZoneWithOffset` menulis nama IANA sekali untuk zona tak dikenal. Alasan arah `UTC`: rancangan memakai `UTC+7`; `GMT` tidak ada di rancangan. Rancangan hanya mengunci WIB, jadi bentuk zona non-Indonesia adalah pembacaan saya, bukan teks rancangan: minta konfirmasi King Rezi.
+- T-213.4: tes zona negatif, DST (Juli vs Desember di America/New_York), zona tak valid, dan jam kosong di `schedule-label.test.ts`; tes batas domain di zona negatif, melewati akhir DST, hari lokal Los Angeles, dan zona tak valid di `schedule-time-constraints.test.ts`.
+- T-213.5: `DraftEditorForm.screens.test.tsx` memeriksa `data-variant` (destructive atau warning) pada banner. Itu atribut varian, bukan warna terpiksel: jsdom tidak menghitung gaya, jadi bukti tampilan merah sebenarnya tetap butuh browser.
+- T-213.6: `getFormatOptionState` mengembalikan `reasonCode` (`reel-non-video-media` atau `reel-multiple-videos`, `null` bila sah); `NetworkBlock.tsx` memetakan kode ke teks, tidak lagi menurunkan sebab dari `mediaItems`. Tes di `network-validation.test.ts`.
+- **Review Ridwan atas diff T-213 (0 pelanggaran keras, 5 pertimbangan):** (P1, pertimbangan, diperbaiki) offset nol: `getTimeZoneLabel` dan `getUtcOffsetLabel` kini lewat `normalizeUtcName`, sehingga Europe/London musim dingin dan "UTC" selalu `UTC+0` di label dan deskripsi, apa pun nama Intl runtime; tes menegaskan hasil normalisasi. (P2, pertimbangan, diperbaiki) komentar `getScheduleZoneInstant` dan judul tes disamakan dengan perilaku; celah spring-forward (America/New_York 2026-03-08 02:30) menghasilkan 07:30Z, `EDT (UTC-4)`, dengan tes sendiri. (P5, pertimbangan, diperbaiki) `ValidationBanner` memberi atribut `data-variant`; tes T-213.5 menegaskan atribut itu, bukan kelas Tailwind. (P3, pertimbangan, tidak diubah) lihat Not yet proven. (P4, pertimbangan, tidak diubah) lihat Not yet proven.
+- T-213.3 TIDAK dikerjakan: rancangan (`scheduleMsg` di `ScreenDraftEditorRedesign/preview.html`, artifact Postific) mengunci teks yang sama dengan kode sekarang (bulan Inggris, `(Asia/Jakarta)`), jadi arah "WIB (UTC+7)" dan bulan Indonesia bertentangan dengan rancangan. Pertanyaan ke King Rezi: ubah rancangan lebih dulu (Neymar, konfirmasi di galeri) lalu kode mengikuti, atau pertahankan teks rancangan dan tutup butir ini.
+- Hasil (setelah perbaikan review): `typecheck`, `lint`, `docs:check` hijau; 1007 tes di `apps/web/src/app` dan `domains/publishing` hijau.
+
+**Not yet proven (jangan diasumsikan):** tampilan di browser (terang, gelap, 375px) untuk butir i, ii, dan v (banner merah hanya lewat atribut varian, bukan piksel); butir iii belum dikerjakan; pertimbangan terbuka Ridwan, tanpa tiket baru: (P3) kode sebab Reel nonaktif masih diturunkan ulang di UI dari media (`getFormatOptionState`), bukan dari `content-format-matrix.ts`; sumber tunggal butuh perubahan domain, di luar lingkup T-213. (P4) `formatScheduleTriggerLabel` melempar untuk zona tak valid karena `zonedLocalToUtc` memvalidasi zona; pra-ada dan di luar diff ini; tidak ada review Ridwan atau QA Najwa atas perubahan tiket ini.
+
+**Blocked by:** tidak ada (T-213.3 dibatalkan, teks pesan batas mengikuti rancangan).
+
+---
+
+### T-214 · Creator RBAC E2E for the Draft Editor and Settings (T-207.4)
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code); Verification `staging` (ADR-161); pertanyaan dokumen dijawab 2026-11-12 |
+| **Mode** | AFK |
+| **Domain** | QA · E2E · RBAC |
+| **Spec** | S-005 (butir "RBAC per peran" pada T-207.4) |
+| **Docs** | `product-discovery/02-product/roles-permissions.md` (ADR-012, ADR-074), ADR-047, ADR-149, T-207 |
+| **Depends** | T-207 |
+
+**What to build:** bukti E2E di `local` bahwa akun Creator di workspace "E2E Sandbox" berperilaku sesuai matriks peran, lewat sesi login kedua (storage state terpisah dari Owner). Assertion hanya untuk perilaku yang tertulis di `roles-permissions.md`; perilaku yang tidak tertulis dicatat sebagai pertanyaan untuk King Rezi, tidak ditebak.
+
+- [x] **T-214.1** Dukungan login Creator di E2E: sesi kedua dari `E2E_CREATOR_EMAIL` dan `E2E_CREATOR_PASSWORD`, tanpa mengubah alur login Owner dan tanpa membuat workspace atau data. Bila variabel tidak ada, tes ter-skip dengan alasan jelas, bukan gagal.
+- [x] **T-214.2** Draft Editor sebagai Creator: Save as Draft, Schedule, dan Publish Now tersedia (hak yang sama dengan Owner dan Admin, ADR-047). Tes hanya membuka dialog dan memeriksa status tombol; tidak pernah menekan tombol aksi atau konfirmasi.
+- [x] **T-214.3** Area tanpa akses Creator: Organization Settings, Members, dan Billing tidak menampilkan isinya.
+- [x] **T-214.4** Connected Accounts bagi Creator hanya baca: akun terlihat, tanpa Connect, Disconnect, atau Reconnect.
+- [x] **T-214.5** Hasil tiga run berturut-turut di `local` dicatat (hijau). GitHub Secrets CI (`E2E_CREATOR_EMAIL`, `E2E_CREATOR_PASSWORD`) menjadi tindakan King Rezi dan belum dibuat. _Bukti CI (2026-11-05):_ run 41999328811 pada `staging` (`f6b720da`), 67 passed dan 3 skipped; secret `E2E_CREATOR_EMAIL` dan `E2E_CREATOR_PASSWORD` terisi sehingga spec Creator tidak ter-skip karena env (nama ketiga tes yang di-skip tidak diperiksa).
+
+**Hasil (2026-11-05, `local`, workspace E2E Sandbox, akun Creator):** `rbac-creator.e2e.ts` (C1 sampai C5) hijau, tiga run berturut-turut (6 passed tiap run, 23 sampai 28 detik; run pertama login Creator baru, dua berikutnya memakai sesi tersimpan). Dua percobaan sebelumnya gagal karena (a) nilai email env tidak valid (sudah diperbaiki King Rezi) dan (b) `goto` pertama setelah login beradu dengan redirect login ke `/` (diperbaiki dengan menunggu redirect mendarat). Perilaku nyata diperiksa dengan skrip probe sementara (dihapus). `typecheck`, `lint`, `docs:check` hijau.
+
+- **C1:** halaman Workspaces menampilkan baris E2E Sandbox dengan peran "Creator" dan "Aktif".
+- **C2:** Draft Editor: Save as Draft aktif tanpa akun terpilih; Schedule dan Publish Now tampil.
+- **C3:** `/settings`, `/settings/members`, `/settings/billing` dialihkan ke `/settings/account`; padanan positif: Profile termuat (tombol "Simpan Perubahan"), tombol Invite Member tidak ada.
+- **C4:** Connected Accounts termuat (akun Instagram, "Terhubung sejak"), tanpa Connect Account, Disconnect, atau Reconnect.
+- **C5 (kontrol Owner):** sesi Owner melihat Connect Account, Disconnect, Invite Member, serta tetap di `/settings/members`, `/settings/billing`, `/settings`; membuktikan nama tombol di C3/C4 benar. Hanya membaca.
+
+**Not yet proven:** (1) Schedule dan Publish Now hanya terbukti tampil, tidak terbukti aktif untuk Creator: nonaktif tanpa akun, dan Instagram butuh media sehingga mengaktifkannya menuntut unggah data yang dilarang tes ini. (2) Tidak ada tes bahwa aksi tulis (Save as Draft, Schedule, Publish Now) benar-benar berhasil sebagai Creator, dan tidak ada pemeriksaan server (Server Action/RLS) selain gate halaman. (3) Roles & Permissions di sidebar tidak diperiksa. (4) Hanya satu akun Creator; Admin tidak diuji. (5) Perilaku Disconnected tidak tercakup. **Putusan King Rezi (2026-11-12, di chat):** (a) ya, Creator tetap melihat menu General, Members, Billing, dan Roles & Permissions di sidebar Settings dan hanya dialihkan saat membuka; (b) pengalihan ke `/settings/account` (Profile) diterima, tanpa halaman "tidak ada akses"; (c) sesuai dokumen. Tidak ada perubahan kode atau UI. **Pertanyaan semula (dokumen diam):** (a) Creator tetap melihat menu General, Members, Billing, dan Roles & Permissions di sidebar Settings dan hanya dialihkan saat membuka; apakah itu diinginkan atau menu disembunyikan? (b) Tujuan pengalihan `/settings/account` (Profile): sah atau perlu halaman "tidak ada akses"? (c) Dokumen menulis Creator "Tidak ada akses" ke Organization Settings, sedangkan Connected Accounts dan Brand Settings "baca saja"; halaman General memang dialihkan, sesuai.
+
+**Blocked by:** T-207
+
+### T-215 · Align the design artifact to the Draft Editor banner and icon decisions (T-212 follow-up)
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (2026-11-12; T-215.1 dan T-215.2) |
+| **Spec** | S-005 |
+| **Mode** | HITL (rancangan di galeri Postific Design Review dikonfirmasi King Rezi) |
+| **Depends** | T-212 |
+
+**Ditemukan (2026-11-05)** saat T-212.7: artifact (`ScreenDraftEditorRedesign`, `preview.html`) menampilkan banner pesan akun sebagai `Alert variant="destructive"` tanpa ikon; kode memakai `warning` (kuning) untuk "tanpa media" dan destructive hanya untuk Reel-bukan-video, dengan ikon. Keputusan: kode dipertahankan, artifact diselaraskan (lihat "Keputusan selisih banner" di T-212).
+
+- [x] **T-215.1** `(2026-11-12)` Neymar menyelaraskan artifact (Postific v45, galeri v17; dibaca ulang, belum dirender di browser; entri galeri kembali "menunggu konfirmasi"): banner "tanpa media" memakai varian peringatan, banner Reel-bukan-video destructive, dengan ikon (ikuti `claude-design-scope-discipline`, jangan ubah default lain).
+- [x] **T-215.2** `(2026-11-12)` King Rezi menyetujui banner di galeri Postific Design Review: warna destructive dipertahankan untuk Reel-bukan-video, peringatan untuk "tanpa media". Banner lain disamakan di T-250, bukan di tiket ini.
+
+---
+
+### T-249 · S-005 wave verification (Draft Editor redesign and KI-108)
+
+> **Tracker:** GitHub issue #351 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
+| Field | Value |
+| --- | --- |
+| **Status** | ⏳ Not started (menunggu PR integrasi gelombang 10 ter-merge dan deploy staging sukses) |
+| **Spec** | S-005 |
+| **Mode** | HITL (verifikasi King Rezi di staging) |
+| **Docs** | ADR-153, ADR-161, S-003, T-199 sampai T-215, T-208 |
+| **Depends** | PR integrasi `feature/s005-gelombang-10` ter-merge ke `staging` |
+
+Satu verifikasi untuk seluruh gelombang S-005 (ADR-153, ADR-161). Tiket yang dirujuk hanya dianggap Verified (staging) bila butirnya lulus; butir yang lulus dicoret dari "Not yet proven" di tiket asalnya. Tanpa akun media sosial nyata untuk post Scheduled sebelum T-195 selesai.
+
+- [~] **T-249.1** `(2026-11-12, local, bukan staging)` (T-208.1) **Uji bersama King Rezi lewat browser Claude di dev server lokal (`next dev`, bukan build produksi), 3 percobaan, tiga-tiganya berhasil:** Save as Draft dari Queue (2x) dan dari Calendar (1x) berpindah ke Publish Drafts dan draft muncul; draft uji dihapus sesudahnya. Percobaan 1 dikonfirmasi King Rezi di layar; percobaan 2 dan 3 dibaca dari URL dan daftar Drafts oleh agen. Tetap `[~]` sampai diuji di build produksi staging (bug awalnya bergantung waktu). (T-208.1) Save as Draft dari Queue pindah ke Drafts di build produksi staging (Realtime aktif). Tanpa bukti apakah bug itu terjadi di staging atau sebelum T-199. Uji manual tanpa gerbang menunjukkan S4 hanya gagal 1 dari 3 run (lihat T-208).
+- [x] **T-249.2** `(2026-11-12, local)` (T-202.2) Akordeon blok jaringan dengan dua akun atau lebih di browser. **Keputusan King Rezi (2026-11-12):** pakai workspace lain yang sudah punya dua akun atau lebih, baca saja, tanpa publish. **Selesai:** S18 memakai `switchToWorkspaceNamed` ke "Cook It Real Good" (`E2E_MULTI_ACCOUNT_WORKSPACE` mengganti nama) dan lulus tanpa skip di `local`; belum dijalankan di staging (T-249.5). Catatan lama: E2E S18 ada tetapi ter-skip dengan satu akun. Selektor `data-open`/`data-closed` di `accordion.tsx` (T-210) belum diperiksa di browser.
+- [~] **T-249.3** `(2026-11-12, local)` **Diperiksa King Rezi satu per satu di browser Claude (`next dev`, workspace nyata, tanpa menyimpan):** popover Channels gelap (**temuan: "Pilih semua" terlalu dekat dengan kolom cari**), chip akun gelap rapi, Pratinjau gelap terbaca, popover Channels terang (**temuan: kotak centang tidak terlihat dan "Pilih semua" terlalu dekat dengan kolom cari**), chip dan Pratinjau terang rapi (banner kuning terbaca), popover Channels 375px rapi, tab Editor/Pratinjau dan kartu Pratinjau 375px rapi, satu akun tanpa akordeon benar. Dua temuan masuk T-253. Tetap `[~]` sampai diperiksa di staging. Tampilan visual popover Channels, Pratinjau (terang dan 375px), dan chip (T-201, T-203). Hanya mode gelap popover Channels yang pernah diamati manual.
+- [ ] **T-249.8** (carries T-253.4) Popover Channels (jarak Pilih semua, kotak centang terang) di staging, terang, gelap, 375px.
+- [ ] **T-249.6** (T-250) Banner Draft Editor di staging: galat Confirmation Summary, banner board Pinterest dan pesan lintas jaringan (destructive dengan ikon), akun terputus (kuning), pil "Simpan" Pinterest netral; terang, gelap, 375px. Hanya pesan jadwal footer yang pernah diamati di browser `local`.
+- [ ] **T-249.7** (T-209.3) Logo platform resmi di staging: Facebook 16 px, YouTube, Instagram, Threads di tab, chip, daftar, dan Connected Accounts; terang, gelap, 375px; pastikan berkas `/brand/platforms/*` termuat (tanpa 404) dan tidak ada kedipan berarti saat beralih tema.
+- [x] **T-249.4** `(2026-11-12, lane B gelombang 10, PR 282)` Perbaiki `pickFirstAccounts` di `draft-editor.e2e.ts`: pola `/^Pilih /` ikut menghitung "Pilih semua", jadi penjaga skip salah menghitung akun (temuan lane B). AFK, boleh dikerjakan sebelum verifikasi.
+- [ ] **T-249.5** Run E2E staging (`workflow_dispatch`) hijau terhadap deploy gelombang ini.
+
+---
+
+### T-250 · Draft Editor: align the remaining banners to the T-215 variant decision
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code, 2026-11-12; browser belum, lihat T-249.6) |
+| **Spec** | S-005 (tindak lanjut T-215.2) |
+| **Mode** | HITL (rancangan galeri dikonfirmasi King Rezi sebelum kode, rule 10) |
+| **Depends** | T-215 |
+
+King Rezi (2026-11-12) menyetujui varian banner T-215 dan meminta banner lain disamakan belakangan. Inventaris semua banner/alert di Draft Editor dan artifact, tentukan varian (peringatan, destructive, info) dan ikon per kasus.
+
+- [x] **T-250.1** `(2026-11-12)` Inventaris kode selesai dan sisi artifact dibaca Neymar (tahap 1 dan 2; sisi kode di bawah). Banner di Draft Editor: (1) `ValidationBanner` (`FormAlerts.tsx`): varian peringatan atau destructive, dengan ikon `Alert02Icon`, sudah sesuai T-215. (2) Notice hasil aksi `FormAlerts`: `destructive` untuk galat, `default` untuk lainnya, tanpa ikon. (3) Pesan jadwal di `EditorFooter`: `destructive`, tanpa ikon. (4) Notice galat di `ConfirmationSummary`: `destructive`, tanpa ikon. (5) Akun terputus di `NetworkBlock`: `destructive`, tanpa ikon, dengan judul, deskripsi, tautan Reconnect. Catatan: komponen `Alert` hanya punya varian `default` dan `destructive`; peringatan dibuat lewat kelas di `ValidationBanner`, bukan varian bawaan. Pertanyaan untuk King Rezi: apakah (2) sampai (5) perlu ikon, dan apakah akun terputus (5) peringatan, bukan destructive.
+- [x] **T-250.2** `(2026-11-12)` **Keputusan King Rezi: opsi A; galeri v18 dan v19 dikonfirmasi ("Setujui semua", 2026-11-12).** Notice galat aksi, pesan jadwal footer, dan galat ringkasan konfirmasi tetap destructive dengan ikon; akun terputus di blok jaringan jadi peringatan (kuning) dengan ikon segitiga. Neymar menyelaraskan artifact; King Rezi konfirmasi di galeri sebelum kode (rule 10). **Keputusan King Rezi (2026-11-12, satu per satu):** (1) galeri v46 untuk tiga banner disetujui; (2) galat Confirmation Summary: tambah rancangan dulu, lalu ikon di kode; (3) banner board Pinterest: samakan dengan ikon (tetap destructive); (4) sinkron dokumen UX (`product-discovery/04-ux/`, `design-tokens.md`) sekarang, di PR 283; (5) T-209.4: warna "Simpan" dinetralkan; (6) unduhan logo T-209.1: Tier A (Bluesky, tiga ZIP Meta), LinkedIn, dan Tier B (X, YouTube, Pinterest) diizinkan setelah daftar nama file disetujui, persetujuan Meta dan LinkedIn tetap diurus King Rezi; TikTok ditahan; (7) celah MCP: tiket terpisah T-252; (8) PR 283 di-merge setelah semua pekerjaan selesai. **Hasil Neymar tahap 1 (2026-11-12; artifact Postific v46 dan v47, galeri v18; dibaca dan ditulis, belum dirender di browser):** banner galat aksi dan pesan jadwal footer: ikon ditambah; akun terputus: jadi peringatan dengan ikon; entri galeri kembali "menunggu konfirmasi". **Galat di Confirmation Summary tidak ada di artifact** (langkah Konfirmasi hanya ringkasan dan toast simulasi), jadi belum ada rancangan untuk disamakan. **Di luar daftar:** banner validasi board Pinterest masih destructive tanpa ikon. Menunggu keputusan King Rezi atas keduanya, dan atas sinkronisasi `product-discovery/04-ux/` dan `design-tokens.md`.
+- [x] **T-250.3** `(2026-11-12)` **Selisih banner board diputuskan King Rezi: kode mengikuti artifact (destructive dengan ikon).** `NetworkBlock` menandai semua pelanggaran blok destructive kecuali `media-required` (kuning); `FormAlerts` menandai pelanggaran lintas jaringan destructive; tes `DraftEditorForm.screens.test.tsx` diperluas. Tahap 2 (galeri v19 dikonfirmasi): `ConfirmationSummary` mendapat ikon pada galat destructive; dokumen UX disinkronkan (`key-screen-patterns.md` F16, F14, dan tabel state; `design-tokens.md` baris `feedback/warning`). **Selisih ditemukan:** sebelumnya banner board Pinterest dan pesan lintas jaringan kuning di kode, destructive di artifact v48 (diselesaikan di atas). Tahap 1: kode mengikuti artifact untuk tiga banner yang punya rancangan: `FormAlerts` (notice galat) dan `EditorFooter` (pesan jadwal) mendapat ikon `Alert02Icon`; akun terputus di `NetworkBlock` jadi peringatan dengan ikon lewat `WARNING_ALERT_CLASS` bersama (diekspor dari `FormAlerts.tsx`, dipakai juga `ValidationBanner`). Tes ditambah di `EditorFooter.test.tsx` dan `DraftEditorForm.screens.test.tsx`; `typecheck`, `lint`, dan tes draft-editor hijau. **Dikerjakan atas perintah "work on it now" King Rezi, sebelum konfirmasi galeri tercatat** (rule 10). **Review Ridwan, sumbu Standards (PR 283, 2026-11-12): 0 pelanggaran keras, 6 pertimbangan.** Diperbaiki: JSDoc `ValidationBanner` tidak lagi tertimpa, `warning` jadi varian `cva` di `components/ui/alert.tsx` (konstanta `WARNING_ALERT_CLASS` dihapus), `variant="default"` redundan hilang. Tidak diubah, dicatat: `actorRole` di `SchedulePostsUseCase` (akan menutup celah MCP, mengubah kontrak MCP, tiket tersendiri bila King Rezi mau); `role="alert"` pada akun terputus berbeda dari `role="status"` pada `ValidationBanner` (sengaja: keadaan menetap, bukan banner yang berubah saat mengetik); S18 bergantung pada workspace nyata "Cook It Real Good" secara bawaan dan `getByText(...).first()` bisa goyah; galat Confirmation Summary menunggu rancangan. Tes penuh sekali menunjukkan 3 gagal karena waktu habis saat beban (`DraftEditorForm.preview`, `EngageInboxView`); lulus saat dijalankan sendiri (364 lulus). **Terbukti di browser `local` (2026-11-12, Playwright, tangkapan layar dibaca):** pesan jadwal di footer dengan ikon tampil benar di terang, gelap, dan 375px (ikon sejajar dengan teks, teks membungkus rapi). **Not yet proven:** akun terputus (butuh akun terputus di data uji) dan notice galat `FormAlerts` di browser, ikon `FormAlerts` tanpa tes, galat Confirmation Summary dan banner board Pinterest tidak diubah (tanpa rancangan atau di luar daftar).
+
+---
+
+### T-251 · Schedule: server-side role check like Publish Now (T-205.4)
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code); celah jalur MCP ditutup di T-252 |
+| **Spec** | S-005 (keputusan King Rezi 2026-11-12, butir T-205.4) |
+| **Mode** | AFK |
+| **Docs** | ADR-047, ADR-074, `roles-permissions.md`, `assertActorCanPublishNow` |
+| **Depends** | T-205 |
+
+Schedule tidak punya pemeriksaan peran di server, sementara Publish Now punya (`assertActorCanPublishNow`). Tiga peran (Account Owner, Admin, Creator) tetap boleh Schedule (ADR-074); tujuannya penegakan di server supaya aman bila peran baru ditambah. Tanpa migrasi.
+
+- [x] **T-251.1** `(2026-11-12)` `assertActorCanSchedule` di `domains/publishing/rbac.ts`, dipanggil paling awal di `scheduleDraftAction` (sebelum `saveDraft`/`updateDraft`); penolakan kembali sebagai `{ error }` notice. Dikerjakan di tingkat Server Action, tidak di `SchedulePostsUseCase`: use case itu juga dipakai jalur MCP (`schedule_posts`) yang tidak membawa peran workspace (otorisasi MCP lewat grant scope), jadi menambah `actorRole` wajib berarti mengubah kontrak MCP. **Celah jalur MCP `schedule_posts` ditutup di T-252** (`actorRole` wajib di `SchedulePostsUseCase` dan `ScheduleContentsUseCase`; Server Action tetap memeriksa lebih awal).
+- [x] **T-251.2** `(2026-11-12)` `actions.schedule-rbac.test.ts`: tiga peran sah lolos pemeriksaan peran; peran tak dikenal ditolak sebelum `listConnectedAccounts`, `saveDraft`, dan `SchedulePostsUseCase.execute` (diuji gagal saat guard dimatikan); Publish Now ditolak dengan notice. Tes UI untuk notice tidak ditambah (notice memakai jalur `{ error }` yang sudah ada).
+- [x] **T-251.3** `(2026-11-12)` `typecheck`, `lint`, dan `vitest` hijau (2748 lulus, 52 dilewati). Celah jalur MCP ditutup di T-252. T-205.4 tetap `[~]` hanya untuk tes UI penolakan dan tes penolakan peran di `publish-now.use-case.test.ts`.
+
+---
+
+### T-252 · MCP schedule_posts: server-side role check
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code, 2026-11-12) |
+| **Spec** | S-005 (celah T-251, keputusan King Rezi 2026-11-12) |
+| **Mode** | AFK (kontrak MCP berubah: periksa ADR MCP sebelum kode) |
+| **Depends** | T-251 |
+
+Jalur MCP `schedule_posts` (`ScheduleContentsUseCase` memanggil `SchedulePostsUseCase`) tidak membawa peran workspace dan tidak memeriksa peran; otorisasi MCP hanya lewat grant scope. Review Ridwan (PR 283) menyarankan `actorRole` di `SchedulePostsUseCase.execute`, yang menutup kedua jalur sekaligus.
+
+- [x] **T-252.1** `(2026-11-12)` Sumber peran: `McpAccessService.authorizeCall` sudah membaca keanggotaan (`WorkspaceService.getMembership` lewat port `WorkspaceMembershipPort`) di setiap panggilan untuk cek member aktif; record itu sudah memuat `role`. Port diperlebar ke `{ status, role }` dan `McpAuthorizedCall.role` ditambah; `runMcpTool` mengisi `McpToolContext.actorRole` dari situ (tidak pernah dari argumen tool). Tanpa migrasi, tanpa perubahan skema, tanpa ADR baru: ADR-138 sudah menetapkan "role pengguna tetap berlaku (ADR-074)... divalidasi ulang di setiap panggilan"; ADR-139 hanya menyatakan tidak ada pembatasan scope menurut role (tetap berlaku, scope grant tidak berubah). Kode galat MCP baru `not_permitted` (status audit `denied`) untuk `AuthorizationError` dari domain; **daftar kode di `product-discovery/05-architecture/application-layer.md` § McpAccessService perlu satu baris tambahan** (tidak disentuh di sesi ini).
+- [x] **T-252.2** `(2026-11-12)` `actorRole: MemberRole` wajib di `SchedulePostsUseCase.execute` (`assertActorCanSchedule` paling awal, sebelum `assertPostMutable`) dan di `ScheduleContentsUseCase.execute` (penjagaan yang sama di awal, sebelum baca akun, kuota, dan draft: galat per konten di `scheduleOne` ditangkap dan draft sudah dibuat, jadi penjagaan hanya di `SchedulePostsUseCase` tidak cukup untuk jalur MCP). `scheduleDraftAction` tetap memanggil `assertActorCanSchedule` lebih awal dan meneruskan `role`; tool `schedule_posts` meneruskan `context.actorRole`.
+- [x] **T-252.3** `(2026-11-12)` Tes: `schedule-posts.use-case.test.ts` dan `schedule-contents.use-case.test.ts` (tiga peran sah lolos; peran tak dikenal ditolak sebelum repository/akun/kuota/draft/Outstand disentuh); `schedule-tools.test.ts` (handler meneruskan `actorRole`; lewat gerbang asli `McpAccessService` dan `ScheduleContentsUseCase` asli, peran tak dikenal menjadi `not_permitted` tanpa baca akun, draft, kuota, atau penjadwalan, dan audit `denied`); `run-tool.test.ts` (pemetaan `AuthorizationError`); `mcp-access.service.test.ts` (peran dikembalikan dan dibaca ulang tiap panggilan); `actions.schedule-rbac.test.ts` (role diteruskan ke use case). Diuji gagal saat guard dimatikan: kedua guard mati, 3 tes gagal; hanya guard `SchedulePostsUseCase` mati, tes use case itu gagal. Hasil `typecheck`, `lint`, `vitest`, `docs:check` dicatat di laporan sesi. **Hasil (2026-11-12, setelah merge ke `feature/s005-follow-ups`):** `typecheck` dan `lint` bersih; `vitest` 221 berkas lulus dan 4 dilewati, 2763 tes lulus dan 52 dilewati; guard dimatikan di kedua use case membuat 3 tes gagal (dilaporkan lane, tidak diulang Ridwan). **Review Ridwan (sumbu Standards dan Spec): 0 pelanggaran keras, 4 pertimbangan.** Diperbaiki: kode `not_permitted` didokumentasikan di `product-discovery/05-architecture/application-layer.md` (§ Kontrak output tool baca), termasuk bahwa pemetaan berlaku untuk `AuthorizationError` dari tool mana pun; angka tes dicatat di sini. Dicatat, tanpa tindakan: guard tidak memblokir peran sah hari ini (hanya peran tak dikenal atau peran baru), jadi tes memakai `"guest"`; peran dibaca ulang dari keanggotaan di setiap panggilan (ADR-138). **Code review PR 283 (2026-11-12):** kode galat MCP diganti nama menjadi `not_permitted` (berlaku untuk setiap `AuthorizationError`, bukan hanya peran). **Tidak diubah:** penolakan peran terdeteksi setelah rate limiter menghitung panggilan (penolakan masih memakai kuota); memindahkan cek ke `authorizeCall` membuat `mcp-access` bergantung pada kebijakan peran `publishing` (aturan 5), jadi dicatat sebagai risiko rendah.
+
+---
+
+### T-253 · Channels popover: spacing of the select-all row and light-mode checkbox visibility
+
+> **Tracker:** GitHub issue #352 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
+| Field | Value |
+| --- | --- |
+| **Status** | 🟡 In Progress (T-253.1 to T-253.3 done; T-253.4 browser check open) |
+| **Spec** | S-005 (temuan King Rezi di T-249.3, 2026-11-12) |
+| **Mode** | HITL (UI: cek rancangan popover Channels di artifact dan konfirmasi galeri, rule 10) |
+| **Depends** | T-201 |
+
+Ditemukan King Rezi saat memeriksa popover Channels di browser Claude (lokal): (1) baris "Pilih semua" terlalu dekat dengan kolom cari akun, di mode gelap dan terang; (2) di mode terang kotak centang (checkbox) pada baris akun dan "Pilih semua" nyaris tidak terlihat (kontras garis tepi rendah).
+
+- [x] **T-253.1** Neymar memeriksa rancangan popover Channels di artifact (jarak dan kontras kotak centang, terang dan gelap); bila rancangan sudah benar, kode menyimpang darinya, bila tidak, rancangan diperbaiki dan dikonfirmasi King Rezi di galeri. _Evidence (2026-11-13):_ Neymar's read-only check of the Design Review (`s/draft-editor-redesign.html`) found the spacing design correct (12px) and the code 4px short; the light-mode checkbox border (`--input`, about 1.3:1) was weak in the design as well. King Rezi chose `--ring` (#83838a, about 3.7:1), applied to the shared `Checkbox`, dark unchanged, and confirmed the artifact change in the gallery (Postific artifact version 53, Design Review version 22).
+- [x] **T-253.2** Perbaiki jarak antara kolom cari dan "Pilih semua" (token spasi, tanpa nilai mentah). _Evidence:_ `pt-1` added to the select-all row in `ChannelRow.tsx` (visible gap 8px + 4px = 12px, matching the design). Not measured in a browser.
+- [x] **T-253.3** Perbaiki kontras kotak centang di mode terang (token `border`/`input`; periksa komponen `Checkbox` shadcn lebih dulu, jangan menebak kelas). _Evidence:_ `components/ui/checkbox.tsx` base border is `border-ring` with `dark:border-input`, and the label-focus variant follows each theme; checked, invalid and focus-visible states unchanged. Read from the class string, not rendered.
+- [~] **T-253.4** `typecheck`, `lint`, tes hijau; tampilan terang, gelap, 375px di browser. _Evidence:_ `typecheck` clean, 23 test files and 328 tests passed on the integration branch (no test asserts border classes). _Not yet proven:_ light, dark and 375px in a browser (no dev server for the worktree was available); moved to T-249.8 on staging.
+
+---
+
+### T-281 · Align the UX baselines with the shipped Draft Editor (T-207.7 follow-up)
+
+> **Tracker:** GitHub issue #355 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
+| Field | Value |
+| --- | --- |
+| **Status** | ⏳ Not started |
+| **Mode** | HITL (King Rezi accepts the ADR-155 addendum before any baseline file changes, `AGENTS.md` rule 2; design gate in T-281.3, rule 10) |
+| **Domain** | docs · UX baseline |
+| **Spec** | S-005 |
+| **Docs** | T-207.7 delta report (section "T-207.7 delta report" in T-207), ADR-155 and addendum, ADR-156, KSP-05, KSP-D02, NP-D11 |
+| **Depends** | T-207 |
+
+King Rezi accepted differences D1 to D12 as the shipped behaviour on 2026-11-17 (wave 12). The UX baseline wording still describes something else (for example the narrow breakpoint is 767px in `dialog-layout.ts` but 640px in KSP-05). The baselines must not be edited without a new ADR (rule 2).
+
+- [ ] **T-281.1** Write an ADR-155 addendum that records D1 to D12 as accepted shipped behaviour, with the source of each delta (file or ADR) taken from the T-207.7 delta report, and compare it with the 15-difference wave 11 list in T-207.7 so no difference is dropped. King Rezi accepts the addendum.
+- [ ] **T-281.2** After the addendum is Accepted, align the wording of KSP-05 and KSP-D02 in `product-discovery/04-ux/key-screen-patterns.md`, and NP-D11 in the navigation patterns file, to D1 to D12. Do not change anything else in those files.
+- [ ] **T-281.3** Check whether the design artifact "Postific" shows a value that contradicts a delta (for example the 640px narrow layout). D1 to D12 come from a code and baseline reading with no browser, so before the artifact is changed to match a delta, confirm that delta in a browser. If it does, Neymar aligns it and King Rezi confirms in the gallery (rule 10); if not, record "no change needed".
+- [ ] **T-281.4** `bun run docs:check` passes.
+
+**Not yet proven:** nothing is done yet. The deltas come from a code and baseline reading with no browser (T-207.7 report).
+
+**Blocked by:** T-207.
+
+---
+
+### T-228 · Import Posts: media expiry and storage for imported posts (investigation)
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (2026-11-06, investigasi dan keputusan; implementasi di T-229 dan T-230) |
+| **Mode** | HITL (keputusan King Rezi) |
+| **Domain** | publishing · integration |
+| **Spec** | S-006 (konteks) |
+| **Docs** | ADR-040, ADR-093, ADR-135, T-115, T-131, T-227 |
+| **Depends** | T-227 untuk konteks (tidak memblokir) |
+
+**Penempatan:** file `v02-publishing-mvp.md` karena yang dibahas adalah alur Import Posts (T-090, T-115, T-131, T-132 di file yang sama; `upsert-imported-posts.ts` dan `ImportPostsProcessUseCase` ada di domain publishing). Gejala yang memicunya muncul di Engage (T-227), tetapi akar penyimpanan media ada di Import.
+
+**Latar belakang (terverifikasi 2026-11-06):** posting hasil Import tidak menyimpan media di `publishing_posts.media_ids` (kosong), hanya URL CDN platform di `publishing_post_targets.platform_options.mediaUrls` (1 URL tiap target; contoh CDN Instagram `scontent-...cdninstagram.com` dan TikTok `p16-common-sign.tiktokcdn.com`, bertanda tangan). Tiket T-227 memakai URL itu sebagai cadangan thumbnail di Engage, yang bersifat sementara bila URL kedaluwarsa. Belum diverifikasi: masa berlaku URL, kemampuan browser memuatnya (hotlink, CORS/Referer), dan hak atau kebijakan menyimpan media impor.
+
+- [ ] **T-228.1** Investigasi baca-saja: apakah URL CDN Instagram, TikTok, dan Facebook hasil Import masih valid, berapa lama (cek tanda tangan/expiry di URL), dan apakah bisa dimuat dari browser.
+- [ ] **T-228.2** Apakah Outstand menyediakan URL media permanen atau endpoint media untuk posting impor.
+- [ ] **T-228.3** Susun opsi: unduh dan simpan ke Supabase Storage/tabel media Postific saat Import (ukuran, biaya, hak/kebijakan platform, ADR-040, ADR-135), atau tetap hotlink.
+- [ ] **T-228.4** Keputusan King Rezi atas opsi. Bila mengubah arsitektur atau baseline, ADR baru sebelum kode (AGENTS.md aturan 2). Tiket implementasi dibuat setelah keputusan; tiket ini tidak berisi kode.
+
+**Hasil investigasi (2026-11-06, workspace Cook It Real Good, 492 posting impor):**
+
+- **T-228.1:** semua posting impor punya `media_ids` kosong dan satu URL di `platform_options.mediaUrls`. Dari tanda tangan URL: 118 URL TikTok kedaluwarsa 2026-10-23; 182 URL Instagram kedaluwarsa paling lambat 2026-10-26 (sekitar 70% adalah `.mp4` Reel, bukan gambar); sekitar 188 dari 192 URL Facebook sudah lewat (sisanya berlaku sampai 4 sampai 9 Nov). Uji `HEAD`: URL Facebook yang masih berlaku memberi 200 `image/jpeg` dengan maupun tanpa Referer (bukan masalah hotlink/CORS); URL TikTok dan Instagram kedaluwarsa memberi 403.
+- **T-228.2:** Outstand tidak menyediakan URL permanen. `GET /v1/posts/{id}` untuk posting `source: "imported"` mengembalikan URL CDN yang sama persis (`processing: null`); penyimpanan media Outstand (`media.outstand.so`, berlaku 60 hari) hanya berisi file yang diunggah lewat Postific.
+- **Import ulang:** Sync Now untuk akun Facebook ditolak cooldown 24 jam (ADR-093 butir 9) karena import periodik harian baru berjalan; tidak ada job, tidak ada biaya. Belum terbukti apakah import ulang memberi URL segar; bukti tidak langsung menunjukkan Outstand menyimpan URL dari saat import pertama.
+- **Temuan sampingan:** import periodik akun Instagram dan TikTok Cook It Real Good berstatus `failed` setiap hari karena job masih diproses di Outstand setelah 25 detik (`IMPORT_STATUS_POLL_TIMEOUT_MS`); dibahas setelah T-230 selesai (keputusan King Rezi 2026-11-06), belum punya tiket.
+- **T-228.3 dan T-228.4:** opsi A (hotlink), B (simpan media penuh), C (simpan thumbnail kecil dan poster video). **Keputusan King Rezi: C** → ADR-158. Tiket implementasi: T-229 (spike dan desain) dan T-230.
+
+### T-229 · Import Posts: spike on storing imported-post thumbnails and video posters (option C, ADR-158)
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (2026-11-06, spike dan keputusan skema; bagian "Not yet proven" menunggu T-230 dan staging) |
+| **Mode** | HITL (keputusan skema) |
+| **Domain** | publishing · media · integration |
+| **Spec** | S-006 (konteks) |
+| **Docs** | ADR-158, ADR-093, ADR-040, ADR-135, T-228, T-227, BG-D05 |
+| **Depends** | T-228 (Done) |
+
+**Tujuan:** menjawab hal yang belum terbukti sebelum T-230 ditulis. Tiket ini tidak berisi kode produk.
+
+- [x] **T-229.1** Poster video: apakah frame pertama mp4 Instagram bisa diambil di Railway tanpa mengunduh berkas penuh (mis. `ffmpeg` membaca URL HTTP dan mengambil satu frame), atau opsi lain. Ukur waktu dan data per posting.
+- [x] **T-229.2** Anggaran waktu: unduh-dan-simpan di dalam job Import vs tahap terpisah (job lanjutan). Import Instagram dan TikTok sudah melewati batas 25 detik (temuan T-228); jangan memperburuknya.
+- [x] **T-229.3** Skema: pakai `media_ids` pada posting impor (agar `MediaService.resolveThumbnails` dan UI Engage bekerja apa adanya) atau field terpisah; periksa dampak ke jalur yang membaca `media_ids` (publish, edit, analytics) dan invariant read-only ADR-093.
+- [x] **T-229.4** Ukuran dan format thumbnail (sisi terpanjang, format, batas byte), batas jumlah media per posting, dan kebijakan bucket Storage (RLS ADR-141 dan DB-D05).
+- [x] **T-229.5** Hak dan kebijakan platform (Meta, TikTok): King Rezi menerima risikonya (2026-11-06, dasar: Buffer juga menyimpan media; ADR-158 butir 6). Tugas di sini hanya mencatat dasar itu dan menandai bila ditemukan ketentuan resmi yang jelas bertentangan (amandemen ADR-158 bila perlu); tidak memblokir.
+- [x] **T-229.6** Pemulihan posting lama: uji apakah import ulang (setelah cooldown) memberi URL segar untuk satu akun; bila tidak, putuskan bahwa posting lama tetap memakai fallback T-227.
+- [x] **T-229.7** Hasil dan rekomendasi ditulis di tiket ini; bila ada penyimpangan dari ADR-158, ADR baru sebelum T-230.
+
+**Hasil spike (2026-11-06):**
+
+- **T-229.1, poster video:** `ffmpeg` membaca URL HTTP dan mengambil satu frame tanpa mengunduh berkas penuh. Contoh nyata (mp4 9:16 720x1280, 6,7 MB, `media.outstand.so`): 0,66 detik, sekitar 206 KB ditarik (3% berkas), poster jpeg 640 px sekitar 99 KB. `ffmpeg` memakai `Range`, jadi mp4 dengan metadata di akhir berkas lebih mahal; pagar wajib: `HEAD` dulu, lewati bila `Content-Length` melebihi batas (usulan 30 MB) atau waktu melebihi batas per media. Gambar: `sharp` (sudah ikut sebagai dependensi Next, perlu dideklarasikan eksplisit) membuat webp 640 px q75 sekitar 28 KB dalam 26 ms, 480 px sekitar 17 KB.
+- **T-229.2, anggaran waktu:** satu media sekitar 0,3 sampai 1 detik. Import pertama bisa 1000 posting (`AUTO_MANUAL_IMPORT_LIMIT`), jadi unduh sinkron di dalam job Import pasti melewati 25 detik (`IMPORT_STATUS_POLL_TIMEOUT_MS`) dan batas 30 detik per request job. **Rekomendasi:** tahap terpisah: setelah upsert, antrikan job `import.media` per batch kecil (sekitar 10 posting, konkurensi 5) lewat `background_jobs`; runner berjalan tiap menit dengan maksimum 10 job per run (BG-D05), sehingga sekitar 100 posting per menit dan 1000 posting sekitar 10 menit. Kegagalan satu media tidak menggagalkan batch, dan job idempoten.
+- **T-229.3, skema (keputusan King Rezi, 2026-11-06):** kolom baru di `publishing_post_targets` (`thumbnail_storage_path`, `thumbnail_kind` = `image` atau `video_poster`), bukan `media_items`/`media_ids`. Alasan: `media_items` tidak punya kolom penanda sumber, jadi thumbnail akan muncul di Media Library dan MCP `list_media`, butuh `uploaderId` palsu, dan bisa dihapus pengguna. File disimpan di bucket `media` (privat) dengan awalan path sendiri (`{workspaceId}/imports/...`); URL ditandatangani saat dibaca lewat `MediaService` (cross-domain lewat public API). Migrasi kecil diperlukan; pembersihan file saat posting dihapus masuk T-230.
+- **T-229.4, ukuran dan bucket:** thumbnail webp 640 px sisi terpanjang (sekitar 17 sampai 30 KB), satu thumbnail per target (media pertama). 492 posting sekitar 15 MB saja. Bucket `media` sudah mengizinkan `image/webp` dan `image/jpeg` (batas 50 MB), tanpa perubahan bucket.
+- **T-229.5, hak platform:** diterima King Rezi (dasar: Buffer juga menyimpan media); tidak ada ketentuan resmi yang diperiksa.
+- **T-229.6, posting lama:** tidak bisa diuji. Sync Now ditolak cooldown 24 jam karena import periodik harian memperbarui `lastImportRequestedAt` setiap hari (`import-posts-trigger.use-case.ts`), jadi jendela manual praktis tidak pernah terbuka untuk akun yang ikut periodik (temuan sampingan, dibahas setelah T-230 bersama temuan import Instagram/TikTok). Bukti tidak langsung: Outstand mengembalikan URL yang sama persis dengan yang tersimpan. **Keputusan:** posting lama yang URL-nya sudah mati tidak dipulihkan dan tetap memakai fallback T-227; posting yang URL-nya masih hidup saat T-230 dirilis dapat diisi lewat backfill sekali jalan.
+- **T-229.7:** tidak ada penyimpangan dari ADR-158; addendum skema ditambahkan di ADR-158.
+
+**Not yet proven:** `ffmpeg` tersedia dan cukup cepat di Railway (builder NIXPACKS; `NIXPACKS_APT_PKGS=ffmpeg` atau `nixpacks.toml`), perilaku nyata pada mp4 Instagram (semua URL Instagram di DB sudah kedaluwarsa, uji memakai mp4 dari `media.outstand.so`), dan RLS/izin bucket untuk jalur baru. Semuanya diverifikasi di T-230 dan Verified (staging).
+
+---
+
+### T-230 · Import Posts: download and store thumbnails and video posters during Import (option C, ADR-158)
+
+| Field | Value |
+| --- | --- |
+| **Status** | 🟡 Done (code) 2026-11-10 (PR 267 dan 268 ter-merge ke `staging`), Verified (staging) sebagian: Engage terbukti; menunggu poster video; sisa operasi: `ffmpeg` produksi |
+| **Mode** | AFK setelah T-229 |
+| **Domain** | publishing · media · integration |
+| **Spec** | S-006 (konteks) |
+| **Docs** | ADR-158, ADR-093, ADR-040, T-229, T-227, AGENTS.md no. 3-6, 13 |
+| **Depends** | T-229 |
+
+Rincian mengikuti hasil T-229 (skema kolom baru di `publishing_post_targets`, job `import.media` per batch, `sharp` untuk gambar, `ffmpeg` untuk poster video):
+
+- [~] **T-230.0** Migrasi `20261106140000_t230_import_thumbnail_columns` (tiga kolom nullable plus CHECK jenis) **sudah diterapkan** ke DB bersama (2026-11-06, izin King Rezi) dan `sharp` dideklarasikan. **`ffmpeg` di Railway (2026-11-10), dikoreksi:** builder yang benar-benar dipakai build layanan `web` adalah **Nixpacks**: `railway.json` di repo (`builder: NIXPACKS`) mengalahkan konfigurasi dasbor yang menulis Railpack (terlihat di log build: `ghcr.io/railwayapp/nixpacks`, `.nixpacks/nixpkgs-...nix`). Klaim sebelumnya "builder ternyata Railpack" salah, dan variabel `RAILPACK_DEPLOY_APT_PACKAGES=ffmpeg` yang sempat dipasang di `web` staging **tidak berpengaruh**; hapus manual di dasbor (alat Railway tidak punya fungsi hapus variabel). Variabel yang benar: `NIXPACKS_APT_PKGS=ffmpeg` (paket apt, dipisah koma), sudah dipasang di layanan `web` **staging** (persetujuan King Rezi). Mengubah variabel hanya memicu redeploy yang memakai ulang build lama (log hanya health check), jadi `ffmpeg` baru terpasang pada build berikutnya, yaitu build dari PR koreksi dokumen ini. **Belum:** produksi (pasang `NIXPACKS_APT_PKGS=ffmpeg` sebelum rilis ke `main`), dan bukti bahwa `ffmpeg` ada di image (cari langkah apt di log build; adapter mencatat galat sekali bila `ffmpeg` tidak ditemukan). Layanan `cron` dan `cron-analytics` hanya memicu HTTP, tidak butuh `ffmpeg`. Tanpa `ffmpeg`, poster video ditunda (bukan ditandai), jadi aman dideploy lebih dulu.
+
+**Verified (staging), sebagian (2026-11-10):** PR 267 ter-merge ke `staging` (`28366739`) dan PR 268 (`28ac58bc`) memicu build asli. Bukti: deploy `45ed78da` sukses dan health check lolos; log build `setup │ nodejs_22, bun, openssl, ffmpeg` lalu `apt-get install -y ffmpeg` dan `Setting up ffmpeg (7:6.1.1-3ubuntu5)` (`NIXPACKS_APT_PKGS=ffmpeg` bekerja); pra-deploy mencatat "72 migrations found" dan "No pending migrations to apply" (`prisma migrate deploy` otomatis berjalan di staging). **Backfill dijalankan King Rezi** (`POST /api/jobs/run?type=import-media`): 99 job `import.media` selesai semuanya `done` tanpa job gagal atau retry, sekitar 10 job per menit (cron); tidak ada galat `sharp` atau `ffmpeg` di log deploy. **Hasil data (Cook It Real Good):** Facebook 193 target (3 tersimpan, 190 ditandai gagal permanen), Instagram 185 (0 tersimpan, 184 ditandai permanen, 1 ditunda), TikTok 118 (0 tersimpan, 118 ditandai permanen); 3 berkas webp di bucket `media`, total 120 KB (rata-rata 40 KB, terbesar 49,6 KB). Hampir semua URL CDN sudah kedaluwarsa (403), jadi backfill tidak memulihkan posting lama (sesuai T-229.6); nilai T-230 ada pada posting yang baru diimpor.
+
+**Temuan staging:** satu target Instagram (mp4, host `scontent-sjc3-1.cdninstagram.com`, URL berlaku sampai 2026-10-24) ditunda dengan pesan `HEAD video gagal` dan tetap menunggu, sehingga dicoba lagi di setiap import (skenario T-233). Penyebab pastinya belum diketahui (dugaan, belum terbukti: `HEAD` memakai `redirect: "error"` sehingga balasan redirect melempar galat, sedangkan URL mati lain membalas 403 dan ditandai permanen). Pesan log tidak memuat penyebab galat; dicatat di T-233.
+
+**Verified (staging), Engage (2026-11-10):** E2E `engage-per-post` dijalankan terhadap aplikasi staging (`E2E_BASE_URL=https://web-staging-60d7.up.railway.app`, akun uji E2E, workspace E2E Sandbox): **13 dari 13 lolos**, termasuk tes T-227 (gambar eksternal dan jatuh ke ikon) dan tes T-230 (webp sungguhan di bucket `media`, signed URL tampil dan termuat); log HTTP Railway mengonfirmasi `GET` dan `POST /engage` berstatus 200 ke `web-staging-60d7.up.railway.app`. E2E lokal pada kode setelah perbaikan `/code-review` juga **13 dari 13** (QA Najwa sebelumnya dijalankan sebelum perbaikan itu).
+
+**Not yet proven di staging:** poster video (`ffmpeg` terpasang tetapi tidak pernah dijalankan, karena semua URL Instagram sudah mati sebelum sampai ke `ffmpeg`; baru terbukti bila ada posting Instagram baru yang URL-nya hidup, bergantung pada import periodik Instagram yang gagal harian).
+
+**Catatan ADR-153 (syarat Done (code)):** tidak ada temuan `/code-review` atau review Ridwan yang diabaikan tanpa catatan, tetapi beberapa masih terbuka dan dilacak: T-231 (pembersihan berkas, Ridwan M5), T-232 (History Detail), T-233 (batas percobaan dan log penyebab), ffmpeg mengikuti redirect (risiko diterima), dan churn `semver` di `bun.lock` (aman, disebut di deskripsi PR 267). Dibaca ketat, "tanpa temuan terbuka" tidak terpenuhi untuk kelima butir itu; dibaca sebagai "tanpa temuan yang belum dipetakan", terpenuhi. Keputusan memakai bacaan kedua ada di King Rezi.
+
+- [x] **T-230.1** Setelah `upsertImportedPosts`, antrikan job `import.media` per batch kecil (sekitar 10 posting); handler mengunduh media baru, membuat thumbnail kecil (gambar) atau poster (video), dan menyimpannya lewat domain `media` (Supabase Storage lewat adapter; domain tanpa import Prisma/Supabase, AGENTS.md no. 4 dan 6).
+- [x] **T-230.2** Kegagalan satu media tidak menggagalkan import posting; posting tetap tampil dengan fallback T-227.
+- [x] **T-230.3** Idempotensi: import ulang tidak menduplikasi thumbnail (kunci `connectedAccountId` + `platformPostId`, ADR-093 butir 4); posting yang sudah punya thumbnail tidak diunduh ulang.
+- [x] **T-230.4** Batas ukuran, waktu, dan konkurensi unduhan; validasi URL sumber (hanya `https`, host CDN yang dikenal) untuk mencegah SSRF.
+- [x] **T-230.5** Engage (T-227) memakai thumbnail tersimpan lebih dulu (snapshot membawa `thumbnailStoragePath`, URL ditandatangani workspace-scoped lewat `MediaService.signStoragePaths`), lalu URL eksternal, lalu ikon. Backfill sekali jalan: `POST /api/jobs/run?type=import-media`. Pembersihan berkas dipindah ke T-231.
+- [x] **T-230.6** Tes unit dan integrasi (2689 tes hijau, `typecheck`, `lint`); E2E Engage (`engage-per-post.e2e.ts`) diperluas dengan tes T-230 (webp sungguhan diunggah ke bucket `media`, kolom `thumbnail_*` diisi, signed URL tampil dan dimuat, berkas dibersihkan); amatan terang, gelap, dan 375px (kartu thumbnail tersimpan, URL eksternal, dan ikon fallback) lolos.
+
+**Blocked by:** T-229.
+
+---
+
+## Publish redesign following the Buffer pattern (ADR-165, spec S-008)
+
+Design `ScreenPublishRedesign` confirmed by King Rezi 2026-11-24 in the Postific Design Review gallery. Work order: T-286 first; T-287, T-289 and T-293 after T-286 and in parallel; T-288 after T-287; T-290 after T-286 and T-288; T-291 after T-289; T-292 after T-287 to T-291; T-294 after T-286 to T-293; T-295 after the integration PR of the wave is merged.
+
+### T-286 · Publish page shell: Calendar · List · Board switcher, old routes, view-only timezone
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code) 2026-11-24, S-008 wave; Verified (staging) 2026-11-25 in T-295 |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | publishing (UI and view state) |
+| **Spec** | S-008 |
+| **Docs** | ADR-165, ADR-097, ADR-140, `ScreenPublishRedesign`, KSP-02 to KSP-04, T-147 (Profile timezone) |
+| **Depends** | — |
+
+**What to build:** Publish is one page with a header (title, view switcher Calendar · List · Board, "+ New Post") instead of the route tabbar. The page reopens the user's last view. Old addresses keep working. A toolbar timezone picker changes only how times are shown on Publish.
+
+- [x] The route tabbar Calendar / Queue / Drafts / History is replaced by the view switcher from the design; "+ New Post" opens the Draft Editor as today.
+- [x] The selected view, List tab, calendar range and display timezone live in the URL and are parsed in one place, next to the existing calendar view-state parsing, with unit tests.
+- [x] The page reopens the view last used by that user; Calendar when there is none. No "Save current view" control.
+- [x] `/publish`, `/publish/calendar`, `/publish/queue`, `/publish/drafts`, `/publish/history` and `/publish/history/[postId]` land on the matching view, tab or post; links from notifications, Home and the MCP surface still work.
+- [x] The timezone picker starts at the Profile timezone and never writes the Profile.
+- [x] Entry points only call services (hard rule 3); no business logic in the page.
+
+Not yet proven: the shell was not observed in a browser (no dev server in this lane; light, dark, 768 px and 390 px and the golden path are covered by the E2E ticket T-294). Proven by unit tests: URL parsing, last-view fallback, old-route mapping, display time zone fallback.
+
+**Blocked by:** none
+
+---
+
+### T-287 · Publish Calendar: month and week in the new layout, "+N lainnya", schedule on a day, No date panel
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code) 2026-11-24, S-008 wave; Verified (staging) 2026-11-25 in T-295 |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | publishing |
+| **Spec** | S-008 |
+| **Docs** | ADR-165, KSP-02, `ScreenPublishRedesign` |
+| **Depends** | T-286 |
+
+**What to build:** the Calendar view matches the confirmed design on desktop.
+
+- [x] The Calendar opens on Month the first time (amends KSP-02-F01); after that it reopens the range last used.
+- [x] Toolbar: previous and next, range label, Today, Month or Week; Filter (channels and status, as KSP-02-F09), "No date" (side panel listing posts without a date), options menu, timezone picker.
+- [x] Month: up to 3 chips per day (platform icon, time, status icon, thumbnail with ▶ for video), then "+N lainnya" opening a popover with that day's posts.
+- [x] A future day shows a schedule button on hover that opens the Draft Editor with that date set.
+- [x] Week: hourly rows with a current-time line; the week starts on Monday.
+- [x] One chip per post target, statuses with a date only (Scheduled, Published, Failed), as KSP-02-F02.
+- [x] Around 1024 px, chip thumbnails hide so chips do not overflow.
+
+Not yet proven: the Calendar was not observed in a browser (no dev server in this lane; light, dark, 768 px, 1024 px chip overflow and the golden path are covered by the E2E ticket T-294). Proven by unit tests: last-range fallback, preset date and time conversion, chip time label, chip thumbnail lookup. Findings: the display time zone picker stays in the Publish toolbar row, so the Calendar controls sit on a second row; "Tampilkan posting impor" is local state, not URL; the Draft Editor preset is `openNewPost({ connectedAccountId?, date?, time?, timeZone? })`.
+
+**Blocked by:** T-286
+
+---
+
+### T-288 · Post preview popover and expanded dialog with inline video
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code) 2026-11-24, S-008 wave; Verified (staging) 2026-11-25 in T-295 |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | publishing, media |
+| **Spec** | S-008 |
+| **Docs** | ADR-165, ADR-158, KSP-02-F04, History Detail, `ScreenPublishRedesign` |
+| **Depends** | T-287 |
+
+**What to build:** clicking a post opens the per-account preview; Expand opens the full dialog; a published video plays in place.
+
+- [x] The popover shows date and time, content format, Expand; account and status; caption; media; metrics and an insights link for published posts; Go to post, Edit or Retry by status, plus a more-actions menu.
+- [x] The dialog shows the same content, the result of every account of the same post, and "Published via <network>". No "Add note".
+- [x] A published video plays inline in the popover and the dialog with the native video player (play/pause, time, progress, volume, fullscreen).
+- [x] When there is no playable video URL (for example an imported post with only a stored thumbnail), the thumbnail shows with "Go to post" and no play control.
+- [x] The same preview opens from Calendar chips, Queue and History cards, and Board cards. Drafts and Approvals cards open the Draft Editor directly (ADR-165 decision 6).
+
+Wiring: Calendar chips and the mobile agenda use `PostPreviewPopover`; Board cards use it in T-290; Queue and History cards are its trigger through `ListPostCard` `preview` (list lane phase 2), focused on the filtered account when an account filter is set. Not yet proven in a browser (T-294).
+
+Not yet proven: popover and dialog were not observed in a browser (no dev server in this lane; inline video playback, light, dark, 768 px and 390 px are covered by T-294). Proven by unit tests: focus account, header date, footer action by status, "Published via" platforms, `PublishingService.getPostPreview` for any status. The imported-post case shows only its stored thumbnail (an image), so it has no play control; no external CDN URL is used.
+
+**Blocked by:** T-287
+
+---
+
+### T-289 · Publish List: Queue, Drafts, Approvals and History tabs
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code) 2026-11-24, S-008 wave; Verified (staging) 2026-11-25 in T-295 |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | publishing |
+| **Spec** | S-008 |
+| **Docs** | ADR-165, ADR-083, KSP-03, KSP-04, `roles-permissions.md`, `ScreenPublishRedesign` |
+| **Depends** | T-286 |
+
+**What to build:** the List view with line tabs and counts; posts grouped by day with the time on the left.
+
+- [x] Queue: scheduled posts ordered by publish time (ADR-083).
+- [x] Drafts: `Draft` and `Ready to Schedule` content.
+- [x] Approvals: `In Review` content with Mark Ready (`In Review` → `Ready to Schedule`) and Back to Draft (`In Review` → `Draft`), through the existing status service; the same roles as today; nothing is blocked waiting for approval.
+- [x] History: published and failed posts as cards with metrics, "Published via", Go to post; failed posts show the error and Retry.
+- [x] Grouping for the Approvals list has unit tests next to the existing queue and history grouping.
+- [x] Queue, Drafts and History keep the MCP source filter and AI-client badge (KSP-D20, T-157); Approvals shows the badge.
+- [x] A click opens the post preview in Queue and History, and the Draft Editor directly in Drafts and Approvals.
+- [x] The empty Queue shows a normal empty state with "+ New Post" until T-291 adds suggestions.
+
+Transitions (list lane phase 2, King Rezi decision 2026-11-24): `ChangeContentStatusUseCase` (domain `publishing`) allows exactly Draft → In Review, In Review → Draft and In Review → Ready to Schedule for all three roles, rejects any other source status (including `imported`) with a conflict, and writes compare-and-set (`contentStatusRepository.transitionContentStatus`, no schema change). Approvals cards call it through `markReadyToScheduleAction` / `backToDraftAction` (`publish/approvals/actions.ts`), which revalidate `/publish`. Proven by unit tests at the use-case boundary. Not yet proven: the buttons were not observed in a browser (T-294). ~~Open: no Draft → In Review entry in the UI~~ resolved by T-296 ("Ajukan Review", design confirmed by King Rezi 2026-11-24). ~~Finding: save and Delete accept only `Draft`~~ resolved by T-297 (save and delete for `In Review` and `Ready to Schedule`; MCP `update_draft` aligned).
+
+**Blocked by:** T-286
+
+---
+
+### T-290 · Publish Board: status columns
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code) 2026-11-24, S-008 wave; Verified (staging) 2026-11-25 in T-295 |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | publishing |
+| **Spec** | S-008 |
+| **Docs** | ADR-165, `ScreenPublishRedesign` |
+| **Depends** | T-286, T-288 |
+
+**What to build:** the Board view with columns Draft · Approvals · Scheduled · Published · Failed.
+
+- [x] Columns with counts and horizontal scroll; grouping by Status only.
+- [x] `Ready to Schedule` cards sit in Draft with a "Ready to Schedule" badge (unit test for the column grouping).
+- [x] Cards show date or "No date", status badge, account with platform badge, caption, thumbnail, the AI-client badge for items created through MCP, and an actions menu on hover.
+- [x] Clicking a card opens the post preview from T-288.
+
+Not yet proven: the Board was not observed in a browser (no dev server in this lane; light, dark, 768 px and 390 px, horizontal scroll and the hover menu are covered by T-294). Proven by unit tests: column grouping (Ready to Schedule in Draft, ordering, limit) and `PublishingService.listBoardColumns`. Left out on purpose: no Realtime patch on the Board (it refreshes on navigation); a column shows at most 100 cards and says "100+".
+
+**Blocked by:** T-286, T-288
+
+---
+
+### T-291 · Empty Queue: best-time suggestions from stored post metrics
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code) 2026-11-24, S-008 wave; Verified (staging) 2026-11-25 in T-295 |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | analytics, publishing |
+| **Spec** | S-008 |
+| **Docs** | ADR-165, ADR-158, S-008 § Empty Queue, `AnalyticsPostMetric` |
+| **Depends** | T-289 |
+
+**What to build:** when the Queue is empty, each connected account shows suggested posting times calculated by Postific from its own published posts; Outstand is not called.
+
+- [x] A best-time use case in the `analytics` domain: last 90 days of the account's published posts; publish time in the display timezone put in weekday-and-hour buckets; buckets ranked by median engagement rate, ties by median reach; a bucket needs at least 3 posts; an account needs at least 10 posts with metrics; returns the next occurrences of the top buckets within 7 days, 3 per account. Unit tests with a local double (rule 11).
+- [x] A repository query returns publish time and metrics per account for the window (DB integration test where available). _Proof (2026-11-24, lane t294-e2e):_ `find-best-time-samples.integration.test.ts`, 3 tests green on the shared DB (opt-in `ANALYTICS_DB_TEST=1`): `published` and `imported` rows with publish time, rate and reach, oldest first; other statuses, soft-deleted and out-of-window posts left out; no leak across workspaces, nothing for a non-member (RLS). Dropping `imported` from the query fails a test.
+- [x] Publish reads suggestions through the `analytics` public API from an Application Service (hard rules 3 and 5).
+- [x] The empty Queue lists suggestions per account (platform icon, time, "+ New" opening the Draft Editor with that account and time set) and a control to show more times.
+- [x] With no account above the threshold, the Queue shows the normal empty state.
+- [x] Suggestions create nothing until the user schedules a post.
+
+**Blocked by:** T-289
+
+---
+
+### T-292 · Publish on tablet and phone
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code) 2026-11-25, S-008 wave; Verified (staging) 2026-11-25 in T-295 |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | publishing (UI), app shell |
+| **Spec** | S-008 |
+| **Docs** | ADR-165, `ScreenPublishRedesign` (Tablet, Mobile) |
+| **Depends** | T-287, T-288, T-289, T-290, T-291 |
+
+**What to build:** the responsive layouts from the design.
+
+- [x] Tablet (768 px): app sidebar as an icon rail; month chips as platform icons with a "+N" chip; List time above each card; Board about two columns.
+- [x] Phone (390 px): top bar with the menu; "+ New Post" as a "+" icon button; icon-only view switcher; Calendar in a 3-day view with a shadcn Calendar date picker (switching from about 500 px); List tabs as a dropdown; Board one column per screen with card menus always visible.
+- [x] Light and dark use existing tokens; no new tokens.
+- [x] Observed in the browser at 768 and 390 px, light and dark. Re-checked 2026-11-25 at `467bccce` in Cook It Real Good (100+ Published cards): Board fits the screen at 1440, 1280, 768 and 390 px in light and dark, the Published column scrolls on its own (3000 px) while the page stays put, History preview at 1280 px stays on screen, a playing video keeps "Coba Lagi" visible, no console errors.
+
+Not yet proven: item 4 (browser at 768 and 390 px, light and dark) was not observed in the lane; it moves to T-294.
+
+**Blocked by:** T-287, T-288, T-289, T-290, T-291
+
+---
+
+### T-293 · Keep the UX baseline in line with the Publish build
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code) 2026-11-24, S-008 wave; Verified (staging) 2026-11-25 in T-295 |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | docs |
+| **Spec** | S-008 |
+| **Docs** | ADR-165, `key-screen-patterns.md`, `information-architecture.md`, `navigation-patterns.md`, `user-flows.md` |
+| **Depends** | T-286 |
+
+**What to build:** the UX baseline was aligned with ADR-165 in the same PR as the ADR (King Rezi's decision Q15, `AGENTS.md` rule 14): KSP-02, KSP-03, KSP-04, the Publish part of `information-architecture.md`, the Publish navigation in `navigation-patterns.md`, and the Calendar flow in `user-flows.md`. This ticket only records what the build changes later.
+
+- [x] Any behavior that changes during T-286 to T-292 is written back into the baseline before the wave's PR.
+- [x] `context/` pointers change only where they point to Publish screens.
+- [x] `bun run docs:check` reports no findings.
+
+**Blocked by:** T-286
+
+---
+
+### T-294 · S-008 QA: E2E, review and QA
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code) 2026-11-25, S-008 wave; Verified (staging) 2026-11-25 in T-295 |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | publishing, analytics |
+| **Spec** | S-008 |
+| **Docs** | ADR-149, ADR-153, ADR-161, ADR-165 |
+| **Depends** | T-286 to T-293 |
+
+**What to build:** the S-008 work is proven on `local` before the wave goes to staging.
+
+- [x] Playwright E2E golden path: switch views, open a post preview, expand, play a video, Mark Ready from Approvals, empty Queue with suggestions, old routes landing on the right view. Proven 2026-11-24: `apps/web/e2e/publish-redesign.e2e.ts` on `local`: 6 cases green in one run, the empty-Queue case green in a second run after King Rezi cancelled two leftover sandbox schedules.
+- [x] Architecture review: entry points without business logic, analytics read only through its public API, no Prisma in domain logic.
+- [x] QA in the browser: light, dark, 768 px and 390 px; regressions in the Draft Editor, notifications and Home links checked. Re-checked 2026-11-25 at `467bccce` in Cook It Real Good (100+ Published cards): Board fits the screen at 1440, 1280, 768 and 390 px in light and dark, the Published column scrolls on its own (3000 px) while the page stays put, History preview at 1280 px stays on screen, a playing video keeps "Coba Lagi" visible, no console errors.
+- [x] `typecheck`, `lint` and unit tests green. Ridwan review 2026-11-24: 0 hard violations, 9 considerations fixed (`a7b36017`, `3546eff2`, `97769ecc`); lint, typecheck and 2946 unit tests green at `b6dbaab5`.
+
+**Blocked by:** T-286 to T-293
+
+---
+
+### T-295 · S-008 wave verification on staging
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Verified (staging) 2026-11-25 |
+| **Mode** | HITL (King Rezi verifies on staging) |
+| **Verification** | `staging` |
+| **Domain** | publishing, analytics |
+| **Spec** | S-008 |
+| **Docs** | ADR-153, ADR-161, ADR-165 |
+| **Depends** | integration PR of the S-008 wave merged to `staging` |
+
+**What to build:** one staging verification for the whole S-008 wave (ADR-153, ADR-161).
+
+- [x] Calendar, List, Board and the post preview on staging with real workspace data; light, dark, 768 px, 390 px. _Proof (2026-11-25, King Rezi approved each check in the browser pane, Cook It Real Good, deploy `ed62a330`):_ dark at about 800 px: Calendar Month, the preview of an imported Reel, List History grouped by day with thumbnails and metrics, Board with Published 100+ scrolling inside its column and no unpainted area. 768 px light and dark: Calendar (icon rail, icon chips), List History, Board (about two columns, horizontal scrollbar). 390 px light and dark: Calendar (3-day grid, icon Filter and No date), List History (stacked cards, tab dropdown), Board (one column per screen). Horizontal page overflow 0 at 390 px; no console errors. Light at desktop width was not looked at on its own (same components and tokens as 768 px light).
+- [x] A published video plays inline on staging; an imported post with only a thumbnail shows "Go to post". _Proof:_ "Go to post" on an imported Reel (4 Nov 17:49) approved by King Rezi. Inline play: the CI staging run skips the video tests, because `e2e-staging.yml` passes no `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` and `seed-publish-db.ts` then seeds no video post. So `publish-redesign.e2e.ts` "post preview from a Calendar chip: popover, expand, video plays" was run from a local machine against staging with Storage set (2026-11-25): passed, seed removed afterwards; King Rezi accepted this run as the proof. Cook It Real Good has no Postific-held video (all 500 posts are imported, `media_ids` empty). King Rezi wants imported Reels to play inline too: new scope in T-299. **Gap:** until the workflow gets the Storage env, CI never runs the video tests.
+- [x] Best-time suggestions appear for an account with enough history and are absent for one without. _Proof:_ empty Queue shows 3 slots for Cook It Real Good Facebook (42 posts with metrics in 90 days); none for TikTok (2 posts, under 10), the YouTube account (none), and Instagram (25 posts, but no weekday-hour bucket reaches 3 posts, highest is 2), all as S-008 defines. Approved by King Rezi.
+- [x] Staging E2E run (`workflow_dispatch`) green against the wave's deploy. _Proof:_ run 45543186017 on `ed62a330`: 83 passed, 0 failed, 7 skipped (the 7 include the two video tests, see the item above). The first run after the wave (45536670377: 79 passed, 2 failed) found two test bugs, fixed in PR 299 (MCP Filter popover close race; Engage T-227 counted the platform logo images). Run 45539839247 never reached the tests: it was dispatched 5 s after the PR 299 merge, so Railway "Wait for CI" waited on it while it waited on Railway; Railway then skipped the deploy. Recovered with `railway redeploy --from-source` (SUCCESS) and a GitHub deployment status `success` on that SHA (King Rezi's decision). Lesson: dispatch the staging E2E only after Railway shows the deploy SUCCESS.
+- [x] Also checked (King Rezi, Cook It Real Good, test post "[T-295 TEST]" deleted afterwards): Ajukan Review lands on Approvals; Kembalikan ke Draft; Tandai Ready puts the post in the Board Draft column as Ready to Schedule; scheduling it for 2 Dec 10:00 puts it in Scheduled; Board preview "..." > Batalkan jadwal moves it back to Draft (the cancel took about 5 to 10 s).
+
+**Blocked by:** none
+
+---
+
+### T-296 · Submit for review control in the Draft Editor
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code) 2026-11-24, S-008 wave; Verified (staging) 2026-11-25 in T-295 |
+| **Mode** | HITL (design confirmed by King Rezi in the gallery), then AFK |
+| **Verification** | `local` |
+| **Domain** | publishing (UI) |
+| **Spec** | S-008 |
+| **Docs** | ADR-165, ADR-140, `roles-permissions.md` (content status transitions), `ScreenDraftEditorRedesign` |
+| **Depends** | T-289 (transition use case `ChangeContentStatusUseCase`) |
+
+**What to build:** no design had a control to move a post Draft → In Review, so the Approvals tab stayed empty in practice. King Rezi decided on 2026-11-24 to design and build it in the S-008 wave.
+
+- [x] The control is designed in the Postific artifact and confirmed by King Rezi in the Postific Design Review gallery (card `ScreenDraftEditorSubmitReview`, scenarios R1–R6; confirmed by King Rezi in chat 2026-11-24).
+- [x] The Draft Editor offers Draft → In Review as designed, through `ChangeContentStatusUseCase` (all roles; In Review can still be skipped).
+- [x] Unit tests for the control's visibility by status.
+
+**Blocked by:** none (design confirmed 2026-11-24)
+
+**Implementation notes (2026-11-24, lane t296):**
+
+- Footer "Ajukan Review" (outline, send icon, left) for Draft posts, new and saved. One click saves the post (new posts become a draft) and then calls `submitForReviewAction` (`ChangeContentStatusUseCase`, Draft → In Review); the editor closes and goes to Publish > List > Approvals.
+- In Review and Ready to Schedule posts: the save button reads "Simpan" (status kept, T-297). In Review shows the note "Menunggu review · Tandai Ready di Publish > Approvals" (hidden at phone width like the other footer help) and no "Ajukan Review".
+- Schedule and Publish Now accept `in_review` as a source status (`SCHEDULE_AND_PUBLISH_SOURCE_STATUSES` in `readonly-terminal-status.ts`, used by `SchedulePostsUseCase`, `PublishNowUseCase`, and the repository filter). A `Scheduled` post is now refused before any write with its own message. Tests at the use case boundary.
+- Sidebar (finding from T-292): the automatic icon rail at 768–1023 px no longer saves "collapsed" in the `sidebar_state` cookie; returning to desktop width or reloading restores the user's sidebar. Rules in `app/(app)/components/tablet-icon-rail.ts`, unit tested.
+
+**Not yet proven:** the button, the redirect to Approvals, and the sidebar behaviour have not been run in a browser (no dev server or E2E in this lane, T-294); the repository filter for `in_review` has no test against a real database.
+
+---
+
+### T-297 · Draft Editor save and delete for In Review and Ready to Schedule posts
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code) 2026-11-24, S-008 wave; Verified (staging) 2026-11-25 in T-295 |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | publishing |
+| **Spec** | S-008 |
+| **Docs** | ADR-165, `roles-permissions.md` (content statuses) |
+| **Depends** | T-289 |
+
+**What to build:** saving and deleting in the Draft Editor worked only for `draft` posts, so an In Review or Ready to Schedule post opened from Drafts or Approvals could not be saved or deleted. King Rezi decided on 2026-11-24 to fix it in the S-008 wave.
+
+- [x] Save keeps working for `in_review` and `ready_to_schedule` posts and does not change their status.
+- [x] Delete is allowed for `in_review` and `ready_to_schedule` posts with the same roles as `draft`.
+- [x] `imported`, `scheduled`, `published` and `failed` rules are unchanged; unit tests at the service boundary.
+
+**Blocked by:** none
+
+---
+
+### T-298 · Infinite scroll for long lists (Publish, Engage, media picker, notifications)
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Split into spec S-009 (T-301 to T-305), 2026-11-25; the items below are carried by those tickets |
+| **Mode** | HITL (design confirmed by King Rezi in the gallery), then AFK |
+| **Verification** | `local` |
+| **Domain** | publishing, engagement, media, notification (UI and repositories) |
+| **Spec** | S-008 follow-up (next wave; a spec of its own if the work spans more than one wave) |
+| **Docs** | ADR-097, ADR-140, ADR-165, `key-screen-patterns.md` |
+| **Depends** | S-008 wave merged to `staging` |
+
+**What to build:** on 2026-11-24 the Publish Board in Cook It Real Good went black because 100+ cards made the page ~18 000 px tall (fixed in the S-008 wave by scrolling each column on its own). King Rezi asked for infinite scroll wherever a list can grow without bound, in the next wave. An audit of every page on Cook It Real Good found:
+
+| Section | Before | Decision |
+| --- | --- | --- |
+| Publish · List · History | 503 cards at once, no limit | infinite scroll |
+| Publish · Board columns | hard cap of 100, "100+" | infinite scroll per column |
+| Publish · List · Drafts, Approvals, Queue | no limit | infinite scroll |
+| Engage · List view | cap of 200 inbox items, older ones missing | infinite scroll |
+| Engage · comments of one post | up to 1 000 at once | infinite scroll |
+| Draft Editor · media picker | whole media library, no limit | infinite scroll |
+| Notifications panel | cap of 50, older ones unreachable | infinite scroll |
+| Calendar, Home, Analyze, Start Page, Settings | bounded by range or small | no change |
+
+- [ ] The loading row, end-of-list state and error with retry are designed in the Postific artifact and confirmed by King Rezi in the Postific Design Review gallery (AGENTS.md rule 10).
+- [ ] Each section above loads **20 items per page** (King Rezi, 2026-11-24) with cursor-based repository queries (stable order, no offset drift when new posts arrive) and loads the next page as the user nears the end of the list.
+- [ ] Counts in tabs and Board column headers stay correct while only one page is loaded (a count query, not the length of the loaded page).
+- [ ] Realtime updates and filters (MCP source, channel, status) keep working with paged data.
+- [ ] Repository integration tests for the cursor queries; E2E on a workspace with more than one page per section.
+
+**Split (2026-11-25):** King Rezi chose a spec of its own during `wave-plan`. The items above are not checked here; they live on in S-009: design and shared hook in T-301, Publish in T-302, Engage in T-303, media picker and Notifications in T-304, staging verification in T-305 (ADR-166).
+
+**Blocked by:** none (split)
+
+---
+
+### T-299 · Imported Reels and videos play inline in the post preview
+
+> **Tracker:** GitHub issue #353 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
+| Field | Value |
+| --- | --- |
+| **Status** | ⏳ Not Started |
+| **Mode** | HITL (data check and design confirmed by King Rezi), then AFK |
+| **Verification** | `staging` |
+| **Domain** | publishing, media (Outstand import through the ACL) |
+| **Spec** | S-008 follow-up |
+| **Docs** | ADR-140, ADR-165 (inline video in the post preview), ADR-119 |
+| **Depends** | — |
+
+**What to build:** in the T-295 check (2026-11-25) King Rezi expected the Cook It Real Good Reels to play inside the post preview. Today they cannot: imported posts keep only a caption and a thumbnail (`media_ids` empty), so the preview shows the thumbnail and "Go to post" (S-008). Inline play works only for a video Postific holds itself.
+
+- [ ] Find out whether Outstand returns a playable video URL for imported posts (Instagram Reels, Facebook videos, TikTok), how long that URL lives, and whether the platform terms allow playing it inside Postific. Record the answer here; if no stable source exists, stop and report to King Rezi.
+- [ ] Decide with King Rezi how an imported video is held: stream from the platform URL at view time, or copy into Supabase Storage at import (cost, storage, expiry).
+- [ ] The design for an imported video in the preview (poster, play, fallback to "Go to post" when the URL is gone) is confirmed by King Rezi in the Postific Design Review gallery (AGENTS.md rule 10).
+- [ ] Build it behind the import path and the preview; E2E with an imported video fixture.
+
+**Blocked by:** the data check in the first item
+
+---
+
+### T-300 · Board on a phone gets stuck after scrolling to a column with cards
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code) 2026-11-25; Verified (staging) 2026-11-25 |
+| **Mode** | AFK |
+| **Verification** | `staging` |
+| **Domain** | publishing (UI) |
+| **Spec** | S-008 (Board, phone layout of T-292) |
+| **Docs** | ADR-165 |
+| **Depends** | — |
+
+**What to build:** King Rezi (2026-11-25, staging, mobile): on the Publish Board, after scrolling right to the end he could not scroll back left. Cause: each column's card list is `overflow-y-auto overscroll-contain`; `overflow-y-auto` makes it a horizontal scroll container too, so `overscroll-contain` stopped sideways swipes and wheel scrolls that start on a column with cards (Published, Failed) from reaching the Board row. Empty columns have no list, so the Board only got stuck once it reached Published.
+
+- [x] The card list contains only vertical overscroll (`overscroll-y-contain`), so a sideways swipe on any column moves the Board.
+- [x] Browser check at 375 px: scroll to Failed and back to Draft while the pointer is over a column with cards. _Proof (local dev, Cook It Real Good, 2026-11-25):_ before the fix the Board stopped at Published (`scrollLeft` 965 both ways); after it, right to Failed (1277 of 1277) and back to 0.
+- [x] E2E guard: on a phone viewport, a touch swipe (Chrome `Input.synthesizeScrollGesture`, touch) and a horizontal wheel that start on a Published card move the Board both ways. `publish-redesign.e2e.ts` "T-300: on a phone the Board scrolls sideways over a column with cards": passes with the fix, fails on the touch swipe with `overscroll-contain` restored.
+- [x] The Board row keeps horizontal overscroll (`overscroll-x-contain`), so a swipe past Draft or Failed does not reach the page and trigger the browser's swipe-back navigation (code review on PR 301).
+
+**Not yet proven:** the guard does not run in the required `staging` → `main` PR gate: `publish-redesign.e2e.ts` is skipped without `DATABASE_URL`, which `e2e-staging.yml` passes only on `workflow_dispatch` (pre-existing for every Publish redesign test). It runs locally and on a manual staging E2E run.
+
+- [x] Verified (staging) 2026-11-25: after PR 301 (`6b7762b4`) was deployed, King Rezi swiped the Board on his phone and in his browser, to the end and back; it works normally.
+
+**Blocked by:** none
+
+---
+
+### T-301 · Infinite scroll foundation: design of the list states, shared paged-list hook and cursor type
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code), 2026-11-25 |
+| **Mode** | HITL (ADR-166 acceptance and design confirmed by King Rezi), then AFK |
+| **Verification** | `local` |
+| **Domain** | UI (shared app components), `packages/shared`, UX baseline |
+| **Spec** | S-009 |
+| **Docs** | ADR-166, ADR-097, ADR-140, `key-screen-patterns.md`, `apps/web/.claude/CLAUDE.md` |
+| **Depends** | — (split from T-298; the S-008 wave is merged to `staging`) |
+
+**What to build:** every long list in S-009 has one confirmed look for loading the next page, reaching the end, and a failed page, and one shared piece of client code that the section tickets plug into.
+
+- [x] ADR-166 is Accepted by King Rezi (2026-11-25).
+- [x] The loading row (2 to 3 Skeleton rows shaped like the list's items), the end-of-list line and the inline Alert with Retry are designed in the Postific artifact, shown on a Publish List tab, a Board column, the Engage list and the Notifications panel, light and dark, and confirmed by King Rezi in the Postific Design Review gallery (`AGENTS.md` rule 10).
+- [x] A "Long lists" cross-screen pattern is added to `key-screen-patterns.md` from ADR-166 and the confirmed design.
+- [x] A shared cursor page type (opaque cursor, items, next cursor or none) in `packages/shared`, types only.
+- [x] A shared paged-list hook: first page, next page when the sentinel is near, loading, end, error and Retry, reset on filter change, and merging realtime inserts, updates and removals into loaded items without duplicates. Unit tests for each.
+- [x] A shared sentinel and the three state rows as components built from shadcn/ui, matching the confirmed design.
+
+**Design confirmed (2026-11-25):** King Rezi reviewed `ScreenInfiniteScrollStates` section by section and approved all five sections with no changes. The media picker was dropped from S-009 before the review (ADR-166 addendum).
+
+**Done (code), 2026-11-25:** shared cursor type (`LIST_PAGE_SIZE` 20), the `useInfiniteList` hook with `refresh` for filter changes and realtime merge that survives an in-flight page, the scroll sentinel and the three state rows. 40 unit tests; typecheck and lint clean; architecture review passed after one round of fixes. **Not yet proven:** no screen uses it yet, so nothing was observed in the browser; the first visual check, light and dark, is in T-302 to T-304. A filter change clears the list and shows the loading rows (King Rezi, 2026-11-25).
+
+**Blocked by:** none
+
+---
+
+### T-302 · Publish: infinite scroll on the List tabs and each Board column
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code), 2026-11-25 |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | publishing (UI, service, repository) |
+| **Spec** | S-009 |
+| **Docs** | ADR-166, ADR-165, KSP-03, KSP-04, S-008 |
+| **Depends** | T-301 |
+
+**What to build:** History, Queue, Drafts and Approvals in Publish List, and each Board column, load 20 items at a time as the user scrolls, with true counts.
+
+- [x] Cursor-based repository queries for each List tab and each Board column, ordered as today with the id as tie-breaker, plus count queries per tab and per column. Additive composite indexes where a query needs one (pre-approved, ADR-166 decision 7).
+- [x] Day grouping in the List works across page boundaries (one heading per day).
+- [x] Tab counts and Board column counts come from the count queries; `BOARD_COLUMN_LIMIT` and the "100+" label are removed.
+- [x] The MCP source filter, channel and status filters reset the list to its first page; realtime updates keep the loaded items and counts right.
+- [x] Phone and tablet Board behavior (S-008, T-300) still works.
+- [x] Repository integration tests for the cursor and count queries; E2E on Cook It Real Good: History loads a second page on scroll, a Board column loads a second page, the History count is the true total, a filter change resets the list.
+- [x] Next pages load through a GET Route Handler that only calls the Application Service and validates the cursor (ADR-166 addendum 5); the first page stays server-rendered.
+
+**Done (code, 2026-11-25, lane `feature/s009-lane-publish`):** keyset pages per List tab and Board column (`listPostPage`, sort time plus id, times carried as Postgres text so sub-millisecond differences are kept) and `countPosts`; filters run on the server; `GET /api/publish/list` (page, first page with total, `count=1`) and `GET /api/publish/board` call the shared page composition only and answer a bad query or cursor with 400, no session with 401; the open tab's count follows the filter and is counted again after each Realtime change; a server re-render merges its first page into the loaded List items and restarts the Board columns. MCP read tools unchanged (`listDrafts`, `listQueue`, `listHistory` untouched). Migration written (applied 2026-11-25 after PR 303 merged, T-305): `20261125100000_t302_publish_list_page_indexes` (three additive indexes).
+
+**Wave verification (2026-11-25, integration branch `feature/s009-infinite-scroll`):** the DB integration tests ran against the shared DB with King Rezi's permission (one test bug fixed: an `mcp` post must name its AI client, T-152 CHECK); the E2E ran green on `local` against Cook It Real Good (History second page and true total 503, filter reset, Board column second page); screenshots light, dark and 390 px show the List, the Board columns and one column per screen on a phone. Review fixes: the cursor carries a fingerprint of tab, order and filters (a Drafts cursor sent to Approvals is a 400), and a Board column keeps its loaded pages after a mutation.
+
+**Not yet proven:** ~~the three index migrations are not applied~~ (superseded: applied 2026-11-25, T-305); tablet width (768 px) was not observed; the loading skeleton rows and the error Alert were not caught on screen (they are transient), only in unit tests; Queue, Drafts and Approvals have no E2E (0 items each on Cook It Real Good). Moved to T-305. Considerations left for later: `publish-list-pages.ts` has no `server-only` guard (the package is not in the repo); the read-only `getHistoryPostAction` and `getDraftPostAction` remain (ADR-166 addendum 5 drift).
+
+**Blocked by:** none
+
+---
+
+### T-303 · Engage: infinite scroll on the List view and the comments of one post
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code), 2026-11-25 |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | engagement (UI, service, repository) |
+| **Spec** | S-009 |
+| **Docs** | ADR-166, ADR-157, KSP-06, S-006 |
+| **Depends** | T-301 |
+
+**What to build:** the Engage List view and the comment list of one post load 20 at a time; older inbox items that the 200 cap used to hide can be reached.
+
+- [x] Cursor-based repository queries for the inbox post groups and for the comments of one post, with count queries where a count is shown. Additive composite indexes where needed (pre-approved).
+- [x] The 200-item inbox cap and `POST_GROUP_LIMIT` are removed; the comment list no longer loads up to 1 000 at once.
+- [x] Engage filters reset the list to its first page; a new comment from realtime or a refresh appears without duplicates; a reply sent from the list stays in place.
+- [x] Repository integration tests; E2E on Cook It Real Good for each list with more than 20 items there (recorded as not yet proven where there are 20 or fewer).
+- [x] Next pages load through a GET Route Handler that only calls the Application Service and validates the cursor (ADR-166 addendum 5); the first page stays server-rendered.
+
+**Done (code), lane engage:** repository `listInboxItemsPage`, `countInboxItems`, `listInboxPostGroups` (SQL `GROUP BY post_id`, keyset on sort time + post id), `countInboxPostGroups`, opaque cursors in `lib/repositories/engagement/inbox-cursor.ts`; service `listInboxPostGroupsPage` (posting with comments, then posts without comments, then "Tanpa posting") and `listInboxPage`; GET `/api/engage/post-groups` and `/api/engage/comments`; three `useInfiniteList` lists in `useEngageInbox`. `listInboxAction` and `listInboxByPostAction` are gone; `POST_GROUP_LIMIT`, `LIST_VIEW_FETCH_LIMIT`, the 5000 aggregate cap and the "100 posting" notes are removed. `listInboxItems` (200/1000 caps) stays only for the MCP `list_comments` tool (ADR-166 decision 8). Counts (post count, unread, List total, per-post summary, stale-comment banner) come from count queries or group aggregates. Migration folder `20261125110000_t303_engagement_inbox_page_indexes` (two additive composite indexes), written; applied 2026-11-25 after PR 303 merged (T-305).
+
+**Wave verification (2026-11-25):** the DB integration tests `inbox-pages.integration.test.ts` ran against the shared DB with King Rezi's permission (one test bug fixed: the expected unread counts were off by one, the repository was right); a `B.<postId>` cursor for an unknown post is now a 400 instead of restarting. The Engage post-list states as built were accepted by King Rezi (2026-11-25) and joined the Long Lists pattern.
+
+**Not yet proven:** the 4th item is met by its own rule (recorded as not yet proven): Cook It Real Good has 14 comments, so no Engage list has a second page there and no E2E is written (King Rezi's E2E-data decision). On the local screenshot the Engage post cards showed grey thumbnail placeholders; the thumbnail code path was moved, not removed, but it was not compared with the previous build. Both move to T-305. A group whose counts change between pages can move across a boundary (hidden by de-duplication, not reordered).
+
+**Blocked by:** none
+
+---
+
+### T-304 · Notifications panel: infinite scroll
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code), 2026-11-25 |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | notification (UI, service, repository) |
+| **Spec** | S-009 |
+| **Docs** | ADR-166, KSP-05, ADR-023 |
+| **Depends** | T-301 |
+
+**What to build:** the Notifications panel loads 20 at a time; older notifications past the 50 cap can be reached. The Draft Editor media picker was dropped from S-009 (it does not exist yet; ADR-166 addendum).
+
+- [x] A cursor-based notification query replaces the 50 cap; "Mark all as read" marks every unread notification; the unread badge is the true unread count; a realtime notification appears at the top without duplicates.
+- [x] Additive composite indexes where needed (pre-approved). Migration `20261125120000_t304_notifications_cursor_index` is written; applied 2026-11-25 after PR 303 merged (T-305).
+- [x] Repository integration tests (done: `notification.repository.integration.test.ts`, opt-in `NOTIFICATION_DB_TEST=1`, green, incl. two items with the same time across a page boundary); E2E on Cook It Real Good for each list with more than 20 items there (recorded as not yet proven where there are 20 or fewer).
+- [x] Next pages load through a GET Route Handler that only calls the Application Service and validates the cursor (ADR-166 addendum 5); the first page stays server-rendered.
+
+**Not yet proven:** the E2E `notifications-infinite-scroll.e2e.ts` (read only after review: the "Mark all as read" step was removed) skips itself: the E2E account has 1 notification, so there is no second page on Cook It Real Good. A stale cursor now shows Retry instead of the end line (review fix). Moved to T-305.
+
+**Blocked by:** none
+
+---
+
+### T-305 · S-009 wave verification on staging
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Verified (staging), 2026-11-26 |
+| **Mode** | HITL (manual verification by King Rezi) |
+| **Verification** | `staging` |
+| **Domain** | publishing, engagement, notification |
+| **Spec** | S-009 |
+| **Docs** | ADR-153, ADR-161, ADR-166 |
+| **Depends** | T-302, T-303, T-304, and the wave integration PR merged to `staging` |
+
+**What to build:** proof on staging that the long lists load page by page on a large workspace.
+
+- [x] Any index migration of the wave is applied on staging. (2026-11-25, after PR 303 merged as `2ab40808`: `20261125100000_t302_publish_list_page_indexes`, `20261125110000_t303_engagement_inbox_page_indexes`, `20261125120000_t304_notifications_cursor_index` applied to the shared DB with `bun run db:deploy` on King Rezi's permission; `prisma migrate status` up to date.)
+- [x] Staging E2E run green for the S-009 tests. (2026-11-26: CI run 45741375485 on `staging` failed 2 tests outside S-009 (`publish-redesign.e2e.ts` T-300 phone swipe, and `mcp.e2e.ts` hitting the 60 calls per minute workspace limit); the S-009 files did not fail. Re-run locally against staging the same day: `publish-infinite-scroll.e2e.ts` 3 passed; `notifications-infinite-scroll.e2e.ts` skips itself (the E2E account has 1 notification); the T-300 test also passed 4 of 4 locally, so its CI failure looks specific to the Linux runner.)
+- [x] King Rezi checks on staging, desktop and phone, in Cook It Real Good: Publish History and a Board column, the Engage list and the Notifications panel load more on scroll, with true counts. (2026-11-26, King Rezi: "all ok" on `web-staging-60d7.up.railway.app` after deploy `2ab40808`: History count 503 with skeleton rows while the next 20 load; Board Published column 500, long scroll with no blank cards; Notifications panel shows its end line.)
+- [x] Carried from T-302 to T-304: tablet width (768 px) Board and List; the loading rows and the error Alert seen at least once on a real list; Engage post cards show the same thumbnails as before the wave; Engage and Notifications second pages stay unproven until an account has more than 20 items there. (2026-11-26, King Rezi "all ok": tablet width, loading rows and Engage thumbnails seen. Not proven: the error Alert was not triggered on staging (covered by unit tests only); Engage and Notifications second pages, no account has more than 20 items there.)
+
+**Blocked by:** T-302, T-303, T-304; wave merged to `staging`
+
+---
+
+### T-306 · Publish Board crashes while scrolling the Published column (S-009 follow-up)
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code), 2026-11-25 |
+| **Mode** | AFK |
+| **Verification** | `local` |
+| **Domain** | publishing (UI) |
+| **Spec** | S-009 |
+| **Docs** | ADR-166, T-302 |
+| **Depends** | — |
+
+**What to build:** King Rezi reported (2026-11-25) that the Publish Board crashes when he scrolls the Published column, on the PR 303 build (`feature/s009-infinite-scroll`, local dev server). Scrolling a column to load more cards must never crash the page.
+
+- [x] Reproduce on Cook It Real Good (Board, Published column, scroll to load more); capture the console error.
+- [x] Fix the cause in the Board column paging (T-302, `BoardScreen.tsx` / `board-column-merge.ts` are the first suspects) and add a regression test.
+- [x] Fixed before PR 303 merges to `staging`.
+
+**Cause and fix (2026-11-25):** not a JavaScript crash: King Rezi's screenshot showed cards drawn blank (only the avatar layer painted), also in the short Failed column, after the Published column had loaded hundreds of cards. Chrome runs out of GPU raster budget on a very tall scroll area (the 24 Nov black Board had the same cause) and stops painting tiles. Scripted scrolling to all 500 cards, headless and headed, showed no error and no blank card, so it could not be reproduced by script. Fix: Board cards and Publish List rows use `content-visibility: auto` with an intrinsic size, so off-screen items are not painted while the scroll height stays the same. Typecheck, lint, Publish unit tests and the Publish E2E (4/4) pass.
+
+**Verified:** King Rezi rechecked in his Chrome on `localhost:3000` (2026-11-25): the cards no longer go blank.
+
+**Blocked by:** none
+
+---
+
+### T-308 · Deleted post stays in a Publish List tab; staging E2E failures after S-009 (S-009 follow-up)
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Verified (staging), 2026-11-26 |
+| **Mode** | AFK |
+| **Verification** | `staging` |
+| **Domain** | publishing (UI), QA |
+| **Spec** | S-009 |
+| **Docs** | ADR-166, ADR-149, T-302, T-305 |
+| **Depends** | — |
+
+**What to build:** the staging E2E run of 2026-11-26 (run 45741375485) failed 2 tests. Cause 1 is a product bug from S-009: after a delete (or any change that revalidates `/publish`), a List tab (Queue, Drafts, Approvals, History) merges the server's new first page with upserts only, so a deleted post keeps its card until reload while the count drops. Realtime sends no delete event. The Board already removes such cards (`mergeBoardColumnPage`). The `mcp.e2e.ts` cleanup hit it ("hapus draft [e2e] lewat UI Drafts"), the serial group retried inside the minute that test (n) had used up, and (a) got `rate_limited`. Cause 2: the T-300 phone swipe test fails on the Linux runner and passes on macOS.
+
+- [x] A List tab removes a loaded post that is in the range of the server's new first page but not on it (same rule as the Board), with a unit test. (`usePublishTabList` now uses the Board's helper, moved to `views/revalidated-page-merge.ts` as `mergeRevalidatedPage`; unit test added. New E2E `publish-list-delete.e2e.ts` deletes a seeded draft with Realtime blocked: fails on the old code (card stays), passes with the fix on local dev, 2026-11-26. After `/code-review` on PR 305: Drafts delete and Queue cancel-schedule also drop the card on success (any page, no Realtime needed); a post Realtime upserted in the last 15 s is not removed by an older server render; an item tied with the page's last item at the millisecond is kept, since the server orders by microseconds.)
+- [x] `mcp.e2e.ts`: a retry waits for a fresh rate-limit minute before (a), so one failure does not cascade into `rate_limited`. (`beforeAll` waits for the next UTC minute plus 10 s for clock skew when `testInfo.retry > 0`.)
+- [x] T-300 phone swipe test passes on the Linux runner, or its cause is named. (Likely cause: the "Desktop Chrome" device has no touchscreen, and Linux Chrome drops synthetic touch gestures; the test now turns on touch emulation over CDP. Passes on macOS; Linux not yet proven. A run of `e2e-staging.yml` on the branch (45749048769) stops at "Tunggu deploy Railway untuk commit ini", since only `staging` deploys, so the proof is the staging E2E run after merge. **Not fixed:** the staging run after merge (45766974884, `e2b5669a`, 2026-11-26) still fails line 155 on Linux, both attempts (scroll position stays 965), so touch emulation is not the cause. Still unexplained.) **Cause named (2026-11-26, diagnostic run 45769941148):** on the Linux runner Chrome's gesture synthesizer (`Input.synthesizeScrollGesture`, touch source) does nothing, while raw touch events (`Input.dispatchTouchEvent`) and the mouse-source synthesizer scroll the Board as on macOS; the row and card-list metrics are the same on both. Not an app bug. The test now swipes with raw touch events: it fails with the old `overscroll-contain` class and passes with the fix, locally and 3 of 3 on staging. Green on Linux in run 45774343748.
+- [x] Staging E2E run green. (2026-11-26, run 45774343748 on `f76d44be` after PR 307: 88 passed, 8 skipped, 0 failed, the T-300 swipe green on Linux. Earlier: 2026-11-26, run 45766974884 on `e2b5669a`: 84 passed, 7 skipped, 1 failed. `mcp.e2e.ts` and the new `publish-list-delete.e2e.ts` passed on staging; the only failure is the T-300 phone swipe on Linux. Railway first skipped the deploy because the E2E run was started before it, then each waited on the other; redeployed from source, and the stale GitHub deployment record was marked success on King Rezi's permission.)
+
+**Blocked by:** none
+
+---
+
+### T-309 · Thumbnails for every imported post: refresh expired media links on re-import, one-off full re-import of Cook It Real Good
+
+> **Tracker:** GitHub issue #354 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
+| Field | Value |
+| --- | --- |
+| **Status** | 🟡 In progress |
+| **Mode** | AFK (code), HITL (the `--execute` run on staging needs King Rezi's go-ahead) |
+| **Verification** | `staging` |
+| **Domain** | publishing (import, thumbnails) |
+| **Spec** | — (T-295 / T-299 context, S-008) |
+| **Docs** | ADR-093, ADR-158, T-230, T-133 |
+| **Depends** | — |
+
+**What to build:** King Rezi asked (2026-11-26) to re-import every post on every Cook It Real Good account without the import limits and to get a thumbnail for every published post. Staging had 500 imported posts and only 10 thumbnails. Cause: the posts were imported on 2026-10-22/23 and `import.media` (T-230) first ran on 2026-11-06/10, after the signed platform links (fbcdn, cdninstagram, tiktokcdn) had expired. Every target was marked as tried, and a re-import skips stored posts, so the dead links were never replaced. King Rezi's decisions: refresh links on re-import (not wipe and re-import); lift the limits only for a one-off run, not in the product (ADR-093 point 9 stays).
+
+- [x] Re-import refreshes media links: in `upsertImportedPostsTx`, a duplicate target of an Imported post with no thumbnail gets the new `mediaUrls` and a cleared thumbnail attempt when the first https link changed; other `platformOptions` keys are kept. Unit tests in `upsert-imported-posts.test.ts`.
+- [x] One-off script `apps/web/scripts/t309-reimport-workspace-full-history.ts`: full history (no `since`), `--limit` (default 1000), polls Outstand up to 10 minutes, process + classify + watermark, then queues thumbnails. Dry run by default; `--thumbnails-only` queues the next 200 per account.
+- [x] `--execute` run for Cook It Real Good on staging (King Rezi's go-ahead), thumbnails queued, runner drains the queue; record the before/after counts here. (Counts after the queue drained: see the 2026-11-30 result below. Run 1, 2026-11-26, limit 1000: **0 thumbnails gained**. Facebook and Instagram: the Outstand import job was still `pending` after 10 minutes. TikTok: fetched 118, all already stored, 0 links refreshed: Outstand returned the **same** signed link we stored on 2026-10-23 (`x-expires=1792735200`, 2026-10-23), so Outstand keeps the media link from its first import and does not renew it. YouTube: Outstand reported `imported=29` but `GET /v1/posts` mapped 0 posts. Before and after: Facebook 10/200, Instagram 0/182, TikTok 0/118.)
+- [ ] Every imported Cook It Real Good post with a media link has a thumbnail, or the remaining ones are named with their reason.
+
+**Result after run 1 (checked 2026-11-30):** the full-history Outstand imports that run 1 left `pending` finished at Outstand later, and the daily `import.sync` processed them (Facebook, TikTok, YouTube on 2026-11-27; Instagram on 2026-11-28 through T-310's resume). Posts Outstand had not imported before came with fresh links, so their thumbnails worked. No duplicates. This does not change the Investigation below: posts Outstand already held still get no fresh link.
+
+| Account | Posts | With thumbnail | Waiting | Failed |
+| --- | --- | --- | --- | --- |
+| Facebook | 1004 (801 new, mostly older, 2020-09 to 2026-11-26) | 788 | 10 (text posts, no media link) | 206 (190 imported 2026-10-23 to 2026-11-01, 16 new) |
+| Instagram | 1002 (818 new, mostly older, 2018-09 to 2026-11-26) | 796 | 0 | 206 (182 from the 2026-10-23 import, 24 new) |
+| TikTok | 121 (3 new, 2020-02 to 2024-01) | 3 | 0 | 118 (the 2026-10-22/23 import) |
+| YouTube | 29 (all new, 2018-05 to 2024-01) | 0 | 0 | 29 |
+
+The 221 Instagram targets that were waiting were queued with `--thumbnails-only` on 2026-11-30 (200, then 21): 217 got a thumbnail, 4 failed. No target with a media link is left waiting.
+
+Still open: the ~490 posts from the October import (Facebook 190, Instagram 182, TikTok 118), whose stored links Outstand will not renew; 40 newer posts whose thumbnail failed with a fresh link (Facebook 16, Instagram 24; cause not checked, possibly a video file as the first media link); YouTube thumbnails all failing (29, cause not checked).
+
+**Investigation (2026-11-26, King Rezi's go-ahead after run 1):** where can a fresh image come from?
+
+- **Outstand:** stores each post's media link once, at its own first import, and never renews it. `GET /v1/posts/{id}` returns the same link we hold (Instagram reel `SsBhN`: expired 2026-10-24; TikTok `GE5zh`: expired 2026-10-23; Facebook `cMIFf`: still valid until 2026-11-26 10:15 UTC because that post is new). `GET /v1/posts/{id}/analytics` carries no media link. The OpenAPI specs (`/v1/posts`, `/v1/social-accounts`) have no refresh or re-fetch endpoint.
+- **TikTok public oEmbed** (`tiktok.com/oembed`, no login): answers 200 but no longer returns `thumbnail_url`.
+- **Meta (Instagram, Facebook):** oEmbed and the Graph media endpoints need a Meta access token; Postific holds none (Outstand holds the account tokens).
+- **Scraping the public post pages** (`og:image`): not considered; against the platforms' terms.
+- Side finding: Instagram reels store an `.mp4` as the first media link, not an image.
+
+Result: no source Postific can reach today gives a fresh image for an already imported post. Only Outstand holds the tokens, so the path is an Outstand capability (re-fetch media for imported posts), asked of Outstand by King Rezi. New posts are fine as long as they are imported and thumbnailed within a few days; the Facebook posts with thumbnails show that path works. The refresh-on-reimport change stays: it is harmless and starts working on its own once Outstand returns fresh links.
+
+**Found on the way (not in scope):** the daily `import.sync` for the Cook It Real Good Instagram and TikTok accounts fails every day with "Import masih diproses di Outstand setelah menunggu 25 detik", so their watermark has not moved since 2026-10-23 (Instagram) and was never set (TikTok). YouTube imports finish with 0 posts.
+
+**Blocked by:** none
+
+---
+
+### T-310 · Daily import resumes a slow Outstand import instead of failing after 25 seconds
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Verified (staging), 2026-11-30 |
+| **Mode** | AFK |
+| **Verification** | `staging` |
+| **Domain** | publishing (import, background jobs) |
+| **Spec** | — (found in T-309) |
+| **Docs** | ADR-093, T-115, T-143, BG-D04/BG-D05 (`background-jobs.md`) |
+| **Depends** | — |
+
+**What to build:** found in T-309 (2026-11-26). The queued daily `import.sync` waits at most 25 seconds for the Outstand import job (Railway request limit). For Cook It Real Good Instagram and TikTok, Outstand takes longer every day, so the job is marked failed and every runner retry starts a **new** Outstand import that also takes longer than 25 seconds. Instagram has not imported a new post since 2026-10-23; TikTok has never finished a daily import. New posts then miss the few days in which their media links still work (T-309).
+
+- [x] When the wait runs out on a queued daily job, save the Outstand import id with the `since`, `until` and `limit` it was asked with in the job's `result`, and let the runner retry (5, 15, 60 minutes, BG-D04). Do not mark the import as failed for good.
+- [x] A retry that finds a saved Outstand import id polls that import instead of starting a new one, and on `completed` processes it with the saved `since`/`until`/`limit` (watermark moves to the saved `until`). On Outstand `failed`, the saved id is cleared and the job fails as before.
+- [x] Unit tests for both paths in `import-posts-trigger.use-case.test.ts`. (3 new tests; they fail on the old code and pass with the fix. Full suite 2026-11-27: 3076 passed, 102 skipped.)
+- [x] Staging: the Cook It Real Good Instagram and TikTok daily jobs finish (`done`) within the retries, and the watermark moves. (2026-11-30, after PR 309 merged on 2026-11-27: Instagram 3 of 3 daily jobs `done` on the first retry (attempts 1, about 5 minutes after the first try) on 2026-11-28, 11-29 and 11-30, which is the resume path (a new import would again exceed the 25 s wait); the 2026-11-28 job inserted 818 posts. Its `since` 2026-10-23 is consistent with the saved range but does not prove it, since the watermark gave the same value; Outstand's import list was not checked. TikTok, Facebook and YouTube `done`, YouTube once on its retry. No failed jobs. Watermarks moved: Instagram 2026-11-30 00:01 UTC (stuck at 2026-10-23 before), TikTok 2026-11-30 00:01 UTC (never set before the T-309 run).)
+
+Out of scope: the inline Sync Now and on-connect paths keep the 25-second wait (they answer a user request); the daily job picks up their range.
+
+**Blocked by:** none
 
 ---
 
@@ -2878,4 +4460,123 @@ Tiket yang lahir sebagai pelacak Known Issue ada di [`known-issues.md`](known-is
 - **T-106** (ditambah 2026-09-25, permintaan King Rezi setelah T-025) memakai ID global berikutnya setelah T-105 — ditempatkan di file ini karena domain `integration`, kelanjutan T-025/ADR-059.
 - **T-107**/**T-108** (ditambah 2026-09-28, promosi dari Known Issues KI-049/KI-063/KI-044 setelah audit aplikasi menyeluruh atas permintaan King Rezi) memakai ID global berikutnya setelah T-106 — ditempatkan di file ini karena domain `publishing`.
 - **T-111** (ditambah 2026-10-06, promosi KI-083, follow-up King Rezi atas hasil KI-082) memakai ID global berikutnya setelah T-110 (`tickets/v01-foundation.md`) — ditempatkan di file ini karena subtask utamanya (T-111.1/.2, History Detail) domain `publishing`, meski T-111.3/.4 domain `engagement` (Post asal Engage, lokasi kedua gap yang sama).
+- **T-213** (ditambah 2026-11-05, tindak lanjut review Ridwan atas T-212) memakai ID global berikutnya setelah T-212 di file ini (domain `publishing`, spec S-005).
+- **T-199 sampai T-207** (ditambah 2026-11-03, rancangan redesain Draft Editor ADR-155 dikonfirmasi King Rezi) memakai ID global berikutnya setelah T-198 (`tickets/known-issues.md`) — ditempatkan di file ini karena domain `publishing` (Draft Editor), spec S-005.
 - **Definition of Done rilis ini** (dari `release-roadmap.md`): pengguna dapat mengelola proses publikasi dari awal hingga selesai — draft → format per akun → schedule/publish → lihat queue/calendar → lihat hasil di history.
+
+**Hasil dan keputusan implementasi (2026-11-06):**
+
+- Alur: setelah `upsertImportedPosts` (best-effort) `EnqueueImportMediaUseCase` mengantrikan job `import.media` per 5 target (tipe JOB-09, `background_jobs`); `ImportMediaJobHandler` memanggil `ProcessImportMediaUseCase`; `importThumbnailGenerator` (`lib/adapters/import-thumbnail`) mengunduh gambar atau mengambil satu frame video (`ffmpeg`), membuat webp 640 px (`sharp`), dan menyimpannya di bucket `media` pada `{workspaceId}/imports/{targetId}.webp`.
+- Dua jenis kegagalan (review Ridwan H1): **permanen** (host tidak dikenal, 403/404/410 dan 4xx lain, bukan gambar, terlalu besar, media rusak) dikembalikan `null` dan ditandai `thumbnail_attempted_at`; **sementara** (timeout, 408/429/5xx, galat jaringan, `ffmpeg` tidak terpasang, galat Storage, dibatalkan) dilempar `TransientThumbnailError` dan TIDAK ditandai, jadi dicoba lagi pada import atau backfill berikutnya.
+- Anggaran waktu (review Ridwan H2): satu job 20 detik dengan pembatalan (`AbortSignal`), batch 5, timeout total 9 detik per media setelah mendapat giliran, semaphore 4 pekerjaan aktif per proses lintas job, `sharp` dibatasi 50 MP, `ffmpeg` dipaksa demuxer `mov` dan `-threads 1`.
+- Antrian (review Ridwan M3): hanya target yang punya `mediaUrls[0]` berawalan `http` (filter JSON path di query); posting teks tidak mengisi antrian.
+- Keamanan: allowlist host CDN, `https` saja, tanpa kredensial dan port khusus, `fetch` dengan `redirect: "error"`, `MediaService.signStoragePaths(workspaceId, paths)` hanya menandatangani `{workspaceId}/imports/` (review Ridwan M4). Sisa risiko: `ffmpeg` mengikuti redirect HTTP sendiri (host awal sudah di-allowlist, protokol dibatasi `https`).
+- **Uji langsung (2026-11-06, akun Facebook Cook It Real Good, 10 target terbaru):** 2 tersimpan (webp 33 KB dan 50 KB), 8 ditandai permanen (URL sudah mati), 6,1 detik; sisa 182 target menunggu. `ffmpeg` terhadap https sungguhan: 0,46 detik, frame 80 KB; tanpa `ffmpeg` melempar sementara; pembatalan melempar sementara.
+
+**Not yet proven:** `ffmpeg` dan poster mp4 Instagram nyata di Railway (semua URL Instagram di DB sudah kedaluwarsa), perilaku `HEAD` pada URL bertanda tangan Instagram/TikTok hidup, halaman Engage menampilkan thumbnail tersimpan di browser, dan urutan deploy (`prisma migrate deploy` wajib berjalan sebelum rilis kode ini; `railway.json` tidak memuat langkah itu, `db:deploy` hanya skrip manual).
+
+**Catatan E2E (2026-11-06):** tes lama "Reset mengembalikan Sort, Date Range, dan Platform" (dan sesekali "Resolve, Dismiss...") gagal intermiten ketika DB bersama lambat, karena aksi server berurutan melewati asersi 5 detik; tes yang sama gagal juga pada kode sebelum T-230 (diuji dengan stash), jadi bukan regresi T-230. Penguatan selektor dan waktu tunggu masuk lingkup T-226.
+
+**QA Najwa (2026-11-10): lolos, tanpa bug pemblokir.** `vitest` 2689 tes, `typecheck`, `lint` hijau; E2E `engage-per-post` 13 dari 13 lolos (termasuk tes "Reset" dan "Resolve..." yang sebelumnya intermiten, DB kali ini lebih cepat). Di browser (Cook It Real Good, `/engage`, tampilkan semua posting): dua posting punya thumbnail tersimpan sungguhan dari `*.supabase.co/storage/v1/object/sign/media/.../imports/...` (HTTP 200, 360 dan 640 px) di desktop dan 375 px; sekitar 93 kartu yang URL CDN-nya mati (403) jatuh ke kotak berikon tanpa ikon gambar rusak; tanpa galat halaman. Halaman lain (`/`, Publish, Drafts, History, Queue, Calendar, Connected Accounts, Analyze) HTTP 200 tanpa galat. Media Library tidak menampilkan thumbnail impor (dibuktikan lewat kode: tabel `media_items` tidak dipakai). Sesuai desain kartu `ScreenEngagePerPosting` (48 px di kartu, 72 px di pratinjau).
+
+Temuan QA yang dicatat (bukan pemblokir):
+
+- Allowlist host hanya `fbcdn.net`, `cdninstagram.com`, `tiktokcdn*.com`. Kanal YouTube (ada di Cook It Real Good) tidak akan mendapat thumbnail tersimpan sampai allowlist diperluas (mis. `ytimg.com`); belum diperiksa apakah YouTube ikut Import Posts. Sesuai ADR-158 (Facebook, Instagram, TikTok).
+- Posting yang sudah ditandai gagal permanen tidak dicoba ulang walau `targetFillData` memperbarui `mediaUrls` pada import ulang; sesuai keputusan T-229.6.
+- Satu pemuatan `/engage` dengan "tampilkan semua" menembak sekitar 90 permintaan gambar ke CDN yang pasti 403 (perilaku T-227); berkurang setelah backfill mengisi thumbnail.
+
+**Tidak teruji oleh QA:** poster video (`ffmpeg`) di Railway atau staging dan perilaku `HEAD` pada URL bertanda tangan hidup; menekan Sync Now atau menjalankan backfill (sengaja dilarang, endpoint berbayar); pratinjau panel kanan untuk thumbnail tersimpan dan halaman penuh gelap dan 375 px (kartu sudah diamati); akun peran selain Admin dan Owner.
+
+**Tindak lanjut `/code-review` (2026-11-10):** diterapkan: `sharp` dimuat malas (kegagalan memuat menjadi kegagalan sementara per media), `.webm` dikeluarkan dari deteksi video, dedup antrian per akun (job `import.media` pending/running, kunci `connectedAccountId`) dan insert job paralel, enqueue dipindah ke setelah penandaan selesai, predikat daftar dan pencarian disamakan (`https://`), pembersihan Storage E2E tanpa stamp hanya untuk sisa lebih tua dari 2 jam, cast ID bermerek diganti `asWorkspaceId`/`asConnectedAccountId` dan `defaultSleep` eksplisit. **Tidak diterapkan:** (a) batas percobaan untuk kegagalan sementara (butuh kolom penghitung; target yang selalu gagal sementara tetap dicoba tiap import, biayanya kecil tetapi tidak nol; tiket T-233); (b) History Detail posting impor belum memakai thumbnail tersimpan (bukan regresi; tiket T-232); (c) ffmpeg mengikuti redirect HTTP dari host CDN yang sudah di-allowlist (sisa risiko diterima, tercatat di kode); (d) perubahan hoisting `semver` di `bun.lock` akibat `sharp` sebagai dependensi langsung (aman, perlu disebut di deskripsi PR).
+
+**Blocked by:** Verified (staging) poster video (bergantung pada posting Instagram baru yang URL-nya hidup); variabel `NIXPACKS_APT_PKGS=ffmpeg` produksi sebelum rilis ke `main`; hapus variabel `RAILPACK_DEPLOY_APT_PACKAGES` di dasbor staging.
+
+---
+
+### T-231 · Import Posts: purge imported-post thumbnails when posts, accounts, or workspaces are deleted (ADR-158)
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code); Verification `staging` (ADR-161), butir di tiket verifikasi gelombang |
+| **Mode** | AFK |
+| **Domain** | publishing · media |
+| **Spec** | S-006 (konteks) |
+| **Docs** | ADR-158, T-229, T-230, review Ridwan M5 |
+| **Depends** | T-230 |
+
+Berkas `{workspaceId}/imports/{targetId}.webp` tidak ikut terhapus bila posting impor dihapus, akun diputus, atau workspace dihapus, sehingga berkas yatim menumpuk di bucket privat `media`.
+
+- [~] **T-231.1** Hapus berkas thumbnail saat posting impor di-soft-delete atau target dihapus (best-effort lewat adapter storage; domain tanpa import Supabase).
+- [~] **T-231.2** Pembersihan saat akun diputus dan workspace dihapus (cascade atau job).
+- [x] **T-231.3** Job sapu berkala (atau skrip) untuk berkas `imports/` yang tidak lagi dirujuk `thumbnail_storage_path`; tes dan dokumentasi.
+
+**Catatan implementasi:** penghapusan posting dan pemutusan akun tidak punya pemicu langsung: posting impor tidak bisa dihapus dan `disconnectAccount` hanya mengubah status (KSP-D09), jadi T-231.1 dan T-231.2 hanya tercakup lewat dua jalur: workspace dihapus (port `WorkspaceDeletionCleanupPort`) dan sapuan harian JOB-10. Sapuan memakai waktu sentuh terbaru (`updated_at`) dengan tenggang 1 jam. Migrasi `20261111100000_t231_import_thumbnail_referenced_paths` (fungsi SECURITY DEFINER; setelah review Ridwan H1, EXECUTE dicabut dari `anon` dan `authenticated`).
+
+**Not yet proven:** migrasi `20261111100000_t231_import_thumbnail_referenced_paths` **diterapkan ke DB bersama (staging, ADR-081) atas izin langsung King Rezi, 2026-11-11** via `bun run db:deploy`; dicek lewat SQL baca-saja: `anon` dan `authenticated` tidak punya EXECUTE pada fungsi. Semantik SQL nyata, adapter Supabase Storage terhadap bucket nyata, dan fungsi rujukan DB belum diuji (tes memakai tiruan). Bukti hijau di branch integrasi: typecheck, lint, docs:check, vitest 2728+ lulus.
+
+**Tindak lanjut non-blocking (review Ridwan):** P3, filter pola path di fungsi SQL; P5, purge sinkron di request hapus workspace (composition settings menarik generator). Keduanya tidak dikerjakan.
+
+**Blocked by:** T-230; Verified (staging) menunggu penerapan migrasi.
+
+---
+
+### T-232 · Import Posts: show the stored thumbnail on History Detail for imported posts (ADR-158)
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code); Verification `local` (ADR-161); E2E 375px T-232.4 hijau 2026-11-12 |
+| **Mode** | AFK (UI/UX-related: gate rancangan berlaku sebelum kode) |
+| **Domain** | publishing · media · UI |
+| **Spec** | S-006 (konteks) |
+| **Docs** | ADR-158, ADR-093, ADR-097, ADR-140, T-227, T-230, `/code-review` T-230 (temuan altitude) |
+| **Depends** | T-230 |
+
+Halaman History Detail (`apps/web/src/app/(app)/publish/history/[postId]/page.tsx`) hanya meresolve `item.mediaIds` lewat `MediaService.resolveFirstThumbnail`, yang kosong untuk posting impor. Setelah T-230, thumbnail posting impor terlihat di Engage tetapi halaman detailnya tetap tanpa media (ADR-093 mewajibkan History menampilkan posting Imported). Bukan regresi T-230; ketidakkonsistenan yang perlu ditutup.
+
+**Gate rancangan (AGENTS.md aturan 10):** cek dulu kartu History Detail di artifact Postific apakah posting impor tanpa `media_ids` sudah dirancang (ukuran, penempatan, fallback). Bila belum ada atau ambigu, berhenti dan tanya King Rezi; jangan menebak.
+
+- [ ] **T-232.1** Alirkan `thumbnailStoragePath` (dan URL CDN T-227 sebagai cadangan) ke History Detail lewat satu resolver bersama dengan Engage (mis. `resolveSnapshotThumbnail`), bukan salinan logika kedua. Pilih target yang dipakai bila satu posting impor punya beberapa target.
+- [ ] **T-232.2** Tanda tangan URL lewat `MediaService.signStoragePaths(workspaceId, paths)` (workspace-scoped); gagal tanda tangan jatuh ke URL CDN atau tanpa thumbnail, tidak melempar.
+- [ ] **T-232.3** Tes unit/komponen; E2E History (ADR-149) diperluas bila perlu; `typecheck`, `lint`, tes hijau; amati terang, gelap, dan 375px.
+
+**Putusan gate (King Rezi, langsung di chat, 2026-11-11):** kartu `ScreenPublishHistoryDetail` belum merancang posting impor, jadi pola ditetapkan lewat putusan King Rezi, bukan LOCKED PATTERN baru: (1a) thumbnail impor tampil seperti media biasa (`MediaThumbnail fit="natural"`, lebar penuh, antara caption dan divider); (2a) tanpa thumbnail, bagian media dihilangkan seperti sekarang; (3a) multi-target memakai target pertama yang punya `thumbnailStoragePath`, urut menurut target di `item` (tanpa cadangan URL CDN, lihat T-232.2). Kartu artifact dicatat belakangan (artifact tidak diubah di tiket ini).
+
+**Implementasi (Jalur B):** resolver `resolveSnapshotThumbnail` dipindah ke `app/(app)/components/snapshot-thumbnail.ts` (dipakai Engage dan History); `HistoryItemTargetRecord` membawa `thumbnailStoragePath` dan `externalMediaUrl` (opsional di tipe, selalu diisi `mapHistoryItem`); `publish/history/[postId]/history-thumbnail.ts` memilih target dan memanggil resolver + `MediaService.signStoragePaths`.
+
+- [x] **T-232.1** (kode + tes unit)
+- [x] **T-232.2** (gagal tanda tangan, melempar maupun peta kosong, menghasilkan null; setelah /code-review PR 270 URL CDN tidak lagi dipakai sebagai cadangan di History karena bisa kedaluwarsa dan `MediaThumbnail` tidak punya penanganan gambar gagal)
+- [x] **T-232.3** `✅ Done (2026-11-12, lewat E2E T-232.4)` `typecheck`, `lint`, tes unit hijau (1246 lulus di PR 270). Struktur kartu T-111.1 tidak berubah: PR 270 hanya mengalirkan data thumbnail, lalu verifikasi staging menemukan thumbnail terpotong di 375px dan PR 271 mengubah `HistoryDetail.tsx` (`*:shrink-0` pada kolom scroll modal) tanpa mengubah susunan kartu. Tes pada PR 271: `typecheck`, `lint`, `docs:check`, dan tes folder `publish` (18 lulus), bukan seluruh suite.
+- [x] **T-232.4** `✅ Done (2026-11-12)` (tindak lanjut review PR 271) E2E History yang memeriksa tinggi wrapper media di 375px terhadap posting impor bertumbuh thumbnail (seed pola `engage-per-post.e2e.ts`), supaya `*:shrink-0` dijaga tes otomatis; sekarang hanya terbukti manual di staging.
+
+**Bukti T-232.4 (2026-11-12, `local`, workspace E2E Sandbox):** `apps/web/e2e/history-imported-thumbnail.e2e.ts` (helper `findEngageP1PostId` di `support/seed-engage-db.ts`) membuka History Detail posting semai dengan thumbnail tersimpan di viewport 375x500 dan menegaskan tinggi wrapper media >= 0,9 kali lebarnya. Hijau 3 run berturut-turut dengan `*:shrink-0`; **merah (wrapper 44px, harapan >= 251px) setelah `*:shrink-0` dihapus sementara**, lalu dipulihkan, jadi tes benar-benar menjaga perbaikan. Tinggi viewport sengaja pendek: di 812px isi modal muat dan bug tidak muncul (percobaan pertama lulus tanpa perbaikan, lalu diperbaiki). `eslint` pada berkas tes bersih; `tsc` tidak melaporkan kesalahan di `e2e/`.
+
+**Verified (staging) sebagian, 2026-11-11 (deploy PR 270, browser pane):** desktop gelap dan terang lolos (thumbnail 640x640 tampil dari URL Supabase Storage bertanda tangan, bukan CDN); posting impor tanpa thumbnail menghilangkan bagian media tanpa gambar pecah. **375px gagal:** wrapper media (`flex-shrink: 1` di kolom flex `overflow-y-auto` modal) menyusut ke 62px dan `overflow-hidden` memotong thumbnail 277x277 jadi strip. Diperbaiki di PR 271 dengan `*:shrink-0` pada kolom scroll modal di `HistoryDetail.tsx` (bentuk umum setelah review: berlaku untuk semua anak kolom; mekanismenya dibuktikan dengan `shrink-0` langsung di staging, 62px menjadi 279px); pengamatan ulang 375px menunggu deploy perbaikan. Pengamatan ulang di staging tidak dilakukan agen (butuh login); gantinya E2E T-232.4 di `local` dan E2E staging otomatis (`e2e-staging.yml`) yang akan menjalankannya setelah merge. **Not yet proven:** E2E History tidak ada di `apps/web/e2e`, jadi tidak ada tes otomatis yang menjaga tinggi wrapper (T-232.4). Pemetaan `mapHistoryItem` sudah dicakup tes repository `get-history-thumbnail.test.ts`.
+
+**Blocked by:** gate rancangan (lolos lewat putusan King Rezi di atas); T-230.
+
+---
+
+### T-233 · Import Posts: bound retries of transiently failing imported-post thumbnails (ADR-158)
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code); Verification `staging` (ADR-161), butir di tiket verifikasi gelombang |
+| **Mode** | AFK |
+| **Domain** | publishing · integration |
+| **Spec** | S-006 (konteks) |
+| **Docs** | ADR-158, T-229, T-230, BG-D05, `/code-review` T-230 (temuan correctness) |
+| **Depends** | T-230 |
+
+Kegagalan **sementara** (timeout, 408/429/5xx, galat jaringan, `ffmpeg` belum terpasang, galat Storage, anggaran waktu habis) sengaja tidak mengisi `thumbnail_attempted_at` (T-230), jadi target itu muncul lagi di `listImportedTargetIdsNeedingThumbnail` pada setiap import (periodik harian tiap akun dan setiap Sync Now). T-230 sudah men-dedup job `import.media` yang masih pending/running per akun, tetapi target yang selalu gagal sementara (mis. CDN yang selalu melewati batas 9 detik) tetap dicoba tanpa batas: sampai 200 target diantrikan lagi tiap import. Biayanya kecil tetapi tidak nol dan tidak berhenti sendiri.
+
+- [x] **T-233.0** Log penyebab: `transient(...)` di adapter thumbnail harus ikut menuliskan penyebab galat (`error.message` atau `cause`) di log peringatan `ProcessImportMediaUseCase`, dan balasan redirect pada `HEAD` (`fetch` dengan `redirect: "error"`) diperlakukan sebagai kegagalan permanen, bukan sementara. Kasus nyata (staging, 2026-11-10): satu target Instagram mp4 ditunda dengan pesan `HEAD video gagal` tanpa penyebab, dicoba lagi di setiap import.
+- [x] **T-233.1** Keputusan: pakai penghitung percobaan (kolom nullable/default 0 di `publishing_post_targets`, mis. `thumbnail_attempts`) dengan batas (usulan 5), atau jeda coba ulang (`thumbnail_next_attempt_at`). Migrasi aditif; `prisma migrate deploy` otomatis lewat `preDeployCommand`. Addendum ADR-158 bila perilaku berubah.
+- [x] **T-233.2** `saveImportedTargetThumbnail` (atau method baru) menaikkan penghitung pada kegagalan sementara dan menandai target sebagai permanen (`thumbnail_attempted_at`) setelah batas; `listImportedTargetIdsNeedingThumbnail` dan `findImportedTargetsNeedingThumbnail` menghormati batas/jeda.
+- [x] **T-233.3** Tes unit (use case dan repository) untuk: naik penghitung, batas tercapai, sukses setelah beberapa gagal; jangan menimpa thumbnail yang sudah tersimpan oleh job duplikat.
+- [x] **T-233.4** `typecheck`, `lint`, tes hijau; catat di JOB-09 (`background-jobs.md`).
+
+**Keputusan (King Rezi):** penghitung `thumbnail_attempts` (`INTEGER NOT NULL DEFAULT 0`) dengan batas 5; addendum ADR-158 2026-11-11 dan JOB-09 diperbarui. Implementasi: `recordImportedTargetThumbnailFailure` (repository, dua `updateMany` dalam satu transaksi RLS), `MAX_THUMBNAIL_ATTEMPTS`, `ProcessImportMediaUseCase` (batas tercapai dihitung `skipped`; pembatalan anggaran waktu tidak menaikkan penghitung), `HEAD` video memakai `redirect: "manual"` dan 3xx permanen, pesan galat sementara membawa penyebab. Migrasi `20261111110000_t233_import_thumbnail_attempts`.
+
+**Not yet proven:** migrasi `20261111110000_t233_import_thumbnail_attempts` **diterapkan ke DB bersama (staging, ADR-081) atas izin langsung King Rezi, 2026-11-11** (kolom `thumbnail_attempts` `NOT NULL DEFAULT 0`, 0 baris bernilai bukan nol; `prisma migrate status` mutakhir). King Rezi juga menyetujui dua keputusan: pemutusan akun tidak menghapus thumbnail, dan pembatalan karena anggaran waktu job tidak menaikkan penghitung. Produksi tetap lewat `preDeployCommand` saat rilis ke `main`. Tes repository memakai `tx` palsu (memeriksa klausa `where`/`data`, bukan semantik SQL nyata); naiknya penghitung lalu penandaan pada percobaan ke-5 di PostgreSQL nyata, dan sukses setelah beberapa gagal terhadap baris nyata, belum diuji. Perilaku `redirect: "manual"` pada `HEAD` terhadap CDN Instagram hidup belum diamati. Batas 5, pembatalan karena anggaran waktu job tidak menaikkan penghitung, 3xx pada `HEAD` dianggap gagal permanen. Bukti hijau di branch integrasi: typecheck, lint, docs:check, vitest 2728+ lulus.
+
+**Blocked by:** T-230.

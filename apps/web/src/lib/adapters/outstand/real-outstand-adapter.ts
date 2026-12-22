@@ -13,6 +13,7 @@ import {
   type ListPendingFacebookPagesResult,
   type InboxCommentData,
   type FetchPostMetricsResult,
+  type FetchInstagramRangeMetricsResult,
   type FetchWorkspaceMetricsResult,
   type ImportedPostData,
   type ImportJobOutcome,
@@ -164,6 +165,52 @@ function toStringOrNull(value: unknown): string | null {
 
 function toNumber(value: unknown, fallback = 0): number {
   return typeof value === "number" && Number.isFinite(value) ? value : fallback;
+}
+
+/** A reported count as an integer, or `null` when absent (never 0 by default). */
+function toNullableCount(
+  value: unknown,
+  field = "followers_count",
+): number | null {
+  // A numeric string ("1234") is coerced; a float is rounded; anything else is
+  // "not reported" and logged when a value was present, so it is not silent.
+  const parsed =
+    typeof value === "string" && value.trim() !== "" ? Number(value) : value;
+  if (typeof parsed === "number" && Number.isFinite(parsed) && parsed >= 0) {
+    return Math.round(parsed);
+  }
+  if (value !== undefined && value !== null) {
+    console.warn(`outstand: ${field} present but not a count`, value);
+  }
+  return null;
+}
+
+/**
+ * Satu-satunya aturan total engagement per akun (T-333, ADR-169 addendum 7).
+ * Facebook (Meta) mengembalikan `post_engagements` dan TIDAK mengembalikan
+ * likes/comments/shares, jadi untuk Facebook hanya `post_engagements` yang
+ * dipakai — menjumlahkan field lain akan dobel-hitung. Network lain memakai
+ * penjumlahan likes/comments/shares/reposts/quotes seperti sebelumnya.
+ * Jika `network` tidak ada di response, bentuk `post_engagements` dianggap
+ * Facebook (shape-based fallback).
+ */
+function sumAccountEngagements(
+  engagement: Record<string, unknown>,
+  network: string | null,
+): number {
+  const isFacebookShape =
+    network === "facebook" ||
+    (network === null && typeof engagement.post_engagements === "number");
+  if (isFacebookShape) {
+    return toNumber(engagement.post_engagements);
+  }
+  return (
+    toNumber(engagement.likes) +
+    toNumber(engagement.comments) +
+    toNumber(engagement.shares) +
+    toNumber(engagement.reposts) +
+    toNumber(engagement.quotes)
+  );
 }
 
 /**
@@ -1388,28 +1435,75 @@ export function createRealOutstandAdapter(
         },
       );
 
+      // The OpenAPI spec nests the numbers under `data`; the Outstand
+      // connector showed `metrics` in the T-320 live check. Read both until
+      // the app's own call is confirmed on staging (T-329).
+      const rawData = response.data ?? response.metrics;
       const data =
-        typeof response.data === "object" && response.data !== null
-          ? (response.data as Record<string, unknown>)
+        typeof rawData === "object" && rawData !== null
+          ? (rawData as Record<string, unknown>)
           : {};
       const engagement =
         typeof data.engagement === "object" && data.engagement !== null
           ? (data.engagement as Record<string, unknown>)
           : {};
 
-      const totalEngagements =
-        toNumber(engagement.likes) +
-        toNumber(engagement.comments) +
-        toNumber(engagement.shares) +
-        toNumber(engagement.reposts) +
-        toNumber(engagement.quotes);
+      const network = toStringOrNull(data.network);
+      const totalEngagements = sumAccountEngagements(engagement, network);
 
       return {
         totalPosts: toNumber(data.posts_count),
         totalReach: toNumber(engagement.reach),
         totalEngagements,
         avgEngagementRate: 0,
+        followersCount: toNullableCount(data.followers_count),
       };
+    },
+
+    /**
+     * Analyze Instagram extras (T-332): shares, saves and story views for a
+     * given range, read live. Same endpoint and `data`/`metrics` fallback as
+     * `fetchWorkspaceMetrics`; a field the account does not report is `null`.
+     */
+    async fetchInstagramRangeMetrics(
+      outstandAccountId: string,
+      range: { since: number; until: number },
+    ): Promise<FetchInstagramRangeMetricsResult> {
+      const response = await client.request<Record<string, unknown>>(
+        `/v1/social-accounts/${encodeURIComponent(outstandAccountId)}/metrics`,
+        {
+          method: "GET",
+          query: { since: String(range.since), until: String(range.until) },
+        },
+      );
+      const rawData = response.data ?? response.metrics;
+      const asRecord = (value: unknown): Record<string, unknown> =>
+        typeof value === "object" && value !== null
+          ? (value as Record<string, unknown>)
+          : {};
+      const data = asRecord(rawData);
+      const engagement = asRecord(data.engagement);
+      const stories = asRecord(data.stories);
+      const result = {
+        shares: toNullableCount(engagement.shares, "engagement.shares"),
+        saves: toNullableCount(engagement.saves, "engagement.saves"),
+        storyViews: toNullableCount(stories.views, "stories.views"),
+      };
+      // All three absent: the account may report them under other keys, or the
+      // network capped the window. Log it so a silent "No data yet" is
+      // traceable (confirm the keys on staging, T-329).
+      if (
+        result.shares === null &&
+        result.saves === null &&
+        result.storyViews === null
+      ) {
+        console.warn(
+          "outstand: Instagram range metrics returned no shares, saves or story views",
+          outstandAccountId,
+          Object.keys(data),
+        );
+      }
+      return result;
     },
 
     /**
@@ -1827,7 +1921,7 @@ export function createRealOutstandAdapter(
         return {
           status: "completed",
           posts,
-          error: `${failed} dari ${total} post gagal diimport.`,
+          error: `${failed} of ${total} posts failed to import.`,
           counts,
         };
       }

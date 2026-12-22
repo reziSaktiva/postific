@@ -1,5 +1,6 @@
 import type {
   ConnectedAccountId,
+  CursorPage,
   InboxItemId,
   PostId,
   SocialPlatform,
@@ -9,8 +10,14 @@ import type {
 import type {
   EngagementInboxItemRecord,
   EngagementReplyRecord,
+  InboxItemCounts,
   InboxItemFilter,
+  InboxItemsPageRequest,
   InboxItemStatus,
+  InboxPostGroupCounts,
+  InboxPostGroupFilter,
+  InboxPostGroupsPageRequest,
+  InboxPostGroupSummary,
 } from "../types";
 
 /** Repository interface — implementation (Prisma) lives in src/lib/repositories/engagement. */
@@ -26,6 +33,72 @@ export interface IEngagementRepository {
     filter: InboxItemFilter,
     userId: UserId,
   ): Promise<EngagementInboxItemRecord[]>;
+
+  /**
+   * Satu halaman komentar (T-303, ADR-166): urutan stabil dibuat database
+   * (waktu terima + id sebagai tie-breaker), tanpa offset. `request.sort`:
+   * `unreplied_first` = `unread` dulu lalu sisanya, masing-masing terbaru
+   * dulu; `newest`/`oldest` = `receivedAt` turun/naik. Cursor opak: hanya
+   * repository yang membuat dan membacanya; cursor rusak, kedaluwarsa, atau
+   * milik filter/sort lain melempar `ValidationError`. `userId` (RLS).
+   */
+  listInboxItemsPage(
+    filter: InboxItemFilter,
+    request: InboxItemsPageRequest,
+    userId: UserId,
+  ): Promise<CursorPage<EngagementInboxItemRecord>>;
+
+  /**
+   * Hitungan sebenarnya komentar untuk filter yang sama (count query, bukan
+   * panjang halaman termuat): total dan `unread`. `userId` (RLS).
+   */
+  countInboxItems(
+    filter: InboxItemFilter,
+    userId: UserId,
+  ): Promise<InboxItemCounts>;
+
+  /**
+   * Satu halaman kelompok posting yang punya komentar (T-303, ADR-166, S-009),
+   * dikelompokkan dan diurutkan di database (`GROUP BY post_id`), jadi ratusan
+   * komentar per posting tidak ditarik ke memori. `scope: "numbered"` = posting
+   * bernomor, urutan `request.sort` (`unreplied_first`: belum dibalas terbanyak,
+   * lalu komentar terbaru; `newest`/`oldest`: komentar terbaru) dengan id
+   * posting sebagai tie-breaker. `scope: "none"` = kelompok tunggal "Tanpa
+   * posting" (satu halaman tanpa cursor). Cursor opak; cursor tidak valid
+   * melempar `ValidationError`. `userId` (RLS).
+   */
+  listInboxPostGroups(
+    filter: InboxPostGroupFilter,
+    scope: "numbered" | "none",
+    request: InboxPostGroupsPageRequest,
+    userId: UserId,
+  ): Promise<CursorPage<InboxPostGroupSummary>>;
+
+  /**
+   * Hitungan sebenarnya untuk daftar kelompok posting (count query): jumlah
+   * posting bernomor dan komentar `unread` pada kelompok yang cocok filter.
+   * `userId` (RLS).
+   */
+  countInboxPostGroups(
+    filter: InboxPostGroupFilter,
+    userId: UserId,
+  ): Promise<InboxPostGroupCounts>;
+
+  /**
+   * Dari `postIds`, yang punya minimal satu komentar dalam cakupan
+   * (akun/platform/`receivedSince`). Dipakai menyaring posting tanpa komentar
+   * (`includeEmpty`). `userId` (RLS).
+   */
+  findPostIdsWithInboxItems(
+    input: {
+      workspaceId: WorkspaceId;
+      postIds: PostId[];
+      connectedAccountId?: ConnectedAccountId;
+      platform?: SocialPlatform;
+      receivedSince?: Date;
+    },
+    userId: UserId,
+  ): Promise<PostId[]>;
 
   /**
    * Detail satu inbox item — dipakai `EngagementService.getInboxItemDetail`
@@ -83,21 +156,32 @@ export interface IEngagementRepository {
   ): Promise<{ item: EngagementInboxItemRecord; isNew: boolean }>;
 
   /**
-   * Ubah status satu inbox item (mis. "unread" -> "done", dipakai
-   * `EngagementService.markAsDone`). `readAt` di-set otomatis oleh
-   * implementasi Prisma saat status berubah jadi `"done"` (pola sama
-   * `readAt` kolom — belum pernah dibaca sebelumnya). Returns `null` kalau
-   * tidak ditemukan/bukan milik `workspaceId` ini. `userId` (RLS) — acting
-   * user untuk `withCurrentUser`.
+   * Ubah status satu inbox item (T-217). `readAt` diisi saat status pertama
+   * kali keluar dari `unread` dan tidak ditimpa lagi. `onlyFromStatus`
+   * (opsional): ubah hanya bila status sekarang sama; bila tidak cocok,
+   * baris dikembalikan apa adanya (dipakai `reply` agar tidak menurunkan
+   * `resolved`/`dismissed` saat ada balapan). Returns `null` kalau tidak
+   * ditemukan/bukan milik `workspaceId` ini. `userId` (RLS) — acting user
+   * untuk `withCurrentUser`.
    */
   markInboxItemStatus(
     input: {
       workspaceId: WorkspaceId;
       inboxItemId: InboxItemId;
       status: InboxItemStatus;
+      onlyFromStatus?: InboxItemStatus;
     },
     userId: UserId,
   ): Promise<EngagementInboxItemRecord | null>;
+
+  /**
+   * Jumlah komentar `unread` dengan `receivedAt >= since` (T-217.7, badge
+   * sidebar dan Engagement Snapshot). `userId` (RLS) — acting user.
+   */
+  countUnreadInboxItems(
+    input: { workspaceId: WorkspaceId; since: Date },
+    userId: UserId,
+  ): Promise<number>;
 
   /**
    * Persist balasan ke `EngagementReply` — disiapkan di T-050, dipakai

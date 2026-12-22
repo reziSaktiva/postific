@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -9,7 +9,6 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Analytics01Icon,
   Calendar03Icon,
-  Home01Icon,
   LinkSquare01Icon,
   Message01Icon,
   Moon02Icon,
@@ -47,6 +46,7 @@ import {
   SidebarMenuItem,
   SidebarTrigger,
   useCloseMobileSidebar,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { Spinner } from "@/components/ui/spinner";
 import {
@@ -56,6 +56,7 @@ import {
 } from "@/components/ui/tooltip";
 import { getInitials } from "@/lib/utils/get-initials";
 
+import type { CursorPage } from "@postific/shared";
 import type { NotificationRecord } from "@/domains/notification";
 import type { SidebarChannelAccount } from "@/domains/workspace";
 import { authClient } from "@/lib/better-auth/client";
@@ -65,6 +66,11 @@ import { useThemeMode } from "@/components/Providers";
 import { useDraftEditor } from "./draft-editor/Context";
 import { NotificationBell } from "./notification-panel/NotificationBell";
 import { ChannelsSection } from "./sidebar-channels/ChannelsSection";
+import {
+  sidebarStateCookie,
+  stepTabletRailOnOpenChange,
+  stepTabletRailOnWidth,
+} from "./tablet-icon-rail";
 
 // T-105.3 (KI-066): ikon `hugeicons` asli menggantikan placeholder SVG
 // hand-built di mockup Claude Design (`components/navigation.html`, dicatat
@@ -72,19 +78,70 @@ import { ChannelsSection } from "./sidebar-channels/ChannelsSection";
 // kode). Dipilih berdasarkan makna tiap section, bukan tebakan sembarang —
 // dicek dulu lewat daftar icon `@hugeicons/core-free-icons` yang benar-benar
 // ter-install:
-// - Home: rumah sederhana.
 // - Publish: kalender (jadwal konten — publish/queue/drafts/history semua
 //   berbasis tanggal).
 // - Engage: gelembung pesan (inbox komentar/DM).
 // - Analyze: grafik analitik.
 // - Start Page: ikon link (Start Page = halaman link-in-bio, domains/start-page).
 const NAV_ITEMS = [
-  { label: "Home", path: "/", icon: Home01Icon },
   { label: "Publish", path: "/publish", icon: Calendar03Icon },
   { label: "Engage", path: "/engage", icon: Message01Icon },
   { label: "Analyze", path: "/analyze", icon: Analytics01Icon },
   { label: "Start Page", path: "/start-page", icon: LinkSquare01Icon },
 ] as const;
+
+/** Tablet width, Tailwind `md` up to `lg` (T-292, S-008). */
+const TABLET_RAIL_QUERY = "(min-width: 768px) and (max-width: 1023.98px)";
+
+/**
+ * T-292 (S-008, design `ScreenPublishRedesign` Tablet): at tablet width the
+ * app sidebar shows as an icon rail (`collapsible="icon"`). Entering the
+ * tablet width collapses an expanded sidebar; leaving it expands the sidebar
+ * again only when this hook collapsed it, so a rail the user chose on desktop
+ * stays a rail. Only the change of width acts: the user can still expand the
+ * sidebar on a tablet with the trigger. Below `md` the sidebar is the mobile
+ * Sheet and this hook does nothing.
+ *
+ * T-296 fix: the automatic collapse is not the user's preference.
+ * `setOpen` always saves its value in the `sidebar_state` cookie, so the
+ * saved "expanded" is written back right after; a reload at desktop width
+ * then opens the sidebar the user had. Rules in `./tablet-icon-rail.ts`.
+ */
+function useTabletIconRail() {
+  const { open, setOpen } = useSidebar();
+  const openRef = useRef(open);
+  const setOpenRef = useRef(setOpen);
+  const collapsedByRailRef = useRef(false);
+  useEffect(() => {
+    openRef.current = open;
+    setOpenRef.current = setOpen;
+    collapsedByRailRef.current = stepTabletRailOnOpenChange({
+      open,
+      collapsedByRail: collapsedByRailRef.current,
+    });
+  });
+
+  useEffect(() => {
+    const query = window.matchMedia(TABLET_RAIL_QUERY);
+    const apply = () => {
+      const step = stepTabletRailOnWidth({
+        isTablet: query.matches,
+        open: openRef.current,
+        collapsedByRail: collapsedByRailRef.current,
+      });
+      collapsedByRailRef.current = step.collapsedByRail;
+      if (step.setOpen !== null) {
+        setOpenRef.current(step.setOpen);
+      }
+      if (step.restorePreference !== null) {
+        document.cookie = sidebarStateCookie(step.restorePreference);
+      }
+    };
+    apply();
+    query.addEventListener("change", apply);
+    return () => query.removeEventListener("change", apply);
+  }, []);
+}
 
 export function WorkspaceSideNav({
   workspaceName,
@@ -94,7 +151,7 @@ export function WorkspaceSideNav({
   // ChannelsSection di bawah, antara nav items dan footer.
   channels,
   // T-036.4 — bell notifikasi self-contained (state + panel) di footer.
-  initialNotifications,
+  initialNotificationPage,
   initialUnreadCount,
   userId,
 }: {
@@ -102,7 +159,7 @@ export function WorkspaceSideNav({
   userName: string;
   userEmail: string;
   channels: SidebarChannelAccount[];
-  initialNotifications: NotificationRecord[];
+  initialNotificationPage: CursorPage<NotificationRecord>;
   initialUnreadCount: number;
   userId: string;
 }) {
@@ -118,6 +175,7 @@ export function WorkspaceSideNav({
   // (bukan lagi dua instance terpisah untuk desktop vs mobile Sheet), jadi
   // "tutup drawer setelah klik nav" dipanggil langsung dari sini.
   const closeMobileSidebar = useCloseMobileSidebar();
+  useTabletIconRail();
 
   // T-016.5 / ADR-049 (NP-D10): Logout adalah Tier 2 Safety Check — wajib
   // dialog konfirmasi sebelum eksekusi, karena berpotensi menginterupsi
@@ -137,7 +195,7 @@ export function WorkspaceSideNav({
   }
 
   const themeToggleLabel =
-    mode === "light" ? "Ganti ke Dark Mode" : "Ganti ke Light Mode";
+    mode === "light" ? "Switch to Dark Mode" : "Switch to Light Mode";
 
   return (
     // Keputusan #1 (T-105.0/T-105.1, dikunci King Rezi): mode collapse =
@@ -197,7 +255,7 @@ export function WorkspaceSideNav({
               supaya konsisten dengan label Indonesia tombol close
               `SettingsSideNav` ("Tutup menu") dan elemen sidebar lain
               ("Buka menu", "Notifikasi"). */}
-          <SidebarTrigger className="shrink-0" aria-label="Buka/tutup menu" />
+          <SidebarTrigger className="shrink-0" aria-label="Toggle menu" />
         </div>
 
         {/* ADR-053: CTA pinned di bawah Workspace Selector, di atas nav items. */}
@@ -224,10 +282,7 @@ export function WorkspaceSideNav({
           <SidebarGroupLabel>Menu</SidebarGroupLabel>
           <SidebarMenu>
             {NAV_ITEMS.map((item) => {
-              const isSelected =
-                item.path === "/"
-                  ? pathname === item.path
-                  : pathname.startsWith(item.path);
+              const isSelected = pathname.startsWith(item.path);
               return (
                 <SidebarMenuItem key={item.label}>
                   <SidebarMenuButton
@@ -275,7 +330,7 @@ export function WorkspaceSideNav({
         {/* eslint-disable-next-line no-restricted-syntax -- T-098.1, sama seperti di atas */}
         <div className="flex items-center justify-between gap-2 border-t border-border pt-2 group-data-[collapsible=icon]:flex-col">
           <NotificationBell
-            initialNotifications={initialNotifications}
+            initialNotificationPage={initialNotificationPage}
             initialUnreadCount={initialUnreadCount}
             userId={userId}
           />
@@ -340,14 +395,15 @@ export function WorkspaceSideNav({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Logout dari akun ini?</AlertDialogTitle>
+            <AlertDialogTitle>Log out of this account?</AlertDialogTitle>
             <AlertDialogDescription>
-              Perubahan yang belum disimpan di halaman ini bisa hilang
-              (ADR-049/NP-D10).
+              Unsaved changes on this page may be lost.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isLoggingOut}>Batal</AlertDialogCancel>
+            <AlertDialogCancel disabled={isLoggingOut}>
+              Cancel
+            </AlertDialogCancel>
             {/* Button biasa (bukan `AlertDialogAction`) — Radix `Action` selalu
                 menutup dialog begitu diklik, sementara logout ini async dan
                 dialog HARUS tetap terbuka kalau `handleLogout` gagal (supaya

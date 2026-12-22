@@ -40,7 +40,7 @@ export function MobileTopBar({ workspaceName }: { workspaceName: string }) {
       <Button
         variant="ghost"
         size="icon"
-        aria-label="Buka menu"
+        aria-label="Open menu"
         onClick={toggleSidebar}
       >
         <HugeiconsIcon icon={SidebarLeftIcon} strokeWidth={2} />

@@ -164,7 +164,7 @@ describe("listFacebookPendingPagesAction / confirmFacebookPagesConnectionAction 
 
     const result = await listFacebookPendingPagesAction(state);
 
-    expect(result.error).toMatch(/tidak valid|kedaluwarsa/i);
+    expect(result.error).toMatch(/invalid|expired/i);
     expect(listFacebookPendingPagesMock).not.toHaveBeenCalled();
   });
 
@@ -175,7 +175,7 @@ describe("listFacebookPendingPagesAction / confirmFacebookPagesConnectionAction 
 
     const result = await listFacebookPendingPagesAction(state);
 
-    expect(result.error).toMatch(/tidak valid|kedaluwarsa/i);
+    expect(result.error).toMatch(/invalid|expired/i);
     expect(listFacebookPendingPagesMock).not.toHaveBeenCalled();
   });
 
@@ -209,7 +209,7 @@ describe("listFacebookPendingPagesAction / confirmFacebookPagesConnectionAction 
 
     const result = await confirmFacebookPagesConnectionAction(state, ["p1"]);
 
-    expect(result.error).toMatch(/tidak valid|kedaluwarsa/i);
+    expect(result.error).toMatch(/invalid|expired/i);
     expect(cookiesDeleteMock).toHaveBeenCalledWith(
       `outstand-connect-nonce-${nonce}`,
     );
@@ -219,7 +219,7 @@ describe("listFacebookPendingPagesAction / confirmFacebookPagesConnectionAction 
     expect(confirmFacebookPagesConnectionMock).not.toHaveBeenCalled();
   });
 
-  it("confirmFacebookPagesConnectionAction sukses memakai session cookie + hapus kedua cookie", async () => {
+  it("confirmFacebookPagesConnectionAction succeeds using the session cookie and deletes both cookies", async () => {
     const nonce = "nonce-confirm-ok";
     const state = encodeState(nonce);
     cookiesHasMock.mockReturnValue(true);
@@ -255,7 +255,7 @@ describe("listFacebookPendingPagesAction / confirmFacebookPagesConnectionAction 
     );
   });
 
-  it("confirmFacebookPagesConnectionAction tidak menghapus cookie kalau finalize gagal", async () => {
+  it("confirmFacebookPagesConnectionAction does not delete the cookies when finalize fails", async () => {
     const nonce = "nonce-confirm-retry";
     const state = encodeState(nonce);
     cookiesHasMock.mockReturnValue(true);
@@ -266,7 +266,7 @@ describe("listFacebookPendingPagesAction / confirmFacebookPagesConnectionAction 
       return undefined;
     });
     confirmFacebookPagesConnectionMock.mockRejectedValue(
-      new ValidationError("Finalize gagal, coba lagi."),
+      new ValidationError("Finalize failed, try again."),
     );
 
     const result = await confirmFacebookPagesConnectionAction(state, ["p1"]);

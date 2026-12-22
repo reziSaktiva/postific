@@ -28,7 +28,7 @@ export function LoginForm({ isGoogleEnabled }: { isGoogleEnabled: boolean }) {
     setError(null);
     setIsSubmitting(true);
 
-    const { error: signInError } = await authClient.signIn.email({
+    const { data, error: signInError } = await authClient.signIn.email({
       email,
       password,
     });
@@ -38,18 +38,27 @@ export function LoginForm({ isGoogleEnabled }: { isGoogleEnabled: boolean }) {
     if (signInError) {
       setError(
         signInError.message ??
-          "Email atau password salah. Coba lagi atau reset password Anda.",
+          "Incorrect email or password. Try again or reset your password.",
       );
       return;
     }
 
-    router.push("/");
+    // Di tengah alur OAuth klien AI (T-148) server membalas `redirect: true`
+    // dan plugin klien yang menavigasi; push("/publish") akan menimpanya.
+    if (data && "redirect" in data && data.redirect) {
+      return;
+    }
+
+    router.push("/publish");
     router.refresh();
   }
 
   async function handleGoogleSignIn() {
     setIsGoogleLoading(true);
-    await authClient.signIn.social({ provider: "google", callbackURL: "/" });
+    await authClient.signIn.social({
+      provider: "google",
+      callbackURL: "/publish",
+    });
   }
 
   return (
@@ -70,10 +79,10 @@ export function LoginForm({ isGoogleEnabled }: { isGoogleEnabled: boolean }) {
               onClick={handleGoogleSignIn}
             >
               {isGoogleLoading ? <Spinner /> : null}
-              Lanjutkan dengan Google
+              Continue with Google
             </Button>
           </Field>
-          <FieldSeparator>atau masuk dengan email</FieldSeparator>
+          <FieldSeparator>or sign in with email</FieldSeparator>
         </>
       ) : null}
 
@@ -104,7 +113,7 @@ export function LoginForm({ isGoogleEnabled }: { isGoogleEnabled: boolean }) {
           <Field>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? <Spinner /> : null}
-              Masuk
+              Sign in
             </Button>
           </Field>
         </FieldGroup>

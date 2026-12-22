@@ -26,7 +26,7 @@ export async function replaceDraftTargets(
     });
     if (ownedAccountCount !== uniqueConnectedAccountIds.length) {
       throw new ValidationError(
-        "Salah satu akun yang dipilih tidak ditemukan di workspace ini.",
+        "One of the selected accounts was not found in this workspace.",
       );
     }
   }

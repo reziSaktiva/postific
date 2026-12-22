@@ -81,6 +81,7 @@ import {
 import { WorkspaceService } from "@/domains/workspace";
 import {
   getDraftAction,
+  getLastUsedAccountIdsAction,
   publishNowAction,
   saveDraftAction,
   scheduleDraftAction,
@@ -165,7 +166,7 @@ describe("draft-editor actions — mediaIds undefined vs [] (T-024.4 fix)", () =
       });
 
       expect(result).toMatchObject({
-        error: expect.stringMatching(/melebihi batas maksimum 1/),
+        error: expect.stringMatching(/exceeds the maximum of 1/),
       });
       expect(saveDraftSpy).not.toHaveBeenCalled();
     });
@@ -231,7 +232,7 @@ describe("draft-editor actions — mediaIds undefined vs [] (T-024.4 fix)", () =
       });
 
       expect(result).toMatchObject({
-        error: expect.stringMatching(/melebihi batas maksimum 1/),
+        error: expect.stringMatching(/exceeds the maximum of 1/),
       });
       expect(updateDraftSpy).not.toHaveBeenCalled();
     });
@@ -270,7 +271,7 @@ describe("draft-editor actions — mediaIds undefined vs [] (T-024.4 fix)", () =
   const CONNECTED_ACCOUNT = {
     id: asConnectedAccountId("account-1"),
     workspaceId: WORKSPACE_ID,
-    platform: SocialPlatform.Instagram,
+    platform: SocialPlatform.Facebook,
     outstandAccountId: "outstand-1",
     handle: "@acme",
     status: "active",
@@ -371,7 +372,7 @@ describe("draft-editor actions — mediaIds undefined vs [] (T-024.4 fix)", () =
         mediaIds: [],
       });
       expect(result).toMatchObject({
-        error: expect.stringMatching(/minimal 1 media/),
+        error: expect.stringMatching(/without media/),
       });
       expect(executeSpy).not.toHaveBeenCalled();
     });
@@ -397,7 +398,7 @@ describe("draft-editor actions — mediaIds undefined vs [] (T-024.4 fix)", () =
         // silently lolos karena field-nya undefined.
       });
       expect(result).toMatchObject({
-        error: expect.stringMatching(/minimal 1 media/),
+        error: expect.stringMatching(/without media/),
       });
       expect(executeSpy).not.toHaveBeenCalled();
     });
@@ -476,9 +477,39 @@ describe("draft-editor actions — mediaIds undefined vs [] (T-024.4 fix)", () =
         mediaIds: [],
       });
       expect(result).toMatchObject({
-        error: expect.stringMatching(/minimal 1 media/),
+        error: expect.stringMatching(/without media/),
       });
       expect(executeSpy).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe("getLastUsedAccountIdsAction (T-201.2)", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    getSessionMock.mockReset();
+    redirectMock.mockClear();
+  });
+
+  it("delegates to PublishingService with the active workspace and the session user", async () => {
+    getSessionMock.mockResolvedValue({ user: { id: "user-1" } });
+    const spy = vi
+      .spyOn(PublishingService.prototype, "getLastUsedAccountIds")
+      .mockResolvedValue([asConnectedAccountId("acc-1")]);
+
+    await expect(getLastUsedAccountIdsAction()).resolves.toEqual(["acc-1"]);
+
+    expect(spy).toHaveBeenCalledWith(WORKSPACE_ID, USER_ID);
+  });
+
+  it("redirects to login without a session and does not query", async () => {
+    getSessionMock.mockResolvedValue(null);
+    const spy = vi.spyOn(PublishingService.prototype, "getLastUsedAccountIds");
+
+    await expect(getLastUsedAccountIdsAction()).rejects.toThrow(
+      "REDIRECT:/login",
+    );
+
+    expect(spy).not.toHaveBeenCalled();
   });
 });

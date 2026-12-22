@@ -11,12 +11,13 @@ import { getCachedSession } from "@/lib/better-auth/session";
 import { getWorkspaceContext } from "@/lib/workspace/workspace-context";
 import { analyticsRepository } from "@/lib/repositories/analytics";
 import { publishingRepository } from "@/lib/repositories/publishing";
+import { getMcpClientNamePort } from "@/lib/mcp-access/get-mcp-client-name-port";
 
 /**
  * Delete Post (T-035.2/.3, ADR-049 Tier 2) — dipanggil dari dialog
  * konfirmasi Tier 2 (`ConfirmActionDialog`, pola `disconnectAccountAction`/
  * `cancelScheduleAction`) di halaman Drafts. Business logic (RBAC, guard
- * status — HANYA post Draft yang boleh dihapus, lihat
+ * status — hanya Draft, In Review, dan Ready to Schedule yang boleh dihapus (T-297), lihat
  * `PublishingService.deletePost`) hidup sepenuhnya di Application Service —
  * action ini hanya wiring: resolve workspace context (termasuk `role` yang
  * sudah tervalidasi `proxy.ts` per request)/session, delegasikan, lalu
@@ -47,7 +48,7 @@ export async function deletePostAction(
     return toActionError(error);
   }
 
-  revalidatePath("/publish/drafts");
+  revalidatePath("/publish"); // T-286: Drafts lives on the single Publish page
   return {};
 }
 
@@ -85,6 +86,9 @@ export async function getDraftPostAction(
   const publishingService = new PublishingService(
     publishingRepository,
     new AnalyticsService(analyticsRepository),
+    undefined,
+    undefined,
+    getMcpClientNamePort(),
   );
 
   return publishingService.getCalendarPostById(

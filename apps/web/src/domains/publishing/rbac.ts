@@ -32,7 +32,33 @@ const ROLES_ALLOWED_FOR_CONTENT_ACTIONS: ReadonlySet<MemberRole> = new Set([
 export function assertActorCanPublishNow(actorRole: MemberRole): void {
   if (!ROLES_ALLOWED_FOR_CONTENT_ACTIONS.has(actorRole)) {
     throw new AuthorizationError(
-      "Anda tidak memiliki izin untuk mempublikasikan konten secara langsung (Publish Now).",
+      "You do not have permission to publish content directly (Publish Now).",
+    );
+  }
+}
+
+/**
+ * RBAC untuk Schedule dari Draft Editor (T-251, T-205.4, ADR-074). Sama dengan
+ * Publish Now: ketiga peran boleh, tetapi penegakan eksplisit di server
+ * supaya peran baru wajib diputuskan secara sadar.
+ */
+export function assertActorCanSchedule(actorRole: MemberRole): void {
+  if (!ROLES_ALLOWED_FOR_CONTENT_ACTIONS.has(actorRole)) {
+    throw new AuthorizationError(
+      "You do not have permission to schedule content (Schedule).",
+    );
+  }
+}
+
+/**
+ * RBAC for the coordination status transitions (T-289, S-008): Draft ->
+ * In Review, In Review -> Draft, In Review -> Ready to Schedule. All three
+ * roles, as `roles-permissions.md` § Status Transition Rules by Role.
+ */
+export function assertActorCanChangeContentStatus(actorRole: MemberRole): void {
+  if (!ROLES_ALLOWED_FOR_CONTENT_ACTIONS.has(actorRole)) {
+    throw new AuthorizationError(
+      "You do not have permission to change the status of this content.",
     );
   }
 }
@@ -40,7 +66,7 @@ export function assertActorCanPublishNow(actorRole: MemberRole): void {
 export function assertActorCanCancelSchedule(actorRole: MemberRole): void {
   if (!ROLES_ALLOWED_FOR_CONTENT_ACTIONS.has(actorRole)) {
     throw new AuthorizationError(
-      "Anda tidak memiliki izin untuk membatalkan jadwal post ini (Cancel Schedule).",
+      "You do not have permission to cancel the schedule of this post (Cancel Schedule).",
     );
   }
 }
@@ -57,7 +83,7 @@ export function assertActorCanCancelSchedule(actorRole: MemberRole): void {
 export function assertActorCanDeletePost(actorRole: MemberRole): void {
   if (!ROLES_ALLOWED_FOR_CONTENT_ACTIONS.has(actorRole)) {
     throw new AuthorizationError(
-      "Anda tidak memiliki izin untuk menghapus post ini (Delete Post).",
+      "You do not have permission to delete this post (Delete Post).",
     );
   }
 }
@@ -82,7 +108,7 @@ export function assertActorCanTriggerManualImportSync(
 ): void {
   if (!OWNER_OR_ADMIN_ROLES.has(actorRole)) {
     throw new AuthorizationError(
-      "Hanya Owner atau Admin yang bisa menjalankan sinkronisasi impor manual (Sync Now).",
+      "Only an Owner or Admin can run a manual import sync (Sync Now).",
     );
   }
 }

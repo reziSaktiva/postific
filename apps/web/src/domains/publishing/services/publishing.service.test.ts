@@ -1,5 +1,6 @@
 import {
   asConnectedAccountId,
+  asPageCursor,
   asPostId,
   asPostMetricsId,
   asPostTargetId,
@@ -8,10 +9,12 @@ import {
   ContentFormat,
   ContentStatus,
   MemberRole,
+  PostCreatedVia,
   type PostId,
   SocialPlatform,
   type UserId,
 } from "@postific/shared";
+import type { WorkspaceId } from "@postific/shared";
 import { describe, expect, it } from "vitest";
 import {
   noopBackfillRepositoryStubs,
@@ -55,6 +58,8 @@ function createFakeRepository(
       updatedAt: new Date(0),
     }),
     listDrafts: async () => [],
+    listApprovalItems: async () => [],
+    findLatestPostTargetAccountIds: async () => [],
     findDraftById: async () => null,
     findPostStatusById: async () => null,
     updateDraftCaption: async () => null,
@@ -65,8 +70,11 @@ function createFakeRepository(
     countScheduledByAccount: async () => new Map(),
     listQueue: async () => [],
     listCalendarPosts: async () => [],
+    listPostPage: async () => ({ items: [], nextCursor: null }),
+    countPosts: async () => 0,
     getCalendarPostById: async () => null,
     listHistory: async () => [],
+    countPostsByStatus: async () => new Map(),
     getHistoryById: async () => null,
     getHistoryPostById: async () => null,
     cancelSchedule: async () => null,
@@ -81,6 +89,10 @@ function createFakeRepository(
     listSyncablePostsByConnectedAccount: async () => [],
     findPostOutstandId: async () => null,
     findPostSnapshotForEngagement: async () => null,
+    listImportedTargetIdsNeedingThumbnail: async () => [],
+    findImportedTargetsNeedingThumbnail: async () => [],
+    saveImportedTargetThumbnail: async () => undefined,
+    recordImportedTargetThumbnailFailure: async () => ({ exhausted: false }),
     upsertImportedPosts: async () => ({
       insertedCount: 0,
       skippedDuplicateCount: 0,
@@ -168,6 +180,43 @@ describe("PublishingService.saveDraft", () => {
     );
   });
 
+  it("forwards the creation source to the repository only when given (T-152)", async () => {
+    const received: Parameters<IPublishingRepository["createDraft"]>[0][] = [];
+    const service = new PublishingService(
+      createFakeRepository({
+        createDraft: async (input) => {
+          received.push(input);
+          return {
+            id: asPostId("post-1"),
+            workspaceId: input.workspaceId,
+            authorId: input.authorId,
+            caption: input.caption,
+            status: ContentStatus.Draft,
+            createdAt: new Date(0),
+            updatedAt: new Date(0),
+          };
+        },
+      }),
+    );
+    const base = {
+      workspaceId: WORKSPACE_ID,
+      authorId: AUTHOR_ID,
+      caption: "x",
+    };
+
+    await service.saveDraft(base);
+    await service.saveDraft({
+      ...base,
+      source: { createdVia: PostCreatedVia.Mcp, clientId: "client-1" },
+    });
+
+    expect(received[0]).not.toHaveProperty("source");
+    expect(received[1]?.source).toEqual({
+      createdVia: PostCreatedVia.Mcp,
+      clientId: "client-1",
+    });
+  });
+
   it("allows an empty caption", async () => {
     const service = new PublishingService(createFakeRepository());
 
@@ -199,9 +248,52 @@ describe("PublishingService.listDrafts", () => {
       createFakeRepository({ listDrafts: async () => drafts }),
     );
 
+    // Tanpa port: items dikembalikan apa adanya (T-157, tanpa menyalin).
     await expect(service.listDrafts(WORKSPACE_ID, AUTHOR_ID)).resolves.toBe(
       drafts,
     );
+  });
+});
+
+describe("PublishingService.getLastUsedAccountIds (T-201.2)", () => {
+  it("returns the latest post's account ids without duplicates, keeping order", async () => {
+    const service = new PublishingService(
+      createFakeRepository({
+        findLatestPostTargetAccountIds: async () => [
+          asConnectedAccountId("acc-2"),
+          asConnectedAccountId("acc-1"),
+          asConnectedAccountId("acc-2"),
+        ],
+      }),
+    );
+
+    await expect(
+      service.getLastUsedAccountIds(WORKSPACE_ID, AUTHOR_ID),
+    ).resolves.toEqual(["acc-2", "acc-1"]);
+  });
+
+  it("returns an empty list for a workspace without posts", async () => {
+    const service = new PublishingService(createFakeRepository());
+
+    await expect(
+      service.getLastUsedAccountIds(WORKSPACE_ID, AUTHOR_ID),
+    ).resolves.toEqual([]);
+  });
+
+  it("scopes the lookup to the given workspace and acting user", async () => {
+    const calls: unknown[][] = [];
+    const service = new PublishingService(
+      createFakeRepository({
+        findLatestPostTargetAccountIds: async (...args) => {
+          calls.push(args);
+          return [];
+        },
+      }),
+    );
+
+    await service.getLastUsedAccountIds(WORKSPACE_ID, AUTHOR_ID);
+
+    expect(calls).toEqual([[{ workspaceId: WORKSPACE_ID }, AUTHOR_ID]]);
   });
 });
 
@@ -235,6 +327,43 @@ describe("PublishingService.getDraftById", () => {
 });
 
 describe("PublishingService.updateDraft", () => {
+  it.each([ContentStatus.InReview, ContentStatus.ReadyToSchedule])(
+    "T-297: post berstatus %s bisa disimpan tanpa mengirim perubahan status ke repository",
+    async (status) => {
+      let received: Record<string, unknown> | null = null;
+      const service = new PublishingService(
+        createFakeRepository({
+          findPostStatusById: async () => ({ status }),
+          updateDraftCaption: async (input) => {
+            received = input;
+            return {
+              id: input.postId,
+              workspaceId: input.workspaceId,
+              authorId: AUTHOR_ID,
+              caption: input.caption,
+              status,
+              createdAt: new Date(0),
+              updatedAt: new Date(0),
+            };
+          },
+        }),
+      );
+
+      const result = await service.updateDraft(
+        {
+          workspaceId: WORKSPACE_ID,
+          postId: asPostId("post-1"),
+          caption: " Hello ",
+        },
+        AUTHOR_ID,
+      );
+
+      expect(result.status).toBe(status);
+      expect(received).not.toHaveProperty("status");
+      expect(received).toMatchObject({ caption: "Hello" });
+    },
+  );
+
   it("trims the caption before delegating to the repository", async () => {
     let received:
       Parameters<IPublishingRepository["updateDraftCaption"]>[0] | null = null;
@@ -446,6 +575,9 @@ function createQueueItem(
         accountHandle: "@raka",
       },
     ],
+    createdVia: PostCreatedVia.App,
+    createdViaClientId: null,
+    createdViaClientName: null,
     ...overrides,
   };
 }
@@ -456,9 +588,9 @@ describe("PublishingService.listQueue", () => {
       createFakeRepository({ listQueue: async () => [] }),
     );
 
-    await expect(service.listQueue(WORKSPACE_ID, AUTHOR_ID)).resolves.toEqual(
-      [],
-    );
+    await expect(
+      service.listQueue(WORKSPACE_ID, AUTHOR_ID, "Asia/Jakarta"),
+    ).resolves.toEqual([]);
   });
 
   it("mengelompokkan beberapa item dalam satu tanggal ke satu grup", async () => {
@@ -474,7 +606,11 @@ describe("PublishingService.listQueue", () => {
       createFakeRepository({ listQueue: async () => [itemA, itemB] }),
     );
 
-    const groups = await service.listQueue(WORKSPACE_ID, AUTHOR_ID);
+    const groups = await service.listQueue(
+      WORKSPACE_ID,
+      AUTHOR_ID,
+      "Asia/Jakarta",
+    );
 
     expect(groups).toEqual([{ date: "2026-07-14", items: [itemA, itemB] }]);
   });
@@ -499,7 +635,11 @@ describe("PublishingService.listQueue", () => {
       }),
     );
 
-    const groups = await service.listQueue(WORKSPACE_ID, AUTHOR_ID);
+    const groups = await service.listQueue(
+      WORKSPACE_ID,
+      AUTHOR_ID,
+      "Asia/Jakarta",
+    );
 
     expect(groups).toEqual([
       { date: "2026-07-14", items: [itemDay1] },
@@ -530,6 +670,9 @@ function createCalendarItem(
         platformPostUrl: null,
       },
     ],
+    createdVia: PostCreatedVia.App,
+    createdViaClientId: null,
+    createdViaClientName: null,
     ...overrides,
   };
 }
@@ -880,6 +1023,9 @@ function createHistoryItem(
         error: null,
       },
     ],
+    createdVia: PostCreatedVia.App,
+    createdViaClientId: null,
+    createdViaClientName: null,
     ...overrides,
   };
 }
@@ -1009,7 +1155,7 @@ describe("PublishingService.listHistory", () => {
 
     await expect(
       service.listHistory({ workspaceId: WORKSPACE_ID }, AUTHOR_ID),
-    ).resolves.toBe(items);
+    ).resolves.toEqual(items);
   });
 });
 
@@ -2645,15 +2791,33 @@ describe("PublishingService.deletePost", () => {
     });
   });
 
-  it.each([
-    ContentStatus.InReview,
-    ContentStatus.ReadyToSchedule,
-    ContentStatus.Scheduled,
-  ])(
-    // Koreksi 2026-09-10: entry point Delete Post HANYA ada di Drafts —
-    // King Rezi mengonfirmasi post Scheduled harus di-Cancel Schedule dulu
-    // (kembali ke Draft) sebelum bisa dihapus, TIDAK bisa dihapus langsung
-    // dari status manapun selain Draft.
+  it.each([ContentStatus.InReview, ContentStatus.ReadyToSchedule])(
+    "T-297: post berstatus %s boleh dihapus dengan peran yang sama seperti Draft",
+    async (status) => {
+      const deleted = draftRecord({ status });
+      const service = new PublishingService(
+        createFakeRepository({
+          findDraftById: async () => draftRecord({ status }),
+          softDeletePost: async () => deleted,
+        }),
+      );
+
+      await expect(
+        service.deletePost(
+          {
+            workspaceId: WORKSPACE_ID,
+            postId: asPostId("post-1"),
+            actorRole: MemberRole.Creator,
+          },
+          AUTHOR_ID,
+        ),
+      ).resolves.toBe(deleted);
+    },
+  );
+
+  it.each([ContentStatus.Scheduled])(
+    // Koreksi 2026-09-10: post Scheduled harus di-Cancel Schedule dulu
+    // (kembali ke Draft) sebelum bisa dihapus.
     "guard: post berstatus %s DITOLAK ConflictError, TANPA memanggil softDeletePost",
     async (status) => {
       let softDeleteCalls = 0;
@@ -2682,7 +2846,7 @@ describe("PublishingService.deletePost", () => {
         );
 
       expect(error).toBeInstanceOf(ConflictError);
-      expect((error as Error).message).toMatch(/Hanya post berstatus Draft/);
+      expect((error as Error).message).toMatch(/Only posts with status Draft/);
       expect(softDeleteCalls).toBe(0);
     },
   );
@@ -2786,5 +2950,667 @@ describe("PublishingService.deletePost", () => {
       ),
     ).rejects.toThrow(AuthorizationError);
     expect(calls).toBe(0);
+  });
+});
+
+describe("PublishingService sumber MCP (T-157)", () => {
+  const MCP = {
+    createdVia: PostCreatedVia.Mcp,
+    createdViaClientId: "client-claude",
+  };
+
+  function portWith(names: Record<string, string>) {
+    const calls: { workspaceId: WorkspaceId; clientIds: string[] }[] = [];
+    return {
+      calls,
+      port: {
+        getClientNames: async (
+          workspaceId: WorkspaceId,
+          clientIds: string[],
+        ) => {
+          calls.push({ workspaceId, clientIds });
+          return new Map(Object.entries(names));
+        },
+      },
+    };
+  }
+
+  function build(
+    repo: Partial<IPublishingRepository>,
+    port?: ReturnType<typeof portWith>["port"],
+  ) {
+    return new PublishingService(
+      createFakeRepository(repo),
+      undefined,
+      undefined,
+      undefined,
+      port,
+    );
+  }
+
+  it("listQueue memperkaya nama klien dengan satu query batch; post app tetap null", async () => {
+    const { port, calls } = portWith({ "client-claude": "Claude Code" });
+    const mcpItem = createQueueItem({ id: asPostId("p-mcp"), ...MCP });
+    const mcpItem2 = createQueueItem({ id: asPostId("p-mcp2"), ...MCP });
+    const appItem = createQueueItem({ id: asPostId("p-app") });
+    const groups = await build(
+      { listQueue: async () => [mcpItem, mcpItem2, appItem] },
+      port,
+    ).listQueue(WORKSPACE_ID, AUTHOR_ID, "Asia/Jakarta");
+
+    const items = groups.flatMap((g) => g.items);
+    expect(
+      Object.fromEntries(items.map((i) => [i.id, i.createdViaClientName])),
+    ).toEqual({
+      "p-mcp": "Claude Code",
+      "p-mcp2": "Claude Code",
+      "p-app": null,
+    });
+    expect(calls).toEqual([
+      { workspaceId: WORKSPACE_ID, clientIds: ["client-claude"] },
+    ]);
+  });
+
+  it("nama beku di post menang dan tidak di-resolve; hanya item tanpa nama yang di-lookup", async () => {
+    const { port, calls } = portWith({ "client-claude": "Nama Grant" });
+    const frozen = createQueueItem({
+      id: asPostId("p-frozen"),
+      ...MCP,
+      createdViaClientName: "Nama Beku",
+    });
+    const legacy = createQueueItem({ id: asPostId("p-legacy"), ...MCP });
+    const items = (
+      await build({ listQueue: async () => [frozen, legacy] }, port).listQueue(
+        WORKSPACE_ID,
+        AUTHOR_ID,
+        "Asia/Jakarta",
+      )
+    ).flatMap((g) => g.items);
+
+    expect(
+      Object.fromEntries(items.map((i) => [i.id, i.createdViaClientName])),
+    ).toEqual({ "p-frozen": "Nama Beku", "p-legacy": "Nama Grant" });
+    expect(calls).toHaveLength(1);
+  });
+
+  it("semua nama sudah beku: port tidak dipanggil", async () => {
+    const { port, calls } = portWith({});
+    const [item] = await build(
+      {
+        listHistory: async () => [
+          createHistoryItem({ ...MCP, createdViaClientName: "Beku" }),
+        ],
+      },
+      port,
+    ).listHistory({ workspaceId: WORKSPACE_ID }, AUTHOR_ID);
+    expect(item?.createdViaClientName).toBe("Beku");
+    expect(calls).toEqual([]);
+  });
+
+  it("tanpa port atau tanpa clientId: array items dikembalikan apa adanya (referensi sama)", async () => {
+    const withMcp = [createHistoryItem(MCP)];
+    const noClient = [createHistoryItem()];
+    const spy = (items: unknown[]) =>
+      (
+        build({ listHistory: async () => items as never }) as unknown as {
+          withClientNames: (w: WorkspaceId, i: unknown[]) => Promise<unknown[]>;
+        }
+      ).withClientNames(WORKSPACE_ID, items);
+    expect(await spy(withMcp)).toBe(withMcp);
+
+    const { port } = portWith({});
+    const svc = build({}, port) as unknown as {
+      withClientNames: (w: WorkspaceId, i: unknown[]) => Promise<unknown[]>;
+    };
+    expect(await svc.withClientNames(WORKSPACE_ID, noClient)).toBe(noClient);
+  });
+
+  it("tanpa port: createdViaClientName null, createdVia tetap", async () => {
+    const [item] = (
+      await build({
+        listQueue: async () => [createQueueItem(MCP)],
+      }).listQueue(WORKSPACE_ID, AUTHOR_ID, "Asia/Jakarta")
+    ).flatMap((g) => g.items);
+
+    expect(item?.createdVia).toBe(PostCreatedVia.Mcp);
+    expect(item?.createdViaClientName).toBeNull();
+  });
+
+  it("nama tak ditemukan -> null (bukan string kosong)", async () => {
+    const { port } = portWith({ "client-claude": "" });
+    const [item] = await build(
+      { listHistory: async () => [createHistoryItem(MCP)] },
+      port,
+    ).listHistory({ workspaceId: WORKSPACE_ID }, AUTHOR_ID);
+
+    expect(item?.createdViaClientName).toBeNull();
+  });
+
+  it("post app tidak memanggil port sama sekali", async () => {
+    const { port, calls } = portWith({});
+    await build(
+      { listHistory: async () => [createHistoryItem()] },
+      port,
+    ).listHistory({ workspaceId: WORKSPACE_ID }, AUTHOR_ID);
+    expect(calls).toEqual([]);
+  });
+
+  it("listDrafts, getCalendarPostById, getHistoryById, getHistoryPostById memperkaya nama", async () => {
+    const { port } = portWith({ "client-claude": "Claude Code" });
+    const draft = {
+      id: asPostId("d1"),
+      workspaceId: WORKSPACE_ID,
+      authorId: AUTHOR_ID,
+      caption: "x",
+      status: ContentStatus.Draft,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      ...MCP,
+    };
+    const service = build(
+      {
+        listDrafts: async () => [draft],
+        getCalendarPostById: async () => createCalendarItem(MCP),
+        getHistoryById: async () => createHistoryItem(MCP),
+        getHistoryPostById: async () => createHistoryItem(MCP),
+      },
+      port,
+    );
+    const postId = asPostId("p");
+
+    expect(
+      (await service.listDrafts(WORKSPACE_ID, AUTHOR_ID))[0]
+        ?.createdViaClientName,
+    ).toBe("Claude Code");
+    expect(
+      (await service.getCalendarPostById(WORKSPACE_ID, postId, AUTHOR_ID))
+        ?.createdViaClientName,
+    ).toBe("Claude Code");
+    expect(
+      (await service.getHistoryById(WORKSPACE_ID, postId, AUTHOR_ID))
+        .createdViaClientName,
+    ).toBe("Claude Code");
+    expect(
+      (await service.getHistoryPostById(WORKSPACE_ID, postId, AUTHOR_ID))
+        ?.createdViaClientName,
+    ).toBe("Claude Code");
+  });
+});
+
+describe("PublishingService List tabs (T-289)", () => {
+  function draftRecord(
+    id: string,
+    status: ContentStatus,
+  ): PublishingPostRecord {
+    return {
+      id: asPostId(id),
+      workspaceId: WORKSPACE_ID,
+      authorId: AUTHOR_ID,
+      caption: id,
+      status,
+      createdAt: new Date(0),
+      updatedAt: new Date(0),
+    };
+  }
+
+  it("getListTabCounts counts what each tab lists: In Review only in Approvals, Ready to Schedule in Drafts", async () => {
+    let received:
+      Parameters<IPublishingRepository["countPostsByStatus"]>[0] | null = null;
+    const service = new PublishingService(
+      createFakeRepository({
+        countPostsByStatus: async (input) => {
+          received = input;
+          return new Map([
+            [ContentStatus.Scheduled, 2],
+            [ContentStatus.Draft, 1],
+            [ContentStatus.ReadyToSchedule, 1],
+            [ContentStatus.InReview, 1],
+            [ContentStatus.Published, 1],
+            [ContentStatus.Failed, 1],
+            [ContentStatus.Imported, 1],
+          ]);
+        },
+        listQueue: async () => {
+          throw new Error("counts must not load the Queue list");
+        },
+        listDrafts: async () => {
+          throw new Error("counts must not load the Drafts list");
+        },
+        listHistory: async () => {
+          throw new Error("counts must not load the History list");
+        },
+      }),
+    );
+
+    expect(await service.getListTabCounts(WORKSPACE_ID, AUTHOR_ID)).toEqual({
+      queue: 2,
+      drafts: 2,
+      approvals: 1,
+      history: 3,
+    });
+    expect(received!.workspaceId).toBe(WORKSPACE_ID);
+    expect([...received!.statuses].sort()).toEqual(
+      [
+        ContentStatus.Scheduled,
+        ContentStatus.Draft,
+        ContentStatus.InReview,
+        ContentStatus.ReadyToSchedule,
+        ContentStatus.Published,
+        ContentStatus.Failed,
+        ContentStatus.Imported,
+      ].sort(),
+    );
+  });
+
+  it("getListTabCounts is zero for a status without posts", async () => {
+    const service = new PublishingService(
+      createFakeRepository({ countPostsByStatus: async () => new Map() }),
+    );
+    expect(await service.getListTabCounts(WORKSPACE_ID, AUTHOR_ID)).toEqual({
+      queue: 0,
+      drafts: 0,
+      approvals: 0,
+      history: 0,
+    });
+  });
+
+  it("listDraftsTab keeps Draft and Ready to Schedule only", async () => {
+    const service = new PublishingService(
+      createFakeRepository({
+        listDrafts: async () => [
+          draftRecord("a", ContentStatus.Draft),
+          draftRecord("b", ContentStatus.ReadyToSchedule),
+          draftRecord("c", ContentStatus.InReview),
+        ],
+      }),
+    );
+
+    expect(
+      (await service.listDraftsTab(WORKSPACE_ID, AUTHOR_ID)).map((p) => p.id),
+    ).toEqual(["a", "b"]);
+  });
+
+  it("listApprovals reads items with targets in one repository call and fills client names", async () => {
+    const calls: string[] = [];
+    const item = {
+      ...createCalendarItem(),
+      id: asPostId("p-review"),
+      status: ContentStatus.InReview,
+      createdViaClientId: "client-1",
+      createdViaClientName: null,
+    };
+    const service = new PublishingService(
+      createFakeRepository({
+        listApprovalItems: async () => {
+          calls.push("listApprovalItems");
+          return [item];
+        },
+        getCalendarPostById: async () => {
+          calls.push("getCalendarPostById");
+          return null;
+        },
+      }),
+      undefined,
+      undefined,
+      undefined,
+      { getClientNames: async () => new Map([["client-1", "Claude"]]) },
+    );
+
+    const result = await service.listApprovals(WORKSPACE_ID, AUTHOR_ID);
+
+    expect(calls).toEqual(["listApprovalItems"]);
+    expect(result.map((p) => p.id)).toEqual(["p-review"]);
+    expect(result[0]?.targets).toHaveLength(item.targets.length);
+    expect(result[0]?.createdViaClientName).toBe("Claude");
+  });
+
+  it("getQueueWithSuggestions asks for suggestions only when the Queue is empty", async () => {
+    const suggestion = {
+      connectedAccountId: asConnectedAccountId("acc-1"),
+      platform: SocialPlatform.Instagram,
+      handle: "h",
+      slots: [],
+    };
+    const calls: string[] = [];
+    const port = {
+      execute: async (input: { timezone: string }) => {
+        calls.push(input.timezone);
+        return [suggestion];
+      },
+    };
+
+    const withPosts = new PublishingService(
+      createFakeRepository({ listQueue: async () => [createQueueItem()] }),
+    );
+    const busy = await withPosts.getQueueWithSuggestions(
+      WORKSPACE_ID,
+      AUTHOR_ID,
+      "Asia/Jakarta",
+      port,
+    );
+    expect(busy.groups).not.toHaveLength(0);
+    expect(busy.suggestions).toEqual([]);
+    expect(calls).toEqual([]);
+
+    const empty = new PublishingService(
+      createFakeRepository({ listQueue: async () => [] }),
+    );
+    const idle = await empty.getQueueWithSuggestions(
+      WORKSPACE_ID,
+      AUTHOR_ID,
+      "Asia/Jakarta",
+      port,
+    );
+    expect(idle.groups).toEqual([]);
+    expect(idle.suggestions).toEqual([suggestion]);
+    expect(calls).toEqual(["Asia/Jakarta"]);
+  });
+
+  it("listHistoryWithMetrics overlays stored metrics: [] when none yet, null for a Failed post that is never fetched", async () => {
+    const published = createHistoryItem({
+      id: asPostId("pub"),
+      status: ContentStatus.Published,
+    });
+    const failed = createHistoryItem({
+      id: asPostId("bad"),
+      status: ContentStatus.Failed,
+    });
+    let requested: PostId[] = [];
+    const service = new PublishingService(
+      createFakeRepository({ listHistory: async () => [published, failed] }),
+      {
+        getPostMetricsByPosts: async (postIds) => {
+          requested = postIds;
+          return new Map();
+        },
+      },
+    );
+
+    const items = await service.listHistoryWithMetrics(WORKSPACE_ID, AUTHOR_ID);
+
+    expect(requested).toEqual([published.id]);
+    expect(items.map((item) => [item.id, item.metrics])).toEqual([
+      [published.id, []],
+      [failed.id, null],
+    ]);
+    expect(items.map((item) => item.metricsSummary)).toEqual([null, null]);
+  });
+
+  it("listHistoryWithMetrics leaves items without metrics when no PostMetricsPort is supplied", async () => {
+    const published = createHistoryItem();
+    const service = new PublishingService(
+      createFakeRepository({ listHistory: async () => [published] }),
+    );
+
+    expect(
+      await service.listHistoryWithMetrics(WORKSPACE_ID, AUTHOR_ID),
+    ).toEqual([published]);
+  });
+});
+
+describe("PublishingService.getPostPreview (T-288)", () => {
+  it("returns null when the post is not in the workspace, instead of throwing", async () => {
+    const service = new PublishingService(createFakeRepository());
+
+    await expect(
+      service.getPostPreview(WORKSPACE_ID, asPostId("post-1"), AUTHOR_ID),
+    ).resolves.toBeNull();
+  });
+
+  it("opens a post in any status, not only History ones (a scheduled post, no metrics)", async () => {
+    const scheduled = createHistoryItem({ status: ContentStatus.Scheduled });
+    const service = new PublishingService(
+      createFakeRepository({ getHistoryPostById: async () => scheduled }),
+    );
+
+    await expect(
+      service.getPostPreview(WORKSPACE_ID, scheduled.id, AUTHOR_ID),
+    ).resolves.toEqual({ ...scheduled, metrics: null, authorName: null });
+  });
+
+  it("reads metrics only for a published post and names its author", async () => {
+    const published = createHistoryItem({
+      status: ContentStatus.Published,
+      authorId: AUTHOR_ID,
+    });
+    let metricCalls = 0;
+    const service = new PublishingService(
+      createFakeRepository({ getHistoryPostById: async () => published }),
+      {
+        getPostMetricsByPosts: async () => {
+          metricCalls += 1;
+          return new Map();
+        },
+      },
+      undefined,
+      { findById: async () => ({ name: "Raka" }) as never },
+    );
+
+    const result = await service.getPostPreview(
+      WORKSPACE_ID,
+      published.id,
+      AUTHOR_ID,
+    );
+
+    expect(metricCalls).toBe(1);
+    expect(result).toMatchObject({ metrics: [], authorName: "Raka" });
+  });
+});
+
+describe("PublishingService paged lists (S-009, T-302)", () => {
+  type PageInput = Parameters<IPublishingRepository["listPostPage"]>[0];
+  type CountInput = Parameters<IPublishingRepository["countPosts"]>[0];
+
+  it("listBoardColumns loads the first page of each column and takes totals from the count query", async () => {
+    const pageCalls: PageInput[] = [];
+    const draft = createHistoryItem({ status: ContentStatus.ReadyToSchedule });
+    const service = new PublishingService(
+      createFakeRepository({
+        listPostPage: async (input) => {
+          pageCalls.push(input);
+          return {
+            items:
+              input.order === "updated-desc" &&
+              input.statuses.includes(ContentStatus.Draft)
+                ? [draft]
+                : [],
+            nextCursor: null,
+          };
+        },
+        countPostsByStatus: async () =>
+          new Map([
+            [ContentStatus.Draft, 30],
+            [ContentStatus.ReadyToSchedule, 2],
+            [ContentStatus.Published, 130],
+            [ContentStatus.Imported, 7],
+          ]),
+      }),
+    );
+
+    const columns = await service.listBoardColumns(WORKSPACE_ID, AUTHOR_ID);
+
+    expect(columns.map((c) => [c.key, c.total, c.page.items.length])).toEqual([
+      ["draft", 32, 1],
+      ["approvals", 0, 0],
+      ["scheduled", 0, 0],
+      ["published", 137, 0],
+      ["failed", 0, 0],
+    ]);
+    expect(pageCalls.map((c) => [c.order, c.limit, c.cursor ?? null])).toEqual([
+      ["updated-desc", 20, null],
+      ["updated-desc", 20, null],
+      ["scheduled-asc", 20, null],
+      ["occurred-desc", 20, null],
+      ["updated-desc", 20, null],
+    ]);
+    expect(pageCalls[3]?.statuses).toEqual([
+      ContentStatus.Published,
+      ContentStatus.Imported,
+    ]);
+  });
+
+  it("listBoardColumnPage passes the cursor through for one column", async () => {
+    let received: PageInput | null = null;
+    const service = new PublishingService(
+      createFakeRepository({
+        listPostPage: async (input) => {
+          received = input;
+          return { items: [], nextCursor: null };
+        },
+      }),
+    );
+    await service.listBoardColumnPage(
+      {
+        workspaceId: WORKSPACE_ID,
+        column: "failed",
+        cursor: asPageCursor("c1"),
+      },
+      AUTHOR_ID,
+    );
+    expect(received).toMatchObject({
+      statuses: [ContentStatus.Failed],
+      order: "updated-desc",
+      cursor: "c1",
+      limit: 20,
+    });
+  });
+
+  it("listHistoryPage applies the filter on the server and overlays metrics", async () => {
+    let received: PageInput | null = null;
+    const published = createHistoryItem();
+    const service = new PublishingService(
+      createFakeRepository({
+        listPostPage: async (input) => {
+          received = input;
+          return { items: [published], nextCursor: asPageCursor("next") };
+        },
+      }),
+      { getPostMetricsByPosts: async () => new Map() },
+    );
+
+    const page = await service.listHistoryPage(
+      {
+        workspaceId: WORKSPACE_ID,
+        filter: {
+          channelIds: ["acc-1"],
+          source: "mcp",
+          statuses: [ContentStatus.Published],
+        },
+      },
+      AUTHOR_ID,
+    );
+
+    expect(received).toMatchObject({
+      statuses: [ContentStatus.Published],
+      order: "occurred-desc",
+      connectedAccountIds: ["acc-1"],
+      source: "mcp",
+    });
+    expect(page.nextCursor).toBe("next");
+    expect(page.items[0]).toMatchObject({ id: published.id, metrics: [] });
+  });
+
+  it("a History status filter that keeps nothing returns an empty page and a zero count without a query", async () => {
+    let calls = 0;
+    const service = new PublishingService(
+      createFakeRepository({
+        listPostPage: async () => {
+          calls += 1;
+          return { items: [], nextCursor: null };
+        },
+        countPosts: async () => {
+          calls += 1;
+          return 5;
+        },
+      }),
+    );
+    const filter = {
+      channelIds: [],
+      source: "all" as const,
+      statuses: [ContentStatus.Draft],
+    };
+
+    const page = await service.listHistoryPage(
+      { workspaceId: WORKSPACE_ID, filter },
+      AUTHOR_ID,
+    );
+    const total = await service.countPublishTab(
+      { workspaceId: WORKSPACE_ID, tab: "history", filter },
+      AUTHOR_ID,
+    );
+
+    expect(page).toEqual({ items: [], nextCursor: null });
+    expect(total).toBe(0);
+    expect(calls).toBe(0);
+  });
+
+  it("countPublishTab counts the rows of the tab under its filter; Drafts ignore channels", async () => {
+    let received: CountInput | null = null;
+    const service = new PublishingService(
+      createFakeRepository({
+        countPosts: async (input) => {
+          received = input;
+          return 34;
+        },
+      }),
+    );
+
+    const total = await service.countPublishTab(
+      {
+        workspaceId: WORKSPACE_ID,
+        tab: "drafts",
+        filter: { channelIds: ["acc-1"], source: "manual", statuses: [] },
+      },
+      AUTHOR_ID,
+    );
+
+    expect(total).toBe(34);
+    expect(received).toMatchObject({
+      statuses: [ContentStatus.Draft, ContentStatus.ReadyToSchedule],
+      connectedAccountIds: [],
+      source: "manual",
+    });
+  });
+
+  it("listQueuePage maps scheduled rows to Queue items and asks for suggestions only when empty", async () => {
+    const scheduled = createHistoryItem({
+      status: ContentStatus.Scheduled,
+      scheduledAt: new Date("2026-12-01T10:00:00Z"),
+      publishedAt: null,
+    });
+    let suggestionCalls = 0;
+    const port = {
+      execute: async () => {
+        suggestionCalls += 1;
+        return [];
+      },
+    };
+    const busy = new PublishingService(
+      createFakeRepository({
+        listPostPage: async () => ({ items: [scheduled], nextCursor: null }),
+      }),
+    );
+    const result = await busy.getQueuePageWithSuggestions(
+      WORKSPACE_ID,
+      AUTHOR_ID,
+      "Asia/Jakarta",
+      port,
+    );
+    expect(result.page.items).toEqual([
+      expect.objectContaining({
+        id: scheduled.id,
+        scheduledAt: scheduled.scheduledAt,
+      }),
+    ]);
+    expect(suggestionCalls).toBe(0);
+
+    const empty = new PublishingService(createFakeRepository());
+    await empty.getQueuePageWithSuggestions(
+      WORKSPACE_ID,
+      AUTHOR_ID,
+      "Asia/Jakarta",
+      port,
+    );
+    expect(suggestionCalls).toBe(1);
   });
 });

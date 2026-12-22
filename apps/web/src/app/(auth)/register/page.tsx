@@ -16,9 +16,9 @@ export default function RegisterPage() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Buat Akun</CardTitle>
+        <CardTitle>Create account</CardTitle>
         <CardDescription>
-          Mulai kelola publikasi konten tim Anda
+          Start managing your team&apos;s content publishing
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
@@ -28,12 +28,12 @@ export default function RegisterPage() {
         />
 
         <Text variant="muted" className="text-center">
-          Sudah punya akun?{" "}
+          Already have an account?{" "}
           <Link
             href="/login"
             className="font-medium text-primary underline-offset-4 hover:underline"
           >
-            Masuk
+            Sign in
           </Link>
         </Text>
       </CardContent>

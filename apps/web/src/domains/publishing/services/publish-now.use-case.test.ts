@@ -23,7 +23,10 @@ import type {
 } from "../adapters/outstand-adapter";
 import type { IJobScheduler } from "../adapters/job-scheduler";
 import { PublishingDomainError } from "../errors";
-import { READONLY_TERMINAL_CONFLICT_MESSAGE } from "../readonly-terminal-status";
+import {
+  NOT_SCHEDULABLE_CONFLICT_MESSAGE,
+  READONLY_TERMINAL_CONFLICT_MESSAGE,
+} from "../readonly-terminal-status";
 import type {
   IPublishingRepository,
   PublishingPostRecord,
@@ -52,7 +55,9 @@ function createFakeRepository(
       updatedAt: new Date(0),
     }),
     listDrafts: async () => [],
+    listApprovalItems: async () => [],
     findDraftById: async () => null,
+    findLatestPostTargetAccountIds: async () => [],
     findPostStatusById: async () => null,
     updateDraftCaption: async () => null,
     schedulePost: async () => null,
@@ -62,8 +67,11 @@ function createFakeRepository(
     countScheduledByAccount: async () => new Map(),
     listQueue: async () => [],
     listCalendarPosts: async () => [],
+    listPostPage: async () => ({ items: [], nextCursor: null }),
+    countPosts: async () => 0,
     getCalendarPostById: async () => null,
     listHistory: async () => [],
+    countPostsByStatus: async () => new Map(),
     getHistoryById: async () => null,
     getHistoryPostById: async () => null,
     cancelSchedule: async () => null,
@@ -78,6 +86,10 @@ function createFakeRepository(
     listSyncablePostsByConnectedAccount: async () => [],
     findPostOutstandId: async () => null,
     findPostSnapshotForEngagement: async () => null,
+    listImportedTargetIdsNeedingThumbnail: async () => [],
+    findImportedTargetsNeedingThumbnail: async () => [],
+    saveImportedTargetThumbnail: async () => undefined,
+    recordImportedTargetThumbnailFailure: async () => ({ exhausted: false }),
     upsertImportedPosts: async () => ({
       insertedCount: 0,
       skippedDuplicateCount: 0,
@@ -166,6 +178,11 @@ function createFakeOutstandAdapter(
       shares: 0,
       clicks: null,
       engagementRate: 0,
+    }),
+    fetchInstagramRangeMetrics: async () => ({
+      shares: null,
+      saves: null,
+      storyViews: null,
     }),
     fetchWorkspaceMetrics: async () => ({
       totalPosts: 0,
@@ -931,4 +948,80 @@ describe("PublishNowUseCase.execute", () => {
       expect(publishCalls).toBe(0);
     },
   );
+  it.each([ContentStatus.InReview, ContentStatus.ReadyToSchedule])(
+    "T-296: post berstatus %s tetap bisa di-Publish Now (koordinasi ringan, tidak menunggu approval)",
+    async (status) => {
+      let publishCalls = 0;
+      const publishRecord = basePublishRecord([
+        {
+          id: asPostTargetId("target-1"),
+          connectedAccountId: CONNECTED_ACCOUNT_1,
+        },
+      ]);
+      const repository = createFakeRepository({
+        findPostStatusById: async () => ({ status }),
+        publishNow: async () => {
+          publishCalls += 1;
+          return publishRecord;
+        },
+      });
+      const useCase = new PublishNowUseCase(
+        repository,
+        createFakeOutstandAdapter(),
+        createFakeJobScheduler(),
+      );
+
+      const result = await useCase.execute({
+        workspaceId: WORKSPACE_ID,
+        postId: POST_ID,
+        targets: [
+          {
+            connectedAccountId: CONNECTED_ACCOUNT_1,
+            platform: SocialPlatform.Instagram,
+            contentFormat: ContentFormat.Post,
+            outstandAccountId: "outstand-acc-1",
+          },
+        ],
+        actorRole: MemberRole.Creator,
+        actingUserId: AUTHOR_ID,
+      });
+
+      expect(result.id).toBe(POST_ID);
+      expect(publishCalls).toBe(1);
+    },
+  );
+
+  it("T-296: post yang sudah Scheduled ditolak dengan pesan jadwal sebelum menulis apa pun", async () => {
+    let publishCalls = 0;
+    const repository = createFakeRepository({
+      findPostStatusById: async () => ({ status: ContentStatus.Scheduled }),
+      publishNow: async () => {
+        publishCalls += 1;
+        return null;
+      },
+    });
+    const useCase = new PublishNowUseCase(
+      repository,
+      createFakeOutstandAdapter(),
+      createFakeJobScheduler(),
+    );
+
+    await expect(
+      useCase.execute({
+        workspaceId: WORKSPACE_ID,
+        postId: POST_ID,
+        targets: [
+          {
+            connectedAccountId: CONNECTED_ACCOUNT_1,
+            platform: SocialPlatform.Instagram,
+            contentFormat: ContentFormat.Post,
+            outstandAccountId: "outstand-acc-1",
+          },
+        ],
+        actorRole: MemberRole.Creator,
+        actingUserId: AUTHOR_ID,
+      }),
+    ).rejects.toThrow(NOT_SCHEDULABLE_CONFLICT_MESSAGE);
+    expect(publishCalls).toBe(0);
+  });
 });

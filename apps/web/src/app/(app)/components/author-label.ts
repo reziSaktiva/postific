@@ -14,10 +14,10 @@ export function formatAuthorLabel(item: {
   authorName: string | null;
 }): string | null {
   if (!item.authorId) {
-    return "Diimpor dari platform";
+    return "Imported from platform";
   }
   if (item.authorName !== null) {
-    return `Dibuat oleh ${item.authorName}`;
+    return `Created by ${item.authorName}`;
   }
   return null;
 }

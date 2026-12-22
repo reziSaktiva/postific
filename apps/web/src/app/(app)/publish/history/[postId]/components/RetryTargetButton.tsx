@@ -14,7 +14,7 @@ import {
 import { retryFailedTargetAction } from "../actions";
 
 /**
- * Tombol "Coba Lagi" (T-034.4, ADR-092) — menggantikan `RetryButton` statis
+ * Tombol "Try Again" (T-034.4, ADR-092) — menggantikan `RetryButton` statis
  * yang sebelumnya selalu `disabled` (draft T-034.3). Desain tombol sudah
  * final & dikonfirmasi King Rezi (2026-09-08) — komponen ini murni
  * mem-fungsikannya (wiring), tidak mengubah komponen shadcn apa pun.
@@ -47,7 +47,7 @@ export function RetryTargetButton({
         toast.error(result.error);
         return;
       }
-      toast("Percobaan retry selesai — lihat status terbaru di daftar.");
+      toast("Retry attempt finished — see the latest status in the list.");
     });
   }
 
@@ -63,12 +63,13 @@ export function RetryTargetButton({
             onClick={handleRetry}
           >
             {isPending ? <Spinner /> : null}
-            Coba Lagi
+            Try Again
           </Button>
         </span>
       </TooltipTrigger>
       <TooltipContent>
-        {error ?? "Hapus percobaan gagal lalu publish ulang ke akun ini"}
+        {error ??
+          "Remove the failed attempt, then publish again to this account"}
       </TooltipContent>
     </Tooltip>
   );

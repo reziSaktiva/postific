@@ -8,12 +8,12 @@ Tiket fitur yang kebetulan memuat atau menutup satu KI tetap di file rilisnya. C
 
 ### T-137 · Adapter SMTP sementara untuk email staging (KI-097, ADR-137)
 
-| Field       | Value                                                                                |
-| ----------- | ------------------------------------------------------------------------------------ |
-| **Status**  | ✅ Done                                                                              |
-| **Domain**  | notification                                                                         |
-| **Spec**    | tidak ada — muat satu sesi                                                           |
-| **Docs**    | KI-097, ADR-137, ADR-126                                                             |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done |
+| **Domain** | notification |
+| **Spec** | tidak ada — muat satu sesi |
+| **Docs** | KI-097, ADR-137, ADR-126 |
 | **Depends** | — (sunset: dicabut begitu domain Resend terverifikasi, lihat T-119 sebagai pola env) |
 
 **What to build:** Khusus environment staging, email transactional (reset
@@ -57,13 +57,13 @@ production).
 
 ### T-138 · Escape HTML hilang di email kode verifikasi accept-invite (KI-098)
 
-| Field       | Value                      |
-| ----------- | -------------------------- |
-| **Status**  | ✅ Done                    |
-| **Domain**  | notification               |
-| **Spec**    | tidak ada — muat satu sesi |
-| **Docs**    | KI-098                     |
-| **Depends** | —                          |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done |
+| **Domain** | notification |
+| **Spec** | tidak ada — muat satu sesi |
+| **Docs** | KI-098 |
+| **Depends** | — |
 
 **What to build:** Ditemukan Najwa (QA Engineer) saat QA T-137, sebagai bug
 pre-existing — bukan bagian T-137. Di
@@ -105,13 +105,13 @@ di branch `feature/t137-smtp-staging-email`, akan masuk PR #189.
 
 ### T-119 · Isi env Google OAuth (KI-015)
 
-| Field       | Value                                                                |
-| ----------- | -------------------------------------------------------------------- |
-| **Status**  | 🚫 Blocked                                                           |
-| **Domain**  | identity                                                             |
-| **Spec**    | tidak ada — muat satu sesi setelah rahasia ada                       |
-| **Docs**    | KI-015, `product-discovery/06-engineering/environment-management.md` |
-| **Depends** | —                                                                    |
+| Field | Value |
+| --- | --- |
+| **Status** | 🚫 Blocked |
+| **Domain** | identity |
+| **Spec** | tidak ada — muat satu sesi setelah rahasia ada |
+| **Docs** | KI-015, `product-discovery/06-engineering/environment-management.md` |
+| **Depends** | — |
 
 **What to build:** "Sign in with Google" aktif karena `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` terisi di environment yang dipakai. Kode OAuth sudah ada. Yang kurang adalah nilainya.
 
@@ -122,13 +122,13 @@ di branch `feature/t137-smtp-staging-email`, akan masuk PR #189.
 
 ### T-120 · Hapus dua workspace sisa QA (KI-033)
 
-| Field       | Value                      |
-| ----------- | -------------------------- |
-| **Status**  | ✅ Done                    |
-| **Domain**  | workspace                  |
-| **Spec**    | tidak ada — muat satu sesi |
-| **Docs**    | KI-033, T-089              |
-| **Depends** | —                          |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done |
+| **Domain** | workspace |
+| **Spec** | tidak ada — muat satu sesi |
+| **Docs** | KI-033, T-089 |
+| **Depends** | — |
 
 **What to build:** Dua workspace uji tidak lagi ada di database: "Najwa QA Test Workspace" dan "QA Queue Test".
 
@@ -137,13 +137,13 @@ di branch `feature/t137-smtp-staging-email`, akan masuk PR #189.
 
 ### T-121 · Putuskan meta penulis di detail History (KI-050)
 
-| Field       | Value                                        |
-| ----------- | -------------------------------------------- |
-| **Status**  | ✅ Done                                      |
-| **Domain**  | publishing · UI                              |
-| **Spec**    | tidak ada — muat satu sesi setelah keputusan |
-| **Docs**    | KI-050, T-034                                |
-| **Depends** | T-034 ✅                                     |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done |
+| **Domain** | publishing · UI |
+| **Spec** | tidak ada — muat satu sesi setelah keputusan |
+| **Docs** | KI-050, T-034 |
+| **Depends** | T-034 ✅ |
 
 **What to build:** Halaman detail History menampilkan penulis post, atau keputusan tertulis bahwa penulis memang tidak ditampilkan.
 
@@ -155,13 +155,13 @@ di branch `feature/t137-smtp-staging-email`, akan masuk PR #189.
 
 ### T-122 · Buktikan invite Copy Link tidak bisa diambil email lain (KI-053)
 
-| Field       | Value                      |
-| ----------- | -------------------------- |
-| **Status**  | ✅ Done                    |
-| **Domain**  | workspace                  |
-| **Spec**    | tidak ada — muat satu sesi |
-| **Docs**    | KI-053, T-110, ADR-080     |
-| **Depends** | T-110 ✅                   |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done |
+| **Domain** | workspace |
+| **Spec** | tidak ada — muat satu sesi |
+| **Docs** | KI-053, T-110, ADR-080 |
+| **Depends** | T-110 ✅ |
 
 **What to build:** Ada bukti browser bahwa invite Copy Link untuk email A tidak bisa diselesaikan oleh email B sebagai orang lain.
 
@@ -174,13 +174,13 @@ di branch `feature/t137-smtp-staging-email`, akan masuk PR #189.
 
 ### T-123 · Konfirmasi lebar sidebar (KI-089, KI-084)
 
-| Field       | Value                                            |
-| ----------- | ------------------------------------------------ |
-| **Status**  | ✅ Done                                          |
-| **Domain**  | platform · UI                                    |
-| **Spec**    | tidak ada — muat satu sesi setelah angka dikunci |
-| **Docs**    | KI-089, KI-084                                   |
-| **Depends** | —                                                |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done |
+| **Domain** | platform · UI |
+| **Spec** | tidak ada — muat satu sesi setelah angka dikunci |
+| **Docs** | KI-089, KI-084 |
+| **Depends** | — |
 
 **What to build:** Lebar sidebar di kode sama dengan angka yang King Rezi kunci (kode sekarang `18rem`; acuan yang disebut sebelumnya 260px).
 
@@ -189,12 +189,12 @@ di branch `feature/t137-smtp-staging-email`, akan masuk PR #189.
 
 ### T-124 · Import sync gagal mendeserialisasi kolom void pada advisory lock (KI-091)
 
-| Field       | Value                                         |
-| ----------- | --------------------------------------------- |
-| **Status**  | ✅ Done                                       |
-| **Domain**  | platform · jobs                               |
-| **Spec**    | tidak ada — muat satu sesi                    |
-| **Docs**    | KI-091                                        |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done |
+| **Domain** | platform · jobs |
+| **Spec** | tidak ada — muat satu sesi |
+| **Docs** | KI-091 |
 | **Depends** | — (ditemukan saat verifikasi staging T-115.5) |
 
 **What to build:** `lockOutstandPostIds` memakai `$executeRaw` untuk `pg_advisory_xact_lock` (kolom `void`). Patch `@prisma/adapter-pg@7.8.0` tetap terpasang sebagai jaring pengaman untuk query yang bersamaan pada satu koneksi (`prisma/orm#29979`). `runPendingJobs` tetap paralel. Retest staging lulus 2026-10-19.
@@ -267,13 +267,13 @@ Watermark kedua akun ter-update ke `2026-10-19 07:49:04` UTC. Error `Failed to d
 
 ### T-127 · Caption panjang bikin seluruh halaman scroll ke samping (KI-092)
 
-| Field       | Value                               |
-| ----------- | ----------------------------------- |
-| **Status**  | ✅ Done (2026-10-19)                |
-| **Domain**  | UI                                  |
-| **Spec**    | tidak ada — muat satu sesi, bug CSS |
-| **Docs**    | KI-092                              |
-| **Depends** | —                                   |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (2026-10-19) |
+| **Domain** | UI |
+| **Spec** | tidak ada — muat satu sesi, bug CSS |
+| **Docs** | KI-092 |
+| **Depends** | — |
 
 **Ditemukan (KI-092, King Rezi, via code-review PR #183):** caption post di
 kartu Publish → History yang berisi URL panjang tanpa spasi (mis.
@@ -329,13 +329,13 @@ di-wrap.
 
 ### T-130 · `totalPosts` Home tidak akurat untuk akun yang `posts_count`-nya `null` di Outstand (KI-093)
 
-| Field       | Value                                                                                   |
-| ----------- | --------------------------------------------------------------------------------------- |
-| **Status**  | ✅ Done — fix + review + QA PASS, verifikasi nonzero PASS dengan data real (2026-10-23) |
-| **Domain**  | analytics                                                                               |
-| **Spec**    | tidak ada — single-issue, dampak kecil                                                  |
-| **Docs**    | KI-093, T-129 (Analyze — sudah fixed di T-129.1)                                        |
-| **Depends** | —                                                                                       |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done — fix + review + QA PASS, verifikasi nonzero PASS dengan data real (2026-10-23) |
+| **Domain** | analytics |
+| **Spec** | tidak ada — single-issue, dampak kecil |
+| **Docs** | KI-093, T-129 (Analyze — sudah fixed di T-129.1) |
+| **Depends** | — |
 
 **Ditemukan (KI-093, King Rezi, 2026-10-19):** setelah T-129.1 (Imported
 posts ikut dihitung di Analyze), King Rezi bertanya kenapa post Imported
@@ -545,15 +545,15 @@ YouTube, dihubungkan 21-22 Oktober 2026), tapi item terakhir tiket ini
 
 ### T-134 · Snapshot analytics tidak di-recompute saat disconnect (KI-094)
 
-| Field       | Value                                                                                                                                                                                                                       |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**  | ✅ Done (2026-10-22) — verifikasi E2E browser (T-134.4) PASS dengan akun real, lihat catatan verifikasi di bawah                                                                                                            |
-| **Domain**  | workspace · analytics                                                                                                                                                                                                       |
-| **ADR**     | **Tidak perlu ADR baru** (direvisi) — tidak ada kontrak Outstand baru, tidak mengubah perilaku `WorkspaceService.disconnectAccount` yang sengaja tidak memanggil Outstand (T-013, ADR-048/ADR-049 tetap berlaku apa adanya) |
-| **Spec**    | tidak ada — single-issue                                                                                                                                                                                                    |
-| **Docs**    | T-013, ADR-048, ADR-049 (tetap valid, tidak disentuh revisi ini), T-048 (`analytics_list_active_connected_accounts`)                                                                                                        |
-| **Terkait** | KI-093/T-130 (gap #2, sama-sama bikin metrics Home tidak akurat, root cause beda), T-133 (blocker)                                                                                                                          |
-| **Depends** | —                                                                                                                                                                                                                           |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (2026-10-22) — verifikasi E2E browser (T-134.4) PASS dengan akun real, lihat catatan verifikasi di bawah |
+| **Domain** | workspace · analytics |
+| **ADR** | **Tidak perlu ADR baru** (direvisi) — tidak ada kontrak Outstand baru, tidak mengubah perilaku `WorkspaceService.disconnectAccount` yang sengaja tidak memanggil Outstand (T-013, ADR-048/ADR-049 tetap berlaku apa adanya) |
+| **Spec** | tidak ada — single-issue |
+| **Docs** | T-013, ADR-048, ADR-049 (tetap valid, tidak disentuh revisi ini), T-048 (`analytics_list_active_connected_accounts`) |
+| **Terkait** | KI-093/T-130 (gap #2, sama-sama bikin metrics Home tidak akurat, root cause beda), T-133 (blocker) |
+| **Depends** | — |
 
 **Keputusan revisi scope (King Rezi, 2026-10-21):** investigasi lanjutan di
 sesi ini membuktikan judul dan root-cause awal tiket ini **keliru**. Dicek
@@ -776,15 +776,15 @@ terverifikasi end-to-end dengan akun real. Tiket ditutup **✅ Done**.
 
 ### T-135 · Definisi periode "bulanan" Home/Analyze beda dari kalender Outstand (KI-095)
 
-| Field       | Value                                                                                                   |
-| ----------- | ------------------------------------------------------------------------------------------------------- |
-| **Status**  | ✅ Done (2026-10-22) — verifikasi (T-135.4) PASS via query SQL dengan akun real, lihat catatan di bawah |
-| **Domain**  | analytics                                                                                               |
-| **ADR**     | — (kemungkinan perlu keputusan produk soal definisi window, bukan arsitektur — lihat T-135.1)           |
-| **Spec**    | tidak ada — single-issue                                                                                |
-| **Docs**    | T-128/T-129 (default view Bulanan Home/Analyze)                                                         |
-| **Terkait** | T-134, T-136, T-130 (batch investigasi sama, 2026-10-21), T-133 (blocker)                               |
-| **Depends** | —                                                                                                       |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (2026-10-22) — verifikasi (T-135.4) PASS via query SQL dengan akun real, lihat catatan di bawah |
+| **Domain** | analytics |
+| **ADR** | — (kemungkinan perlu keputusan produk soal definisi window, bukan arsitektur — lihat T-135.1) |
+| **Spec** | tidak ada — single-issue |
+| **Docs** | T-128/T-129 (default view Bulanan Home/Analyze) |
+| **Terkait** | T-134, T-136, T-130 (batch investigasi sama, 2026-10-21), T-133 (blocker) |
+| **Depends** | — |
 
 **Ditemukan (investigasi King Rezi, 2026-10-21):** snapshot "monthly" kita
 dihitung sebagai rolling 30 hari dari `now`
@@ -879,14 +879,14 @@ terverifikasi dengan data real. Tiket ditutup **✅ Done**.
 
 ### T-136 · Ambiguitas semantik label "Post terpublikasi" Home (KI-096)
 
-| Field       | Value                                                                                                                                                     |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**  | ✅ Done — implementasi ikut T-130, verifikasi browser PASS dengan data real (2026-10-23)                                                                  |
-| **Domain**  | analytics · UI                                                                                                                                            |
-| **ADR**     | — (keputusan produk soal sumber metric, bukan arsitektur)                                                                                                 |
-| **Spec**    | tidak ada — single-issue                                                                                                                                  |
-| **Docs**    | T-130/KI-093 (root cause teknis field `posts_count` terkait erat)                                                                                         |
-| **Terkait** | T-130, T-134, T-135 (batch investigasi sama, 2026-10-21), T-133 (blocker)                                                                                 |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done — implementasi ikut T-130, verifikasi browser PASS dengan data real (2026-10-23) |
+| **Domain** | analytics · UI |
+| **ADR** | — (keputusan produk soal sumber metric, bukan arsitektur) |
+| **Spec** | tidak ada — single-issue |
+| **Docs** | T-130/KI-093 (root cause teknis field `posts_count` terkait erat) |
+| **Terkait** | T-130, T-134, T-135 (batch investigasi sama, 2026-10-21), T-133 (blocker) |
 | **Depends** | sebaiknya diputuskan bersamaan dengan T-130 — kalau T-130 pindah ke hitung dari DB internal, label ini otomatis jadi akurat untuk makna "status internal" |
 
 **Ditemukan (investigasi King Rezi, 2026-10-21):** label di
@@ -1020,14 +1020,14 @@ T-133 terbuka (lihat `v02-publishing-mvp.md` § T-133).
 
 ### T-139 · Prisma interactive transaction timeout saat import post batch besar (KI-099)
 
-| Field       | Value                                                                                                            |
-| ----------- | ---------------------------------------------------------------------------------------------------------------- |
-| **Status**  | ✅ Done — chunk per transaksi, diverifikasi dengan akun real Instagram (2026-10-23)                              |
-| **Domain**  | publishing                                                                                                       |
-| **Spec**    | tidak ada — single-issue                                                                                         |
-| **Docs**    | tidak ada                                                                                                        |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done — chunk per transaksi, diverifikasi dengan akun real Instagram (2026-10-23) |
+| **Domain** | publishing |
+| **Spec** | tidak ada — single-issue |
+| **Docs** | tidak ada |
 | **Terkait** | T-133 (blocker backfill), T-115 (job import periodik), ditemukan saat sesi QA T-130/T-134/T-135/T-136 2026-10-22 |
-| **Depends** | —                                                                                                                |
+| **Depends** | — |
 
 **Ditemukan (King Rezi + AI, 2026-10-22, sesi verifikasi E2E T-130/T-134/
 T-135/T-136, akun real "Cook It Real Good"):** proses `import.sync` untuk
@@ -1108,14 +1108,14 @@ sesi QA yang sama (2026-10-22).
 
 ### T-140 · Infinite redirect loop `/` ↔ `/login` saat session cookie stale/invalid (KI-100)
 
-| Field       | Value                                                                                                                                  |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**  | ✅ Done — fix diimplementasikan, test regresi ditambahkan (919 passed, 0 fail), King Rezi konfirmasi `localhost:3000` bisa dibuka lagi |
-| **Domain**  | workspace · auth (`proxy.ts`)                                                                                                          |
-| **Spec**    | tidak ada — single-issue                                                                                                               |
-| **Docs**    | tidak ada                                                                                                                              |
-| **Terkait** | ADR-076 (proxy.ts, migrasi `[slug]` → `(app)`), ditemukan King Rezi 2026-10-22                                                         |
-| **Depends** | —                                                                                                                                      |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done — fix diimplementasikan, test regresi ditambahkan (919 passed, 0 fail), King Rezi konfirmasi `localhost:3000` bisa dibuka lagi |
+| **Domain** | workspace · auth (`proxy.ts`) |
+| **Spec** | tidak ada — single-issue |
+| **Docs** | tidak ada |
+| **Terkait** | ADR-076 (proxy.ts, migrasi `[slug]` → `(app)`), ditemukan King Rezi 2026-10-22 |
+| **Depends** | — |
 
 **Ditemukan (King Rezi, 2026-10-22):** `bun dev` lokal + buka
 `http://localhost:3000/` di browser biasa (bukan Browser pane sesi ini) →
@@ -1185,14 +1185,14 @@ cara recover selain hapus cookie manual.
 
 ### T-141 · `fetchImportJobStatus` gagal HTTP 400 untuk import >100 post — `GET /v1/posts` limit maksimum 100 (KI-101)
 
-| Field       | Value                                                                                         |
-| ----------- | --------------------------------------------------------------------------------------------- |
-| **Status**  | ✅ Done — pagination + test, diverifikasi dengan akun real Instagram (2026-10-23)             |
-| **Domain**  | integration (Outstand adapter)                                                                |
-| **Spec**    | tidak ada — single-issue                                                                      |
-| **Docs**    | tidak ada                                                                                     |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done — pagination + test, diverifikasi dengan akun real Instagram (2026-10-23) |
+| **Domain** | integration (Outstand adapter) |
+| **Spec** | tidak ada — single-issue |
+| **Docs** | tidak ada |
 | **Terkait** | T-139 (ditemukan saat verifikasi T-139.4), T-133 (menghambat T-133.2), T-112 (adapter import) |
-| **Depends** | —                                                                                             |
+| **Depends** | — |
 
 **Ditemukan (2026-10-23, verifikasi T-139.4 lewat `scripts/t139-verify-large-import.ts`):**
 job import Instagram `cookitrealgood` (1503 post) selesai `completed` di
@@ -1216,14 +1216,14 @@ keterlambatan Outstand ("masih diproses setelah 25 detik").
 
 ### T-143 · Import periodik tidak pernah mengejar riwayat akun baru; hasil terpotong di 100 post (KI-102)
 
-| Field       | Value                                                                             |
-| ----------- | --------------------------------------------------------------------------------- |
-| **Status**  | ✅ Done (2026-10-23, atas pernyataan King Rezi)                                   |
-| **Domain**  | publishing · integration                                                          |
-| **Spec**    | tidak ada — single-issue                                                          |
-| **Docs**    | T-131 (lookback per trigger), T-115 (cron import), T-141 (pagination `/v1/posts`) |
-| **Terkait** | T-133, T-141, ditemukan King Rezi 2026-10-23 (post TikTok 7 Okt tidak muncul)     |
-| **Depends** | —                                                                                 |
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (2026-10-23, atas pernyataan King Rezi) |
+| **Domain** | publishing · integration |
+| **Spec** | tidak ada — single-issue |
+| **Docs** | T-131 (lookback per trigger), T-115 (cron import), T-141 (pagination `/v1/posts`) |
+| **Terkait** | T-133, T-141, ditemukan King Rezi 2026-10-23 (post TikTok 7 Okt tidak muncul) |
+| **Depends** | — |
 
 **Ditemukan (King Rezi, 2026-10-23):** akun TikTok `cookitrealgood` baru
 terhubung, tetapi post tanggal 7 Okt 2026 tidak muncul. Outstand punya 118
@@ -1302,14 +1302,14 @@ post TikTok (`list_posts`, `total: 118`); DB kita hanya 100 (14 Mar – 30 Mei
 
 ### T-158 · Project Claude Design lama belum dilepas dan isinya belum diverifikasi terhadap artifact (KI-103, ADR-140)
 
-| Field       | Value                                                        |
-| ----------- | ------------------------------------------------------------ |
-| **Status**  | 🚫 Menunggu King Rezi (langkah manual di akun Claude Design) |
-| **Domain**  | design (referensi visual)                                    |
-| **Spec**    | tidak ada — single-issue                                     |
-| **Docs**    | KI-103, ADR-140, `context/ctx-design.md`                     |
-| **Terkait** | ADR-042 dan ADR-056 (Superseded oleh ADR-140), T-156         |
-| **Depends** | —                                                            |
+| Field | Value |
+| --- | --- |
+| **Status** | 🚫 Menunggu King Rezi (langkah manual di akun Claude Design) |
+| **Domain** | design (referensi visual) |
+| **Spec** | tidak ada — single-issue |
+| **Docs** | KI-103, ADR-140, `context/ctx-design.md` |
+| **Terkait** | ADR-042 dan ADR-056 (Superseded oleh ADR-140), T-156 |
+| **Depends** | — |
 
 **Ditemukan (2026-10-26):** ADR-140 memindahkan referensi visual ke artifact
 Postific dan galeri Postific Design Review. Alur kerja ke depan sudah memakai
@@ -1337,6 +1337,13 @@ Claude Design tutup **2026-12-14**.
       project lama (UUID di URL project di claude.ai/design) supaya AI bisa
       membaca `list_files` dan membandingkannya, hanya baca. Hasilnya daftar
       layar yang hanya ada di project lama (boleh kosong)
+      _Perbandingan awal AI 2026-10-26 (hanya baca, `DesignSync list_files`
+      memakai `projectId` dari `context/ctx-design.md`, tingkat nama file):
+      tidak ada layar yang hanya ada di project lama. Semua template lama
+      punya padanan kartu `Screen*` di artifact. `templates/oauth-consent.html`
+      lama adalah versi satu halaman (lima state) yang sudah digantikan kartu
+      `ScreenOauthConsent` dua langkah. Isi tiap file belum dibandingkan, jadi
+      T-158.1 masih menunggu King Rezi memastikan di galeri._
 - [ ] **T-158.2** Untuk tiap layar yang hanya ada di project lama dan masih
       dipakai: Neymar Product Designer memindahkannya ke artifact Postific,
       lalu King Rezi mengonfirmasinya lewat galeri review. Layar yang tidak
@@ -1350,3 +1357,651 @@ Claude Design tutup **2026-12-14**.
 **Bukan bagian tiket ini:** sebutan Claude Design di ADR lama dan tiket yang
 sudah selesai adalah riwayat. Label "Gate Claude Design" dan nama folder skill
 `claude-design-scope-discipline` sengaja dipertahankan (ADR-140).
+
+---
+
+### T-177 · Kedipan terang saat memuat halaman dalam mode gelap untuk pengunjung tanpa cookie `theme` (KI-104, ADR-055)
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (2026-11-02, ADR-153; kode di PR 219, Verified (staging): `theme.e2e.ts` 5 tes lolos terhadap staging di run terfokus 2026-11-02; KI-104 ditutup) |
+| **Domain** | UI (tema), halaman publik Start Page; kemungkinan berlaku di seluruh aplikasi |
+| **Spec** | tidak ada — single-issue |
+| **Docs** | KI-104, ADR-055 (amendemen T-039), ADR-097 poin 9, T-171, `app/layout.tsx` |
+| **Terkait** | T-171 (ditemukan di uji otomatis T-171.2), T-039 |
+| **Depends** | keputusan King Rezi soal pendekatan perbaikan |
+
+**Ditemukan (2026-10-29):** uji Playwright lintas browser di staging untuk T-171.2
+(Chromium, Firefox, WebKit). Dengan OS mode gelap dan tanpa cookie `theme`,
+halaman `/u/<slug>` dilukis **terang dulu**. Kelas `dark` pada `<html>` baru
+terpasang setelah lukisan pertama, lalu kartu dan lencana (`transition-colors`)
+memudar dari putih ke gelap. Latar `body` berganti seketika, jadi sesaat ada
+kartu putih di atas latar gelap, dan teks putih "Postific" di lencana putih
+nyaris tak terbaca. Mode terang tidak terpengaruh.
+
+**Bukti terukur** (per frame, `colorScheme: dark`, staging Railway, halaman publik
+`e2e-start-page`; angka lengkap di `v06-start-page-mvp.md` § T-171):
+
+| Mesin | Kelas `dark` terpasang | Pemudaran lencana putih → gelap |
+| --- | --- | --- |
+| Chromium | ±283 ms setelah load | ±283 sampai 431 ms |
+| Firefox | ±890 ms (jaringan staging lebih lambat) | ±890 sampai 1036 ms |
+| WebKit | sudah gelap di sampel pertama (±217 ms) | ±217 sampai 353 ms |
+
+**Kenapa ini masalah:** `app/layout.tsx` menyatakan "tidak ada flash tema salah"
+(ADR-055) dan memasang skrip `theme-system-default` (`beforeInteractive`) justru
+untuk kasus ini: cookie `theme` belum ada, jadi mode mengikuti OS. Pengunjung
+halaman publik hampir selalu anonim tanpa cookie itu, dan banyak yang memakai OS
+mode gelap, jadi ini kasus utama halaman publik, bukan kasus pinggir.
+
+**Belum diketahui (jangan diasumsikan):**
+
+- Penyebab pastinya. Yang terukur hanya urutan dan waktunya; skrip
+  `beforeInteractive` tampaknya berjalan setelah lukisan pertama. Belum diperiksa
+  bagaimana Next menyuntikkan skrip itu pada build produksi.
+- Apakah ada sebelum PR 217 dan apakah berlaku di halaman `(app)` (belum diukur;
+  hanya halaman publik yang diukur).
+- Apakah Safari asli (iOS dan macOS) menunjukkan hal yang sama. WebKit Playwright
+  menunjukkannya, tetapi bukan Safari sungguhan.
+
+**Yang harus dilakukan:**
+
+- [x] **T-177.1** (2026-10-29) Selidiki penyebab di build produksi: urutan eksekusi skrip
+      `theme-system-default` terhadap lukisan pertama, di halaman publik dan di
+      halaman `(app)`; bandingkan dengan pengguna ber-cookie `theme` eksplisit.
+      Hasilnya penyebab terbukti dan cakupannya, tanpa mengubah kode.
+      **Penyebab (terbukti dari HTML staging dan kode Next 16.2.10):** di App
+      Router, `next/script` dengan `strategy="beforeInteractive"` **tidak** menjadi
+      `<script>` inline yang berjalan saat HTML di-parse. Next mengubahnya jadi
+      antrean `(self.__next_s=self.__next_s||[]).push([0,{"children":"(function(){...classList.add(\"dark\")...})();","id":"theme-system-default"}])`
+      (HTML `/u/cook-it-real-good` dan `/login` di staging). Antrean itu hanya
+      dieksekusi oleh `loadScriptsInSequence()` di `next/dist/client/app-bootstrap.js`,
+      yaitu setelah chunk JS framework dimuat dan tepat sebelum hydration. Sementara
+      itu HTML sudah diterima, stylesheet sudah ada di `<head>`, dan `body` sudah
+      bisa dilukis dengan kelas `dark` yang belum terpasang (RSC selalu merender
+      "light" bila cookie kosong). Itu sesuai urutan terukur di atas
+      (kelas `dark` ±217 sampai 890 ms setelah load). **Cakupan:** `app/layout.tsx`
+      adalah root layout, jadi mekanisme yang sama ada di semua rute, bukan hanya
+      `/u/*` (pola antrean yang sama terbukti ada di HTML `/login`; kedipan visual di
+      halaman `(app)` belum diukur). Pengguna ber-cookie `theme` eksplisit tidak
+      terpengaruh: kelas `dark` dirender server-side dan skrip tidak dipasang.
+      **Batasan perbaikan:** pada `/u/*`, CSP berbasis nonce dengan
+      `'strict-dynamic'` (T-160, ADR-144) memblokir `<script>` inline tanpa nonce,
+      jadi skrip inline sungguhan di `<head>` perlu nonce dari header `x-nonce`
+      (hanya ada di `/u/*`)
+- [x] **T-177.2** (2026-10-29, King Rezi memilih skrip inline sinkron; tanpa
+      perubahan tampilan sehingga tidak butuh rancangan baru, ADR-055 tidak
+      berubah) King Rezi memutuskan pendekatan perbaikan setelah penyebab
+      jelas. Catat di tiket ini (atau ADR bila mengubah keputusan ADR-055).
+      Karena tampilan yang terlihat pengguna berubah, ini **UI/UX-related**:
+      cek artifact Postific lebih dulu (aturan UI #10) sebelum kode
+- [x] **T-177.3** (2026-10-29) Perbaiki dan tambahkan tes E2E Playwright.
+      **Hasil:** `app/layout.tsx` memakai `<script>` inline biasa di `<head>`
+      (bukan `next/script`), dengan `nonce` dari header `x-nonce` (ada di `/u/*`).
+      Tes baru `apps/web/e2e/theme.e2e.ts` (5 tes: OS gelap, OS terang, cookie
+      `theme=light`, di `/login` dan `/u/e2e-start-page`). **Terverifikasi:** build
+      produksi lokal (`next build` + `next start`): HTML memuat skrip inline di
+      `<head>` (bukan antrean `__next_s`), 5 dari 5 lolos, 0 pesan konsol
+      (tanpa pelanggaran CSP dan tanpa peringatan hydration); build lama di staging
+      **gagal** pada tes OS gelap di kedua rute (kelas `dark` belum ada saat body
+      muncul), jadi tes terbukti menangkap bug. Typecheck, eslint, dan `bun run test`
+      (1532 lolos) hijau. **Batasan:** 404 `/u/<slug tak ada>` memakai shell error
+      yang dirender di client (tanpa skrip tema di HTML awal), jadi tidak
+      diuji dan tidak diubah di sini; belum diukur apakah itu kedipan nyata (body
+      shell kosong). Tes dijalankan di Chrome saja (config E2E), kedipan di Firefox
+      dan WebKit tidak diukur ulang setelah perbaikan. Tes asli:
+      dengan
+      `colorScheme: dark` dan tanpa cookie, kelas `dark` sudah terpasang pada
+      lukisan pertama dan warna kartu/lencana tidak berubah selama 1 detik
+      pertama (definisi tiket selesai ADR-149). Baca CSP sebelum screenshot
+      (screenshot Playwright WebKit menyuntik `<style>`, lihat T-171)
+- [x] **T-177.4** (2026-10-29, diuji King Rezi) Verifikasi di Safari asli (iOS gelap dan macOS gelap) dan
+      catat di tabel hasil T-171.2. **Hasil:** build lokal yang sudah diperbaiki
+      (`next start`, dibuka lewat tunnel ngrok sementara, halaman
+      `/u/e2e-start-page`, tab/jendela privat, OS gelap): Safari iPhone (iOS 18) dan
+      Safari macOS tampil gelap dan **tidak ada kilas terang** menurut pengamatan
+      King Rezi (versi macOS/Safari dan model iPhone tidak dicatat). **Penting:**
+      di **build lama di staging** (halaman `cook-it-real-good`) King Rezi juga
+      **tidak melihat kilas terang** di kedua perangkat. Jadi uji mata di Safari asli
+      **tidak membedakan build lama dan baru**: kedipan KI-104 hanya terukur per
+      frame di Playwright (Chromium, Firefox, WebKit) dan tidak terlihat oleh mata
+      di Safari asli; bukti bahwa perbaikan bekerja adalah tes E2E (gagal di build
+      lama, lolos di build baru, T-177.3), bukan uji mata ini. Tunnel dan server
+      lokal sudah dimatikan. **Penutupan (2026-11-02):** PR 219 ter-merge ke staging 2026-10-29. `theme.e2e.ts` (5 tes) lolos terhadap staging di run terfokus lokal (`playwright test e2e/theme.e2e.ts --project=chrome --no-deps`, Chrome, tamu tanpa login; `5 passed`). Run penuh E2E staging 41402235403 gagal hanya di `mcp.e2e.ts` (lihat T-193). Sisa yang tidak menghalangi penutupan:
+      kedipan di Firefox dan WebKit tidak diukur ulang; 404 `/u/<slug tak ada>`
+      (shell error client) tidak diubah dan tidak diukur; kedipan visual di
+      halaman `(app)` tidak diukur
+
+**Bukan bagian tiket ini:** perubahan tampilan tema selain kedipan ini, dan
+pilihan tema Light/Dark eksplisit pengguna (cookie `theme` sudah benar).
+
+---
+
+### T-195 · Scheduling fails with Outstand HTTP 400 and one post published immediately while recorded as `failed` (KI-105)
+
+> **Tracker:** GitHub issue #347 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
+| Field | Value |
+| --- | --- |
+| **Status** | 🟡 In Progress |
+| **Domain** | publishing, integrasi Outstand (ACL) |
+| **Spec** | tidak ada: investigasi dulu, spec bila perbaikannya multi-sesi |
+| **Docs** | KI-105, ADR-092, T-025.2, `real-outstand-adapter.ts` (`schedulePost`, `createPost`) |
+| **Terkait** | T-189.3 (uji post Scheduled), T-153 |
+| **Depends** | — |
+
+**Ditemukan (2026-11-03)** saat King Rezi menjadwalkan post di staging, workspace
+Cook It Real Good (akun Facebook nyata). Data hanya-baca (Supabase dan Outstand):
+
+- Tiga post (`a2459502…` draft buatan MCP, `88120df3…` post, `4e95e42a…` reel)
+  berstatus `failed` dengan galat "Outstand client error (HTTP 400): Outstand API
+  mengembalikan HTTP 400 pada /v1/posts". Jadwal ke depan (Desember 2026 sampai
+  Februari 2027).
+- Untuk `a2459502…`, `retry_outstand_post_id` terisi (`cGk8t`) sedangkan target
+  tetap `pending`. Di Outstand post `cGk8t` berstatus `published`,
+  `scheduledAt: null`, terbit 2026-11-03 04:56:26 UTC ke halaman Facebook nyata,
+  padahal jadwal di Postific 2027-01-03. Post itu sudah dihapus dari Facebook atas
+  izin King Rezi (`delete_remote_post`).
+
+**Belum diketahui (jangan diasumsikan):**
+
+- Penyebab HTTP 400. Pesan galat Outstand hilang: `mapHttpErrorToIntegrationError`
+  memakai pesan bawaan karena bentuk body galat tidak dikenali
+  `extractErrorMessage` (hanya `message`, `error`, `detail`,
+  `error_description` berupa string). Isi body 400 sebenarnya belum teramati.
+- Jalur yang membuat `cGk8t` tanpa `scheduledAt` (kemungkinan retry atau "Publish
+  now" setelah kegagalan, belum dibuktikan; kode `publishNow` memang memanggil
+  endpoint yang sama tanpa `scheduledAt`).
+- Apakah 400 terkait media, format Reel, atau `scheduledAt` jauh di depan.
+
+**What to build:**
+
+- [x] **T-195.1** `🟡 Done (code) (2026-11-03)` Catat body galat Outstand pada
+      4xx supaya penyebab 400 terlihat; `extractErrorMessage` kini mengenali
+      `error.message`, `errors[]`, `message[]`, dan memakai ringkasan JSON
+      (dipotong 500 karakter) untuk body tak dikenal. Tes di
+      `outstand-http-client.test.ts` (119 lulus di folder adapter). Belum
+      Verified (staging): setelah deploy, ulangi satu penjadwalan di E2E Sandbox
+      untuk membaca pesan 400 yang sebenarnya. Branch `fix/t-195-outstand-error-body`,
+      belum di-commit.
+- [ ] **T-195.2** `🟡 Done (code), penyebab 400 belum terbukti dari body asli`
+      Reproduksi nyata TIDAK dilakukan: satu-satunya org Outstand yang bisa
+      diakses agen berisi akun nyata Cook It Real Good (Facebook, Pinterest,
+      TikTok, Instagram x2, YouTube) dan tidak ada akun E2E Sandbox, jadi tidak
+      ada panggilan tulis ke Outstand. Bukti yang ada: (a) kontrak `create_post`
+      Outstand menyatakan `scheduledAt` harus dalam 30 hari dan nilai lebih jauh
+      ditolak tanpa membuat post (sejalan dengan ADR-154); (b) ketiga post gagal
+      dijadwalkan Desember 2026 sampai Februari 2027, sedangkan saat dijadwalkan
+      (2026-11-03) belum ada guard 30 hari (T-198 baru ada sesudahnya); (c) tidak
+      ada bukti kedua yang lebih kuat: body galat 400 belum pernah teramati.
+      Kesimpulan: penyebab paling mungkin, belum terbukti. Guard T-198 di
+      `SchedulePostsUseCase` sudah menolak kasus ini sebelum menghubungi Outstand
+      (tes regresi ditambahkan). Pembuktian akhir: T-195.4 membaca body 400 lewat
+      pencatatan T-195.1 di E2E Sandbox dengan `scheduledAt` > 30 hari.
+- [x] **T-195.3** `🟡 Done (code)` Jalur terbit-langsung terbukti dari kode:
+      `RetryFailedTargetUseCase` memanggil `publishNow` (tanpa `scheduledAt`) untuk
+      target gagal dari post yang dijadwalkan; Outstand menerbitkan seketika,
+      `retry_outstand_post_id` terisi, target tetap `pending` karena outcome belum
+      dilaporkan. Ini cocok dengan `cGk8t` (`scheduledAt: null`, terbit saat
+      itu). Perbaikan: retry ditolak (`ConflictError`) bila `scheduledAt` post
+      belum tiba dan post belum pernah Publish Now (`publishedAt` kosong), sebelum
+      delete/reset/network; retry tetap jalan bila jadwal sudah lewat. Sinkron
+      status: `SchedulePostsUseCase` membatalkan post Outstand (best-effort
+      `deletePost`) bila penyimpanan `outstandPostId`/status gagal setelah Outstand
+      menerima jadwal; `RetryFailedTargetUseCase` tidak lagi menandai target
+      `failed` bila hanya penyimpanan `retryOutstandPostId` yang gagal (post sudah
+      ada di Outstand). Berkas: `schedule-posts.use-case.ts`,
+      `retry-failed-target.use-case.ts`, `RetryTargetRecord` (+`postScheduledAt`,
+      `postPublishedAt`), `lib/repositories/publishing/publishing.repository.ts`.
+      **Diputuskan King Rezi (2026-11-05): TOLAK.** Retry untuk post terjadwal masa
+      depan ditolak (`ConflictError`, perilaku kode saat ini); tidak dijadwalkan
+      ulang, jadi method repository baru tidak diperlukan. Retry atas post yang
+      jadwalnya sudah lewat tetap terbit langsung. Belum di-commit.
+- [ ] **T-195.4** Tes regresi, lalu verifikasi di staging **tanpa akun nyata**.
+      Bagian tes regresi selesai (2026-11-04): tes batas publik sudah ada untuk
+      guard 30 hari (`SchedulePostsUseCase`), penolakan Retry post terjadwal
+      (`RetryFailedTargetUseCase`), dan pencatatan body 400 (`outstand-http-client`);
+      ditambah satu tes adapter (`schedulePost` jadwal jauh, 400 mempertahankan
+      detail Outstand, tidak retryable, `scheduledAt` tetap terkirim). Body 400 di
+      tes itu SIMULASI, bukan teramati. **Not yet proven:** pembuktian penyebab 400
+      dari body asli TIDAK dilakukan. `OUTSTAND_API_KEY` di env local terbukti (list
+      akun, hanya baca) terhubung ke org berisi akun nyata Cook It Real Good
+      (Facebook, Pinterest, TikTok, Instagram x2, YouTube), bukan E2E Sandbox,
+      sehingga tidak ada panggilan tulis ke Outstand. Butuh kredensial org E2E
+      Sandbox yang terbukti hanya berisi akun Sandbox, lalu jadwalkan > 30 hari
+      lewat adapter dan baca body 400.
+      **Diputuskan King Rezi (2026-11-05):** tidak ada org E2E Sandbox di
+      Outstand, jadi pembuktian ditunda. Kode dan tes regresi dianggap selesai;
+      T-195.2 dan T-195.4 tetap terbuka sampai ada org Sandbox (atau tenant uji)
+      dengan akun uji. Sementara itu pencatatan T-195.1 akan menangkap body 400
+      bila terulang di staging. Pertanyaan T-195.3 (Retry post terjadwal masa
+      depan: tolak atau jadwalkan ulang) diputuskan 2026-11-05: tolak (lihat
+      T-195.3); tes penolakan di T-195.4 sudah sesuai keputusan itu.
+
+**Temuan investigasi baca-saja, Jalur C gelombang 8 (2026-11-05).** Sumber: Supabase
+staging (SELECT), Outstand `get_post`/`list_posts`, `real-outstand-adapter.ts`.
+Tidak ada tulis ke Outstand maupun DB.
+
+- Terbukti (dari bacaan): `schedulePost` dan `publishNow` memakai `createPost`
+  yang sama dan membangun body yang sama (`containers[].media` bila ada media),
+  bedanya hanya `scheduledAt`. Post `cGk8t` (Facebook, satu media PNG) terbit
+  lewat jalur tanpa `scheduledAt` dengan payload media yang sama, jadi bentuk
+  media dan akun Facebook diterima Outstand. Waktu: `a2459502` gagal
+  04:55:47, `cGk8t` dibuat 04:56:17 (30 detik sesudahnya), cocok dengan jalur
+  Retry di T-195.3.
+- Terbukti: Outstand tidak menyimpan post apa pun dari tiga percobaan gagal
+  (`list_posts` sejak 2026-11-03 hanya memuat `cGk8t`, dua post Instagram
+  terjadwal, dan post impor). Sejalan dengan 400 yang menolak sebelum membuat
+  post, bukan dengan kegagalan sebagian.
+- Korelasi: ketiga kegagalan (Facebook, satu media, `post` x2 dan `reel` x1)
+  berjadwal 39 sampai 92 hari. Dua penjadwalan sukses di hari yang sama (`IlP62`,
+  `RNjZy`, Instagram, tanpa media) berjadwal 29 hari 22 jam, di dalam batas 30
+  hari. Jadi `scheduledAt` > 30 hari adalah penjelas yang paling hemat, tetapi
+  tercampur dengan "ada media" dan "Facebook": tidak ada data penjadwalan
+  bermedia atau Facebook dalam 30 hari.
+- Not yet proven: body 400 asli (pesan galat tidak pernah tercatat sebelum T-195.1),
+  apakah Reel Facebook bermasalah sendiri (satu sampel, tertutup oleh faktor
+  jadwal), dan apakah penjadwalan Facebook bermedia dalam 30 hari berhasil.
+  Pembuktian membutuhkan uji tulis; usulan uji terkecil: di org Sandbox, jadwalkan
+  (a) Facebook `post` + media dengan jadwal +7 hari (harus sukses), (b) hal yang
+  sama +45 hari (harus 400, baca body lewat T-195.1), (c) Reel +7 hari. Setelah
+  itu hapus ketiganya. Tidak dijalankan: tidak ada org Sandbox.
+- Tidak ada perubahan kode di sesi ini.
+
+**Uji tulis langsung ke Outstand (2026-11-05, izin King Rezi di chat, dijalankan sesi utama lewat tool MCP, bukan lewat aplikasi).** Akun: Instagram `turanilkerl` (`IDveX`, satu-satunya akun cocok "turan"; kecocokan dengan workspace E2E tidak dicek lewat DB). Tiga post maksimal, semuanya dihapus; `list_posts` sesudahnya kosong.
+
+- (a) Instagram post + satu gambar JPG (23 KB), jadwal +7 hari: **sukses terjadwal** (`1EaM9`; `get_post`: `status: pending`, `publishedAt: null`, antrean publikasi terisi). Dihapus.
+- (b) uji pertama jadwal +45 hari: **ditolak validasi tool MCP** sebelum request keluar ("scheduledAt cannot be more than 30 days in the future"). Ini mengonfirmasi batas 30 hari di sisi Outstand, tetapi bukan body 400 asli dari `/v1/posts`: body itu tetap belum teramati. Atas koreksi King Rezi, (b) seharusnya di bawah 30 hari: diulang dengan jadwal +29 hari (2026-12-04T06:30:00Z), gambar yang sama: **sukses terjadwal** (`e98it`, `status: pending`, `publishedAt: null`, antrean terisi). Dihapus.
+- (c) Instagram Reel (video MP4 6,7 MB), jadwal +7 hari: **sukses terjadwal** (`IlgrC`). Dihapus.
+- Bukti tambahan: media, akun Instagram, dan format video bukan penyebab 400 untuk jadwal dalam 30 hari. Tidak diuji: Facebook (post, Reel) bermedia dalam 30 hari. Dugaan jadwal > 30 hari tetap penjelas paling hemat dan kini diperkuat deskripsi batas Outstand, tetapi belum terbukti sebagai penyebab 400 di jalur aplikasi.
+
+**Aturan sampai tiket ini selesai:** jangan menguji post Scheduled di workspace
+yang punya akun sosial nyata; pakai E2E Sandbox.
+
+---
+
+### T-196 · RLS disabled on 8 `public` tables exposed to anon and authenticated roles (KI-106)
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (2026-11-27; migration applied to the shared staging DB and verified; sign-in after the migration not yet observed) |
+| **Mode** | HITL (T-196.1 diputuskan King Rezi; sisanya AFK setelah itu) |
+| **Domain** | database, keamanan |
+| **Spec** | tidak ada |
+| **Docs** | KI-106, ADR-167, `product-discovery/05-architecture/database-strategy.md`, `mcp_*` (pola policy `app_runtime` di T-151), advisor Supabase `rls_disabled` |
+| **Terkait** | T-189.1, T-189.4 |
+| **Depends** | keputusan King Rezi: policy per tabel, dan apakah koneksi aplikasi memakai `app_runtime` atau pemilik |
+
+**Ditemukan (2026-11-03)** lewat advisor Supabase pada DB staging
+(`ndcrkzqgqukqfmekgoze`): RLS nonaktif pada `_prisma_migrations`, `identity_user`,
+`identity_session`, `identity_account`, `identity_verification`, `workspaces`,
+`background_jobs`, `outstand_webhook_events`.
+
+**Not yet proven saat ditemukan (2026-11-03; sebagian sudah dibuktikan di T-196.1, lihat Hasil dan daftar Not yet proven di bawah):** advisor hanya melaporkan RLS mati.
+Apakah data benar-benar terbaca bergantung pada grant ke `anon`/`authenticated`
+dan pada eksposur schema `public` lewat PostgREST; itu belum diuji. Kunci publik
+Supabase biasanya sudah dikirim ke browser untuk Realtime dan Storage
+(AGENTS.md #6), jadi keterpaparannya mungkin tinggi, tetapi belum diperiksa.
+Apakah tabel yang sama juga tanpa RLS di production belum diketahui (belum ada).
+Agen tidak mengubah apa pun.
+
+**Catatan:** mengaktifkan RLS tanpa policy memblokir semua akses non-pemilik,
+termasuk login Better Auth bila aplikasi tersambung sebagai peran non-pemilik
+(mis. `app_runtime`). Jangan mengaktifkan RLS pada tabel mana pun sebelum
+T-196.1 dan T-196.2 selesai.
+
+- [~] **T-196.1** Buktikan keterpaparan: baca tabel itu sebagai `anon` dan
+  `authenticated` (hanya baca, tanpa mengubah data) dan periksa grant serta
+  eksposur PostgREST. Hasilnya menentukan prioritas.
+
+      **Hasil (2026-11-04, DB staging `ndcrkzqgqukqfmekgoze`, hanya baca,
+          tanpa mencetak isi baris):**
+
+          - Grant: `anon` dan `authenticated` punya `USAGE` pada schema `public` dan
+            privilege penuh (SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES,
+            TRIGGER) pada kedelapan tabel itu. Jadi bukan hanya baca; secara grant,
+            tulis dan hapus juga terbuka (tulis tidak diuji).
+          - Baca sebagai peran (transaksi `begin read only` + `set local role` +
+            `rollback`, hanya `count(*)`): **terbaca oleh `anon` dan `authenticated`**
+            pada ke-8 tabel. Jumlah baris: `_prisma_migrations` 68, `identity_user` 4,
+            `identity_session` 43, `identity_account` 4, `identity_verification` 0,
+            `workspaces` 2, `background_jobs` 2715, `outstand_webhook_events` 0.
+            Dua tabel kosong tidak membuktikan apa-apa selain grant.
+          - Kontrol: `workspace_members` (RLS aktif) terbaca 0 baris oleh kedua
+            peran, jadi RLS memang bekerja di tabel lain dan perbedaannya nyata.
+          - Seluruh tabel `public` lain (RLS aktif) juga punya grant penuh ke kedua
+            peran; hanya RLS yang menahannya.
+          - Eksposur PostgREST: `rolconfig` `authenticator` tidak memuat
+            `pgrst.db_schemas`, jadi tidak ada pembatasan di tingkat peran DB; nilai
+            sebenarnya (pengaturan Data API dashboard) tidak terbaca lewat MCP.
+            Schema `public` berlaku sebagai default PostgREST.
+          - Production: tidak disentuh dan tidak ditentukan.
+
+          **Not yet proven:** (a) GET PostgREST nyata dengan kunci publishable
+          (bukti uji lewat HTTP; peran DB sudah terbukti, jalur HTTP belum), (b)
+          apakah Data API aktif dan `public` terekspos di dashboard staging, (c)
+          uji tulis (sengaja tidak dilakukan), (d) kondisi production, (e) apakah
+          isi `identity_session`/`identity_account` memuat token yang dapat dipakai
+          (isi tidak dibaca). Dugaan kuat: keterpaparan tinggi bila Data API aktif;
+          prioritas tertinggi `identity_session`, `identity_account`,
+          `identity_verification`, `identity_user`, lalu `workspaces`,
+          `background_jobs`, `outstand_webhook_events`, `_prisma_migrations`.
+
+- [x] **T-196.2** Keputusan King Rezi: peran koneksi aplikasi (pemilik atau
+      `app_runtime`), policy per tabel, dan urutan; tulis policy beserta
+      langkah rollback untuk tiap tabel sebelum satu pun diubah.
+
+      **Decided by King Rezi (2026-11-27):**
+      - Facts checked first (staging, read only): the app connects as `postgres` through Supavisor (6 sessions, no `app_runtime` session seen); `postgres` owns all 8 tables and has `BYPASSRLS`; `app_runtime` exists, has no `BYPASSRLS`, and holds SELECT/INSERT/UPDATE/DELETE on all 8; the browser only uses Realtime `postgres_changes` on `notifications` and `publishing_posts` (the only `public` tables in `supabase_realtime`); no Supabase JS `.from()` reads these 8 tables.
+      - **Pattern: ADR-141** (as on `mcp_*`): `ENABLE ROW LEVEL SECURITY` plus one `FOR ALL TO app_runtime USING (true) WITH CHECK (true)` policy per table, guarded by `IF EXISTS` on the role; no policy for `anon`/`authenticated` (default deny). Grants are not revoked. Recorded as **ADR-167** (extends the ADR-141 scope, as ADR-152 did; the AI first said no ADR was needed and corrected that the same day).
+      - **Rollout: one migration for all 8 tables** (replaces the per-table plan in T-196.3), followed by sign-in, publish, webhook, and job-runner checks on staging and the Supabase advisor.
+      - **Apply:** the AI writes the migration, tests, and a rollback script and opens a PR to `staging`; after merge King Rezi runs `bun run db:deploy`; the AI then verifies.
+      - Rollback: per table `DROP POLICY IF EXISTS ...; ALTER TABLE ... DISABLE ROW LEVEL SECURITY;` (written into the migration PR).
+- [x] **T-196.3** (2026-11-27: migration `20261127100000_t196_enable_rls_exposed_tables` applied by King Rezi with `db:deploy` at 07:27:01 UTC, before PR 312 was merged. **Correction:** the app connects as `app_runtime` (no BYPASSRLS), not `postgres` as first assumed from one `pg_stat_activity` snapshot, so the `app_runtime` policies are what keep it working. Evidence: the opt-in integration test (`T196_RLS_DB_TEST=1`) passes 4/4 on the shared DB: RLS on and exactly one policy, for `app_runtime`, on each table; `anon`/`authenticated` have no BYPASSRLS; the app reads all eight tables and an insert into `identity_verification` succeeds (rolled back). Live read check as `postgres` switching roles: `anon` and `authenticated` read 0 rows in every table while the owner reads real rows (identity_session 93, background_jobs 12 492, _prisma_migrations 79). Staging after the migration: job runner 200 at 07:28, 6 new `background_jobs` rows written, Outstand webhook 200 at 07:27:15, no permission or RLS errors in the Railway logs. Not yet proven: a sign-in after the migration (no session created since) and publishing.) Migrasi RLS per tabel (mulai dari tabel dengan dampak login
+      terkecil), uji sign-in dan alur utama di staging setelah tiap tabel, dan
+      rollback bila gagal.
+- [x] **T-196.4** Ulangi advisor Supabase dan catat hasil. (2026-11-27, 07:29 UTC: the `rls_disabled_in_public` finding is gone. The advisor now reports a separate issue: 8 `SECURITY DEFINER` functions in `public` that `anon` and `authenticated` can call through `/rest/v1/rpc/` (lints 0028, 0029), recorded as KI-110 / T-312.)
+
+---
+
+### T-197 · Instagram and other platforms can be scheduled or published without media (KI-107)
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code) 2026-11-03; Verification `staging`: butir staging di T-189 (ADR-161) |
+| **Domain** | publishing, draft editor, MCP |
+| **Spec** | tidak ada |
+| **Docs** | KI-107, ADR-154 (mengamandemen ADR-121), `content-format-matrix.ts`, `Modal.tsx` |
+| **Terkait** | T-198, T-195, T-200 (aturan jenis media Reel) |
+| **Depends** | rancangan UI dikonfirmasi King Rezi (aturan 10 `AGENTS.md`) |
+
+**Ditemukan (2026-11-03)** oleh King Rezi: Instagram bisa dijadwalkan tanpa gambar.
+Penyebab: `MEDIA_COUNT_BOUNDS_BY_FORMAT` menetapkan `Post` min 0 untuk semua platform (ADR-121).
+
+**What to build (ADR-154 poin 1 dan 3):**
+
+- [x] **T-197.1** `🟡 Done (code) (2026-11-03)` Minimum media per pasangan platform + format di
+      `content-format-matrix.ts`: Instagram (Post/Reel/Story), Facebook Reel/Story,
+      Pinterest Pin, TikTok, YouTube wajib ≥1; Facebook Post, LinkedIn, Threads, X
+      boleh 0. Fungsi agregat menerima `{platform, format}`; tes unit per platform.
+- [x] **T-197.2** `🟡 Done (code) (2026-11-03)` Tegakkan di `scheduleDraftAction`, `publishNowAction`, dan jalur
+      MCP `schedule_posts`; draft tetap boleh tanpa media.
+- [x] **T-197.3** `🟡 Done (code) (2026-11-03)` Mirror di `Modal.tsx`: Alert inline (teks menyebut platform),
+      Publish Now dan Schedule disabled. Mengikuti rancangan yang sudah dikonfirmasi.
+- [x] **T-197.4** `🟡 Done (code) (2026-11-03)`: review Ridwan dan QA Najwa selesai; tampilan browser lokal dicek King Rezi. Belum Verified (staging). Tes regresi, review Ridwan, QA Najwa; verifikasi staging tanpa
+      akun nyata.
+
+**Not yet proven (jangan diasumsikan):**
+
+- TikTok dan YouTube wajib media: keputusan King Rezi, bukan kalimat eksplisit
+  di dokumen Outstand.
+- Instagram wajib media: kesimpulan dari dokumen Outstand dan Meta, tidak ada
+  kalimat "tanpa media ditolak".
+- Jenis media sekarang ditegakkan hanya untuk Reel Facebook dan Instagram (wajib tepat satu video, T-200, ADR-155 addendum B.1). Untuk Instagram aturan ini belum terbukti di dokumen Outstand (tidak eksplisit) dan belum diuji di akun nyata; Facebook eksplisit di dokumen. Jenis media untuk YouTube (harus video), TikTok, dan platform lain tetap belum ditegakkan; hanya jumlah.
+
+---
+
+### T-198 · Scheduling is limited to 30 days ahead (Outstand limit) (KI-105)
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code) 2026-11-03; Verification `staging` (T-189, ADR-161); T-198.4 diputuskan 2026-11-12 |
+| **Domain** | publishing, draft editor, MCP |
+| **Spec** | tidak ada |
+| **Docs** | KI-105, ADR-154, `schedule-time-constraints.ts`, `Modal.tsx`, T-108 |
+| **Terkait** | T-195, T-197 |
+| **Depends** | rancangan UI dikonfirmasi King Rezi (aturan 10 `AGENTS.md`) |
+
+Dokumen Outstand "Create a post": `scheduledAt` lebih dari 30 hari ke depan
+mengembalikan HTTP 400 dan tidak ada post terbentuk. Dugaan kuat penyebab 400 di
+T-195; belum terbukti sampai pesan 400 terbaca (T-195.1 di staging).
+
+- [x] **T-198.1** `🟡 Done (code) (2026-11-03)` Batas atas jadwal di `schedule-time-constraints.ts` (sekarang +30
+      hari) beserta pesan; tes unit termasuk tepat di batas.
+- [x] **T-198.2** `🟡 Done (code) (2026-11-03)` Tegakkan di server untuk Draft Editor, `schedule_posts` MCP,
+      dan reschedule.
+- [x] **T-198.3** `🟡 Done (code) (2026-11-03)` `Modal.tsx`: Alert inline, tombol Schedule disabled, dan hari di
+      luar 30 hari disabled di popover kalender. Mengikuti rancangan terkonfirmasi.
+- [x] **T-198.4** `✅ Done (2026-11-12)` Putuskan nasib post `Scheduled` lama yang jadwalnya lewat 30 hari
+      (nyata atau tidak ada). Cek data staging dulu; jangan diasumsikan.
+      Hasil (SQL baca-saja di DB staging, 2026-11-12): 2 post `scheduled`, keduanya 2026-12-03 03:00 UTC, 0 post lewat 30 hari. Post lama tidak ada, jadi tidak ada yang perlu dimigrasi atau dibatalkan. Foto keadaan saat itu; post yang dijadwalkan sebelum batas 30 hari berlaku tidak ditemukan.
+- [x] **T-198.5** `🟡 Done (code) (2026-11-03)`: review Ridwan dan QA Najwa selesai; tampilan browser lokal dicek King Rezi. Belum Verified (staging). Tes regresi, review, QA; verifikasi staging tanpa akun nyata.
+
+---
+
+### T-208 · Save as Draft from Queue can leave the user on Queue because a Realtime server action cancels the redirect (KI-108)
+
+> **Tracker:** GitHub issue #348 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
+| Field | Value |
+| --- | --- |
+| **Status** | 🟡 Perbaikan di `staging`; bukti browser Realtime aktif untuk Queue, Calendar, dan Drafts (3 run hijau, gelombang 9). Mekanisme router Next dibaca sebagian (sebab macetnya belum terbukti) dan Schedule/Publish Now hanya tes unit, jadi belum ✅; Verified (staging) ikut gelombang S-005 |
+| **Mode** | AFK |
+| **Domain** | publishing, draft editor, realtime |
+| **Spec** | tidak ada (menghalangi penutupan gelombang 0 S-005 lewat T-199.4 dan T-207.2) |
+| **Docs** | KI-108, ADR-054, ADR-094 (poin 5), `useDraftEditorForm.ts` (`finishTerminalAction`), `QueueScreen.tsx` (`handlePublishingPostChange`), E2E S4 |
+| **Terkait** | T-199, T-207 |
+| **Depends** | tidak ada. Perbaikan perilaku tanpa perubahan tampilan, jadi tidak butuh rancangan baru (aturan 10 `AGENTS.md`: bukan perubahan screen atau komponen) |
+
+**Ditemukan (2026-11-04)** saat verifikasi gelombang 0 S-005 di `local` (E2E `draft-editor.e2e.ts` S4). Dari `/publish/queue`, New Post lalu Save as Draft: dialog menutup tetapi URL tetap `/publish/queue`, bukan `/publish/drafts` (ADR-054). Gagal 4 kali berturut-turut setelah satu run yang lulus.
+
+**Bukti (rekaman jaringan, tes sementara yang sudah dihapus):**
+
+1. `saveDraftAction` selesai (POST 200). `router.push("/publish/drafts")` jalan: GET `/publish/drafts?_rsc` 200 dan chunk halaman Drafts termuat.
+2. Hampir bersamaan halaman Queue mengirim server action `getQueuePostAction` dengan ID draft yang baru dibuat (dipicu event Realtime INSERT di `QueueScreen`). Navigasi tidak pernah selesai selama lebih dari 60 detik.
+3. Dengan koneksi Realtime diblokir di tes (`routeWebSocket`), navigasi ke Drafts berhasil dan draft muncul. Itu membuktikan sebabnya.
+
+**Dugaan penyebab (belum terbukti sampai mekanismenya dibaca):** server action yang berjalan saat navigasi App Router tertunda ikut mengantre di router action queue dan menggagalkan navigasi itu. Run yang lulus kebetulan karena urutan waktu. Tidak dibandingkan dengan kode sebelum T-199; Realtime di Queue tidak disentuh T-199, jadi kemungkinan sudah ada sebelumnya. Calendar juga memakai Realtime dan belum diuji.
+
+- [~] **T-208.1** `(2026-11-04)` Sebab terbukti lewat eksperimen (Realtime diblokir: redirect berhasil; Realtime aktif: gagal), tetapi kode router Next yang menjelaskan mekanismenya tidak dibaca. `(2026-11-12, jalur A gelombang 10)` Kode router Next 16.2.10 dibaca (`apps/web/node_modules/next/dist/client/components/app-router-instance.js`, fungsi `dispatchAction`, `runAction`, `runRemainingActions`; `app-call-server.js`, `callServer`; `use-action-queue.js`, `useActionQueue`). Yang terbaca dari sumber: (1) `callServer` mengirim server action sebagai `ACTION_SERVER_ACTION` ke antrean aksi router yang sama dengan `router.push` (`ACTION_NAVIGATE`); (2) bila antrean sedang berjalan (`actionQueue.pending !== null`) dan aksi baru adalah server action, aksi itu ditaruh di ujung antrean dan baru jalan lewat `runRemainingActions` setelah aksi sebelumnya selesai (cabang `else` terakhir di `dispatchAction`); (3) arah sebaliknya, navigasi yang tiba saat server action berjalan, malah menandai server action itu `discarded` dan jalan lebih dulu; (4) `dispatchAction` dan `callServer` sama-sama memanggil `startTransition` dan `setState(deferredPromise)` pada `useState` yang sama (`useActionQueue`). Yang TIDAK terbaca: sumber hanya menjelaskan antrean, bukan mengapa navigasi yang sudah berjalan tidak pernah selesai (server action berada di belakangnya, bukan di depannya). Penjelasan yang paling cocok adalah keterkaitan transisi React (transisi server action ikut menahan commit transisi navigasi, sedangkan server action menunggu navigasi selesai), tetapi itu inferensi, bukan hasil membaca kode React, dan tidak diuji. Bahasa di komentar hook diperbarui sesuai. Bukti tambahan: `useDraftEditorForm.realtime-gate.test.tsx` (8 tes jsdom, aksi terminal nyata + hook Realtime nyata, router dimodelkan menurut antrean di atas): Save as Draft, Schedule, dan Publish Now dari layar asal yang berbeda tujuan, tidak ada server action Realtime dikirim selagi `router.push` tertunda; tidak ditahan bila cukup `refresh`; dilepas setelah 30 detik bila navigasi macet. Cek mutasi manual (kode produksi dirusak, tes harus gagal): tanpa `markTerminalNavigationPending` 7 tes baru gagal; gerbang dilewati di hook 9 tes gagal (7 baru, 2 lama); menandai juga di cabang refresh 1 gagal; batas waktu dihapus 3 gagal (1 baru: tes navigasi macet; 2 lama di tes hook Realtime dan gerbang). Tes ini membuktikan gerbang, bukan perilaku router sungguhan, jadi Schedule/Publish Now di browser tetap belum terbukti. `(2026-11-04, jalur A gelombang 4)` Ditambah tes (jsdom, tanpa browser dan tanpa Realtime sungguhan): tujuan dan penanda gerbang untuk Save as Draft, Schedule, dan Publish Now dari layar asal Queue, Calendar, dan Drafts (`useDraftEditorForm.terminal.test.tsx`, 10 tes: `router.push` hanya bila tujuan berbeda dari layar asal, `refresh` bila sama, gerbang hanya terpasang saat `push`, aksi yang ditolak server tidak memasang gerbang), dan sambungan hook bersama `usePublishingPostsRealtime` dengan gerbang nyata (`use-publishing-posts-realtime.test.tsx`, 4 tes: event langsung bila tidak ada navigasi, ditahan lalu dilepas setelah layar asal ditinggal, dibuang bila layar unmount). Karena Queue, Calendar, Drafts, dan History memakai hook yang sama, perbaikan secara struktur mencakup semuanya. Race aslinya di browser (Calendar dan Schedule/Publish Now dengan Realtime aktif) belum dibuktikan: worktree jalur A tidak punya `.env.local`, jadi aplikasi dan E2E tidak bisa dijalankan di sana. `(2026-11-05, jalur D gelombang 9)` Dibuktikan di browser dengan Realtime aktif (`local`, `next dev`, `.env.local` ditautkan; tiap tes menegaskan soket Realtime Supabase terbuka sebelum aksi, 2 soket): Save as Draft dari Calendar pindah ke Drafts dan draft muncul (S4b baru), Save as Draft dari Drafts tetap di Drafts dan draft baru muncul (S4c baru). Schedule/Publish Now tidak dijalankan (T-195 terbuka, tidak boleh menulis ke Outstand); buktinya tetap tes unit tujuan navigasi dan gerbang di atas.
+- _Catatan gelombang 9 (review Ridwan):_ S4b dan S4c hanya bukti "tidak regresi"; S4c tidak punya navigasi yang bisa dibatalkan Realtime sehingga hampir tidak mendeteksi KI-108, dan S4b belum diuji gagal tanpa perbaikan.
+- _Uji manual gerbang (2026-11-12, jalur B gelombang 10):_ gerbang `createPendingNavigationGate` dimatikan sementara di `use-publishing-posts-realtime.ts` (tidak di-commit, sudah dikembalikan) dan `draft-editor.e2e.ts -g S4` dijalankan 3 kali di `local` dengan Realtime aktif: run 1 dan 3 lulus (4 tes), run 2 S4 gagal (`toHaveURL` /publish/drafts, 35 dtk; S4b dan S4c terlewati). S4 gagal 1 dari 3 run tanpa gerbang (bukti lemah, bukan jaminan deteksi), tetapi hanya sebagian run (1 dari 3); S4b dan S4c tidak terbukti mendeteksi. Satu sampel kecil, bukan bukti kuat.
+- [x] **T-208.2** `(2026-11-04)` Perbaiki tanpa mengubah tampilan. Kandidat, urut kesukaan: (a) ambil record tunggal Realtime lewat fetch/route handler, bukan server action, sehingga tidak masuk antrean router; (b) tunda handler Realtime selama navigasi tertunda; (c) `startTransition` di `finishTerminalAction` (paling rapuh). Event Realtime hanya membawa `{postId, eventType}` (ADR-094 poin 5), jadi menyaring berdasarkan status butuh mengubah bentuk event dan tidak dipilih bila tidak perlu. Pilihan akhir dicatat di sini.
+- [x] **T-208.3** `(2026-11-04)` Tes unit untuk perilaku handler yang diubah. Regresi perilaku dibuktikan di E2E S4 (lulus berulang di `local`, minimal tiga run berturut-turut).
+- [x] **T-208.4** `(2026-11-04)` `typecheck`, `lint`, dan tes hijau; review Ridwan tanpa pelanggaran keras (tiga saran, dua diperbaiki, lihat bawah). Verified (staging) ikut gelombang S-005 (ADR-153). `(2026-11-05, jalur D)` `typecheck`, `lint`, dan 2.466 tes unit hijau; Verified (staging) tetap menunggu gelombang S-005.
+
+**Catatan implementasi (2026-11-04):** dipilih varian (b) yang diperluas di hook bersama, bukan (a). `finishTerminalAction` menandai navigasi tertunda (`markTerminalNavigationPending()`, hanya di cabang `router.push`, mencatat path layar asal); `usePublishingPostsRealtime` menahan event lewat `createPendingNavigationGate` selama path saat ini masih layar asal dan belum lewat 30 detik, lalu memprosesnya bila batas waktu lewat atau membuangnya saat layar unmount (navigasi berhasil). Berkas: `lib/navigation/pending-terminal-navigation.ts` (+ tes, 13 tes), `lib/hooks/use-publishing-posts-realtime.ts`, `useDraftEditorForm.ts`. Tidak ada perubahan tampilan, skema, atau server action.
+
+**Review Ridwan (2026-11-04, commit f1b3fde1):** nol pelanggaran keras. Tiga saran: (1) penanda yang dibersihkan hanya saat ada event bisa menahan Realtime layar lain sampai batas waktu: diperbaiki, penanda kini berakhir begitu path bukan layar asal lagi; (2) batas 8 detik melepas event ke jalur pemicu bug saat navigasi lambat: batas dinaikkan ke 30 detik, tetap bukan jaminan bila navigasi macet lebih lama; (3) komentar hook menyebut dugaan sebagai fakta: diperbaiki jadi "diduga". Tugas gerbang yang melempar error kini ditangkap agar tugas lain tetap jalan.
+
+**Bukti (local, `next dev`):** S4 sebelum perbaikan gagal 4 dari 4 run setelah satu run lulus; sesudah perbaikan (dan sesudah revisi review) lulus 3 dari 3 run terpisah dan dalam spec penuh `draft-editor.e2e.ts` (13 passed, S2 gagal sesuai `test.fail`). `typecheck`, `lint`, dan 2.239 tes unit hijau.
+
+**Bukti jalur D (2026-11-05, local, `next dev`, Realtime aktif):** `bunx playwright test draft-editor.e2e.ts -g S4` (S4, S4b, S4c) lulus 3 run terpisah berturut-turut (4 passed tiap run, termasuk setup login). Hanya `local`, bukan staging.
+
+**Not yet proven (jangan diasumsikan):**
+
+- Schedule/Publish Now dengan Realtime aktif di browser: tidak diuji karena memanggil Outstand (T-195 terbuka); hanya tes unit. Tes S4b/S4c belum diuji gagal tanpa perbaikan, jadi kekuatan deteksinya terhadap race tidak terukur (Save as Draft dari Queue sebelum perbaikan gagal 4 dari 4, lihat atas).
+- Event Realtime yang ditahan sampai 30 detik berarti layar bisa basi bila navigasi gagal; belum diuji dengan navigasi yang gagal sungguhan.
+- Tes integrasi hook `usePublishingPostsRealtime` dengan gerbang sekarang ada (supabase dan fetch dipalsukan); sambungan ke Realtime sungguhan tetap hanya terbukti lewat E2E S4.
+- Jalur `router.refresh()` (Schedule dari Queue ke Queue) mungkin punya balapan serupa dan tidak ditutup gerbang; tidak ada bukti, belum diuji.
+
+- Mekanisme persis (T-208.1) dan apakah staging (build produksi) ikut terkena. Spec staging 13 tes lulus dua kali pada 2026-11-03, jadi di staging kemungkinan bergantung pada waktu.
+- Apakah bug ada sebelum T-199.
+
+---
+
+### T-311 · Outstand never delivers webhooks to staging, so expired accounts are not flagged for reconnect (KI-109)
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (docs, PR 315) and Verified (staging) 2026-11-27: webhook registered, signed test 200, a real `post.published` delivered and processed (T-311.2, T-313). Not yet seen: a real `account.token_expired` or `post.error` |
+| **Mode** | HITL (T-311.1 is done by King Rezi; T-311.2 and T-311.4 are AFK after that) |
+| **Domain** | publishing (Outstand webhook), workspace (connected accounts), infrastructure |
+| **Spec** | none |
+| **Docs** | KI-109, ADR-040, ADR-099, T-026, T-015, `apps/web/src/app/api/webhooks/outstand/route.ts`, `outstand-webhook-processor.ts` (`handleAccountTokenExpired`), `product-discovery/05-architecture/integration-layer.md` |
+| **Related** | T-026 (webhook handler), T-015 (reconnect state), T-027 (JOB-07 publish outcome polling), T-196 (`outstand_webhook_events` RLS) |
+| **Depends** | King Rezi access to the Outstand dashboard for the staging organization |
+
+**Found (2026-11-27)** by King Rezi: Outstand's dashboard showed "1 social account needs reconnecting" for Instagram `@turanilkerl` (E2E Sandbox workspace), but Postific showed the account as healthy.
+
+**Evidence (read only, nothing changed):**
+
+1. Staging DB: `workspace_connected_accounts` row for `turanilkerl` (`outstand_account_id` `IDveX`) has `status = active`, `reconnect_required = false`.
+2. Postific learns about an expired account only from the `account.token_expired` webhook. There is no polling of account health.
+3. Staging DB: `outstand_webhook_events` has **0 rows ever** (also 0 on 2026-11-04 in T-196.1). The route stores every event that passes the signature check before it answers, so not one real webhook has been accepted on staging.
+4. Railway staging `web`, HTTP metrics for path `/api/webhooks/outstand`: **0 requests in the last 7 days** (no 2xx, 4xx, or 5xx). Control: `/api/jobs/run` on the same service shows about 1,090 requests in 24 hours, so the path filter works.
+5. No document or ticket records registering the staging webhook URL in Outstand. The T-026 tests (2026-09-07) sent hand-made requests to a local server, not real Outstand traffic.
+
+**Root cause (strong inference):** Outstand is not configured to send webhooks to the staging URL. A wrong signing secret is ruled out as the main cause, because a wrong secret would still show 401 requests in the Railway metrics. Not yet proven: what the Outstand dashboard actually holds (the Outstand MCP server did not connect in this session).
+
+**Confirmed (2026-11-27, Outstand dashboard, organization Insvire, Developer → Webhooks, viewed in King Rezi's Chrome):** the page says "No webhooks configured". The Create Webhook modal does have Endpoint URL and Signing Secret fields; Chrome autofill had put an email address into Endpoint URL and a saved value into Signing Secret, which is why Outstand answered "please enter valid url". Nothing was saved.
+
+**Impact:** besides missed reconnect flags, `post.published` and `post.error` never arrive either. Publish outcomes still update through the JOB-07 polling fallback (T-027), which is why publishing looked fine.
+
+- [x] **T-311.1** (2026-11-27, done by King Rezi) (King Rezi, Outstand dashboard) Check the webhook settings for the staging organization (sidebar Developer → Webhooks → Add Webhook; clear any browser autofill in Endpoint URL and Signing Secret first). Register `https://web-staging-60d7.up.railway.app/api/webhooks/outstand` for `post.published`, `post.error`, and `account.token_expired`. King Rezi said on 2026-11-27 that `OUTSTAND_WEBHOOK_SECRET` was never set. Outstand does not generate the secret: per https://www.outstand.so/docs/webhooks the optional "Signing Secret" field is filled in by the user. Generate one random value, put the same value in the Outstand form and in `OUTSTAND_WEBHOOK_SECRET` on Railway staging `web`. Do T-311.5 first, or every signed webhook is rejected.
+- [x] **T-311.5** (2026-11-27, branch `fix/outstand-webhook-signature-prefix`, not committed yet) (code, AFK) Accept Outstand's signature format. Outstand docs (https://www.outstand.so/docs/webhooks, read 2026-11-27): header `X-Outstand-Signature: sha256=<hex>`, HMAC-SHA256 of the raw body. `verify-webhook-signature.ts` compares the whole header to the bare hex and has no `sha256=` handling, so every real signed webhook would get 401. Strip the `sha256=` prefix (keep accepting bare hex), add unit tests for both forms, and keep the timing-safe comparison. Done: `verify-webhook-signature.ts` trims the header, strips a case-insensitive `sha256=` prefix, and compares lowercase hex with `timingSafeEqual`. 4 new unit tests (prefixed, mixed case with whitespace, prefixed with wrong secret, empty `sha256=`); 9/9 verifier tests and 7/7 route tests green, `typecheck` and `lint` clean. Mutation check: with the prefix strip removed, the 2 positive prefixed tests fail. Not yet proven: a real signed request from Outstand (T-311.2).
+- _Progress (2026-11-27):_ King Rezi created "Staging Postific Webhook" in Outstand (enabled; events `post.published`, `post.error`, `account.token_expired`, plus `comment.received`, which Postific stores as `ignored_unknown_event`; see the note below). Fix PR 310 deployed to staging (deploy `6ed2989f`, Success 04:31 UTC). A dashboard "Send test" at 06:28:52 UTC reached `/api/webhooks/outstand` (UA `Outstand-Webhooks/1.0`) and got 401: the new `OUTSTAND_WEBHOOK_SECRET` is still a **staged, undeployed** change in Railway staging (patch `2366538a`), so the live service still runs the old value. Next: deploy the staged change, then Send test again and expect 200 plus one `test` row in `outstand_webhook_events`.
+- _Note on `comment.received`:_ comment events are stored in full (`raw_body`) in `outstand_webhook_events`, which has RLS disabled and is readable with the public key on staging (KI-106 / T-196). Comment text from real audiences will land there until T-196 is fixed or the event is unticked. Using comment events needs a new ADR (ADR-040 / IL-D09).
+- [x] **T-311.2** (2026-11-27, done for `post.*`; `account.token_expired` still unseen: signed delivery proven. After the staged `OUTSTAND_WEBHOOK_SECRET` was deployed (deploy `0d12ac23`, Success 06:30 UTC), "Send test" returned `Test successful! Status: 200` and one row `event_type = test`, `status = processed` appeared in `outstand_webhook_events` at 06:31:54 UTC. First real (non-test) delivery: a `comment.received` at 07:27:15 UTC got 200 and was stored as processed (ignored by design). **Real `post.published` delivery proven (2026-11-27, 09:08:15 UTC):** King Rezi published an Instagram Story on `@turanilkerl` from the staging app at about 09:07 UTC; Outstand's `post.published` event (post `CqEjv`) arrived 59 seconds later and was stored with a valid signature. It was stored as `failed` ("tidak membawa post id"): the parser read `data.id` while Outstand sends `data.postId`. Fixed in T-313 (PR 314) and verified: a post published after the fix deployed was stored as `processed` (T-313.3). **Processing proven after the T-313 fix (2026-11-27, 09:23 UTC):** a new Story on `@turanilkerl` produced a real `post.published` row with `status = processed`. Not yet proven: a real `account.token_expired` or `post.error` event. Outstand does not re-send the earlier `@turanilkerl` expiry, so that account stays unflagged in Postific until it is reconnected.) Prove delivery on staging: a real event appears in `outstand_webhook_events` and a 2xx shows in the Railway metrics for the path; `@turanilkerl` becomes `reconnect_required = true` (if Outstand re-sends the expiry or it expires again) and the Owner gets a notification. Then King Rezi reconnects the account.
+- [x] **T-311.3** (2026-11-27, closed as not needed by King Rezi) Add a fallback so a missed webhook cannot hide an expired account, for example reading account health from Outstand during an existing sync job. King Rezi decided not to build it: the registered webhook is trusted to flag expired accounts. No ADR, no code. Findings kept for a later revisit: Outstand has `GET /v1/social-accounts/{id}/health` (per account, returns `data.healthy` and `data.errorCode` of `unauthorized`, `forbidden`, `rate_limited`, `network_error`, or `unknown`; on a 401 it tries one token refresh and saves the new tokens), and `GET /v1/social-accounts` has only `isActive` (not documented as an expiry state). The docs do not say how often `account.token_expired` is sent or whether it repeats. Outstand's webhook delivery log for the earlier `@turanilkerl` expiry was not checked, so it is unknown whether the event was never sent or was rejected with 401 before the secret deployed (06:30 UTC).
+- _Manual data fix (2026-11-27, King Rezi's request, staging DB, not through the app):_ `workspace_connected_accounts` row `344ea96c-4188-4815-8505-8fb5d886f520` (`@turanilkerl`, `outstand_account_id` `IDveX`) set to `reconnect_required = true` (`status` stays `active`) so Settings → Connected Accounts shows "Perlu Reconnect" and the Reconnect button. Reason: Outstand did not re-send the earlier expiry, so Postific never flagged it. King Rezi still has to click Reconnect and log in to Instagram again.
+- [x] **T-311.4** (2026-11-27, PR 315) Write the webhook registration step into the deploy documentation so production (T-088, KI-028) is set up the same way. Done: new section "Outstand Webhook Registration (per environment)" in `product-discovery/06-engineering/deployment-infrastructure.md`, and a pointer from the `OUTSTAND_WEBHOOK_SECRET` row in `environment-management.md`.
+
+---
+
+### T-312 · Public roles can call eight SECURITY DEFINER functions through the Data API (KI-110)
+
+| Field | Value |
+| --- | --- |
+| **Status** | 🟡 In Progress (found 2026-11-27 by the Supabase advisor after T-196; T-312.1 and T-312.2 done 2026-11-30, T-312.3 SQL applied to staging by hand 2026-11-30 with King Rezi's approval; open: sign-in, invitation, Realtime, cron and webhook checks) |
+| **Mode** | HITL (which functions the browser needs is a decision for King Rezi), then AFK |
+| **Domain** | database, security |
+| **Spec** | none |
+| **Docs** | KI-110, ADR-099 (system-context lookups), ADR-167, Supabase lints 0028 and 0029 |
+| **Related** | T-196 (KI-106), T-026 (webhook lookups) |
+| **Depends** | none |
+
+**Found (2026-11-27)** by the Supabase security advisor right after T-196: these `public` functions are `SECURITY DEFINER` and executable by `anon` and `authenticated` through `/rest/v1/rpc/<name>`, so they run with the owner's rights for anyone holding the public key:
+
+- `analytics_list_active_connected_accounts()`
+- `import_list_accounts_for_periodic_sync()`
+- `webhook_find_account_owner_by_outstand_account_id(text)`
+- `webhook_find_post_targets_by_outstand_post_id(text)`
+- `current_user_email()`, `current_user_workspace_ids()`
+- `has_accepted_invitation(uuid, text, text)`, `is_first_member_of_workspace(uuid)`
+
+**Findings (T-312.1, 2026-11-30, read only, staging project `ndcrkzqgqukqfmekgoze`, confirmed through `get_project_url` and ADR-081).** All eight are owned by `postgres`, `SECURITY DEFINER`, `STABLE`, `search_path=public`, and `anon` plus `authenticated` hold EXECUTE (checked with `has_function_privilege`). The first four have no `PUBLIC` grant (explicit grants to `anon`, `authenticated`, `service_role`, `app_runtime`). The last four also have a `PUBLIC` grant, so revoking from `anon` alone would not remove access (`anon` still inherits it through `PUBLIC`). All eight bodies are a single `SELECT`, so none can write. `anon` result was proven by calling each inside `BEGIN; SET LOCAL ROLE anon; ...; ROLLBACK;` and returning counts only.
+
+| Function | Callers | Used by RLS / Realtime | `anon` got (proven) | Risk |
+| --- | --- | --- | --- | --- |
+| `analytics_list_active_connected_accounts()` | `workspace.repository.ts` (Prisma, `app_runtime`); no `.rpc(` call in `apps/web/src` | No | 5 rows (every active account, all workspaces; direct table read as `anon` returned 0 rows) | High: bypasses RLS, leaks workspace ids and Outstand account ids |
+| `import_list_accounts_for_periodic_sync()` | `workspace.repository.ts`, `import-thumbnail-reference.repository.ts` (Prisma) | No | 5 rows, same data plus `platform` | High: same |
+| `webhook_find_account_owner_by_outstand_account_id(text)` | `workspace.repository.ts` (Prisma, webhook and engagement sync) | No | 1 row for a known id (workspace id, account id, owner user id, status, handle) | High: lookup by guessable id returns the owner user id |
+| `webhook_find_post_targets_by_outstand_post_id(text)` | `publishing.repository.ts`, `resolve-scheduled-post-outcome-job-handler.ts`, `outstand-post-id-locks.ts` (Prisma) | No | 1 row for a known id (post id, workspace id, author id, target ids) | High: same |
+| `current_user_email()` | Policies `workspace_invitations_own_by_email` (SELECT) and `workspace_invitations_accept_by_invitee` (UPDATE); a test | Yes, RLS on `workspace_invitations` | `NULL` (reads `app.current_user_id`, unset for `anon`) | Low: reads only the caller's own setting |
+| `current_user_workspace_ids()` | Policies `workspace_members_workspace_isolation` (SELECT, UPDATE, DELETE variants) | Yes, indirectly Realtime: the Realtime policies on `publishing_posts` (`publishing_posts_realtime_workspace_members`) and `notifications` subquery `workspace_members`, whose SELECT policy calls this function | 0 rows | Low: scoped to the caller's own setting |
+| `has_accepted_invitation(uuid, text, text)` | Policy `workspace_members_insert` (WITH CHECK); comment in `workspace.repository.ts` | Yes, RLS INSERT on `workspace_members` | `false` for an unknown tuple (not called with real data) | Medium: an existence oracle for "this user id has an accepted invitation with this role in this workspace" |
+| `is_first_member_of_workspace(uuid)` | Policy `workspace_members_insert` (WITH CHECK) | Yes, same policy | `true` for an unknown workspace id | Medium: tells whether a workspace has any member |
+
+What revoking EXECUTE would break (function privilege is checked against the invoking role, and every policy above applies to role `public`):
+- Revoke from `authenticated` on `current_user_workspace_ids`: Realtime on `publishing_posts` and any `workspace_members` read through the `authenticated` role would error ("permission denied for function") instead of filtering. This is the case the ticket feared, and it is confirmed by the policy text, not yet by a live Realtime test.
+- Revoke from `authenticated` (and from `PUBLIC`) on `current_user_email`, `has_accepted_invitation`, `is_first_member_of_workspace`: the invitation list, accept-invitation and first-member insert policies would fail for any session that runs as `authenticated`. Which role the app's Prisma sessions use for these policies was not traced here; `app_runtime` reaches the four helpers only through the `PUBLIC` grant, so a `PUBLIC` revoke would also hit `app_runtime` unless it is granted explicitly.
+- The four system lookups have no policy callers, so revoking from `anon` and `authenticated` only needs `app_runtime` to keep EXECUTE (it holds an explicit grant already). Note migration `20260925094500_restore_webhook_lookup_privileges` exists because an earlier change dropped these privileges once; the T-312.3 migration must not repeat that.
+
+Options to list for T-312.2 (decision for King Rezi, not taken here):
+- Four system lookups: (a) `REVOKE EXECUTE ... FROM PUBLIC, anon, authenticated` and keep the `app_runtime` grant (smallest change; risk is a repeat of the 2026-09-25 privilege loss, so add a test that asserts the grants); (b) move them to a schema that PostgREST does not expose (for example a `private` schema) and update the Prisma call sites (more code, stronger against a later accidental grant).
+- `current_user_workspace_ids`, `current_user_email`: (a) `REVOKE ... FROM anon` only (and from `PUBLIC` with an explicit `authenticated` and `app_runtime` grant), since `anon` gets nothing useful anyway and Realtime and RLS keep working; (b) leave them callable and accept the advisor warning with a recorded reason (low data risk).
+- `has_accepted_invitation`, `is_first_member_of_workspace`: same as above for `anon`; `SECURITY INVOKER` is not an option for either, because they must read `workspace_invitations` and `workspace_members` while those tables' own policies are in the way (the reason T-093 made them definer functions).
+- For any option: a Realtime check on staging (`publishing_posts`, `notifications`) and a sign-in plus accept-invitation check are required before and after (T-312.3).
+
+**Not yet proven:** whether Realtime and the invitation flow actually fail after a revoke (not tried, this lane applies nothing); which database role the app's Prisma sessions run as when policies evaluate (so the exact `PUBLIC` revoke impact on `app_runtime` is unconfirmed); `anon` was not called with real invitation or workspace data for the two membership helpers, only with unknown ids; production was not inspected (staging only).
+
+- [x] **T-312.1** Map each function to its callers (app via `app_runtime`, RLS policies, Realtime) and prove what `anon` gets from each, read only. Done 2026-11-30, findings above.
+- [x] **T-312.2** Decision for King Rezi, 2026-11-30: the four system lookups get `REVOKE EXECUTE ... FROM PUBLIC, anon, authenticated` with an explicit `GRANT EXECUTE` to `app_runtime`; the four RLS helpers get `REVOKE EXECUTE ... FROM PUBLIC, anon`, keeping an explicit `GRANT EXECUTE` to `authenticated` and `app_runtime`. Function bodies and SECURITY mode do not change.
+- [ ] **T-312.3** Migration with rollback, Realtime and sign-in checks on staging, advisor rerun. Applied to staging by hand on 2026-11-30 (King Rezi approved the exact SQL): `apps/web/prisma/migrations/20261130120000_t312_revoke_public_execute_security_definer/` (`migration.sql` plus `rollback.sql`, which restores the grants read from staging on 2026-11-30). Keep this item open until the sign-in, accept-invitation, Realtime, cron and webhook checks below pass; run them on staging soon after the PR merges, because the change is already live there.
+  - Rollback order: superseded 2026-11-30. The staging deploy of PR 319 recorded the migration in `_prisma_migrations` (finished 04:28 UTC, not rolled back), so `rollback.sql` is now valid on staging and is not undone by a deploy.
+  - Before the staging to `main` PR: confirm the `app_runtime` role exists on production. The migration skips the `app_runtime` grants when it is missing, so the four lookups would lose app access without any warning.
+
+  Staging verification checklist (project `ndcrkzqgqukqfmekgoze`):
+  - [x] Before (2026-11-30): `aclexplode` query on staging matched the rollback's assumptions (lookups: anon, app_runtime, authenticated, postgres, service_role; helpers: PUBLIC, anon, authenticated, postgres, service_role).
+  - [x] Apply (2026-11-30, King Rezi approved the exact SQL in chat, applied to staging by hand with `execute_sql`, SQL unchanged). Result: lookups `app_runtime, postgres, service_role`; helpers `app_runtime, authenticated, postgres, service_role`; `has_function_privilege` anon false for all eight, authenticated false for the four lookups and true for the four helpers, app_runtime true for all eight. The staging deploy of PR 319 ran the same idempotent SQL again and recorded it in `_prisma_migrations`; grants re-read after the deploy are unchanged.
+  - [x] `anon` rpc (2026-11-30, after the staging deploy): `POST /rest/v1/rpc/<fn>` with the publishable anon key on staging returned HTTP 401 with `permission denied` (42501) for all eight functions (four lookups and four helpers). Earlier SQL proof (`SET LOCAL ROLE anon`, rolled back) matched.
+  - [~] Sign-in works (2026-11-30, after the staging deploy): an existing browser session loaded Home, Publish, Engage and Notifications with workspace data and no permission-denied entries in the Postgres logs (24 h). A fresh email-and-password sign-in was not run.
+  - [ ] Accept an invitation end to end (invitation list, accept, first-member insert policy).
+  - [ ] Realtime: a change on `publishing_posts` and one on `notifications` reaches a signed-in browser of a member of that workspace.
+  - [ ] As `app_runtime`: webhook lookup (owner and post targets), daily import cron (`import_list_accounts_for_periodic_sync`) and analytics cron (`analytics_list_active_connected_accounts`) still return rows.
+  - [x] Rerun the Supabase advisor (2026-11-30, after apply): lint 0028 no longer appears and 0029 lists only the four RLS helpers (`authenticated`), accepted with the reason in T-312.1 (own-session scope). The four lookups are cleared.
+  - Not yet proven (2026-11-30): fresh password sign-in, accept invitation, Realtime delivery and the `app_runtime` paths (cron, webhook) were not run. The Realtime WebSocket logs "closed before the connection is established" on every page load; cause unknown, not tied to the grants (no permission error in the logs), and not compared with a pre-migration load; `SET ROLE app_runtime` is not allowed for the MCP role, so only `has_function_privilege` shows `app_runtime` can execute. These need a browser pass or a real cron/webhook run on staging, then T-312.3 can be ticked.
+  - [ ] If any step fails, apply `rollback.sql` and record the failure here.
+
+
+---
+
+### T-313 · Real `post.published` webhooks fail to parse: Postific reads `data.id`, Outstand sends `data.postId` (KI-111)
+
+| Field | Value |
+| --- | --- |
+| **Status** | ✅ Done (code, PR 314) and Verified (staging) 2026-11-27: a real `post.published` published after the deploy was stored as `processed` |
+| **Mode** | AFK |
+| **Domain** | publishing (Outstand webhook, ACL) |
+| **Spec** | none |
+| **Docs** | KI-111, T-026, T-311, `apps/web/src/lib/adapters/outstand/parse-webhook-payload.ts`, `outstand-webhook-processor.ts` |
+| **Related** | T-311 (webhook registration, signed delivery proven), T-027 (JOB-07 polling fallback) |
+| **Depends** | none |
+
+**Found (2026-11-27)** during T-311.2: King Rezi published an Instagram Story on `@turanilkerl` in the E2E Sandbox workspace. A real `post.published` event reached `/api/webhooks/outstand` 59 seconds later and was stored, but `outstand_webhook_events.status = failed` with `last_error` "Event "post.published" tidak membawa post id — payload webhook tidak valid."
+
+**Root cause:** `parse-webhook-payload.ts` was written against a guessed payload (`data.id`). The real delivery has no root `id`, and carries `data.postId`, `data.orgId`, and `data.socialAccounts[]` (each with `accountId`, `network`, `username`, `platformPostId`, `platformPostUrl`). So `outstandPostId` was always `undefined` and every real `post.published` was marked failed.
+
+**Impact:** low. Publish outcomes still resolved through the JOB-07 polling fallback (the post showed `published`), but the webhook never sped that up. `post.error` very likely failed the same way. `account.token_expired` reads `data.accountId`, which matches the Outstand docs example, but no real delivery has been seen yet.
+
+- [x] **T-313.1** (2026-11-27, branch `fix/outstand-webhook-post-id`) Read the post id from `data.postId`, keep `data.id` as a fallback, update the parser comment to the verified shape. Done in `parse-webhook-payload.ts`.
+- [x] **T-313.2** (2026-11-27) Unit tests: the real captured payload (no root id, fingerprint used as event id) and `postId` winning over `id`. Mutation check: with the fix reverted, both new tests fail. 148/148 tests in the webhook-related files green, `typecheck` and `lint` clean.
+- [x] **T-313.3** (2026-11-27, Verified on staging) After the fix is deployed to staging, King Rezi publishes another test Story or post on `@turanilkerl`; a new `post.published` row in `outstand_webhook_events` must show `status = processed`. Result: PR 314 merged 09:16 UTC, deploy `ddd8ca39` Success 09:21:19 UTC. A Story published at about 09:22 UTC produced a `post.published` row received 09:23:18 UTC, `status = processed`, `last_error` empty, `processed_at` 09:23:21 UTC. (A Story at about 09:21 UTC was received at 09:21:11 UTC, 8 seconds before the deploy finished, and still failed with the old code, as expected.) The failed row from 2026-11-27 (`744d2b15-6661-4b7c-81d9-ee7423efba47`) stays as history; it is not replayed.
+
+---
+
+### T-314 · Instagram and Facebook Stories never reach Postific, old or new (KI-112)
+
+> **Tracker:** GitHub issue #360 (ADR-172). Update status there; this section is frozen until the ticket closes.
+
+| Field | Value |
+| --- | --- |
+| **Status** | 🔄 In progress (T-314.1 done 2026-11-28, T-314.2 partly answered, T-314.3 probed 2026-11-30 but still open) |
+| **Mode** | HITL (needs an answer from Outstand and a product decision) |
+| **Domain** | publishing (import, Outstand ACL) |
+| **Spec** | none |
+| **Docs** | KI-112, ADR-093, ADR-135, T-310, `apps/web/src/lib/adapters/outstand/real-outstand-adapter.ts` (`importPosts`, `fetchImportJobStatus`), `import-posts-trigger.use-case.ts` |
+| **Related** | T-310 (daily import timeout, Verified, Instagram imports resumed 2026-11-28), T-132 (Post/Reel/Story classification), T-309 |
+| **Depends** | T-310 (satisfied) |
+
+**Goal (King Rezi, 2026-11-27):** Postific imports Instagram and Facebook Stories, so a Story posted on the platform shows up in Postific. The question of why it does not today is only the first step.
+
+**Found (2026-11-27)** while King Rezi compared Postific with another tool for the Cook It Real Good account: Stories are missing from Postific, and the difference in post count is these Stories. King Rezi asked why old Stories cannot be imported and why a new Instagram Story does not appear.
+
+**Evidence (read-only, 2026-11-27, the Supabase project behind the staging MCP, workspace `d18300b6-722e-42a7-b7d1-5f35299bcb13`):**
+
+- Imported posts by format: Instagram 80 `post` + 102 `reel` + **0 `story`**; Facebook 776 `post` + 225 `reel` + **0 `story`**. Both accounts list `story` in `supportedContentFormats`.
+- (Superseded for the timeout by T-310 on 2026-11-28; see T-314.3 below.) Every Instagram `import.sync` job for this account failed with "Import masih diproses di Outstand setelah menunggu 25 detik" (38 jobs, 2026-10-22 to 2026-11-27, including one manual). The watermark `last_imported_until` is stuck at 2026-10-23. The newest Instagram post in Postific is a reel from 2026-10-22. This is the T-310 problem, not a Story problem, and it means **no new Instagram content of any kind** arrives right now. Facebook, TikTok and YouTube watermarks advance.
+- The failed Instagram jobs record `outstandSkipped` values that grow over time (1, 3, 5, 7, 9, 11, 14) with `outstandImported` 0. Those numbers are read when the 25-second wait ends, while the Outstand job may still be running, so they are partial. They are not proof that Stories were skipped.
+- Our import pulls a job summary, then `GET /v1/posts?social_account_id=...&created_after=...`, and keeps only `socialAccounts[]` entries with `status === "published"` and a `platformPostId` (adapter docstring). The import endpoint has no content-type field (ADR-135).
+- ADR-135: an Instagram Story older than 24 hours returned `metrics_error.code: metrics_expired` from Outstand analytics. Facebook has no official Story signal in that endpoint.
+
+**What is proven:** (1) Postific holds zero Stories for both accounts. (2) as of 2026-11-27, Instagram imports had not completed since 2026-10-22 because of the 25-second wait (fixed by T-310, see T-314.1). **What is not proven:** whether Outstand's import or `GET /v1/posts` ever returns Stories that were posted natively on the platform, and for how long after posting.
+
+- [x] **T-314.1** (AFK) Finish the T-310 staging proof first, so an Instagram import completes and the watermark moves. Done: T-310 is Verified and Instagram imports completed again from 2026-11-28 (T-310 section in `tickets/v02-publishing-mvp.md`).
+- [ ] **T-314.2** (HITL) Find out from Outstand how Postific can get Stories: do `POST /v1/social-accounts/{id}/imports` and `GET /v1/posts` return native Instagram and Facebook Stories, how long after posting, and is there another endpoint or webhook for Stories? Use the Outstand MCP when it connects, else the OpenAPI specs (`api.outstand.so/v1/social-accounts/openapi.json`, `api.outstand.so/v1/posts/openapi.json`) or Outstand support. Record the answer and its source in this ticket.
+  - **Answer (date 2026-11-27) - not answered in full; the checkbox stays open.** Outstand MCP did not connect (`CONNECT_TIMEOUT`, retried once). Sources read: the two public OpenAPI specs (`https://api.outstand.so/v1/social-accounts/openapi.json`, `https://api.outstand.so/v1/posts/openapi.json`) and `https://www.outstand.so/docs/llms.txt`.
+  - Proven by spec, Facebook: `POST /v1/social-accounts/{id}/imports` imports "published Page posts and Reels" and states "Stories are not imported." (social-accounts spec, import description.) So native Facebook Stories will never arrive through imports.
+  - Proven by spec, Instagram: the import description has no Instagram-specific Story statement, neither "included" nor "excluded". Not answered.
+  - Proven by spec, endpoints: `GET /v1/posts` only filters by `tenant_id`, `social_account_id`, `created_*`, `scheduled_*`, `limit`, `offset`. No Story or media-type filter or field is documented (posts spec). The import request body is only `since`, `until`, `limit`. The import job status has `imported`, `skipped`, `failed` and no breakdown by type (social-accounts spec).
+  - Proven by spec, other surfaces: the only Story-related fields are on publishing (`publishAsStory`, for creating Stories) and in analytics (`media_product_type` enum `FEED`, `REELS`, `STORY` on `GET /v1/posts/{id}/analytics`, and an account-level "stories" metrics object). Neither lists or imports existing native Stories. Webhooks: the specs mention only `import.completed` / `import.failed`; no Story event is documented, and neither spec has a webhooks section.
+  - Inferred, not proven: because Facebook explicitly excludes Stories and no Story field exists on the posts listing, Instagram imports probably skip Stories too. Treat this as a hypothesis for T-314.3.
+  - Unknown: (1) whether Instagram imports return native Stories; (2) delay after posting, if so (Instagram Stories expire after 24 hours, so a daily job could miss them); (3) any other endpoint or webhook that reports native Stories.
+  - Question to send to Outstand support: "Does `POST /v1/social-accounts/{id}/imports` import native Instagram Stories (media_product_type STORY), and does `GET /v1/posts` return them? If yes, how soon after posting are they available, and how can we tell a Story from a feed post? Is there any other endpoint or webhook event that reports native Instagram or Facebook Stories before they expire after 24 hours? Your docs say Facebook Stories are not imported."
+- [ ] **T-314.3** (HITL, depends T-314.1) Real-data probe on the Cook It Real Good Instagram account: after a completed import, check whether Outstand's response for that window contains Story items and what `skipped` counts. Use the daily job; do not start extra manual imports (Outstand charges per import, ADR-093 cooldown applies).
+  - **Probe result (2026-11-30, read-only SQL on the Supabase project behind the staging MCP, `https://ndcrkzqgqukqfmekgoze.supabase.co`; workspace `d18300b6-722e-42a7-b7d1-5f35299bcb13` Cook It Real Good found there; no Outstand call, no import started). The checkbox stays open.**
+  - Instagram `import.sync` jobs since 2026-11-27: 4 (1 failed, 3 done). 2026-11-27 failed with the 25-second wait (`outstandSkipped` 14, `outstandImported` 0, partial, window since 2026-10-23). 2026-11-28 done: `outstandImported` 1, `outstandSkipped` 14, `outstandFailed` 0, `fetchedPosts` 818, `insertedCount` 818 (window since 2026-10-23, so this one caught up the backlog). 2026-11-29 done: imported 1, skipped 0, fetched 1, inserted 1. 2026-11-30 done: imported 0, skipped 0, fetched 1, inserted 1. No errors on the three done jobs.
+  - Watermark `last_imported_until` for Instagram is 2026-11-30 00:01 UTC (was stuck at 2026-10-23); Facebook, TikTok and YouTube advance too.
+  - Imported posts for the workspace, by format: Instagram 891 `post` + 115 `reel`; Facebook 780 `post` + 228 `reel`; **no imported `story` on either platform**. Newest imported Instagram post is a feed post from 2026-11-28 21:00 UTC. No row has `/stories/` in `platform_post_url`.
+  - The only `story` row anywhere is 1 Instagram draft with `created_via = mcp` (created 2026-11-27 inside Postific, never published, no platform post id). It is a Postific draft, not an import, so it is not evidence either way.
+  - Proven: after the first completed Instagram imports, still 0 imported Stories. The one-off `outstandSkipped` 14 on the 2026-11-28 job did not recur (0 on 2026-11-29 and 2026-11-30), and the job result has no breakdown by type.
+  - Not yet proven: (1) whether the 14 skipped items were Stories, since the job result has no type breakdown; (2) whether the account posted any native Instagram Story inside the windows imported on 2026-11-29 and 2026-11-30, so "0 Stories" may be "none posted" or "none returned" (the daily window is one import, a small sample); (3) a Story older than 24 hours expires, so a daily job may miss it even if Outstand could return it; (4) Facebook Stories are excluded by Outstand's own spec (T-314.2). To close T-314.3: have King Rezi post a native Instagram Story on the account, then read the next daily job and the posts table the following morning (inside the 24 hours), with no manual import.
+- [ ] **T-314.4** (HITL decision, ADR if the baseline changes, AGENTS rule 2) Choose the way Postific imports Stories, from T-314.2 and T-314.3:
+  - If Outstand returns Stories through the import: map them to `ContentFormat.Story` (ADR-135 already reads `mediaProductType === "STORY"` for Instagram) and decide how Facebook Stories are told apart from posts.
+  - If it does not: pick another source. Stories expire after 24 hours, so this likely needs capturing them while they are live (the `post.published` webhook only covers posts made through Postific, so a live poll or another Outstand source would be needed).
+- [ ] **T-314.5** Split implementation tickets from the decision in T-314.4. Any screen change is checked against the Postific design artifact first (AGENTS rule 10).
+
+Out of scope: the 25-second wait itself (T-310) and thumbnails (T-309).
+
+**Blocked by:** T-314.2 and T-314.3 for the decision (T-310 is no longer a blocker).

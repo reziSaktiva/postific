@@ -45,7 +45,10 @@ export async function updateNotificationPreferencesAction(
         "[updateNotificationPreferencesAction] gagal update preferensi notifikasi:",
         error,
       );
-      return { ok: false, error: "Gagal menyimpan preferensi. Coba lagi." };
+      return {
+        ok: false,
+        error: "Could not save your preferences. Try again.",
+      };
     }
   }
 }

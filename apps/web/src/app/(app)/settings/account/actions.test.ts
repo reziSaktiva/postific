@@ -12,6 +12,12 @@ vi.mock("next/navigation", () => ({
   redirect: redirectMock,
 }));
 
+const { revalidatePathMock } = vi.hoisted(() => ({
+  revalidatePathMock: vi.fn(),
+}));
+
+vi.mock("next/cache", () => ({ revalidatePath: revalidatePathMock }));
+
 vi.mock("next/headers", () => ({
   headers: vi.fn(async () => new Headers()),
 }));
@@ -26,7 +32,7 @@ vi.mock("@/lib/adapters/avatar-storage", () => ({
 }));
 
 import { IdentityService } from "@/domains/identity";
-import { updateProfileAction } from "./actions";
+import { detectTimeZoneAction, updateProfileAction } from "./actions";
 
 function profileForm(name = "Raka") {
   const formData = new FormData();
@@ -45,17 +51,17 @@ describe("updateProfileAction", () => {
 
   it("meneruskan pesan ValidationError ke form", async () => {
     vi.spyOn(IdentityService.prototype, "updateProfile").mockRejectedValue(
-      new ValidationError("Nama wajib diisi."),
+      new ValidationError("Name is required."),
     );
 
     const result = await updateProfileAction(profileForm("   "));
 
-    expect(result).toEqual({ ok: false, error: "Nama wajib diisi." });
+    expect(result).toEqual({ ok: false, error: "Name is required." });
   });
 
   it("menyembunyikan teks provider dari ExternalServiceError", async () => {
     vi.spyOn(IdentityService.prototype, "updateProfile").mockRejectedValue(
-      new ExternalServiceError("Gagal upload avatar.", {
+      new ExternalServiceError("Avatar upload failed.", {
         cause: { message: "bucket not found" },
       }),
     );
@@ -64,7 +70,7 @@ describe("updateProfileAction", () => {
 
     expect(result).toEqual({
       ok: false,
-      error: "Gagal menyimpan profil. Coba lagi.",
+      error: "Could not save your profile. Try again.",
     });
     if ("error" in result) {
       expect(result.error).not.toContain("bucket not found");
@@ -80,7 +86,70 @@ describe("updateProfileAction", () => {
 
     expect(result).toEqual({
       ok: false,
-      error: "Gagal menyimpan profil. Coba lagi.",
+      error: "Could not save your profile. Try again.",
     });
+  });
+});
+
+describe("detectTimeZoneAction (T-147)", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    getSessionMock.mockReset();
+    getSessionMock.mockResolvedValue({ user: { id: "user-1" } });
+    redirectMock.mockClear();
+    revalidatePathMock.mockClear();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  it("menyimpan zona terdeteksi dan me-revalidate layout saat diterapkan", async () => {
+    vi.spyOn(
+      IdentityService.prototype,
+      "applyDetectedTimeZone",
+    ).mockResolvedValue({ timeZone: "Europe/London" } as never);
+
+    const result = await detectTimeZoneAction("Europe/London");
+
+    expect(result).toEqual({
+      ok: true,
+      applied: true,
+      timeZone: "Europe/London",
+    });
+    expect(revalidatePathMock).toHaveBeenCalledWith("/", "layout");
+  });
+
+  it("tidak menimpa zona yang sudah terdeteksi atau dipilih manual", async () => {
+    vi.spyOn(
+      IdentityService.prototype,
+      "applyDetectedTimeZone",
+    ).mockResolvedValue(null);
+
+    const result = await detectTimeZoneAction("Europe/London");
+
+    expect(result).toEqual({
+      ok: true,
+      applied: false,
+      timeZone: "Europe/London",
+    });
+    expect(revalidatePathMock).not.toHaveBeenCalled();
+  });
+
+  it("meneruskan pesan ValidationError untuk zona tidak valid", async () => {
+    vi.spyOn(
+      IdentityService.prototype,
+      "applyDetectedTimeZone",
+    ).mockRejectedValue(new ValidationError("Invalid time zone."));
+
+    const result = await detectTimeZoneAction("Bukan/Zona");
+
+    expect(result).toEqual({ ok: false, error: "Invalid time zone." });
+    expect(revalidatePathMock).not.toHaveBeenCalled();
+  });
+
+  it("mengarahkan ke /login tanpa sesi", async () => {
+    getSessionMock.mockResolvedValue(null);
+
+    await expect(detectTimeZoneAction("Europe/London")).rejects.toThrow(
+      "REDIRECT:/login",
+    );
   });
 });

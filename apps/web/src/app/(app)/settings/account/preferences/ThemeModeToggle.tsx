@@ -28,7 +28,7 @@ export function ThemeModeToggle() {
           toggleMode();
         }
       }}
-      aria-label="Tema Tampilan"
+      aria-label="Appearance theme"
     >
       <ToggleGroupItem value="light" aria-label="Light">
         <HugeiconsIcon icon={Sun01Icon} strokeWidth={2} />

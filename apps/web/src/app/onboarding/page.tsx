@@ -40,9 +40,9 @@ export default async function OnboardingPage() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Buat Workspace Pertama Anda</CardTitle>
+          <CardTitle>Create your first workspace</CardTitle>
           <CardDescription>
-            Workspace adalah tempat tim Anda mengelola konten media sosial.
+            A workspace is where your team manages its social media content.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -60,9 +60,9 @@ export default async function OnboardingPage() {
     <>
       <Card>
         <CardHeader>
-          <CardTitle>Buat Workspace</CardTitle>
+          <CardTitle>Create workspace</CardTitle>
           <CardDescription>
-            Butuh ruang kerja baru? Buat workspace tambahan kapan saja.
+            Need another workspace? Create one any time.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -72,10 +72,9 @@ export default async function OnboardingPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Pilih Workspace</CardTitle>
+          <CardTitle>Choose workspace</CardTitle>
           <CardDescription>
-            Anda tergabung di beberapa workspace. Pilih salah satu untuk
-            melanjutkan.
+            You belong to several workspaces. Choose one to continue.
           </CardDescription>
         </CardHeader>
         <CardContent>

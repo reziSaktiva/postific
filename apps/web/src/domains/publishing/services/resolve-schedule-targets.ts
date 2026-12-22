@@ -1,4 +1,4 @@
-import { asConnectedAccountId, ContentFormat } from "@postific/shared";
+import { ContentFormat } from "@postific/shared";
 import type { ConnectedAccountRecord } from "@/domains/workspace";
 import { ValidationError } from "@/lib/utils/errors";
 import { assertContentFormatAllowed } from "../content-format-matrix";
@@ -36,23 +36,24 @@ export function resolveScheduleTargets(
   connectedAccounts: ConnectedAccountRecord[],
   requests: ScheduleTargetRequest[],
 ): SchedulePostsTargetInput[] {
+  // UUID tidak peka huruf besar-kecil (T-192.7).
   const connectedAccountById = new Map(
-    connectedAccounts.map((account) => [account.id, account]),
+    connectedAccounts.map((account) => [account.id.toLowerCase(), account]),
   );
 
   return requests.map((request) => {
     const account = connectedAccountById.get(
-      asConnectedAccountId(request.connectedAccountId),
+      request.connectedAccountId.toLowerCase(),
     );
     if (!account) {
       throw new ValidationError(
-        "Salah satu akun yang dipilih tidak ditemukan di daftar akun terhubung workspace ini.",
+        "One of the selected accounts was not found among this workspace's connected accounts.",
       );
     }
 
     if (!CONTENT_FORMAT_VALUES.has(request.contentFormat)) {
       throw new ValidationError(
-        `Content format "${request.contentFormat}" tidak dikenal.`,
+        `Content format "${request.contentFormat}" is not recognized.`,
       );
     }
     const contentFormat = request.contentFormat as ContentFormat;

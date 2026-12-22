@@ -63,6 +63,11 @@ const NAV_GROUPS = [
         href: "/settings/account/preferences",
         exact: false,
       },
+      {
+        label: "AI clients",
+        href: "/settings/account/ai-clients",
+        exact: false,
+      },
     ],
   },
 ] as const;
@@ -108,7 +113,7 @@ export function SettingsSideNav() {
               variant="ghost"
               size="icon-xs"
               className="size-7 shrink-0"
-              aria-label="Kembali ke Home"
+              aria-label="Back to app"
             >
               <Link href="/" onClick={closeMobileSidebar}>
                 <HugeiconsIcon
@@ -133,7 +138,7 @@ export function SettingsSideNav() {
             variant="ghost"
             size="icon-sm"
             className="shrink-0 md:hidden"
-            aria-label="Tutup menu"
+            aria-label="Close menu"
             onClick={closeMobileSidebar}
           >
             <HugeiconsIcon icon={SidebarLeftIcon} strokeWidth={2} />

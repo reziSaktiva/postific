@@ -164,7 +164,7 @@ export const mediaRepository: IMediaRepository = {
         },
       });
       if (count === 0) {
-        throw new NotFoundError("Media tidak ditemukan.");
+        throw new NotFoundError("Media not found.");
       }
     });
   },

@@ -15,7 +15,7 @@ import {
  * bisa `cookies().set()`, jadi user yang sudah punya workspace tapi belum
  * punya `ACTIVE_WORKSPACE_ID_COOKIE` (mis. cookie expired/dihapus) di-redirect
  * ke sini dulu supaya cookie-nya di-set lewat Route Handler sebelum lanjut ke
- * Home (`/`).
+ * Publish (`/publish`, halaman default, ADR-168).
  */
 export async function GET(request: NextRequest) {
   // `request.url` bisa mencerminkan alamat bind internal container
@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
   const workspace = memberships.length === 1 ? memberships[0] : null;
 
   const response = NextResponse.redirect(
-    new URL(workspace ? "/" : "/onboarding", appOrigin),
+    new URL(workspace ? "/publish" : "/onboarding", appOrigin),
   );
   if (workspace) {
     response.cookies.set(

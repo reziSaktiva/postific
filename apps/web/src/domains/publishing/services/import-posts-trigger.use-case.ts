@@ -20,6 +20,7 @@ import type {
 } from "../repositories/import-job.repository";
 import type { BackfillOutstandPostIdsUseCase } from "./backfill-outstand-post-ids.use-case";
 import type { ClassifyImportedPostTargetsUseCase } from "./classify-imported-post-targets.use-case";
+import type { EnqueueImportMediaUseCase } from "./enqueue-import-media.use-case";
 import type { ImportPostsProcessUseCase } from "./import-posts-process.use-case";
 
 /**
@@ -77,7 +78,7 @@ const IMPORT_STATUS_POLL_TIMEOUT_MS = 25_000;
 /** Injectable (test memakai versi instan, bukan `setTimeout` sungguhan) — default sungguhan di bawah. */
 export type SleepFn = (ms: number) => Promise<void>;
 
-const defaultSleep: SleepFn = (ms) =>
+export const defaultSleep: SleepFn = (ms) =>
   new Promise((resolve) => setTimeout(resolve, ms));
 
 /** `since` default untuk trigger auto (on-connect) & manual ("Sync Now") — 1 tahun ke belakang (T-131.1/T-131.2). */
@@ -381,6 +382,15 @@ export class ImportPostsTriggerUseCase {
     private readonly classifyUseCase: ClassifyImportedPostTargetsUseCase,
     /** Injectable sleep (test memakai versi instan) — lihat `SleepFn`/`IMPORT_STATUS_POLL_*` di atas. */
     private readonly sleep: SleepFn = defaultSleep,
+    /**
+     * T-230 (ADR-158) — OPSIONAL (hanya menambah langkah best-effort
+     * setelah import): mengantrikan job `import.media` untuk thumbnail
+     * posting impor. Tanpa ini import berjalan persis seperti sebelumnya.
+     */
+    private readonly importMedia?: Pick<
+      EnqueueImportMediaUseCase,
+      "enqueueForAccount"
+    >,
   ) {}
 
   /**
@@ -515,7 +525,7 @@ export class ImportPostsTriggerUseCase {
       return {
         outcome: "rejected_cap",
         message:
-          "Workspace ini sudah memakai jatah sinkronisasi impor manual minggu ini. Coba lagi minggu depan.",
+          "This workspace has used its manual import sync allowance for this week. Try again next week.",
       };
     }
 
@@ -527,7 +537,7 @@ export class ImportPostsTriggerUseCase {
         );
         return {
           outcome: "rejected_cooldown",
-          message: `Akun ini baru saja disinkronkan. Coba lagi setelah ${retryAt.toISOString()}.`,
+          message: `This account was just synced. Try again after ${retryAt.toISOString()}.`,
         };
       }
     }
@@ -602,8 +612,27 @@ export class ImportPostsTriggerUseCase {
       );
     }
 
-    const until = new Date();
-    const plan = periodicImportPlan(watermark.lastImportedUntil, until);
+    // T-310 — an earlier attempt left an Outstand import still running:
+    // resume it with the range it was asked with, never start a second one.
+    const saved = job.payload.result;
+    const resume =
+      saved?.outstandImportJobId &&
+      saved.since &&
+      saved.until &&
+      typeof saved.limit === "number"
+        ? {
+            importJobId: saved.outstandImportJobId,
+            since: new Date(saved.since),
+            until: new Date(saved.until),
+            limit: saved.limit,
+          }
+        : undefined;
+
+    const requestedAt = new Date();
+    const until = resume ? resume.until : requestedAt;
+    const plan = resume
+      ? { since: resume.since, limit: resume.limit }
+      : periodicImportPlan(watermark.lastImportedUntil, until);
     const runInput: RunImportSyncInput = {
       trigger: "periodic",
       workspaceId: input.workspaceId,
@@ -617,12 +646,18 @@ export class ImportPostsTriggerUseCase {
 
     await this.connectedAccounts.updateImportWatermark({
       connectedAccountId: input.connectedAccountId,
-      lastImportRequestedAt: until,
+      lastImportRequestedAt: requestedAt,
       actingUserId: owner.ownerUserId,
     });
 
-    const result = await this.runImportJob(runInput, job, until);
-    await this.attemptBackfill(runInput);
+    const result = await this.runImportJob(runInput, job, until, {
+      resumeImportJobId: resume?.importJobId,
+      keepPendingForRetry: true,
+    });
+    // T-310: skip the backfill while Outstand is still importing, so one
+    // attempt stays inside the runner's 30 s window (BG-D05); it runs on the
+    // attempt that finishes the import.
+    if (!result.stillRunning) await this.attemptBackfill(runInput);
     if (result.outcome === "failed") {
       throw new Error(result.message ?? "Import periodik antrian gagal.");
     }
@@ -638,7 +673,7 @@ export class ImportPostsTriggerUseCase {
       return {
         outcome: "rejected_concurrent",
         message:
-          "Sinkronisasi impor untuk akun ini sedang berjalan — coba lagi setelah selesai.",
+          "An import sync for this account is already running — try again when it finishes.",
       };
     }
 
@@ -665,7 +700,7 @@ export class ImportPostsTriggerUseCase {
         return {
           outcome: "rejected_concurrent",
           message:
-            "Sinkronisasi impor untuk akun ini sedang berjalan — coba lagi setelah selesai.",
+            "An import sync for this account is already running — try again when it finishes.",
         };
       }
       throw error;
@@ -715,21 +750,50 @@ export class ImportPostsTriggerUseCase {
     input: RunImportSyncInput,
     job: ImportSyncJobRecord,
     until: Date,
-  ): Promise<ImportSyncTriggerResult> {
+    /**
+     * T-310 — queued daily jobs only. `resumeImportJobId`: poll this Outstand
+     * import instead of starting a new one. `keepPendingForRetry`: when the
+     * wait runs out, save the Outstand import id on the job (status stays
+     * `running`) so the runner retry can resume it.
+     */
+    options: { resumeImportJobId?: string; keepPendingForRetry?: boolean } = {},
+  ): Promise<ImportSyncTriggerResult & { stillRunning?: boolean }> {
     // Dipertahankan di luar `try` supaya jalur `catch` tetap bisa menyimpan
     // angka yang sudah terkumpul (mis. penulisan status `done` gagal).
     let jobOutcome: ImportJobOutcome | undefined;
     let processed:
       { insertedCount: number; skippedDuplicateCount: number } | undefined;
+    // T-310 — outside `try` so the catch path can keep it for the next retry.
+    let importJobId: string | undefined = options.resumeImportJobId;
     try {
-      const handle = await this.outstandAdapter.importPosts(
-        input.outstandAccountId,
-        { since: input.since, until, limit: input.limit },
-      );
+      importJobId =
+        importJobId ??
+        (
+          await this.outstandAdapter.importPosts(input.outstandAccountId, {
+            since: input.since,
+            until,
+            limit: input.limit,
+          })
+        ).importJobId;
       jobOutcome = await this.pollImportJobStatus(
         input.outstandAccountId,
-        handle.importJobId,
+        importJobId,
       );
+
+      if (jobOutcome.status === "pending" && options.keepPendingForRetry) {
+        const message = `The import is still being processed at Outstand (job ${importJobId}); it will continue on the next retry runner without starting a new import (T-310).`;
+        await this.importJobs.markImportSyncJobStatus(
+          job.id,
+          "running",
+          message,
+          {
+            ...buildImportJobResult(input, jobOutcome),
+            until: until.toISOString(),
+            outstandImportJobId: importJobId,
+          },
+        );
+        return { outcome: "failed", message, stillRunning: true };
+      }
 
       if (jobOutcome.status !== "completed") {
         // `"pending"` di titik ini (bukan `"completed"`/`"failed"`) berarti
@@ -746,9 +810,9 @@ export class ImportPostsTriggerUseCase {
         // dengan guard cooldown yang sungguhan berlaku.
         const message =
           jobOutcome.status === "pending"
-            ? "Import masih diproses di Outstand setelah menunggu 25 detik. Job ini ditandai gagal untuk sementara di sisi kita, tapi proses di Outstand TIDAK dibatalkan — coba Sync Now lagi nanti (jatah cooldown akun ini tetap berlaku seperti biasa)."
+            ? "The import is still being processed at Outstand after waiting 25 seconds. This job is temporarily marked failed on our side, but the process at Outstand was NOT canceled — try Sync Now again later (this account's cooldown still applies as usual)."
             : (jobOutcome.error ??
-              `Import job berstatus "${jobOutcome.status}".`);
+              `Import job has status "${jobOutcome.status}".`);
         await this.importJobs.markImportSyncJobStatus(
           job.id,
           "failed",
@@ -819,6 +883,12 @@ export class ImportPostsTriggerUseCase {
         buildImportJobResult(input, jobOutcome, processed),
       );
 
+      // T-230 (ADR-158) — SETELAH watermark dan status selesai tertulis: antrian
+      // thumbnail best-effort tidak boleh menunda atau menggagalkan penandaan
+      // import yang sudah berhasil (review kode: DB lambat bisa melewati batas
+      // 30 detik dan memicu reclaim).
+      await this.attemptEnqueueImportMedia(input);
+
       return {
         outcome: "triggered",
         importedCount: processed.insertedCount,
@@ -835,7 +905,18 @@ export class ImportPostsTriggerUseCase {
           // T-143.3 — job yang gagal lewat exception tetap mencatat limit/
           // since dan angka yang sudah terkumpul (outcome fetch / hasil
           // process) supaya kasus terpotong bisa dibuktikan ulang.
-          buildImportJobResult(input, jobOutcome, processed),
+          // T-310: a known Outstand import id is kept for a queued job, so a
+          // transient error (5xx, network) resumes it instead of starting a
+          // new import. Not kept when Outstand itself reported `failed`.
+          importJobId &&
+            options.keepPendingForRetry &&
+            jobOutcome?.status !== "failed"
+            ? {
+                ...buildImportJobResult(input, jobOutcome, processed),
+                until: until.toISOString(),
+                outstandImportJobId: importJobId,
+              }
+            : buildImportJobResult(input, jobOutcome, processed),
         );
       } catch {
         // Code review PR #148 (finding #4) — kalau PENULISAN status gagal
@@ -907,6 +988,28 @@ export class ImportPostsTriggerUseCase {
     } catch (error) {
       console.warn(
         `[ImportPostsTriggerUseCase] T-132.4 klasifikasi ContentFormat gagal untuk akun ${input.connectedAccountId}: ${error instanceof Error ? error.message : String(error)} — best-effort, tidak menggagalkan sync utama.`,
+      );
+    }
+  }
+
+  /**
+   * T-230 (ADR-158) — antrikan job thumbnail posting impor. Best-effort:
+   * gagal mengantrikan tidak pernah menggagalkan import yang sudah berhasil
+   * (target yang terlewat terambil pada import atau backfill berikutnya).
+   */
+  private async attemptEnqueueImportMedia(
+    input: RunImportSyncInput,
+  ): Promise<void> {
+    if (!this.importMedia) return;
+    try {
+      await this.importMedia.enqueueForAccount({
+        workspaceId: input.workspaceId,
+        connectedAccountId: input.connectedAccountId,
+        actingUserId: input.actingUserId,
+      });
+    } catch (error) {
+      console.warn(
+        `[ImportPostsTriggerUseCase] T-230 antrian thumbnail gagal untuk akun ${input.connectedAccountId}: ${error instanceof Error ? error.message : String(error)} — best-effort, tidak menggagalkan sync utama.`,
       );
     }
   }

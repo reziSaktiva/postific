@@ -71,7 +71,7 @@ function ActiveBadge() {
   return (
     <Badge variant="secondary">
       <span aria-hidden className="size-1.5 rounded-full bg-foreground/60" />
-      Aktif
+      Active
     </Badge>
   );
 }
@@ -106,7 +106,7 @@ function WorkspaceRow({
         <Text variant="small">{workspace.name}</Text>
         <Text variant="muted">
           {isSwitchPending
-            ? "Memindahkan ke workspace ini..."
+            ? "Switching to this workspace..."
             : formatRoleLabel(workspace.role)}
         </Text>
       </div>
@@ -235,7 +235,7 @@ export function WorkspacesSettingsView({ workspaces }: Props) {
         action={
           <Button type="button" onClick={() => setDialogOpen(true)}>
             <HugeiconsIcon icon={PlusSignIcon} strokeWidth={2} />
-            Buat Workspace Baru
+            Create new workspace
           </Button>
         }
       />
@@ -258,7 +258,7 @@ export function WorkspacesSettingsView({ workspaces }: Props) {
       <div className="rounded-xl border border-border py-2">
         <Table className="caption-top">
           <TableCaption className="mx-3 mt-0 mb-3 text-left font-heading text-base font-medium text-foreground">
-            Workspace Anda
+            Your workspaces
           </TableCaption>
           <TableBody>
             {workspaces.map((workspace) => (
@@ -284,17 +284,17 @@ export function WorkspacesSettingsView({ workspaces }: Props) {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {`Pindah ke workspace ${
+              {`Switch to workspace ${
                 pendingSwitchWorkspace?.name ?? lastSwitchTargetName
               }?`}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              Anda akan keluar dari workspace saat ini dan berpindah konteks
-              kerja.
+              You will leave the current workspace and switch your working
+              context.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Batal</AlertDialogCancel>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               disabled={
                 isSwitchPending &&
@@ -310,7 +310,7 @@ export function WorkspacesSettingsView({ workspaces }: Props) {
               switchingWorkspaceId === pendingSwitchWorkspace?.id ? (
                 <Spinner />
               ) : null}
-              Pindah
+              Switch
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -325,10 +325,10 @@ export function WorkspacesSettingsView({ workspaces }: Props) {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Buat Workspace Baru</DialogTitle>
+            <DialogTitle>Create new workspace</DialogTitle>
             <DialogDescription>
-              Workspace baru akan langsung aktif dan Anda pindah ke sana setelah
-              dibuat.
+              The new workspace becomes active right away and you switch to it
+              once it is created.
             </DialogDescription>
           </DialogHeader>
 
@@ -341,13 +341,13 @@ export function WorkspacesSettingsView({ workspaces }: Props) {
 
             <Field>
               <FieldLabel htmlFor="new-workspace-name">
-                Nama Workspace
+                Workspace name
               </FieldLabel>
               <Input
                 id="new-workspace-name"
                 value={newWorkspaceName}
                 onChange={(e) => setNewWorkspaceName(e.target.value)}
-                placeholder="Roti Selasar"
+                placeholder="Selasar Bakery"
                 required
                 disabled={isCreatePending}
               />
@@ -361,7 +361,7 @@ export function WorkspacesSettingsView({ workspaces }: Props) {
               onClick={handleCloseDialog}
               disabled={isCreatePending}
             >
-              Batal
+              Cancel
             </Button>
             <Button
               type="button"
@@ -369,7 +369,7 @@ export function WorkspacesSettingsView({ workspaces }: Props) {
               onClick={handleCreate}
             >
               {isCreatePending ? <Spinner /> : null}
-              Buat Workspace
+              Create workspace
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -1,35 +1,40 @@
 import { asUserId } from "@postific/shared";
 import { redirect } from "next/navigation";
 
-import { EngagementService } from "@/domains/engagement";
+import { parseEngagePostId } from "@/domains/engagement";
 import { WorkspaceService } from "@/domains/workspace";
-import { getOutstandAdapter } from "@/lib/adapters/outstand";
 import { getCachedSession } from "@/lib/better-auth/session";
-import { engagementRepository } from "@/lib/repositories/engagement";
-import { publishingRepository } from "@/lib/repositories/publishing";
 import { workspaceRepository } from "@/lib/repositories/workspace";
 import { getWorkspaceContext } from "@/lib/workspace/workspace-context";
 
 import { EngageInboxView } from "./components/EngageInboxView";
+import { DEFAULT_DATE_RANGE } from "./components/engage-model";
+import { loadPostGroupsPage } from "./engage-queries";
 
 /**
- * `/engage` (T-053, KSP-06 Engage → Inbox) — Comments Inbox. Entry point
- * tipis (AGENTS.md #5): resolve workspace/session, ambil data awal lewat
- * `EngagementService.listInbox` (tanpa filter — state default "Semua
- * Akun"/"Semua Platform"/"Semua Status") dan
- * `WorkspaceService.listConnectedAccounts` (opsi dropdown filter Akun,
- * pola sama `CalendarPage`/`CalendarToolbar` — daftar akun LENGKAP, bukan
- * derive dari `items` yang sudah terfilter, supaya opsi filter tidak
- * hilang saat filter lain aktif), lalu delegasikan render + state
- * filter/detail ke `EngageInboxView` (client).
+ * `/engage` (KSP-06 Engage, T-219 per posting). Entry point tipis (AGENTS.md
+ * #5): resolve workspace/session, ambil halaman pertama daftar posting
+ * (filter bawaan, rentang 12 bulan, dengan hitungan sebenarnya) lewat
+ * `loadPostGroupsPage` dan daftar akun terkoneksi lewat
+ * `WorkspaceService.listConnectedAccounts` (opsi filter Akun dan nama akun
+ * kartu; daftar LENGKAP, bukan turunan hasil terfilter), lalu delegasikan
+ * render + state ke `EngageInboxView` (client).
  *
- * Data engagement TIDAK memakai Supabase Realtime (ADR-023 membatasinya
- * hanya untuk tabel `notifications`) — `EngageInboxView` re-fetch lewat
- * Server Action (`listInboxAction`/`refreshInboxAction`, T-052) saat
- * filter berubah atau tombol Refresh diklik, bukan subscribe channel
- * apa pun.
+ * `?postId=` (T-334, tombol "View comments" di Analyze): halaman hanya
+ * mem-parse parameter lalu meminta kelompok posting itu lewat
+ * `loadPostGroupsPage`; id yang rusak atau bukan milik workspace jatuh ke
+ * inbox biasa tanpa galat.
+ *
+ * Halaman berikutnya (infinite scroll, T-303, ADR-166) dan perubahan filter
+ * diambil `EngageInboxView` lewat Route Handler GET `/api/engage/*`.
+ * Tanpa Supabase Realtime (ADR-023).
  */
-export default async function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ postId?: string | string[] }>;
+}) {
+  const focusPostId = parseEngagePostId((await searchParams).postId);
   const { workspaceId } = await getWorkspaceContext();
   const session = await getCachedSession();
   if (!session) {
@@ -37,18 +42,48 @@ export default async function Page() {
   }
   const userId = asUserId(session.user.id);
 
-  const engagementService = new EngagementService(
-    engagementRepository,
-    getOutstandAdapter(),
-    publishingRepository,
-    workspaceRepository,
-  );
   const workspaceService = new WorkspaceService(workspaceRepository);
 
-  const [items, accounts] = await Promise.all([
-    engagementService.listInbox({ workspaceId }, userId),
+  // Satu kegagalan memuat daftar posting tidak boleh membuat halaman gagal:
+  // tampil sebagai Alert gagal, bukan state "kosong".
+  const [groupsResult, accounts, focusedGroup] = await Promise.all([
+    loadPostGroupsPage(
+      { dateRange: DEFAULT_DATE_RANGE, withCounts: true },
+      workspaceId,
+      userId,
+    ).then(
+      (page) => ({ page }),
+      (error: unknown) => {
+        console.error("/engage: gagal memuat daftar posting", error);
+        return { page: null };
+      },
+    ),
     workspaceService.listConnectedAccounts(workspaceId, userId),
+    focusPostId
+      ? loadPostGroupsPage(
+          { postId: focusPostId, includeEmpty: true },
+          workspaceId,
+          userId,
+        ).then(
+          (page) => page.groups[0] ?? null,
+          (error: unknown) => {
+            // The link is only a shortcut: any failure opens the plain inbox.
+            console.error("/engage: gagal memuat posting dari tautan", error);
+            return null;
+          },
+        )
+      : Promise.resolve(null),
   ]);
 
-  return <EngageInboxView initialItems={items} accounts={accounts} />;
+  return (
+    <EngageInboxView
+      key={focusPostId ?? "inbox"}
+      initialGroups={groupsResult.page?.groups ?? []}
+      initialNextCursor={groupsResult.page?.nextCursor ?? null}
+      initialCounts={groupsResult.page?.counts ?? null}
+      initialLoadFailed={groupsResult.page === null}
+      accounts={accounts}
+      focusedPost={focusedGroup}
+    />
+  );
 }

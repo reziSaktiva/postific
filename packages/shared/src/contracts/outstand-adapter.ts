@@ -456,6 +456,25 @@ export interface FetchWorkspaceMetricsResult {
   totalReach: number;
   totalEngagements: number;
   avgEngagementRate: number;
+  /**
+   * Current follower count of the account (`followers_count` in the metrics
+   * response, T-330). `null` when the network does not report one; optional so
+   * existing callers and doubles that never read it keep compiling (absent is
+   * treated as `null`). Never default it to 0: 0 is data, absent is not.
+   */
+  followersCount?: number | null;
+}
+
+/**
+ * Instagram numbers for an arbitrary range, read live for Analyze (T-332,
+ * ADR-169 addendum, IL-D06). Each field is `null` when the account does not
+ * report it (for example a personal account): 0 is data, absent is not.
+ */
+export interface FetchInstagramRangeMetricsResult {
+  shares: number | null;
+  saves: number | null;
+  /** Views of Instagram Stories in the range (`stories.views`). */
+  storyViews: number | null;
 }
 
 /**
@@ -858,6 +877,16 @@ export interface IOutstandAdapter {
     outstandAccountId: string,
     period: OutstandMetricsPeriod,
   ): Promise<FetchWorkspaceMetricsResult>;
+
+  /**
+   * Analyze Instagram extras (T-332) — shares, saves and story views of one
+   * Instagram account for `[since, until]` (Unix seconds), read live from
+   * `GET /v1/social-accounts/{id}/metrics`. Nothing is stored.
+   */
+  fetchInstagramRangeMetrics(
+    outstandAccountId: string,
+    range: { since: number; until: number },
+  ): Promise<FetchInstagramRangeMetricsResult>;
 
   /**
    * Engagement Sync (JOB-03, T-051, redesain KI-068/ADR-113) — ambil

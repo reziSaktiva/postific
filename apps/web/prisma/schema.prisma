@@ -41,6 +41,16 @@ model User {
   notifyPublishSchedule    Boolean @default(true)
   notifyAnalyticsReport    Boolean @default(false)
 
+  // T-147 (ADR-146): zona waktu per pengguna (nama IANA) untuk tampilan dan
+  // input jadwal. DB tetap UTC; kolom ini hanya menentukan cara waktu
+  // dihitung/ditampilkan. `timeZoneSource` = penanda asal nilai supaya
+  // auto-deteksi browser hanya jalan SEKALI dan tidak menimpa pilihan manual:
+  // "pending" (pengguna baru, belum terdeteksi), "legacy" (pengguna lama
+  // sebelum T-147, default WIB tanpa deteksi), "detected" (hasil deteksi
+  // browser), "manual" (dipilih sendiri di Settings → Profile).
+  timeZone       String @default("Asia/Jakarta") @map("time_zone")
+  timeZoneSource String @default("pending") @map("time_zone_source")
+
   @@unique([email])
   @@map("identity_user")
 }
@@ -94,6 +104,115 @@ model Verification {
 }
 
 // ─────────────────────────────────────────────
+// T-148 (spike MCP, ADR-139) — tabel plugin `jwt` + `@better-auth/oauth-provider`.
+// SEMENTARA: skema ini hanya untuk membuktikan Better Auth + Prisma + staging.
+// T-149 yang memutuskan bentuk akhir (nama tabel, FK, kolom `McpGrant`).
+// Tanpa relasi Prisma ke User/Session (hanya skalar + index) supaya model
+// identitas yang ada tidak berubah.
+// ─────────────────────────────────────────────
+
+model Jwks {
+  id         String    @id @default(cuid())
+  publicKey  String
+  privateKey String
+  createdAt  DateTime  @default(now())
+  expiresAt  DateTime?
+
+  @@map("identity_jwks")
+}
+
+model OauthClient {
+  id                      String    @id @default(cuid())
+  clientId                String
+  clientSecret            String?
+  disabled                Boolean?  @default(false)
+  skipConsent             Boolean?
+  enableEndSession        Boolean?
+  subjectType             String?
+  scopes                  String[]
+  userId                  String?
+  createdAt               DateTime?
+  updatedAt               DateTime?
+  name                    String?
+  uri                     String?
+  icon                    String?
+  contacts                String[]
+  tos                     String?
+  policy                  String?
+  softwareId              String?
+  softwareVersion         String?
+  softwareStatement       String?
+  redirectUris            String[]
+  postLogoutRedirectUris  String[]
+  tokenEndpointAuthMethod String?
+  grantTypes              String[]
+  responseTypes           String[]
+  public                  Boolean?
+  type                    String?
+  requirePKCE             Boolean?
+  referenceId             String?
+  metadata                Json?
+
+  @@unique([clientId])
+  @@index([userId])
+  @@map("identity_oauth_client")
+}
+
+model OauthRefreshToken {
+  id          String    @id @default(cuid())
+  token       String
+  clientId    String
+  sessionId   String?
+  userId      String
+  referenceId String?
+  expiresAt   DateTime?
+  createdAt   DateTime?
+  revoked     DateTime?
+  authTime    DateTime?
+  scopes      String[]
+
+  @@unique([token])
+  @@index([clientId])
+  @@index([sessionId])
+  @@index([userId])
+  @@map("identity_oauth_refresh_token")
+}
+
+model OauthAccessToken {
+  id          String    @id @default(cuid())
+  token       String?
+  clientId    String
+  sessionId   String?
+  userId      String?
+  referenceId String?
+  refreshId   String?
+  expiresAt   DateTime?
+  createdAt   DateTime?
+  scopes      String[]
+
+  @@unique([token])
+  @@index([clientId])
+  @@index([sessionId])
+  @@index([userId])
+  @@index([refreshId])
+  @@map("identity_oauth_access_token")
+}
+
+model OauthConsent {
+  id          String    @id @default(cuid())
+  clientId    String
+  userId      String?
+  referenceId String?
+  scopes      String[]
+  createdAt   DateTime?
+  updatedAt   DateTime?
+
+  @@index([clientId])
+  @@index([userId])
+  @@map("identity_oauth_consent")
+}
+
+// ─────────────────────────────────────────────
 // BC-02 — Workspace
 // ─────────────────────────────────────────────
 
@@ -117,9 +236,12 @@ model Workspace {
   invitations        WorkspaceInvitation[]
   connectedAccounts  WorkspaceConnectedAccount[]
   posts              PublishingPost[]
-  aiRequests         AiRequest[]
+  mcpGrants          McpGrant[]
+  mcpAuditLogs       McpAuditLog[]
+  mcpRateLimits      McpRateLimitWindow[]
   inboxItems         EngagementInboxItem[]
   analyticsSnapshots AnalyticsWorkspaceSnapshot[]
+  dailyFollowerCounts AnalyticsDailyFollowerCount[]
   startPages         StartPagePage[]
   mediaItems         MediaItem[]
   notifications      Notification[]
@@ -233,6 +355,7 @@ model WorkspaceConnectedAccount {
   postTargets   PublishingPostTarget[]
   inboxItems    EngagementInboxItem[]
   channelOrders WorkspaceChannelOrder[]
+  dailyFollowerCounts AnalyticsDailyFollowerCount[]
 
   @@unique([workspaceId, outstandAccountId])
   @@index([workspaceId])
@@ -326,6 +449,20 @@ model PublishingPost {
   // `dbgenerated()` tanpa argumen = default tidak diketahui Prisma, sehingga
   // kolom ini tidak ikut `data` pada create/createMany.
   occurredAt     DateTime  @default(dbgenerated()) @map("occurred_at") @db.Timestamptz(6)
+  // T-152 (ADR-138 poin 6) — penanda sumber pembuatan post. `app` (default,
+  // seluruh baris lama dan post hasil import) = dibuat manusia di aplikasi;
+  // `mcp` = dibuat AI klien lewat tool MCP. `createdViaClientId` = `clientId`
+  // OAuth klien AI (sama dengan `mcp_grants.client_id`, tanpa FK karena tabel
+  // plugin tidak diubah bentuknya) dan WAJIB terisi bila dan hanya bila
+  // `createdVia = 'mcp'`. Kedua invariant dijaga CHECK constraint di migrasi
+  // `20261030100000_t152_publishing_posts_created_via` (Prisma DSL tidak
+  // merepresentasikan CHECK).
+  createdVia         String  @default("app") @map("created_via")
+  createdViaClientId String? @map("created_via_client_id")
+  // T-157 — nama klien AI dibekukan saat post dibuat (migrasi
+  // `20261030130000_t157_publishing_posts_created_via_client_name`); nullable,
+  // null untuk post `app`/lama (fallback lookup `mcp_grants`).
+  createdViaClientName String? @map("created_via_client_name")
 
   workspace Workspace              @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   targets   PublishingPostTarget[]
@@ -339,6 +476,13 @@ model PublishingPost {
   // Postgres tidak scan seluruh riwayat per-status sebelum menyaring rentang
   // tanggal — review finding 2026-09-22.
   @@index([workspaceId, status, publishedAt])
+  // T-302 (S-009, ADR-166 decision 7): keyset pages of the Publish lists.
+  // Drafts, Approvals and the Board Draft/Approvals/Failed columns.
+  @@index([workspaceId, status, updatedAt(sort: Desc), id(sort: Desc)])
+  // Queue and the Board Scheduled column.
+  @@index([workspaceId, status, scheduledAt, id])
+  // History and the Board Published column (business time, then last change).
+  @@index([workspaceId, status, occurredAt(sort: Desc), updatedAt(sort: Desc), id(sort: Desc)])
   @@index([scheduledAt])
   @@index([deletedAt])
   @@map("publishing_posts")
@@ -351,6 +495,16 @@ model PublishingPostTarget {
   platform            String
   contentFormat       String   @default("post") @map("content_format")
   platformOptions     Json?    @map("platform_options")
+  // T-230 (ADR-158) — thumbnail kecil posting impor di bucket `media`:
+  // `thumbnailStoragePath` (webp), `thumbnailKind` ("image" | "video_poster"),
+  // `thumbnailAttemptedAt` (percobaan PERMANEN sudah dilakukan, hasil ada atau
+  // tidak; kegagalan sementara tidak mengisinya). Semuanya nullable.
+  thumbnailStoragePath String?   @map("thumbnail_storage_path")
+  thumbnailKind        String?   @map("thumbnail_kind")
+  thumbnailAttemptedAt DateTime? @map("thumbnail_attempted_at") @db.Timestamptz(6)
+  // T-233 (ADR-158 addendum): jumlah kegagalan SEMENTARA thumbnail; mencapai
+  // batas (5) menandai `thumbnailAttemptedAt` sehingga target tidak dicoba lagi.
+  thumbnailAttempts    Int       @default(0) @map("thumbnail_attempts")
   // Redesain ACL Outstand (2026-08-26, ADR baru): `outstandJobId` (dulu
   // per-target job id, model yang salah — Outstand tidak punya job per
   // akun) diganti `platformPostId` — ID post di platform ASLI (Instagram,
@@ -392,36 +546,109 @@ model PublishingPostTarget {
 // mapping note.
 
 // ─────────────────────────────────────────────
-// BC-04 — AI Assistant
+// BC-04 — MCP Access (ADR-138, ADR-139, ADR-141)
+// Kolom/indeks final: database-strategy.md § BC-04.
 // ─────────────────────────────────────────────
 
-model AiRequest {
-  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  workspaceId String   @map("workspace_id") @db.Uuid
-  userId      String   @map("user_id")
-  postId      String?  @map("post_id") @db.Uuid
-  type        String
-  prompt      String
-  context     String?
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+// Sumber otorisasi panggilan MCP: satu baris per persetujuan
+// (pengguna + klien + workspace + scope). `userId` bertipe text (cuid
+// `identity_user.id`) tanpa FK, sama seperti `WorkspaceMember.userId`;
+// `clientId` tanpa FK karena tabel plugin OAuth tidak diubah bentuknya.
+//
+// Indeks unik PARSIAL `(user_id, client_id, workspace_id) WHERE revoked_at
+// IS NULL` TIDAK bisa dinyatakan di Prisma. Ia hanya ada di migrasi
+// `t149_mcp_access_tables_drop_ai_tables` (mcp_grants_active_user_client_workspace_key).
+// Jangan hapus/ubah lewat `migrate dev` tanpa memeriksa drift; Prisma tidak
+// mengetahuinya.
+//
+// RLS: aktif dengan satu policy `app_runtime` (ADR-141, pengecualian DB-D05);
+// RLS dan policy hidup di migrasi, bukan di schema ini.
+model McpGrant {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  userId      String    @map("user_id")
+  clientId    String    @map("client_id")
+  clientName  String?   @map("client_name")
+  scopes      String[]
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  lastUsedAt  DateTime? @map("last_used_at") @db.Timestamptz(6)
+  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz(6)
 
-  workspace Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  results   AiResult[]
+  workspace Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  auditLogs McpAuditLog[]
 
   @@index([workspaceId])
-  @@map("ai_requests")
+  @@map("mcp_grants")
 }
 
-model AiResult {
+// Retensi 90 hari (dihapus JOB-08). `grantId` kosong bila panggilan ditolak
+// karena tidak ada grant; FK ON DELETE SET NULL menjaga jejak audit saat grant
+// dihapus. `userId` text tanpa FK. Indeks `(workspace_id, created_at)` sudah
+// memenuhi Index Wajib untuk `workspace_id`; `(created_at)` untuk purge global.
+model McpAuditLog {
   id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  requestId    String   @map("request_id") @db.Uuid
-  content      String
-  variantIndex Int      @default(0) @map("variant_index")
+  workspaceId  String   @map("workspace_id") @db.Uuid
+  userId       String   @map("user_id")
+  grantId      String?  @map("grant_id") @db.Uuid
+  clientId     String   @map("client_id")
+  toolName     String   @map("tool_name")
+  scope        String
+  inputSummary String?  @map("input_summary")
+  status       String
+  errorCode    String?  @map("error_code")
+  durationMs   Int?     @map("duration_ms")
+  targetId     String?  @map("target_id")
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  request AiRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  grant     McpGrant? @relation(fields: [grantId], references: [id], onDelete: SetNull)
 
-  @@map("ai_results")
+  @@index([workspaceId, createdAt])
+  @@index([createdAt])
+  @@map("mcp_audit_logs")
+}
+
+// Penghitung rate limit MCP per workspace (T-154, ADR-138 poin 7): fixed window,
+// satu baris per (workspace, kuota, jendela). Hanya diakses lewat SQL mentah
+// (`INSERT ... ON CONFLICT DO UPDATE ... WHERE count + n <= limit`) supaya
+// kenaikan penghitung atomik; model ini ada agar Prisma mengenal tabelnya (tanpa
+// drift migrasi), bukan untuk CRUD. `expiresAt` = akhir jendela; baris
+// kedaluwarsa dihapus JOB-08. RLS: satu policy `app_runtime` (ADR-141), di migrasi.
+model McpRateLimitWindow {
+  workspaceId String   @map("workspace_id") @db.Uuid
+  quota       String
+  windowStart DateTime @map("window_start") @db.Timestamptz(6)
+  expiresAt   DateTime @map("expires_at") @db.Timestamptz(6)
+  count       Int
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@id([workspaceId, quota, windowStart])
+  @@index([expiresAt])
+  @@map("mcp_rate_limit_windows")
+}
+
+// Pilihan workspace per sesi login pada alur OAuth klien AI (T-151, ADR-139):
+// langkah 1 (`/select-workspace`) menulis, `postLogin.consentReferenceId` dan
+// layar consent membaca. Menggantikan `Map` di memori harness spike T-148
+// (tidak tahan multi-instance dan restart). Satu baris per sesi login
+// (`session_id` = `identity_session.id`, kunci utama); pilihan baru menimpa
+// yang lama. Sementara: `expires_at` (10 menit) dan JOB-08 yang membuang
+// baris kedaluwarsa. Sengaja TANPA FK: `session_id` dan `user_id` milik tabel
+// identitas plugin (preseden `mcp_grants.user_id`), dan `workspace_id` tidak
+// diberi FK supaya model `Workspace` tidak berubah; keanggotaan aktif
+// divalidasi saat menulis dan sekali lagi saat grant dibuat (`mcp_grants`
+// punya FK ke `workspaces`). RLS: aktif dengan satu policy `app_runtime`
+// (ADR-141, DB-D05), di migrasi `t151_mcp_workspace_choices`.
+model McpWorkspaceChoice {
+  sessionId   String   @id @map("session_id")
+  userId      String   @map("user_id")
+  workspaceId String   @map("workspace_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt   DateTime @map("expires_at") @db.Timestamptz(6)
+
+  @@index([expiresAt])
+  @@map("mcp_workspace_choices")
 }
 
 // ─────────────────────────────────────────────
@@ -451,6 +678,13 @@ model EngagementInboxItem {
   @@unique([workspaceId, connectedAccountId, externalId])
   @@index([workspaceId])
   @@index([workspaceId, status])
+  // T-218.8: Engage per posting (GROUP BY post + daftar komentar satu posting
+  // + rentang `received_at`). Lihat database-strategy.md.
+  @@index([workspaceId, postId, receivedAt(sort: Desc)])
+  // T-303 (ADR-166): daftar komentar berhalaman (cursor `received_at` + `id`),
+  // semua komentar workspace dan bagian per status (`unread` dulu).
+  @@index([workspaceId, receivedAt(sort: Desc), id(sort: Desc)])
+  @@index([workspaceId, status, receivedAt(sort: Desc), id(sort: Desc)])
   @@index([externalId])
   @@map("engagement_inbox_items")
 }
@@ -520,6 +754,30 @@ model AnalyticsWorkspaceSnapshot {
   @@map("analytics_workspace_snapshots")
 }
 
+/**
+ * One stored follower count per connected account per UTC day (T-330, S-010,
+ * ADR-169 addendum). Filled by the analytics sync from `followers_count`;
+ * there is no backfill, a null count is never written as 0, and rows of a
+ * disconnected account stay (the sync simply stops writing for it).
+ * `workspaceId` is stored for the workspace-isolation RLS policy.
+ */
+model AnalyticsDailyFollowerCount {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId        String   @map("workspace_id") @db.Uuid
+  connectedAccountId String   @map("connected_account_id") @db.Uuid
+  day                DateTime @db.Date
+  followersCount     Int      @map("followers_count")
+  capturedAt         DateTime @map("captured_at") @db.Timestamptz(6)
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  workspace        Workspace                 @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  connectedAccount WorkspaceConnectedAccount @relation(fields: [connectedAccountId], references: [id], onDelete: Cascade)
+
+  @@unique([connectedAccountId, day])
+  @@index([workspaceId])
+  @@map("analytics_daily_follower_counts")
+}
+
 // ─────────────────────────────────────────────
 // BC-07 — Start Page
 // ─────────────────────────────────────────────
@@ -540,7 +798,7 @@ model StartPagePage {
   workspace Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   links     StartPageLink[]
 
-  @@index([workspaceId])
+  @@unique([workspaceId])
   @@map("start_page_pages")
 }
 
@@ -610,6 +868,7 @@ model Notification {
 
   @@index([workspaceId])
   @@index([userId, isRead])
+  @@index([userId, createdAt(sort: Desc), id(sort: Desc)])
   @@map("notifications")
 }
 

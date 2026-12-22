@@ -36,18 +36,18 @@ const PREFERENCE_ROWS: Array<{
 }> = [
   {
     key: "notifyRepliesAndMentions",
-    title: "Balasan & Mention",
-    description: "Email saat ada komentar atau mention baru di Engage",
+    title: "Replies & mentions",
+    description: "Email when there is a new comment or mention in Engage",
   },
   {
     key: "notifyPublishSchedule",
-    title: "Jadwal Publish",
-    description: "Ringkasan harian post yang akan tayang",
+    title: "Publishing schedule",
+    description: "Daily summary of posts going live",
   },
   {
     key: "notifyAnalyticsReport",
-    title: "Laporan Analytics",
-    description: "Ringkasan performa mingguan via email",
+    title: "Analytics report",
+    description: "Weekly performance summary by email",
   },
 ];
 
@@ -92,7 +92,7 @@ export function NotificationPreferencesForm({
       setValues(result.preferences);
       setIsSuccess(true);
     } catch {
-      setError("Gagal menyimpan preferensi. Coba lagi.");
+      setError("Could not save your preferences. Try again.");
     } finally {
       submittingRef.current = false;
       setIsSubmitting(false);
@@ -116,7 +116,7 @@ export function NotificationPreferencesForm({
       ) : null}
       {isSuccess ? (
         <Alert>
-          <AlertTitle>Preferensi notifikasi berhasil diperbarui.</AlertTitle>
+          <AlertTitle>Notification preferences updated.</AlertTitle>
         </Alert>
       ) : null}
 
@@ -153,7 +153,7 @@ export function NotificationPreferencesForm({
               <Field>
                 <Button type="submit" disabled={isSubmitting}>
                   {isSubmitting ? <Spinner /> : null}
-                  Simpan Perubahan
+                  Save changes
                 </Button>
               </Field>
             </FieldGroup>
