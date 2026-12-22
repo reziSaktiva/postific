@@ -36,7 +36,7 @@ function snap(page: Page, name: string) {
 }
 function dialog(page: Page) {
   return page.getByRole("dialog").filter({
-    hasText: /New Post|Edit Draft|Konfirmasi Jadwal|Konfirmasi Publish/,
+    hasText: /New Post|Edit Draft|Confirm Schedule|Confirm Publish/,
   });
 }
 /**
@@ -45,37 +45,31 @@ function dialog(page: Page) {
  * akun test) lalu menutup popover dengan "Selesai".
  */
 async function pickScheduleDay(page: Page, dlg: Locator, offsetDays: number) {
-  const target = new Date(Date.now() + offsetDays * 86_400_000);
-  const label = new Intl.DateTimeFormat("id-ID", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Asia/Jakarta",
-  }).format(target);
-  await dlg.getByRole("button", { name: /^Jadwal:/ }).click();
-  const day = page.getByRole("button", {
-    name: new RegExp(`${label}(, dipilih)?$`),
-  });
+  await dlg.getByRole("button", { name: /^Schedule:/ }).click();
+  const day = dayButton(page, offsetDays);
   if ((await day.count()) === 0) {
-    await page.getByRole("button", { name: "Ke bulan berikutnya" }).click();
+    await page.getByRole("button", { name: "Go to the Next Month" }).click();
   }
   await day.click();
-  await page.getByLabel("Jam").fill("10:00");
+  await page.getByLabel("Time", { exact: true }).fill("10:00");
   await page.getByRole("button", { name: "Done" }).click();
 }
 
 function dayButton(page: Page, offsetDays: number) {
   const target = new Date(Date.now() + offsetDays * 86_400_000);
-  const label = new Intl.DateTimeFormat("id-ID", {
+  const parts = new Intl.DateTimeFormat("en-GB", {
     weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric",
     timeZone: "Asia/Jakarta",
-  }).format(target);
+  }).formatToParts(target);
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === type)?.value;
+  // react-day-picker (enGB) names a day "Friday, 25 December 2026[, selected]".
+  const label = `${part("weekday")}, ${part("day")} ${part("month")} ${part("year")}`;
   return page.getByRole("button", {
-    name: new RegExp(`${label}(, dipilih)?$`),
+    name: new RegExp(`${label}(, selected)?$`),
   });
 }
 /**
@@ -216,9 +210,7 @@ test("S1 buka New Post dari Drafts: Standard, judul, chip, Close, Destination ac
   // Daftar akun selesai dimuat bila "Semua (n)" menampilkan jumlahnya.
   // Bukan "Terakhir dipakai": pintasan itu hanya muncul bila workspace punya
   // post dengan akun tujuan, jadi bergantung pada data sandbox (S-008 wave).
-  await expect(
-    dlg.getByRole("button", { name: /^Semua \(\d+\)$/ }),
-  ).toBeVisible({
+  await expect(dlg.getByRole("button", { name: /^All \(\d+\)$/ })).toBeVisible({
     timeout: 15_000,
   });
   const accountsText = await dlg
@@ -575,7 +567,7 @@ test("S7b dengan akun terhubung: tombol aktif, ringkasan konfirmasi muncul, Bata
     await expect(sched).toBeEnabled();
     // Tombol jadwal menampilkan jadwal terisi, mis. "Rab, 4 Nov · 10:00 WIB".
     await expect(
-      dlg.getByRole("button", { name: /^Jadwal: .+ · 10:00 WIB$/ }),
+      dlg.getByRole("button", { name: /^Schedule: .+ · 10:00 WIB$/ }),
     ).toBeVisible();
     // Schedule -> hanya ringkasan konfirmasi, lalu Batal
     await sched.click();
@@ -592,7 +584,7 @@ test("S7b dengan akun terhubung: tombol aktif, ringkasan konfirmasi muncul, Bata
     await expect(
       dlg.getByRole("heading", { name: "Confirm Publish" }),
     ).toBeVisible();
-    await expect(dlg.getByText("Sekarang", { exact: true })).toBeVisible();
+    await expect(dlg.getByText("Now", { exact: true })).toBeVisible();
     // T-205.5: Pratinjau tetap terlihat saat Confirmation Summary tampil.
     await expect(
       page.getByRole("complementary", { name: "Preview" }),
@@ -631,9 +623,7 @@ test("S8a layar sempit 375: modal penuh, tanpa overflow horizontal", async ({
   await expect
     .poll(async () => Math.round((await dialogBox(dlg)).width))
     .toBe(375);
-  await expect(
-    dlg.getByRole("button", { name: /^Semua \(\d+\)$/ }),
-  ).toBeVisible({
+  await expect(dlg.getByRole("button", { name: /^All \(\d+\)$/ })).toBeVisible({
     timeout: 15_000,
   });
   await settleAnimations(dlg);
@@ -799,11 +789,11 @@ test("S11 golden path: akun, caption, media, Pratinjau, jadwal dalam batas, Save
     // Jadwal dalam batas diterima; hari ke-31 tidak bisa dipilih (ADR-154).
     await pickScheduleDay(page, dlg, 3);
     await expect(
-      dlg.getByRole("button", { name: /^Jadwal: .+ · 10:00 WIB$/ }),
+      dlg.getByRole("button", { name: /^Schedule: .+ · 10:00 WIB$/ }),
     ).toBeVisible();
-    await dlg.getByRole("button", { name: /^Jadwal:/ }).click();
+    await dlg.getByRole("button", { name: /^Schedule:/ }).click();
     if ((await dayButton(page, 31).count()) === 0) {
-      await page.getByRole("button", { name: "Ke bulan berikutnya" }).click();
+      await page.getByRole("button", { name: "Go to the Next Month" }).click();
     }
     await expect(dayButton(page, 31)).toBeDisabled();
     await page.getByRole("button", { name: "Done" }).click();
@@ -877,13 +867,13 @@ test("S12 Reel dengan gambar: opsi Reel nonaktif dengan alasan, Publish Now teta
     await expect(dlg.getByRole("radio", { name: "Reel" })).toBeDisabled();
     await expect(
       dlg.getByText(
-        "Reel nonaktif karena media berupa gambar. Reel membutuhkan video.",
+        "Reel is disabled because the media is an image. Reel needs a video.",
       ),
     ).toBeVisible();
     await expect(
       dlg.getByRole("radio", { name: "Reel" }),
     ).toHaveAccessibleDescription(
-      "Reel nonaktif karena media berupa gambar. Reel membutuhkan video.",
+      "Reel is disabled because the media is an image. Reel needs a video.",
     );
     await expect(dlg.getByRole("radio", { name: "Post" })).toBeChecked();
     await expect(
@@ -931,9 +921,7 @@ test("S14 popover Channels dengan data nyata: pencarian, status koneksi, Hubungk
   await expect(
     dlg.getByText("Drag a file here or click to choose"),
   ).toBeVisible();
-  await expect(
-    dlg.getByRole("button", { name: "Lampirkan media" }),
-  ).toBeVisible();
+  await expect(dlg.getByRole("button", { name: "Attach media" })).toBeVisible();
   await expect(dlg.getByRole("button", { name: /emoji|hashtag/i })).toHaveCount(
     0,
   );
@@ -966,9 +954,9 @@ test("S14 popover Channels dengan data nyata: pencarian, status koneksi, Hubungk
 
   // Pilih semua lalu batalkan.
   await popover.getByRole("checkbox", { name: /Select all/ }).check();
-  await expect(popover.getByText(`${total} dipilih`)).toBeVisible();
+  await expect(popover.getByText(`${total} selected`)).toBeVisible();
   await popover.getByRole("checkbox", { name: /Select all/ }).uncheck();
-  await expect(popover.getByText("0 dipilih")).toBeVisible();
+  await expect(popover.getByText("0 selected")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(popover).toBeHidden();
 
@@ -1107,8 +1095,8 @@ test.describe("S16 mode gelap tanpa kedipan terang", () => {
     await expect(dlg).toBeVisible();
     await selectInstagram(page, dlg); // popover Channels dibuka dan ditutup
     await dlg.getByLabel("Caption").fill("e2e-qa kedip");
-    await dlg.getByRole("button", { name: /^Jadwal:/ }).click(); // popover jadwal
-    await expect(page.getByLabel("Jam")).toBeVisible();
+    await dlg.getByRole("button", { name: /^Schedule:/ }).click(); // popover jadwal
+    await expect(page.getByLabel("Time", { exact: true })).toBeVisible();
     await page.keyboard.press("Escape");
     await dlg.getByRole("button", { name: "Fullscreen" }).click();
     await settleAnimations(dlg);
@@ -1167,8 +1155,8 @@ test("S10 bersihkan draft e2e-qa dan kunci localStorage", async ({ page }) => {
  * T-211.5: tata letak yang diukur, bukan sekadar "terlihat". Tidak membuat atau
  * memublikasikan apa pun: akun hanya dipilih di form lalu dialog ditutup.
  */
-/** Checkbox akun di popover Channels; bukan "Pilih semua". */
-const ACCOUNT_BOX_NAME = /^Pilih (?!semua)/i;
+/** Checkbox akun di popover Channels; bukan "Select all". */
+const ACCOUNT_BOX_NAME = /^Choose /;
 
 async function pickFirstAccounts(page: Page, dlg: Locator, count: number) {
   await dlg.getByRole("button", { name: "Channels" }).click();
@@ -1195,7 +1183,7 @@ async function expectPickerClearOfCard(page: Page, optionCount: number) {
   for (let i = 0; i < optionCount; i++) {
     await picker.click();
     await page.getByRole("option").nth(i).click();
-    const card = preview.getByLabel(/ post preview$/).first();
+    const card = preview.getByLabel(/ preview$/).first();
     await expect(card).toBeVisible();
     const p = (await picker.boundingBox())!;
     const c = (await card.boundingBox())!;
@@ -1207,7 +1195,7 @@ async function expectPickerClearOfCard(page: Page, optionCount: number) {
 }
 
 async function expectCalendarFillsPopover(page: Page, dlg: Locator) {
-  await dlg.getByRole("button", { name: /^Jadwal:/ }).click();
+  await dlg.getByRole("button", { name: /^Schedule:/ }).click();
   const pop = page.locator('[data-slot="popover-content"]');
   const grid = pop.getByRole("grid");
   await expect(grid).toBeVisible();
@@ -1272,7 +1260,7 @@ test("S18 T-202.2: blok per jaringan akordeon (2 akun) dan statis (1 akun)", asy
   const dlg = dialog(page);
   await expect(dlg).toBeVisible();
   await dlg.getByRole("button", { name: "Channels" }).click();
-  // Hanya checkbox akun, bukan "Pilih semua".
+  // Hanya checkbox akun, bukan "Select all".
   const accountBoxes = page.getByRole("checkbox", { name: ACCOUNT_BOX_NAME });
   await expect(accountBoxes.first()).toBeVisible({ timeout: 15_000 });
   const available = await accountBoxes.count();

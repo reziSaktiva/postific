@@ -53,7 +53,7 @@ test("T-232.4: thumbnail posting impor di History Detail tidak menyusut di 375px
   await page.goto(`/publish/history/${postId}`);
 
   const dialog = page.getByRole("dialog");
-  const img = dialog.getByRole("img", { name: "Media post asal" });
+  const img = dialog.getByRole("img", { name: "Source post media" });
   await expect(img).toBeVisible({ timeout: 60_000 });
   await expect(img).toHaveAttribute(
     "src",

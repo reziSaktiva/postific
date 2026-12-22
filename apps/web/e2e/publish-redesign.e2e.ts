@@ -78,7 +78,7 @@ test("the view switcher moves between Calendar, List and Board", async ({
   page,
 }) => {
   await page.goto("/publish?view=calendar");
-  const switcher = page.getByRole("radiogroup", { name: "Tampilan" });
+  const switcher = page.getByRole("radiogroup", { name: "View", exact: true });
   await expect(switcher).toBeVisible({ timeout: 30_000 });
 
   await switcher.getByRole("radio", { name: "List" }).click();
@@ -191,13 +191,13 @@ test("post preview from a Calendar chip: popover, expand, video plays", async ({
   });
   await expect(popover).toContainText(seed.accountHandle);
   // Caption with a small poster first; the video plays in place when pressed.
-  await popover.getByRole("button", { name: "Putar video" }).click();
+  await popover.getByRole("button", { name: "Play video" }).click();
   await expect(popover.locator("video[controls]")).toHaveCount(1);
   await expect(
     popover.getByRole("link", { name: /Go to post/ }),
   ).toHaveAttribute("href", new RegExp(seed.stamp));
 
-  await popover.getByRole("button", { name: "Perbesar" }).click();
+  await popover.getByRole("button", { name: "Enlarge" }).click();
   await expect(popover).toHaveCount(0);
   const expanded = page.getByRole("dialog");
   await expect(expanded).toContainText(seed.captions.video, {
@@ -234,8 +234,8 @@ test("Mark Ready in Approvals moves the post to Ready to Schedule", async ({
     .filter({ hasText: seed.captions.inReview })
     .first();
   await expect(card).toBeVisible({ timeout: 30_000 });
-  await card.getByRole("button", { name: "Tandai Ready" }).click();
-  await expect(page.getByText("Ditandai Ready to Schedule")).toBeVisible({
+  await card.getByRole("button", { name: "Mark Ready" }).click();
+  await expect(page.getByText("Marked Ready to Schedule")).toBeVisible({
     timeout: 20_000,
   });
   await expect
@@ -266,7 +266,7 @@ test("Ajukan Review from the Draft Editor lands on Approvals", async ({
   const dlg = draftEditor(page);
   await expect(dlg).toBeVisible({ timeout: 30_000 });
   await dlg.getByLabel("Caption").fill(seed.captions.submitted);
-  const submit = dlg.getByRole("button", { name: "Ajukan Review" });
+  const submit = dlg.getByRole("button", { name: "Submit for Review" });
   await expect(submit).toBeEnabled({ timeout: 15_000 });
   await submit.click();
 
@@ -296,16 +296,14 @@ test("empty Queue shows best-time suggestions per account", async ({
     timeout: 30_000,
   });
   const section = page.getByRole("region", {
-    name: `Saran waktu ${seed.accountHandle}`,
+    name: `Suggested times for ${seed.accountHandle}`,
   });
   await expect(section).toBeVisible();
   const slots = section.getByRole("button", { name: "New" });
   await expect(slots).toHaveCount(3);
 
   // 4 buckets were seeded: "show more" reveals the fourth.
-  await page
-    .getByRole("button", { name: "Tampilkan lebih banyak waktu" })
-    .click();
+  await page.getByRole("button", { name: "Show more times" }).click();
   await expect(slots).toHaveCount(4);
 
   // "+ New" opens the Draft Editor with that account; nothing is created.
