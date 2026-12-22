@@ -6,7 +6,7 @@ Gerbang E2E Staging Dipicu `pull_request` ke `main` (Bukan `push` ke `staging`);
 
 ### Status
 
-Accepted
+Accepted — Amended by ADR-174 (2026-12-22)
 
 ### Date
 

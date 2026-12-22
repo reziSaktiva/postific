@@ -10,6 +10,7 @@ import { AUTH_FILE } from "./e2e/support/auth";
  * `local` (`http://localhost:3000`, `next dev` dijalankan bila belum ada),
  * isi dengan URL staging untuk menguji staging. Local dan staging berbagi satu
  * DB (ADR-081), jadi tes hanya boleh menyentuh data milik akun test.
+ * The staging E2E workflow is dispatched by hand after the deploy (ADR-174).
  */
 // Muat `.env.local` apps/web walau dijalankan dari root (`bun run test:e2e`);
 // env yang sudah ada (CI, shell) tidak ditimpa. Berkas tidak wajib ada.
