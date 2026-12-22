@@ -19,7 +19,7 @@ test("workspace aktif adalah workspace E2E, bukan workspace nyata", async ({
     page
       .getByRole("row")
       .filter({ hasText: E2E_WORKSPACE_NAME })
-      .getByText("Aktif"),
+      .getByText("Active", { exact: true }),
   ).toBeVisible();
 });
 

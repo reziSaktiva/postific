@@ -193,13 +193,13 @@ function filterButton(page: Page) {
 /** Radio satu opsi sumber di popover Filter. */
 function sourceRadio(page: Page, label: string) {
   return page
-    .getByRole("radiogroup", { name: "Filter sumber" })
+    .getByRole("radiogroup", { name: "Filter source" })
     .getByRole("radio", { name: label, exact: true });
 }
 
 /** Buka popover Filter (bila belum terbuka) dan pilih satu opsi sumber. */
 async function chooseSource(page: Page, label: string): Promise<void> {
-  const group = page.getByRole("radiogroup", { name: "Filter sumber" });
+  const group = page.getByRole("radiogroup", { name: "Filter source" });
   if (!(await group.isVisible())) {
     await filterButton(page).click();
     await expect(group).toBeVisible();
@@ -211,7 +211,7 @@ async function chooseSource(page: Page, label: string): Promise<void> {
   await expect(group).toBeHidden();
 }
 
-const MCP_BADGE_TEXT = "Dibuat lewat MCP oleh";
+const MCP_BADGE_TEXT = "Created via MCP by";
 const MCP_EMPTY_TITLE = "No content from AI clients yet";
 
 /**
@@ -238,7 +238,7 @@ async function assertSourceFilterContract(
   // reads as visible, and chooseSource would click a radio that is about to
   // leave the DOM (staging E2E run 45536670377).
   await expect(
-    page.getByRole("radiogroup", { name: "Filter sumber" }),
+    page.getByRole("radiogroup", { name: "Filter source" }),
   ).toBeHidden();
 
   await chooseSource(page, "Created Manually");
@@ -247,7 +247,7 @@ async function assertSourceFilterContract(
     `${path}: Dibuat Manual menyembunyikan badge MCP`,
   ).toHaveCount(0);
 
-  await chooseSource(page, "Lewat MCP");
+  await chooseSource(page, "Via MCP");
   const badges = page.getByText(MCP_BADGE_TEXT);
   const empty = page.getByText(MCP_EMPTY_TITLE);
   await expect(
@@ -255,12 +255,12 @@ async function assertSourceFilterContract(
     `${path}: Lewat MCP berisi item berbadge atau state kosong`,
   ).toBeVisible();
   if (await empty.isVisible()) {
-    await page.getByRole("button", { name: "Tampilkan Semua" }).click();
+    await page.getByRole("button", { name: "Show All" }).click();
     await trigger.click();
     await expect(sourceRadio(page, "All Sources")).toBeChecked();
     await page.keyboard.press("Escape");
     await expect(
-      page.getByRole("radiogroup", { name: "Filter sumber" }),
+      page.getByRole("radiogroup", { name: "Filter source" }),
     ).toBeHidden();
   }
 }
@@ -759,12 +759,12 @@ test.describe("MCP server di staging", () => {
     expect(pastData.results[0]?.status).toBe("failed");
     expect(pastData.results[0]?.error?.code).toBe("invalid_input");
     if (account) {
-      expect(pastData.results[0]?.error?.message).toMatch(/sudah lewat/);
+      expect(pastData.results[0]?.error?.message).toMatch(/in the past/);
     } else {
       // Tanpa akun sandbox yang cocok, penolakan waktu lampau tidak bisa
       // dibedakan dari penolakan target: jangan diam-diam dianggap terbukti.
       const note =
-        "(g) pesan 'sudah lewat' TIDAK diverifikasi: E2E Sandbox tidak punya akun terhubung aktif (non-Pinterest, format post).";
+        "(g) pesan 'in the past' TIDAK diverifikasi: E2E Sandbox tidak punya akun terhubung aktif (non-Pinterest, format post).";
       console.warn(`[mcp.e2e] ${note}`);
       test.info().annotations.push({ type: "unverified", description: note });
     }
@@ -1039,8 +1039,8 @@ test.describe("MCP server di staging", () => {
     // gagal resolve DNS (paling jauh satu lookup, tanpa koneksi HTTP): tidak
     // ada unduhan dari mana pun dan tidak ada tulis ke Media Library.
     // Pesan galat server dicocokkan per kelas (lihat safe-fetch.ts MESSAGES).
-    const invalidUrlMessage = "URL tidak valid";
-    const blockedMessage = "tidak diizinkan atau tidak dapat dijangkau";
+    const invalidUrlMessage = 'The "url" is not valid';
+    const blockedMessage = "not allowed or cannot be reached";
     const dangerous: { url: string; message: string }[] = [
       {
         url: "http://e2e-no-such-host.invalid/a.png",
@@ -1214,7 +1214,7 @@ test.describe("MCP server di staging", () => {
         await expect(row, "badge memuat nama klien").toContainText(
           `${MCP_BADGE_TEXT} ${draftClient.clientName}`,
         );
-        await chooseSource(page, "Lewat MCP");
+        await chooseSource(page, "Via MCP");
         await expect(row).toBeVisible();
         await chooseSource(page, "Created Manually");
         await expect(row, "draft MCP disembunyikan filter manual").toHaveCount(

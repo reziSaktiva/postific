@@ -117,7 +117,9 @@ async function chooseDateRange(page: Page, label: string) {
 }
 
 async function chooseStatus(page: Page, label: string) {
-  await page.getByRole("combobox", { name: "Filter status komentar" }).click();
+  await page
+    .getByRole("combobox", { name: "Filter by comment status" })
+    .click();
   await page.getByRole("option", { name: label, exact: true }).click();
 }
 
@@ -141,8 +143,8 @@ test("daftar posting, komentar posting terpilih, dan post asal", async ({
 
   // Pilih posting satu: ringkasan, urutan bawaan (belum dibalas dulu), post asal.
   await selectPost(page, seed.captions.p1);
-  await expect(page.getByText("1 dibalas", { exact: true })).toBeVisible();
-  await expect(page.getByText("/ 3 total komentar")).toBeVisible();
+  await expect(page.getByText("1 replied", { exact: true })).toBeVisible();
+  await expect(page.getByText("/ 3 total comments")).toBeVisible();
   await expect(row(page, "c1")).toBeVisible();
   await expect
     .poll(() => visibleCommentOrder(page))
@@ -219,7 +221,7 @@ test("Reply membuka komposer tanpa mengirim, dan nonaktif untuk komentar tanpa p
   await selectPost(page, seed.captions.p1);
 
   await commentAction(page, "c1", "Reply");
-  await expect(page.getByText("Membalas")).toBeVisible();
+  await expect(page.getByText("Replying to")).toBeVisible();
   const draft = page.getByRole("textbox", { name: "Your reply" });
   const send = page.getByRole("button", { name: "Send", exact: true });
   await expect(draft).toBeEnabled();
@@ -310,12 +312,12 @@ test("Date Range menyaring posting menurut waktu komentar", async ({
   await openEngage(page);
   await expect(card(page, seed.captions.p2)).toBeVisible(); // komentar 20 hari lalu
 
-  await chooseDateRange(page, "7 hari terakhir");
+  await chooseDateRange(page, "Last 7 days");
   await expect(card(page, seed.captions.p2)).toHaveCount(0);
   await expect(card(page, seed.captions.p1)).toBeVisible();
   await expect(card(page, seed.captions.p3)).toBeVisible();
 
-  await chooseDateRange(page, "30 hari terakhir");
+  await chooseDateRange(page, "Last 30 days");
   await expect(card(page, seed.captions.p2)).toBeVisible();
 });
 
@@ -326,9 +328,7 @@ test("Reset mengembalikan Sort, Date Range, dan Platform ke bawaan", async ({
 
   await openFilterPanel(page);
   await page.getByRole("radio", { name: "Oldest", exact: true }).click();
-  await page
-    .getByRole("radio", { name: "7 hari terakhir", exact: true })
-    .click();
+  await page.getByRole("radio", { name: "Last 7 days", exact: true }).click();
   await page.getByRole("combobox", { name: "Platform", exact: true }).click();
   await page.getByRole("option", { name: "Facebook", exact: true }).click();
 
@@ -396,7 +396,7 @@ test("pindah By post / List, aksi di List, dan buka posting dari List", async ({
     row(page, "c5").getByText(`On post: ${seed.captions.p3}`),
   ).toBeVisible();
   await expect(
-    row(page, "c6").getByRole("button", { name: "Tanpa posting" }),
+    row(page, "c6").getByRole("button", { name: "No post" }),
   ).toBeVisible();
 
   // Aksi status di List.
@@ -407,7 +407,7 @@ test("pindah By post / List, aksi di List, dan buka posting dari List", async ({
 
   // Reply inline di List: komposer saja (tidak dikirim); nonaktif tanpa posting.
   await commentAction(page, "c1", "Reply");
-  await expect(page.getByText("Membalas")).toBeVisible();
+  await expect(page.getByText("Replying to")).toBeVisible();
   await page.getByRole("button", { name: "Cancel reply" }).click();
   await expect(
     page
@@ -442,7 +442,7 @@ test("regresi: Refresh manual tidak gagal dan data semai tetap ada", async ({
   await openEngage(page);
   await page.getByRole("button", { name: "Refresh", exact: true }).click();
   await expect(
-    page.getByText(/komentar baru|Tidak ada komentar baru/).first(),
+    page.getByText(/\d+ new comments?|No new comments/).first(),
   ).toBeVisible({ timeout: 60_000 });
   await expect(
     page.getByText("Latest comments could not be fetched"),

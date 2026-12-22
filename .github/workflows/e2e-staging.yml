@@ -1,29 +1,18 @@
-# Gerbang E2E — CI-D07 (cicd-pipeline.md), ADR-149, S-002.
-# PR staging → main: tunggu Railway selesai deploy commit staging terbaru,
-# lalu jalankan Playwright (Chrome) terhadap staging. Hijau = required check
-# untuk PR staging → main. Deploy tetap dilakukan Railway (CI-D04), bukan
-# workflow ini.
+# E2E on staging: CI-D07 (cicd-pipeline.md), ADR-149, ADR-174, S-002.
+# Runs Playwright (Chrome) against staging. Deploys stay with Railway (CI-D04).
 #
-# Pemicu (T-175.1, direvisi 2026-10-29): `pull_request` ke `main`, bukan
-# `push` ke `staging`. Percobaan pertama memakai `push`, tetapi Railway
-# ("Wait for CI") menahan deploy sampai semua workflow di push itu selesai,
-# sedangkan workflow ini menunggu deploy: saling tunggu (deploy tertahan
-# `WAITING`). Event PR tidak ditunggu Railway, dan check-nya menempel di SHA
-# ujung `staging` (= head PR), tepat yang dibaca required check.
-# `deployment_status` tidak dipakai karena hanya berjalan bila berkasnya sudah
-# ada di branch default (main). `workflow_dispatch` tersedia untuk run manual.
-# Tunggu deploy: polling status deployment GitHub dari Railway (environment
-# "Postific / staging") untuk SHA ujung staging.
+# Run by hand on `staging`, only after the Railway deploy of its tip is `success`:
+#   gh workflow run e2e-staging.yml --ref staging
+# There is no automatic trigger: Railway "Wait for CI" holds the deploy until the
+# checks on the commit finish, while this job waits for that deploy (deadlock).
 #
 # Secrets (GitHub → Settings → Secrets): E2E_USER_EMAIL, E2E_USER_PASSWORD,
-# E2E_CREATOR_EMAIL, E2E_CREATOR_PASSWORD (tanpa dua terakhir, rbac-creator.e2e.ts ter-skip).
-# Opsional (Variables): E2E_BASE_URL (default URL staging di bawah).
+# E2E_CREATOR_EMAIL, E2E_CREATOR_PASSWORD (without the last two, rbac-creator.e2e.ts is skipped).
+# Optional (Variables): E2E_BASE_URL (defaults to the staging URL below).
 
 name: E2E staging
 
 on:
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -37,9 +26,6 @@ permissions:
 jobs:
   e2e:
     name: E2E staging
-    # Hanya PR promosi staging → main (PR hotfix dari branch lain tidak punya
-    # deployment staging untuk ditunggu).
-    if: ${{ github.event_name != 'pull_request' || github.head_ref == 'staging' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
 
@@ -49,17 +35,15 @@ jobs:
       E2E_USER_PASSWORD: ${{ secrets.E2E_USER_PASSWORD }}
       E2E_CREATOR_EMAIL: ${{ secrets.E2E_CREATOR_EMAIL }}
       E2E_CREATOR_PASSWORD: ${{ secrets.E2E_CREATOR_PASSWORD }}
-      # Opt-in tes E2E MCP yang menulis ke staging (mcp.e2e.ts (h), (i), (k2); lihat
-      # product-discovery/06-engineering/dx-tooling.md DX-D08). Hanya untuk run manual (workflow_dispatch):
-      # gerbang PR staging → main tidak boleh menulis draft dan media tiap kali.
-      # Kosong atau bukan "1" berarti di-skip.
-      E2E_MCP_DRAFTS: ${{ github.event_name == 'workflow_dispatch' && secrets.E2E_MCP_DRAFTS || '' }}
-      E2E_MCP_UPLOAD: ${{ github.event_name == 'workflow_dispatch' && secrets.E2E_MCP_UPLOAD || '' }}
-      E2E_MCP_UPLOAD_URL: ${{ github.event_name == 'workflow_dispatch' && secrets.E2E_MCP_UPLOAD_URL || '' }}
-      E2E_MCP_SCHEDULE: ${{ github.event_name == 'workflow_dispatch' && secrets.E2E_MCP_SCHEDULE || '' }}
-      # (f) member dikeluarkan: koneksi DB staging role app_runtime (support/member-db.ts);
-      # butuh member active kedua di E2E Sandbox. Hanya run manual.
-      DATABASE_URL: ${{ github.event_name == 'workflow_dispatch' && secrets.DATABASE_URL || '' }}
+      # Opt-in E2E tests that write to staging (dx-tooling.md DX-D08).
+      # Empty or anything other than "1" means skipped.
+      E2E_MCP_DRAFTS: ${{ secrets.E2E_MCP_DRAFTS }}
+      E2E_MCP_UPLOAD: ${{ secrets.E2E_MCP_UPLOAD }}
+      E2E_MCP_UPLOAD_URL: ${{ secrets.E2E_MCP_UPLOAD_URL }}
+      E2E_MCP_SCHEDULE: ${{ secrets.E2E_MCP_SCHEDULE }}
+      # (f) removed member: staging DB connection as app_runtime (support/member-db.ts);
+      # needs a second active member in E2E Sandbox.
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
       SKIP_ENV_VALIDATION: "1"
 
     steps:
@@ -81,8 +65,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          # Pada PR, github.sha adalah merge commit; yang di-deploy Railway = head PR.
-          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          SHA: ${{ github.sha }}
         run: bash scripts/wait-railway-deploy.sh
 
       - name: Install Chrome
