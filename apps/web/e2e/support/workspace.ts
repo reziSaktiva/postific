@@ -46,18 +46,20 @@ export async function ensureE2eWorkspaceActive(
     await page.goto("/settings/account/workspaces");
   }
 
-  const row = page.getByRole("row").filter({ hasText: E2E_WORKSPACE_NAME });
+  // A non-active workspace row has role="button", so match the `tr` itself:
+  // missing it here would create a second "E2E Sandbox".
+  const row = page.locator("tr").filter({ hasText: E2E_WORKSPACE_NAME });
 
   if ((await row.count()) === 0) {
     if (!createIfMissing) {
       throw new Error(NOT_A_MEMBER);
     }
-    await page.getByRole("button", { name: "Create workspace" }).click();
+    await page.getByRole("button", { name: "Create new workspace" }).click();
     await createWorkspace();
     await page.goto("/settings/account/workspaces");
-  } else if ((await row.getByText("Aktif").count()) === 0) {
+  } else if ((await row.getByText("Active", { exact: true }).count()) === 0) {
     await row.click();
-    await page.getByRole("button", { name: "Pindah", exact: true }).click();
+    await page.getByRole("button", { name: "Switch", exact: true }).click();
     await expect(page).toHaveURL(/\/(publish.*)?$/, { timeout: 30_000 });
     await page.goto("/settings/account/workspaces");
   }
@@ -66,7 +68,7 @@ export async function ensureE2eWorkspaceActive(
     page
       .getByRole("row")
       .filter({ hasText: E2E_WORKSPACE_NAME })
-      .getByText("Aktif"),
+      .getByText("Active", { exact: true }),
   ).toBeVisible();
 }
 
@@ -92,11 +94,11 @@ export async function switchToWorkspaceNamed(
   name: string,
 ): Promise<void> {
   await page.goto("/settings/account/workspaces");
-  // Workspace yang sudah aktif: baris `role=row` bertanda "Aktif", tanpa tombol Pindah.
+  // Workspace yang sudah aktif: baris `role=row` bertanda "Active", tanpa tombol Switch.
   const activeRow = page
     .getByRole("row")
     .filter({ hasText: name })
-    .getByText("Aktif");
+    .getByText("Active", { exact: true });
   if ((await activeRow.count()) > 0) return;
   // Baris workspace non-aktif bukan `role=row` (tautan ke halaman detail).
   const entry = page.getByText(name, { exact: true }).first();
@@ -105,7 +107,7 @@ export async function switchToWorkspaceNamed(
     `Akun E2E bukan anggota workspace "${name}"`,
   ).toBeVisible();
   await entry.click();
-  const move = page.getByRole("button", { name: "Pindah", exact: true });
+  const move = page.getByRole("button", { name: "Switch", exact: true });
   await expect(move).toBeVisible({ timeout: 15_000 });
   await move.click();
   await expect(page).toHaveURL(/\/(publish.*)?$/, { timeout: 30_000 });

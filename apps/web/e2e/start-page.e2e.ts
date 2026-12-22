@@ -57,7 +57,7 @@ test("buat halaman, tambah tautan, publish", async ({ page }) => {
 
   await page.getByRole("button", { name: "Add Link" }).click();
   await page.getByLabel("Label").fill(LINK_LABEL);
-  await page.getByLabel("URL Tujuan").fill(LINK_TARGET);
+  await page.getByLabel("Destination URL").fill(LINK_TARGET);
   await page.getByRole("button", { name: "Add", exact: true }).click();
   await expect(linkRow(page)).toBeVisible();
 
@@ -168,7 +168,7 @@ test("bersihkan data e2e dan toast tidak menutupi tombol header (mobile)", async
   }
 
   const toast = page.locator("[data-sonner-toast]").first();
-  await expect(toast).toContainText("Link dihapus");
+  await expect(toast).toContainText("Link deleted");
   await expect(
     page.getByTestId("sp-link-row").filter({ hasText: E2E_PREFIX }),
   ).toHaveCount(0);

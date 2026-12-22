@@ -63,7 +63,7 @@ test("Notifications panel loads 20 at a time and reaches the oldest notification
   );
 
   await page.goto("/");
-  const bell = page.getByRole("button", { name: "Notifikasi" });
+  const bell = page.getByRole("button", { name: "Notifications", exact: true });
   // Unread badge is the true unread count, not the length of the first page.
   if (unread > 0) {
     await expect(bell.locator("xpath=..")).toContainText(

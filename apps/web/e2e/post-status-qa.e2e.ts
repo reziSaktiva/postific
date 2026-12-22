@@ -90,7 +90,7 @@ async function expectReadOnlyPreview(
 
 /** Expand the preview into the History Detail dialog. */
 async function expandPreview(page: Page, pop: Locator) {
-  await pop.getByRole("button", { name: "Perbesar" }).click();
+  await pop.getByRole("button", { name: "Enlarge" }).click();
   await expect(pop).toHaveCount(0);
   return page.getByRole("dialog");
 }
@@ -105,7 +105,7 @@ function suite(label: string, getPage: () => Page) {
     await expect(detail).toContainText(seed.captions.published);
     await expect(
       detail.getByRole("button", {
-        name: /^(Retry|Edit)$/i,
+        name: /^(Try Again|Edit)$/i,
       }),
     ).toHaveCount(0);
   });

@@ -34,7 +34,7 @@ test("C1 Creator aktif di workspace E2E Sandbox dengan peran Creator", async () 
   const row = page.getByRole("row").filter({ hasText: E2E_WORKSPACE_NAME });
   await expect(row).toHaveCount(1);
   await expect(row.getByText("Creator", { exact: true })).toBeVisible();
-  await expect(row.getByText("Aktif")).toBeVisible();
+  await expect(row.getByText("Active", { exact: true })).toBeVisible();
 });
 
 test("C2 Draft Editor: Save as Draft aktif, Schedule dan Publish Now tersedia (Creator boleh menjadwalkan dan publish)", async () => {
@@ -77,7 +77,7 @@ test("C4 Connected Accounts hanya baca untuk Creator", async () => {
   await page.goto("/settings/connected-accounts");
   await expect(page).toHaveURL(/\/settings\/connected-accounts$/);
   // Padanan positif: akun terhubung termuat dan terlihat.
-  await expect(page.getByText(/Terhubung sejak/).first()).toBeVisible({
+  await expect(page.getByText(/Connected since/).first()).toBeVisible({
     timeout: 15_000,
   });
   for (const name of [/Connect Account/, /^Disconnect$/, /^Reconnect$/]) {
