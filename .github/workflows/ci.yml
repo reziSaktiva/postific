@@ -55,5 +55,8 @@ jobs:
       - name: Docs check
         run: bun run docs:check
 
+      - name: English UI guard
+        run: bun run guard:english-ui
+
       - name: Test
         run: bun run test

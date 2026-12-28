@@ -5,7 +5,8 @@
  * non-generated) and `apps/web/e2e`. Comments are ignored (the TypeScript scanner
  * skips them) and so are arguments of `console.*` calls.
  *
- * Dev-facing legacy hits (adapter and job-handler error text, ops logs) are
+ * Legacy hits (mostly dev-facing adapter and job-handler error text, plus screens
+ * still waiting for translation, such as MCP consent: T-338/T-339) are
  * recorded once in `scripts/english-ui-guard.baseline.json` as `file -> count`.
  * The guard fails when a file has MORE hits than its baseline (a new file has a
  * baseline of 0). Lower a count by translating, then run with `--update-baseline`.
@@ -16,85 +17,96 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import ts from "typescript";
 
-const ROOT = join(import.meta.dir, "..");
-const BASELINE_PATH = join(import.meta.dir, "english-ui-guard.baseline.json");
+const ROOT = join(import.meta.dirname, "..");
+const BASELINE_PATH = join(
+  import.meta.dirname,
+  "english-ui-guard.baseline.json",
+);
 const SCAN_DIRS = ["apps/web/src", "apps/web/e2e"];
 
-/** Indonesian words that are not English words. Whole-word, case-insensitive. */
-const WORDS = [
-  "tidak",
-  "belum",
-  "sudah",
-  "gagal",
-  "berhasil",
-  "simpan",
-  "hapus",
-  "batal",
-  "kirim",
-  "silakan",
-  "harap",
-  "pengaturan",
-  "akun",
-  "undangan",
-  "anggota",
-  "dengan",
-  "untuk",
-  "yang",
-  "atau",
-  "dan",
-  "dari",
-  "pada",
-  "bisa",
-  "tapi",
-  "wajib",
-  "coba",
-  "gunakan",
-  "terhubung",
-  "tersambung",
-  "terjadwal",
-  "diterbitkan",
-  "jadwal",
-  "ubah",
-  "tambah",
-  "kembali",
-  "lanjut",
-  "selesai",
-  "memuat",
-  "kosong",
-  "ditemukan",
-  "sedang",
-  "kata sandi",
-  "maaf",
-  "ulangi",
-  "terima kasih",
-  "izin",
-  "antrean",
-  "buat",
-  "halaman",
-  "tautan",
-  "tolak",
-  "keluar",
-  "riwayat",
-  "beranda",
-  "unggah",
-  "balas",
-  "tutup",
-  "buka",
-  "pilih",
-  "cari",
-  "semua",
-  "lupa",
-  "undang",
-  "masuk",
-  "daftar",
-  "baru",
-  "jadwalkan",
-  "terbitkan",
-];
-const WORD_RE = new RegExp(
-  `(?<![\\p{L}\\p{N}_])(?:${WORDS.join("|")})(?![\\p{L}\\p{N}_])`,
-  "iu",
-);
+/**
+ * Indonesian words that are not English words or common names (so no "ada",
+ * "hari", "aman", "salah"). Whole-word, case-insensitive.
+ */
+const PHRASES = ["kata sandi", "terima kasih"];
+const WORDS = `
+  adalah ajukan akan akhir akses aksi aktif aktifkan aktor akun alamat alasan
+  analitik anda anggaran anggota angka antrean antrian aplikasi arsip arsipkan
+  asal asersi asing asli atas atau awal baca bagikan balas balasan banyak baris
+  baru batal batalkan batas bawaan belum beranda berarti berawalan berbadge
+  berbahaya berbeda berdampak berfungsi bergabung berhasil berhenti berikutnya
+  berisi berjalan berkaption berotasi bersama bersih bersihkan berstatus berubah
+  berulang berupa besok bila bilangan bisa blok boleh buat buka bukan bukti
+  bulat butuh cabut cari centang coba cocok daftar dahulu dalam dapat dari
+  daripada dengan detik diabaikan diaktifkan dialihkan diarsipkan dibalas
+  dibatalkan diberikan dibersihkan dibiarkan dibuat dibutuhkan dicabut dicoba
+  dieksekusi dihapus diharapkan dihentikan diikuti diimplementasikan diisi
+  diizinkan dijadwalkan dijalankan dijamin dikeluarkan dikenal dikenali
+  diketahui dikirim diklaim diklik dikompensasi dikonfigurasi dilakukan
+  dilanjutkan dilepas dilewati dilukis dimatikan diminta dimuat dinilai
+  dinonaktifkan dipakai dipenuhi diperbarui diperiksa diperlakukan diperlukan
+  dipersist dipertahankan dipetakan dipilih dipindai diproses dipulihkan
+  disamarkan disapu diselesaikan disemai disembunyikan disetujui disimpan
+  disuplai ditandai ditemukan diterapkan diterbitkan ditolak ditulis ditunda
+  diubah diuji diunggah diupdate diverifikasi draf dua dulu efek eksekusi
+  ekspektasi eksplisit eksternal elemen gagal galat gambar ganda ganti gelap
+  giliran gunakan habis hak halaman hanya hapus harap harian harus hasil hilang
+  hubungkan ikon ikuti impor ini integrasi investigasi izin izinkan jadi jadwal
+  jadwalkan jalankan jalur jangan jaringan jatuh jendela judul jumlah kalau
+  kalian kami kamu kapan karakter karena kartu kecil kedaluwarsa kedip kedipan
+  kegagalan kelas keluar kemarin kembali kemungkinan keputusan kirim kita
+  klasifikasi klien klik kode komentar kompensasi komposer koneksi konfirmasi
+  konflik konteks konten kontrak kontrol kosong kunci kunjung kuota lagi lain
+  lainnya lalu lambat lampau langkah langsung lanjut lanjutkan latar lawas
+  layanan layar lebih lengkap lewat lihat lingkungan lokal lolos luar lupa maaf
+  maks maksimal masih masuk melanggar melaporkan melebihi melewati melihat
+  memakai memanggil memastikan membaca membalas membatalkan membawa membentuk
+  membersihkan membuat membuka meminta memperbarui memproses mempublikasikan
+  memuat memulihkan memutus memverifikasi menambahkan mencabut mencatat
+  mendaftar mendukung menebak menemukan menerapkan menerbitkan menerima
+  mengaktifkan mengalahkan mengalihkan mengandung mengarahkan mengarsipkan
+  mengedit mengembalikan mengenai menggagalkan menghapus mengikuti mengirim
+  mengisi mengizinkan mengosongkan mengubah mengukur mengunduh mengunggah
+  menimpa menit menjadwalkan menolak menonaktifkan menulis menunggu menurut
+  menutup menutupi menyala menyaring menyemai menyembunyikan menyentuh menyimpan
+  menyusut merusak metrik milik muat mulai muncul mungkin naik nama nanti nilai
+  nilainya nonaktif nonaktifkan nyata objek oleh operasi opsi otomatis otorisasi
+  pada paham paksa panggil panggilan pasang pembaruan pembatalan pembersihan
+  pembuatan pemilih pemilik pemrosesan pemulihan penandaan pencabutan pencarian
+  pengaturan pengguna penghitung pengikut pengiriman penjadwalan penolakan penuh
+  penyambungan peran perbaiki perbarui percobaan periksa peringatan periodik
+  perlu permintaan permukaan pernah persetujuan pertama perubahan pesan pihak
+  pilih pilihan pindah pisahkan pratinjau preferensi proses pulih pulihkan punya
+  putuskan rapi ringkasan riwayat rusak rute saat sah saja salin sama sambungkan
+  sampai sampel samping sapuan satu satunya saya sebagai sebagian sebelum
+  sebelumnya secara sedang sejak sekarang selalu selanjutnya selesai selesaikan
+  seluruh semai semenit sementara sempat sempit semua sendiri sengaja sesi
+  sesuai setelah setiap setujui siapa silakan simpan sinkronisasi sisa sisi
+  skenario soket sudah sukses sumber sungguhan supaya tabel tak tambah tampil
+  tampilan tampilkan tamu tanda tandai tangan tanggal tanpa tapi tautan teks
+  tempat tepat tepercaya terakhir terang terapkan terbaca terbaru terbit
+  terbitkan terbuka terbukti tercapai tercipta terdaftar terdeteksi terduga
+  terhapus terhenti terhidrasi terhubung terisi terjadwal terkait terkirim
+  terlalu terlebih terlewati terlihat terpasang terpilih terpisah terpotong
+  tersambung tersebut tersedia tersimpan tersisa tertinggal terukur tetap tetapi
+  tidak tiga tinjau tolak tombol tujuan tukar tulis tutup ubah uji ukuran ulang
+  ulangi undang undangan unduh unduhan unggah unggahan untuk urutan utama
+  validasi variabel verifikasi wajib waktu waktunya
+`
+  .trim()
+  .split(/\s+/)
+  .concat(PHRASES);
+/** Also the names Dan and Yang, so only the lowercase conjunctions match. */
+const LOWERCASE_WORDS = ["dan", "yang"];
+const wholeWord = (words: string[], flags: string): RegExp =>
+  new RegExp(
+    `(?<![\\p{L}\\p{N}_])(?:${words.join("|")})(?![\\p{L}\\p{N}_])`,
+    flags,
+  );
+const WORD_RE = wholeWord(WORDS, "iu");
+const LOWERCASE_WORD_RE = wholeWord(LOWERCASE_WORDS, "u");
+const isIndonesian = (text: string): boolean =>
+  WORD_RE.test(text) || LOWERCASE_WORD_RE.test(text);
 
 const SKIP_PATH = [
   /\.test\.tsx?$/,
@@ -103,13 +115,19 @@ const SKIP_PATH = [
   /\/node_modules\//,
 ];
 
+/** Baseline keys and skip patterns use `/`; Windows paths come with `\`. */
+const toForwardSlashes = (path: string): string => path.replaceAll("\\", "/");
+
 function walk(dir: string, out: string[]): void {
   for (const name of readdirSync(dir)) {
     const full = join(dir, name);
     if (statSync(full).isDirectory()) {
       if (name === "node_modules" || name === ".next") continue;
       walk(full, out);
-    } else if (/\.tsx?$/.test(name) && !SKIP_PATH.some((re) => re.test(full))) {
+    } else if (
+      /\.tsx?$/.test(name) &&
+      !SKIP_PATH.some((re) => re.test(toForwardSlashes(full)))
+    ) {
       out.push(full);
     }
   }
@@ -144,7 +162,7 @@ export function scanSource(file: string, source: string): Hit[] {
   );
   const hits: Hit[] = [];
   const check = (node: ts.Node, text: string): void => {
-    if (!WORD_RE.test(text) || insideConsoleCall(node)) return;
+    if (!isIndonesian(text) || insideConsoleCall(node)) return;
     const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
     hits.push({
       file,
@@ -176,14 +194,17 @@ export function scanSource(file: string, source: string): Hit[] {
   return hits;
 }
 
+export function scanTree(root: string, dirs: string[]): Hit[] {
+  const files: string[] = [];
+  for (const dir of dirs) walk(join(root, dir), files);
+  return files.flatMap((f) =>
+    scanSource(toForwardSlashes(relative(root, f)), readFileSync(f, "utf8")),
+  );
+}
+
 function main(): void {
   const args = new Set(process.argv.slice(2));
-  const files: string[] = [];
-  for (const dir of SCAN_DIRS) walk(join(ROOT, dir), files);
-
-  const hits = files.flatMap((f) =>
-    scanSource(relative(ROOT, f), readFileSync(f, "utf8")),
-  );
+  const hits = scanTree(ROOT, SCAN_DIRS);
   const counts: Record<string, number> = {};
   for (const h of hits) counts[h.file] = (counts[h.file] ?? 0) + 1;
 
@@ -240,7 +261,7 @@ function main(): void {
     process.exit(1);
   }
   console.log(
-    `English UI guard passed (${hits.length} baselined dev-facing hits in ${Object.keys(counts).length} files).`,
+    `English UI guard passed (${hits.length} baselined hits in ${Object.keys(counts).length} files).`,
   );
 }
 
