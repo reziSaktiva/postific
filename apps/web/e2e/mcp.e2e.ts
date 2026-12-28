@@ -1164,7 +1164,7 @@ test.describe("MCP server di staging", () => {
       await expect(page.getByLabel("Postific MCP link")).toHaveValue(
         resourceUrl(BASE_URL),
       );
-      const cursorTab = page.getByRole("tab", { name: "Cursor" });
+      const cursorTab = page.getByRole("tab", { name: "Grok Build (Cursor)" });
       await waitUntilHydrated(cursorTab, "Connect your AI guide");
       await cursorTab.click();
       await expect(page.getByLabel("Cursor mcp.json snippet")).toContainText(

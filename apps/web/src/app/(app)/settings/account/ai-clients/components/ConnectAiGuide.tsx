@@ -12,6 +12,7 @@ import {
 import { toast } from "sonner";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -26,13 +27,30 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group";
+import {
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
+} from "@/components/ui/item";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Text } from "@/components/ui/text";
+import { MCP_SCOPE_TITLES } from "@/lib/mcp/scope-titles";
 
 type CopyTarget = "link" | "snippet";
 
 const COPIED_RESET_MS = 1800;
+
+/** "What your AI can do": keys are the scope codes shown beside each title. */
+const SCOPE_DESCRIPTIONS = {
+  read: "See your accounts, drafts, queue, history and analytics. Changes nothing.",
+  draft:
+    "Write new drafts, edit drafts and add media. Never publishes anything.",
+  schedule:
+    "Schedule posts to go out on their own. Only you can cancel a schedule, in Postific.",
+} as const satisfies Record<keyof typeof MCP_SCOPE_TITLES, string>;
 
 function cursorSnippet(mcpUrl: string): string {
   return JSON.stringify({ mcpServers: { postific: { url: mcpUrl } } }, null, 2);
@@ -155,10 +173,15 @@ export function ConnectAiGuide({
 
         <Step number={2} title="Add it to your AI app">
           <Tabs defaultValue="claude" className="gap-3">
-            <TabsList className="w-full" aria-label="Choose your AI app">
+            <TabsList
+              className="w-full group-data-horizontal/tabs:h-auto group-data-horizontal/tabs:min-h-9"
+              aria-label="Choose your AI app"
+            >
               <TabsTrigger value="claude">Claude</TabsTrigger>
               <TabsTrigger value="chatgpt">ChatGPT</TabsTrigger>
-              <TabsTrigger value="cursor">Cursor</TabsTrigger>
+              <TabsTrigger value="cursor" className="whitespace-normal">
+                Grok Build (Cursor)
+              </TabsTrigger>
               <TabsTrigger value="other">Other</TabsTrigger>
             </TabsList>
             <TabsContent value="claude" className="flex flex-col gap-2">
@@ -293,6 +316,39 @@ export function ConnectAiGuide({
         </Step>
 
         <Separator />
+
+        <section
+          aria-labelledby="connect-ai-scopes"
+          className="flex flex-col gap-3"
+        >
+          <h3 id="connect-ai-scopes" className="font-semibold">
+            What your AI can do
+          </h3>
+          <ItemGroup className="gap-2">
+            {(
+              Object.keys(SCOPE_DESCRIPTIONS) as Array<
+                keyof typeof SCOPE_DESCRIPTIONS
+              >
+            ).map((scope) => (
+              <Item key={scope} variant="outline" size="sm">
+                <ItemContent>
+                  <ItemTitle className="line-clamp-none flex-wrap">
+                    <Badge variant="outline" className="font-mono">
+                      {scope}
+                    </Badge>
+                    {MCP_SCOPE_TITLES[scope]}
+                    {scope === "schedule" ? (
+                      <Badge variant="secondary">Off unless you tick it</Badge>
+                    ) : null}
+                  </ItemTitle>
+                  <ItemDescription className="line-clamp-none">
+                    {SCOPE_DESCRIPTIONS[scope]}
+                  </ItemDescription>
+                </ItemContent>
+              </Item>
+            ))}
+          </ItemGroup>
+        </section>
 
         <Alert>
           <HugeiconsIcon icon={InformationCircleIcon} strokeWidth={2} />

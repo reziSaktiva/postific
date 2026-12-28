@@ -24,6 +24,11 @@ import { AiClientsView, type AiClientItem } from "./AiClientsView";
 
 const MCP_URL = "https://app.test/api/mcp";
 
+/** The connected clients list; the guide below repeats the scope titles. */
+function list() {
+  return within(screen.getByRole("table"));
+}
+
 function client(over: Partial<AiClientItem> = {}): AiClientItem {
   return {
     id: "grant-1",
@@ -45,11 +50,11 @@ describe("AiClientsView", () => {
 
   it("shows name, workspace, scope titles and 'Never used'", () => {
     render(<AiClientsView clients={[client()]} mcpUrl={MCP_URL} />);
-    expect(within(screen.getByRole("table")).getByText("Claude")).toBeTruthy();
-    expect(screen.getByText(/Kopi Selasar/)).toBeTruthy();
-    expect(screen.getByText(/Never used/)).toBeTruthy();
-    expect(screen.getByText("View workspace data")).toBeTruthy();
-    expect(screen.getByText("Create and edit drafts, add media")).toBeTruthy();
+    expect(list().getByText("Claude")).toBeTruthy();
+    expect(list().getByText(/Kopi Selasar/)).toBeTruthy();
+    expect(list().getByText(/Never used/)).toBeTruthy();
+    expect(list().getByText("View workspace data")).toBeTruthy();
+    expect(list().getByText("Create and edit drafts, add media")).toBeTruthy();
   });
 
   it("shows the schedule title and keeps an unknown scope code as is", () => {
@@ -59,9 +64,9 @@ describe("AiClientsView", () => {
         mcpUrl={MCP_URL}
       />,
     );
-    expect(screen.getByText("Schedule posts")).toBeTruthy();
-    expect(screen.queryByText("schedule")).toBeNull();
-    expect(screen.getByText("future")).toBeTruthy();
+    expect(list().getByText("Schedule posts")).toBeTruthy();
+    expect(list().queryByText("schedule")).toBeNull();
+    expect(list().getByText("future")).toBeTruthy();
   });
 
   it("memakai fallback untuk nama klien dan workspace yang tidak ada", () => {
@@ -142,7 +147,7 @@ describe("AiClientsView", () => {
     expect(screen.queryByText(/Link copied/)).toBeNull();
   });
 
-  it("has steps for Claude, ChatGPT, Cursor and other apps", () => {
+  it("has steps for Claude, ChatGPT, Grok Build (Cursor) and other apps", () => {
     render(<AiClientsView clients={[]} mcpUrl={MCP_URL} />);
     const panel = () => screen.getByRole("tabpanel").textContent;
     // Radix selects a tab on mouse down.
@@ -152,7 +157,7 @@ describe("AiClientsView", () => {
     expect(panel()).toContain("Add custom connector");
     open("ChatGPT");
     expect(panel()).toContain("Add custom MCP server");
-    open("Cursor");
+    open("Grok Build (Cursor)");
     expect(panel()).toContain("mcp.json");
     open("Other");
     expect(panel()).toContain("remote server");
@@ -162,9 +167,12 @@ describe("AiClientsView", () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.assign(navigator, { clipboard: { writeText } });
     render(<AiClientsView clients={[]} mcpUrl={MCP_URL} />);
-    fireEvent.mouseDown(screen.getByRole("tab", { name: "Cursor" }), {
-      button: 0,
-    });
+    fireEvent.mouseDown(
+      screen.getByRole("tab", { name: "Grok Build (Cursor)" }),
+      {
+        button: 0,
+      },
+    );
     fireEvent.click(screen.getByRole("button", { name: "Copy snippet" }));
     await waitFor(() => expect(writeText).toHaveBeenCalled());
     expect(JSON.parse(writeText.mock.calls[0]![0] as string)).toEqual({
@@ -177,10 +185,36 @@ describe("AiClientsView", () => {
     expect(screen.queryByLabelText("Postific MCP link")).toBeNull();
     expect(screen.queryByRole("button", { name: /Copy/ })).toBeNull();
     expect(screen.getByText(/The MCP URL is not configured/)).toBeTruthy();
-    fireEvent.mouseDown(screen.getByRole("tab", { name: "Cursor" }), {
-      button: 0,
-    });
+    fireEvent.mouseDown(
+      screen.getByRole("tab", { name: "Grok Build (Cursor)" }),
+      {
+        button: 0,
+      },
+    );
     expect(screen.queryByRole("button", { name: /Copy/ })).toBeNull();
+  });
+
+  it("lists what the AI can do: each scope with its code, title and description", () => {
+    render(<AiClientsView clients={[]} mcpUrl={MCP_URL} />);
+    const section = within(
+      screen.getByRole("region", { name: "What your AI can do" }),
+    );
+    for (const text of [
+      "read",
+      "View workspace data",
+      "draft",
+      "Create and edit drafts, add media",
+      "schedule",
+      "Schedule posts",
+      "Off unless you tick it",
+    ]) {
+      expect(section.getByText(text)).toBeTruthy();
+    }
+    expect(
+      section.getByText(
+        "Write new drafts, edit drafts and add media. Never publishes anything.",
+      ),
+    ).toBeTruthy();
   });
 
   it("Revoke membuka dialog; Cancel tidak memanggil action", async () => {
