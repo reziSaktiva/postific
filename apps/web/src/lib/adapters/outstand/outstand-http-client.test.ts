@@ -234,7 +234,7 @@ describe("OutstandHttpClient.request (T-025.1)", () => {
 
       await expect(
         client.request("/v1/posts", { method: "POST", body: {} }),
-      ).rejects.toThrow("Outstand API mengembalikan HTTP 400 pada /v1/posts");
+      ).rejects.toThrow("Outstand API returned HTTP 400 on /v1/posts");
     });
 
     it("maps HTTP 500+ to transient, retryable", async () => {

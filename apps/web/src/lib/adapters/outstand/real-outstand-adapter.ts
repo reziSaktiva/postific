@@ -489,7 +489,7 @@ function selectConfirmedFacebookAccounts(
     throw new OutstandIntegrationError({
       type: "client_error",
       message:
-        "OutstandAdapter: finalize Facebook tidak mengembalikan akun dengan handle yang valid.",
+        "OutstandAdapter: Facebook finalize returned no account with a valid handle.",
       retryable: false,
     });
   }
@@ -503,7 +503,7 @@ function selectConfirmedFacebookAccounts(
     throw new OutstandIntegrationError({
       type: "client_error",
       message:
-        "OutstandAdapter: finalize Facebook mengembalikan lebih banyak akun daripada Page yang dipilih.",
+        "OutstandAdapter: Facebook finalize returned more accounts than the selected Pages.",
       retryable: false,
     });
   }
@@ -526,7 +526,7 @@ function assertSinglePinterestTargetWithBoard(
     throw new OutstandIntegrationError({
       type: "client_error",
       message:
-        "OutstandAdapter: satu create-post hanya bisa memuat satu akun Pinterest. Body POST /v1/posts hanya punya satu board_id, jadi akun Pinterest lain harus dikirim sebagai post terpisah.",
+        "OutstandAdapter: one create-post can include only one Pinterest account. The POST /v1/posts body has a single board_id, so send other Pinterest accounts as separate posts.",
       retryable: false,
     });
   }
@@ -539,7 +539,7 @@ function assertSinglePinterestTargetWithBoard(
     throw new OutstandIntegrationError({
       type: "client_error",
       message:
-        "OutstandAdapter: akun Pinterest wajib punya board_id. Tanpa board, request tidak dikirim.",
+        "OutstandAdapter: a Pinterest account requires a board_id. Without a board, the request is not sent.",
       retryable: false,
     });
   }
@@ -746,7 +746,7 @@ export function createRealOutstandAdapter(
       throw new OutstandIntegrationError({
         type: "client_error",
         message:
-          "OutstandAdapter: tidak bisa mengirim Story bersama target feed/Reel yang ber-caption dalam satu create-post — Outstand menolak caption pada Story. Pisahkan publish Story (caption kosong) dari feed ber-caption.",
+          "OutstandAdapter: cannot send a Story together with a captioned feed or Reel target in one create-post, because Outstand rejects captions on Stories. Publish the Story (empty caption) separately from the captioned feed.",
         retryable: false,
       });
     }
@@ -830,7 +830,7 @@ export function createRealOutstandAdapter(
     throw new OutstandIntegrationError({
       type: "client_error",
       message:
-        "OutstandAdapter: response create-a-post tidak mengandung id post yang valid.",
+        "OutstandAdapter: the create-a-post response has no valid post id.",
       retryable: false,
     });
   }
@@ -873,7 +873,7 @@ export function createRealOutstandAdapter(
         throw new OutstandIntegrationError({
           type: "client_error",
           message:
-            "OutstandAdapter: OUTSTAND_ORG_ID belum dikonfigurasi — dibutuhkan untuk membentuk redirect URL OAuth Outstand (https://www.outstand.so/app/api/socials/{network}/{orgId}).",
+            "OutstandAdapter: OUTSTAND_ORG_ID is not configured. It is needed to build the Outstand OAuth redirect URL (https://www.outstand.so/app/api/socials/{network}/{orgId}).",
           retryable: false,
         });
       }
@@ -1083,7 +1083,7 @@ export function createRealOutstandAdapter(
         throw new OutstandIntegrationError({
           type: "client_error",
           message:
-            "OutstandAdapter: confirmFacebookPagesConnection butuh minimal satu selectedPageIds.",
+            "OutstandAdapter: confirmFacebookPagesConnection needs at least one selectedPageIds.",
           retryable: false,
         });
       }
@@ -1170,7 +1170,7 @@ export function createRealOutstandAdapter(
         throw new OutstandIntegrationError({
           type: "client_error",
           message:
-            "OutstandAdapter: response media/upload tidak mengandung upload_url/id yang valid.",
+            "OutstandAdapter: the media/upload response has no valid upload_url/id.",
           retryable: false,
         });
       }
@@ -1195,7 +1195,7 @@ export function createRealOutstandAdapter(
         throw new OutstandIntegrationError({
           type: "client_error",
           message:
-            "OutstandAdapter: response media confirm tidak mengandung url/expires_at yang valid.",
+            "OutstandAdapter: the media confirm response has no valid url/expires_at.",
           retryable: false,
         });
       }
@@ -1634,7 +1634,7 @@ export function createRealOutstandAdapter(
         throw new OutstandIntegrationError({
           type: "client_error",
           message:
-            "OutstandAdapter: response publish-a-comment (POST /v1/posts/{id}/replies) tidak mengandung reply_id yang valid.",
+            "OutstandAdapter: the publish-a-comment response (POST /v1/posts/{id}/replies) has no valid reply_id.",
           retryable: false,
         });
       }
@@ -1689,7 +1689,7 @@ export function createRealOutstandAdapter(
         throw new OutstandIntegrationError({
           type: "client_error",
           message:
-            "OutstandAdapter: response POST /v1/social-accounts/{id}/imports tidak mengandung id job yang valid.",
+            "OutstandAdapter: the POST /v1/social-accounts/{id}/imports response has no valid job id.",
           retryable: false,
         });
       }
@@ -1801,7 +1801,7 @@ export function createRealOutstandAdapter(
         return {
           status: "failed",
           posts: [],
-          error: jobError ?? "Import job gagal di sisi Outstand.",
+          error: jobError ?? "The import job failed on the Outstand side.",
           counts,
         };
       }
@@ -1812,7 +1812,7 @@ export function createRealOutstandAdapter(
         // sukses/gagal (ADR-059).
         throw new OutstandIntegrationError({
           type: "client_error",
-          message: `OutstandAdapter.fetchImportJobStatus: status job tidak dikenali ("${rawStatus}").`,
+          message: `OutstandAdapter.fetchImportJobStatus: unrecognized job status ("${rawStatus}").`,
           retryable: false,
         });
       }
@@ -1834,7 +1834,7 @@ export function createRealOutstandAdapter(
           ...(since ? { created_after: since.toISOString() } : {}),
           ...(until ? { created_before: until.toISOString() } : {}),
         },
-        `fetchImportJobStatus: job "${importJobId}" (akun ${outstandAccountId})`,
+        `fetchImportJobStatus: job "${importJobId}" (account ${outstandAccountId})`,
       );
 
       // Hasil terpotong (MAX_PAGES tercapai) TIDAK boleh dilaporkan
@@ -1844,7 +1844,7 @@ export function createRealOutstandAdapter(
         return {
           status: "failed",
           posts: [],
-          error: `GET /v1/posts melebihi ${POSTS_MAX_PAGES} halaman — hasil import terpotong.`,
+          error: `GET /v1/posts exceeded ${POSTS_MAX_PAGES} pages, so the import result is truncated.`,
           counts,
           fetchedPosts: rawPosts.length,
         };

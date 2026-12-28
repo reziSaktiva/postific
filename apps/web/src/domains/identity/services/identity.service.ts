@@ -77,7 +77,7 @@ export class IdentityService {
         throw new ValidationError("Avatar must be a JPG or PNG.");
       }
       if (input.avatarFile.buffer.byteLength > MAX_AVATAR_BYTES) {
-        throw new ValidationError("Ukuran avatar maksimal 2MB.");
+        throw new ValidationError("Avatar must be 2MB or smaller.");
       }
 
       const uploaded = await this.avatarStorage.uploadAvatar({
