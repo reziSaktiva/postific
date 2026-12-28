@@ -339,7 +339,7 @@ export function ConnectAiGuide({
             {CONSENT_SCOPES.map(({ code, title, description, impactful }) => (
               <Item key={code} variant="outline" size="sm">
                 <ItemContent>
-                  <ItemTitle className="line-clamp-none flex-wrap">
+                  <ItemTitle className="line-clamp-none flex! flex-wrap">
                     <Badge variant="outline" className="font-mono">
                       {code}
                     </Badge>
