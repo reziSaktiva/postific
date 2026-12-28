@@ -10,7 +10,7 @@ import { createRealOutstandAdapter } from "./real-outstand-adapter";
  * `analytics`, `engagement`, dan `workspace`.
  *
  * - `OUTSTAND_API_KEY` wajib (trim non-kosong). Kosong/whitespace → throw
- *   jelas yang menyebut nama env var (ADR-119; amandemen switch Fake
+ *   (nama env var hanya di log server, T-364; ADR-119, amandemen switch Fake
  *   ADR-059).
  * - Key terisi → `RealOutstandAdapter`, disuplai `appOrigin`
  *   (`BETTER_AUTH_URL`, dibutuhkan `connectAccount` untuk membentuk
@@ -34,8 +34,11 @@ export function getOutstandAdapter(): IOutstandAdapter {
     // yang crash jadi Next.js error overlay. Tetap `instanceof Error` jadi
     // Route Handler (webhook, `/api/jobs/run`) yang hanya mengecek
     // `instanceof Error` untuk extract message tidak terdampak.
+    console.error(
+      "[outstand] OUTSTAND_API_KEY is required. The OutstandAdapter factory no longer falls back to a Fake (ADR-119).",
+    );
     throw new ExternalServiceError(
-      "OUTSTAND_API_KEY is required. The OutstandAdapter factory no longer falls back to a Fake (ADR-119).",
+      "Social account features are not set up on this server. Please contact support.",
     );
   }
 
