@@ -29,6 +29,11 @@ function list() {
   return within(screen.getByRole("table"));
 }
 
+// Radix selects a tab on mouse down.
+function open(name: string) {
+  fireEvent.mouseDown(screen.getByRole("tab", { name }), { button: 0 });
+}
+
 function client(over: Partial<AiClientItem> = {}): AiClientItem {
   return {
     id: "grant-1",
@@ -112,10 +117,10 @@ describe("AiClientsView", () => {
   it("clients connected: the guide stays under the list", () => {
     render(<AiClientsView clients={[client()]} mcpUrl={MCP_URL} />);
     expect(screen.getByText("Connect another AI client")).toBeTruthy();
-    const list = screen.getByRole("table");
+    const table = screen.getByRole("table");
     const link = screen.getByLabelText("Postific MCP link");
     expect(
-      list.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING,
+      table.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
 
@@ -132,7 +137,7 @@ describe("AiClientsView", () => {
     ).toBeTruthy();
   });
 
-  it("a failed copy tells the person to copy by hand", async () => {
+  it("a failed link copy tells the person to copy by hand", async () => {
     const writeText = vi.fn().mockRejectedValue(new Error("denied"));
     Object.assign(navigator, { clipboard: { writeText } });
     render(<AiClientsView clients={[]} mcpUrl={MCP_URL} />);
@@ -141,19 +146,29 @@ describe("AiClientsView", () => {
     );
     await waitFor(() =>
       expect(toastMock).toHaveBeenCalledWith(
-        "Could not copy. Copy the URL manually.",
+        "Could not copy. Copy it manually.",
       ),
     );
     expect(screen.queryByText(/Link copied/)).toBeNull();
   });
 
+  it("a failed snippet copy gives the same message, without naming the URL", async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error("denied"));
+    Object.assign(navigator, { clipboard: { writeText } });
+    render(<AiClientsView clients={[]} mcpUrl={MCP_URL} />);
+    open("Grok Build (Cursor)");
+    fireEvent.click(screen.getByRole("button", { name: "Copy snippet" }));
+    await waitFor(() =>
+      expect(toastMock).toHaveBeenCalledWith(
+        "Could not copy. Copy it manually.",
+      ),
+    );
+    expect(screen.queryByRole("button", { name: "Copied" })).toBeNull();
+  });
+
   it("has steps for Claude, ChatGPT, Grok Build (Cursor) and other apps", () => {
     render(<AiClientsView clients={[]} mcpUrl={MCP_URL} />);
     const panel = () => screen.getByRole("tabpanel").textContent;
-    // Radix selects a tab on mouse down.
-    const open = (name: string) =>
-      fireEvent.mouseDown(screen.getByRole("tab", { name }), { button: 0 });
-
     expect(panel()).toContain("Add custom connector");
     open("ChatGPT");
     expect(panel()).toContain("Add custom MCP server");
@@ -167,12 +182,7 @@ describe("AiClientsView", () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.assign(navigator, { clipboard: { writeText } });
     render(<AiClientsView clients={[]} mcpUrl={MCP_URL} />);
-    fireEvent.mouseDown(
-      screen.getByRole("tab", { name: "Grok Build (Cursor)" }),
-      {
-        button: 0,
-      },
-    );
+    open("Grok Build (Cursor)");
     fireEvent.click(screen.getByRole("button", { name: "Copy snippet" }));
     await waitFor(() => expect(writeText).toHaveBeenCalled());
     expect(JSON.parse(writeText.mock.calls[0]![0] as string)).toEqual({
@@ -185,12 +195,7 @@ describe("AiClientsView", () => {
     expect(screen.queryByLabelText("Postific MCP link")).toBeNull();
     expect(screen.queryByRole("button", { name: /Copy/ })).toBeNull();
     expect(screen.getByText(/The MCP URL is not configured/)).toBeTruthy();
-    fireEvent.mouseDown(
-      screen.getByRole("tab", { name: "Grok Build (Cursor)" }),
-      {
-        button: 0,
-      },
-    );
+    open("Grok Build (Cursor)");
     expect(screen.queryByRole("button", { name: /Copy/ })).toBeNull();
   });
 
@@ -210,11 +215,13 @@ describe("AiClientsView", () => {
     ]) {
       expect(section.getByText(text)).toBeTruthy();
     }
-    expect(
-      section.getByText(
-        "Write new drafts, edit drafts and add media. Never publishes anything.",
-      ),
-    ).toBeTruthy();
+    for (const description of [
+      "See your connected accounts, media library, drafts, scheduled and published posts, analytics, and comments from your audience. Changes nothing and cannot reply to comments.",
+      "Creates new drafts and edits any draft in this workspace, including drafts in review or ready to schedule. Adds images and videos to the media library from web links. Cannot schedule, publish, or delete anything.",
+      "Creates new posts and schedules them to your connected accounts (not Pinterest). They publish automatically at the set time, even if that is only minutes away. The client cannot edit or cancel them; you can cancel in Postific.",
+    ]) {
+      expect(section.getByText(description)).toBeTruthy();
+    }
   });
 
   it("Revoke membuka dialog; Cancel tidak memanggil action", async () => {

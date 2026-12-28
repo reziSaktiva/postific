@@ -11,6 +11,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { toast } from "sonner";
 
+import { CONSENT_SCOPES } from "@/app/(auth)/_mcp-oauth/scope-copy";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -37,20 +38,10 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Text } from "@/components/ui/text";
-import { MCP_SCOPE_TITLES } from "@/lib/mcp/scope-titles";
 
 type CopyTarget = "link" | "snippet";
 
 const COPIED_RESET_MS = 1800;
-
-/** "What your AI can do": keys are the scope codes shown beside each title. */
-const SCOPE_DESCRIPTIONS = {
-  read: "See your accounts, drafts, queue, history and analytics. Changes nothing.",
-  draft:
-    "Write new drafts, edit drafts and add media. Never publishes anything.",
-  schedule:
-    "Schedule posts to go out on their own. Only you can cancel a schedule, in Postific.",
-} as const satisfies Record<keyof typeof MCP_SCOPE_TITLES, string>;
 
 function cursorSnippet(mcpUrl: string): string {
   return JSON.stringify({ mcpServers: { postific: { url: mcpUrl } } }, null, 2);
@@ -79,6 +70,23 @@ function Step({
       </h3>
       <div className="flex min-w-0 flex-col gap-2.5 sm:pl-8.5">{children}</div>
     </section>
+  );
+}
+
+function CopyFeedback({
+  copied,
+  idleLabel,
+  labelClassName,
+}: {
+  copied: boolean;
+  idleLabel: string;
+  labelClassName?: string;
+}) {
+  return (
+    <>
+      <HugeiconsIcon icon={copied ? Tick02Icon : Copy01Icon} strokeWidth={2} />
+      <span className={labelClassName}>{copied ? "Copied" : idleLabel}</span>
+    </>
   );
 }
 
@@ -111,7 +119,7 @@ export function ConnectAiGuide({
     try {
       await navigator.clipboard.writeText(text);
     } catch {
-      toast("Could not copy. Copy the URL manually.");
+      toast("Could not copy. Copy it manually.");
       return;
     }
     setCopied(target);
@@ -148,13 +156,11 @@ export function ConnectAiGuide({
                     aria-label="Copy the Postific link"
                     onClick={() => copy("link", mcpUrl)}
                   >
-                    <HugeiconsIcon
-                      icon={copied === "link" ? Tick02Icon : Copy01Icon}
-                      strokeWidth={2}
+                    <CopyFeedback
+                      copied={copied === "link"}
+                      idleLabel="Copy"
+                      labelClassName="max-sm:sr-only"
                     />
-                    <span className="max-sm:sr-only">
-                      {copied === "link" ? "Copied" : "Copy"}
-                    </span>
                   </InputGroupButton>
                 </InputGroupAddon>
               </InputGroup>
@@ -261,11 +267,10 @@ export function ConnectAiGuide({
                         size="sm"
                         onClick={() => copy("snippet", cursorSnippet(mcpUrl))}
                       >
-                        <HugeiconsIcon
-                          icon={copied === "snippet" ? Tick02Icon : Copy01Icon}
-                          strokeWidth={2}
+                        <CopyFeedback
+                          copied={copied === "snippet"}
+                          idleLabel="Copy snippet"
                         />
-                        {copied === "snippet" ? "Copied" : "Copy snippet"}
                       </Button>
                     </div>
                   </li>
@@ -325,24 +330,20 @@ export function ConnectAiGuide({
             What your AI can do
           </h3>
           <ItemGroup className="gap-2">
-            {(
-              Object.keys(SCOPE_DESCRIPTIONS) as Array<
-                keyof typeof SCOPE_DESCRIPTIONS
-              >
-            ).map((scope) => (
-              <Item key={scope} variant="outline" size="sm">
+            {CONSENT_SCOPES.map(({ code, title, description, impactful }) => (
+              <Item key={code} variant="outline" size="sm">
                 <ItemContent>
                   <ItemTitle className="line-clamp-none flex-wrap">
                     <Badge variant="outline" className="font-mono">
-                      {scope}
+                      {code}
                     </Badge>
-                    {MCP_SCOPE_TITLES[scope]}
-                    {scope === "schedule" ? (
+                    {title}
+                    {impactful ? (
                       <Badge variant="secondary">Off unless you tick it</Badge>
                     ) : null}
                   </ItemTitle>
                   <ItemDescription className="line-clamp-none">
-                    {SCOPE_DESCRIPTIONS[scope]}
+                    {description}
                   </ItemDescription>
                 </ItemContent>
               </Item>
