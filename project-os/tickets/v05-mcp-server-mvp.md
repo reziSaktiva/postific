@@ -463,9 +463,11 @@ Rapikan temuan pertimbangan dari review gelombang B yang sengaja tidak dikerjaka
 
 ### T-338 · Consent screen wording (HITL design gate, then AFK)
 
-> **Tracker:** GitHub issue #364 (ADR-172). Update status there; this section is frozen until the ticket closes.
+> **Tracker:** GitHub issue #364 (ADR-172), closed 2026-12-28.
 
-`⏳ Not started` · **Mode** HITL · **Domain** mcp-access · UI · **ADR** ADR-170, ADR-139, ADR-097 · **Depends** T-151
+`✅ Done (code, 2026-12-28); Verified (staging, 2026-12-28)` · **Mode** HITL · **Domain** mcp-access · UI · **ADR** ADR-170, ADR-139, ADR-097 · **Depends** T-151
+
+**Result (PR #398):** design confirmed by King Rezi 2026-12-28 (codes stay beside the new titles). Staging E2E passed; King Rezi checked the consent screen on staging with Claude Code: the three titles were correct, read and draft ticked, schedule unticked by default. **Not yet proven:** the consent screen at mobile width or in the other theme, and no separate QA (Najwa) pass was run. The S-011 verification ticket is T-341.
 
 **English only (King Rezi, 2026-12-03, hard rule):** all copy in this screen and its design is English; no Bahasa Indonesia. The label is "AI clients". Plain-language scope descriptions on `/consent`. **Gate:** Neymar updates `ScreenOauthConsent` in the Postific artifact, King Rezi confirms in Postific Design Review, then code. Read `apps/web/.claude/CLAUDE.md` first. Locked patterns of T-151 do not change.
 
