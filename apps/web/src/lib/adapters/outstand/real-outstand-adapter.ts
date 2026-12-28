@@ -1083,7 +1083,7 @@ export function createRealOutstandAdapter(
         throw new OutstandIntegrationError({
           type: "client_error",
           message:
-            "OutstandAdapter: confirmFacebookPagesConnection needs at least one selectedPageIds.",
+            "OutstandAdapter: confirmFacebookPagesConnection needs at least one value in selectedPageIds.",
           retryable: false,
         });
       }
