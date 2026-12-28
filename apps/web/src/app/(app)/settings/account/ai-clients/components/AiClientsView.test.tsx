@@ -124,6 +124,16 @@ describe("AiClientsView", () => {
     ).toBeTruthy();
   });
 
+  it("links 'AI clients' in the guide to the list only when there is one", () => {
+    const name = "Settings → Account → AI clients";
+    render(<AiClientsView clients={[client()]} mcpUrl={MCP_URL} />);
+    const href = screen.getByRole("link", { name }).getAttribute("href")!;
+    expect(document.querySelector(href)?.querySelector("table")).toBeTruthy();
+    cleanup();
+    render(<AiClientsView clients={[]} mcpUrl={MCP_URL} />);
+    expect(screen.queryByRole("link", { name })).toBeNull();
+  });
+
   it("Copy writes the link to the clipboard and says so", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.assign(navigator, { clipboard: { writeText } });

@@ -51,6 +51,7 @@ interface Props {
 
 const FALLBACK_CLIENT_NAME = "AI client";
 const FALLBACK_WORKSPACE_NAME = "Workspace unavailable";
+const CLIENTS_LIST_ID = "ai-clients-list";
 
 function displayName(client: AiClientItem): string {
   return client.clientName?.trim() || FALLBACK_CLIENT_NAME;
@@ -187,7 +188,10 @@ export function AiClientsView({ clients, mcpUrl }: Props) {
       {clients.length > 0 ? (
         <>
           {/* eslint-disable-next-line no-restricted-syntax -- file ini komposisi Tailwind shadcn (ADR-097) */}
-          <div className="rounded-xl border border-border py-2">
+          <div
+            id={CLIENTS_LIST_ID}
+            className="rounded-xl border border-border py-2"
+          >
             <Table>
               <TableBody>
                 {clients.map((client) => (
@@ -208,7 +212,11 @@ export function AiClientsView({ clients, mcpUrl }: Props) {
         </>
       ) : null}
 
-      <ConnectAiGuide mcpUrl={mcpUrl} connected={clients.length > 0} />
+      <ConnectAiGuide
+        mcpUrl={mcpUrl}
+        connected={clients.length > 0}
+        clientsListId={CLIENTS_LIST_ID}
+      />
 
       <AlertDialog
         open={open}
