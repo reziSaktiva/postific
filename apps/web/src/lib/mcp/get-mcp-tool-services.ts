@@ -20,6 +20,7 @@ import { supabaseMediaStorageAdapter } from "@/lib/adapters/media-storage/supaba
 import { nodeSafeFetchDeps } from "@/lib/net/node-transport";
 import { safeFetch } from "@/lib/net/safe-fetch";
 import { getOutstandAdapter } from "@/lib/adapters/outstand";
+import { readInstagramRangeMetrics } from "@/lib/analytics/read-instagram-range-metrics";
 import { backgroundJobScheduler } from "@/lib/jobs/job-scheduler";
 import { analyticsRepository } from "@/lib/repositories/analytics";
 import { engagementRepository } from "@/lib/repositories/engagement";
@@ -56,17 +57,12 @@ export function getMcpToolServices(): McpToolServices {
 
   let scheduleContents: ScheduleContentsUseCase | undefined;
   let engagement: EngagementService | undefined;
-  // Same wiring as the Analyze Server Action: the live Instagram read resolves
-  // the Outstand adapter only when a single Instagram channel is asked for, so
-  // a missing `OUTSTAND_API_KEY` does not break the other ranges (ADR-119).
+  // Same wiring as the Analyze Server Action, including the cached live
+  // Instagram read.
   const analyzeRange = new AnalyzeRangeService(
     publishingRepository,
     new AnalyticsService(analyticsRepository, undefined, {
-      fetchInstagramRangeMetrics: (outstandAccountId, range) =>
-        getOutstandAdapter().fetchInstagramRangeMetrics(
-          outstandAccountId,
-          range,
-        ),
+      fetchInstagramRangeMetrics: readInstagramRangeMetrics,
     }),
     workspace,
   );

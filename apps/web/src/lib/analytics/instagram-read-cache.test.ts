@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { createInstagramReadCache } from "./analyze-instagram-cache";
+import { createInstagramReadCache } from "./instagram-read-cache";
 
 describe("createInstagramReadCache", () => {
   const range = { since: 1_000_000, until: 1_086_400 };

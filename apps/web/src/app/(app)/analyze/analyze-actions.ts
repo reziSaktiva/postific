@@ -1,9 +1,6 @@
 "use server";
 
-import {
-  asUserId,
-  type FetchInstagramRangeMetricsResult,
-} from "@postific/shared";
+import { asUserId } from "@postific/shared";
 import { redirect } from "next/navigation";
 
 import { AnalyticsService } from "@/domains/analytics";
@@ -19,6 +16,7 @@ import {
 } from "@/domains/publishing";
 import { WorkspaceService } from "@/domains/workspace";
 import { getOutstandAdapter } from "@/lib/adapters/outstand";
+import { readInstagramRangeMetrics } from "@/lib/analytics/read-instagram-range-metrics";
 import { getCachedSession } from "@/lib/better-auth/session";
 import { getCachedUserTimeZone } from "@/lib/better-auth/user-time-zone";
 import { analyticsRepository } from "@/lib/repositories/analytics";
@@ -26,11 +24,6 @@ import { engagementRepository } from "@/lib/repositories/engagement";
 import { publishingRepository } from "@/lib/repositories/publishing";
 import { workspaceRepository } from "@/lib/repositories/workspace";
 import { getWorkspaceContext } from "@/lib/workspace/workspace-context";
-
-import { createInstagramReadCache } from "./analyze-instagram-cache";
-
-const instagramRead =
-  createInstagramReadCache<FetchInstagramRangeMetricsResult>();
 
 /**
  * Server Action for the range-based Analyze answer (T-321, T-322, S-010,
@@ -59,15 +52,7 @@ export async function getAnalyzeRangeAction(
   const service = new AnalyzeRangeService(
     publishingRepository,
     new AnalyticsService(analyticsRepository, undefined, {
-      // Resolved only when a single Instagram channel is shown, so a missing
-      // `OUTSTAND_API_KEY` does not break the other views (ADR-119).
-      fetchInstagramRangeMetrics: (outstandAccountId, range) =>
-        instagramRead(outstandAccountId, range, () =>
-          getOutstandAdapter().fetchInstagramRangeMetrics(
-            outstandAccountId,
-            range,
-          ),
-        ),
+      fetchInstagramRangeMetrics: readInstagramRangeMetrics,
     }),
     new WorkspaceService(workspaceRepository),
   );
