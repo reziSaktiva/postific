@@ -5,7 +5,7 @@
 - **Phase / Milestone:** Phase 6 — Implementation · M8 — Development (Sprint 5) · M7 100%, M8 in progress
 - **Active Mode:** Ready for Development — implement product features according to the Architecture & Engineering Baseline
 - **Blocker:** 1 active blocker — KI-015 (Google OAuth). Details in the **Blockers** section.
-- **Focus:** S-012 Product UI in English (spec #371).
+- **Focus:** not chosen yet. S-012 Product UI in English is done (spec #371, closed 2026-12-28).
 - **Open tickets and active specs:** GitHub Issues, `gh issue list -R reziSaktiva/postific` (ADR-172). Legacy rows and the next free T-NNN ID are in [`AVAILABLE_TICKETS.md`](AVAILABLE_TICKETS.md); finished tickets are in `tickets/`. Do not look for task details in this file.
 
 ---
