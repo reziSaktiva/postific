@@ -471,9 +471,11 @@ Rapikan temuan pertimbangan dari review gelombang B yang sengaja tidak dikerjaka
 
 ### T-339 · Settings → AI clients: last used and plain-language scopes (HITL design gate, then AFK)
 
-> **Tracker:** GitHub issue #365 (ADR-172). Update status there; this section is frozen until the ticket closes.
+> **Tracker:** GitHub issue #365 (ADR-172), closed 2026-12-28.
 
-`⏳ Not started` · **Mode** HITL · **Domain** mcp-access · UI · **ADR** ADR-170, ADR-139 · **Depends** T-156, T-149 (`lastUsedAt` decision)
+`✅ Done (code, 2026-12-28); Verified (staging, 2026-12-28)` · **Mode** HITL · **Domain** mcp-access · UI · **ADR** ADR-170, ADR-139 · **Depends** T-156, T-149 (`lastUsedAt` decision)
+
+**Result (PR #398):** design confirmed by King Rezi 2026-12-28 (chips only). Staging E2E passed; the screen was checked on staging on desktop (dark) and at 375px (light). **Not yet proven:** the revoke, revoking, unnamed-client and missing-URL states were not viewed on staging, and no separate QA (Najwa) pass was run. The S-011 verification ticket is T-341.
 
 **English only (King Rezi, 2026-12-03, hard rule):** all copy in this screen and its design is English; no Bahasa Indonesia. The label is "AI clients". Show when each client last connected or was used. **Gate:** design in `ScreenSettingsAiClients` first, King Rezi confirms.
 
