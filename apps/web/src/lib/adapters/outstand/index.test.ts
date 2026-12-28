@@ -17,6 +17,7 @@ describe("getOutstandAdapter (ADR-119)", () => {
   });
 
   it("throws when OUTSTAND_API_KEY is empty or whitespace", () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
     getServerEnv.mockReturnValue({
       OUTSTAND_API_KEY: "   ",
       OUTSTAND_API_BASE_URL: undefined,
@@ -24,8 +25,15 @@ describe("getOutstandAdapter (ADR-119)", () => {
       BETTER_AUTH_URL: "http://localhost:3000",
     });
 
-    expect(() => getOutstandAdapter()).toThrow(/OUTSTAND_API_KEY/);
+    // The user-facing message hides the env var; the server log names it (T-364).
+    expect(() => getOutstandAdapter()).toThrow(
+      "Social account features are not set up on this server. Please contact support.",
+    );
+    expect(log).toHaveBeenCalledWith(
+      expect.stringContaining("OUTSTAND_API_KEY"),
+    );
     expect(createRealOutstandAdapter).not.toHaveBeenCalled();
+    log.mockRestore();
   });
 
   it("throws when OUTSTAND_API_KEY is undefined", () => {
@@ -36,7 +44,7 @@ describe("getOutstandAdapter (ADR-119)", () => {
       BETTER_AUTH_URL: "http://localhost:3000",
     });
 
-    expect(() => getOutstandAdapter()).toThrow(/OUTSTAND_API_KEY/);
+    expect(() => getOutstandAdapter()).toThrow(/not set up on this server/);
     expect(createRealOutstandAdapter).not.toHaveBeenCalled();
   });
 

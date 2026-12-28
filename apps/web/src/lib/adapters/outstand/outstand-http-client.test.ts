@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { OutstandHttpClient } from "./outstand-http-client";
 import { OutstandIntegrationError } from "./outstand-integration-error";
 
@@ -147,76 +147,63 @@ describe("OutstandHttpClient.request (T-025.1)", () => {
         .catch((e: unknown) => e)) as OutstandIntegrationError;
     }
 
-    it.each([
-      [
-        "nested error.message",
-        { error: { message: "scheduledAt invalid" } },
-        "scheduledAt invalid",
-      ],
-      [
-        "errors[] of objects with path",
-        { errors: [{ path: "scheduledAt", message: "invalid" }] },
-        "scheduledAt: invalid",
-      ],
-      [
-        "message[] of strings",
-        { message: ["accounts is required"] },
-        "accounts is required",
-      ],
-      [
-        "generic message plus errors[]",
-        {
-          message: "Bad Request",
-          errors: [{ path: "scheduledAt", message: "must be in the future" }],
-        },
-        "Bad Request; scheduledAt: must be in the future",
-      ],
-    ])(
-      "keeps the Outstand detail of a 400 with %s (T-195.1)",
-      async (_name, body, expected) => {
-        const error = await failWith(400, body);
-
-        expect(error).toBeInstanceOf(OutstandIntegrationError);
-        expect(error.message).toBe(
-          `Outstand client error (HTTP 400): ${expected}`,
-        );
-      },
-    );
-
-    it("falls back to a truncated JSON summary for an unrecognised 400 body (T-195.1)", async () => {
-      const error = await failWith(400, { code: "X", note: "y".repeat(800) });
-
-      expect(error.message).toContain('"code":"X"');
-      expect(error.message.length).toBeLessThan(600);
+    const logged = () => vi.mocked(console.error).mock.calls.join("\n");
+    beforeEach(() => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+    });
+    afterEach(() => {
+      vi.restoreAllMocks();
     });
 
-    it("truncates the summary by code point, never splitting an emoji (T-195.1)", async () => {
-      const error = await failWith(400, { note: "😀".repeat(600) });
-
-      expect(error.message).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/);
-      expect(error.message).not.toMatch(/(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/);
-    });
-
-    it("strips URLs (e.g. signed media URLs) from the unrecognised-body summary (T-195.1)", async () => {
+    it("shows a short message for an upstream API error and logs the full detail (T-364)", async () => {
       const error = await failWith(400, {
-        media:
-          "https://x.supabase.co/storage/v1/object/sign/m.png?token=SECRET",
+        message: "Video is too long for this format.",
+        errors: [{ path: "containers.0.media", message: "Required" }],
       });
 
-      expect(error.message).toContain("[url]");
-      expect(error.message).not.toContain("SECRET");
+      expect(error.message).toBe(
+        "The social provider rejected the request: Video is too long for this format. Check the content and accounts, then try again.",
+      );
+      expect(logged()).toContain("HTTP 400 on /v1/posts");
+      expect(logged()).toContain("containers.0.media: Required");
     });
 
-    it("applies the body summary to 5xx and 429 too, still without URLs (T-195.1)", async () => {
-      const serverError = await failWith(502, {
+    it.each([
+      ["a camelCase field name", { error: { message: "scheduledAt invalid" } }],
+      ["a snake_case field name", { message: ["board_id is required"] }],
+      ["an endpoint path", { message: "No route for /v1/posts" }],
+      ["an env variable", { message: "OUTSTAND_ORG_ID mismatch" }],
+      ["an ADR number", { message: "Rejected, see ADR-119" }],
+      ["an unrecognised body", { code: "X", note: "y".repeat(800) }],
+      ["a raw string body", "upstream exploded at handler"],
+    ])("leaves %s out of the message (T-364)", async (_name, body) => {
+      const error = await failWith(400, body);
+
+      expect(error.message).toBe(
+        "The social provider rejected the request. Check the content and accounts, then try again.",
+      );
+      expect(logged()).toContain("HTTP 400 on /v1/posts");
+    });
+
+    it("truncates the logged summary by code point, never splitting an emoji (T-195.1)", async () => {
+      await failWith(400, { note: "😀".repeat(600) });
+
+      expect(logged()).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/);
+      expect(logged()).not.toMatch(/(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/);
+    });
+
+    it("strips URLs (e.g. signed media URLs) from the logged summary, on 5xx too (T-195.1)", async () => {
+      const error = await failWith(502, {
         upstream: "https://internal.example/path?token=SECRET",
       });
-      const limited = await failWith(429, { retry: 30 });
 
-      expect(serverError.type).toBe("transient");
-      expect(serverError.message).toContain("[url]");
-      expect(serverError.message).not.toContain("SECRET");
-      expect(limited.message).toContain('"retry":30');
+      expect(error.type).toBe("transient");
+      expect(error.retryable).toBe(true);
+      expect(error.message).toBe(
+        "The social provider is having a problem. Try again in a few minutes.",
+      );
+      expect(logged()).toContain("[url]");
+      expect(logged()).not.toContain("SECRET");
     });
 
     it("reads outstandErrorCode from a nested error object (T-195.1)", async () => {
@@ -234,7 +221,8 @@ describe("OutstandHttpClient.request (T-025.1)", () => {
 
       await expect(
         client.request("/v1/posts", { method: "POST", body: {} }),
-      ).rejects.toThrow("Outstand API returned HTTP 400 on /v1/posts");
+      ).rejects.toThrow("The social provider rejected the request.");
+      expect(logged()).toContain("Outstand API returned HTTP 400 on /v1/posts");
     });
 
     it("maps HTTP 500+ to transient, retryable", async () => {
@@ -363,7 +351,8 @@ describe("OutstandHttpClient.putBytes (T-025.5, media upload working copy)", () 
     ).rejects.toBeInstanceOf(OutstandIntegrationError);
   });
 
-  it("redacts presigned upload URL query string from error messages", async () => {
+  it("redacts presigned upload URL query string from message and log", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
     const fetchImpl = vi.fn().mockRejectedValue(new Error("socket hang up"));
     const client = new OutstandHttpClient(API_KEY, { fetchImpl });
     const presigned =
@@ -381,7 +370,11 @@ describe("OutstandHttpClient.putBytes (T-025.5, media upload working copy)", () 
     expect(message).not.toContain("SECRET");
     expect(message).not.toContain("token=leak");
     expect(message).not.toContain(presigned);
-    expect(message).toContain("/media/abc");
+    expect(message).not.toContain("/media/abc");
+    const logged = log.mock.calls.join("\n");
+    expect(logged).toContain("/media/abc");
+    expect(logged).not.toContain("SECRET");
+    log.mockRestore();
   });
 
   it("uses uploadTimeoutMs for PUT bytes, not the JSON request timeout", async () => {
@@ -414,6 +407,7 @@ describe("OutstandHttpClient.putBytes (T-025.5, media upload working copy)", () 
 describe("OutstandHttpClient session token redaction", () => {
   it("does not include the Facebook session token in network errors", async () => {
     const token = "super-secret-session";
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
     const fetchImpl = vi
       .fn()
       .mockRejectedValue(
@@ -425,7 +419,9 @@ describe("OutstandHttpClient session token redaction", () => {
 
     await expect(
       client.request(`/v1/social-accounts/pending/${token}`, { method: "GET" }),
-    ).rejects.toThrow(/\[redacted\]/);
+    ).rejects.toThrow("Could not reach the social provider.");
+    expect(log.mock.calls.join("\n")).toContain("[redacted]");
+    expect(log.mock.calls.join("\n")).not.toContain(token);
 
     try {
       await client.request(`/v1/social-accounts/pending/${token}/finalize`, {
@@ -435,5 +431,6 @@ describe("OutstandHttpClient session token redaction", () => {
     } catch (error) {
       expect((error as Error).message).not.toContain(token);
     }
+    log.mockRestore();
   });
 });

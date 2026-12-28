@@ -41,7 +41,7 @@
   "apps/web/src/lib/adapters/import-thumbnail/supabase-import-thumbnail-storage.ts": 3,
   "apps/web/src/lib/adapters/outstand/connect-state.ts": 2,
   "apps/web/src/lib/adapters/outstand/parse-webhook-payload.ts": 3,
-  "apps/web/src/lib/adapters/outstand/real-outstand-adapter.ts": 6,
+  "apps/web/src/lib/adapters/outstand/real-outstand-adapter.ts": 1,
   "apps/web/src/lib/jobs/account-owner-resolution.ts": 3,
   "apps/web/src/lib/jobs/job-runner.ts": 1,
   "apps/web/src/lib/mcp/config.ts": 6,
