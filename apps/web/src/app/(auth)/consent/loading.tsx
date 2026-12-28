@@ -26,10 +26,10 @@ export default function ConsentLoading() {
         {/* eslint-disable-next-line no-restricted-syntax -- T-151, sama seperti di atas */}
         <div className="flex gap-2">
           <Button type="button" variant="outline" className="flex-1" disabled>
-            Tolak
+            Deny
           </Button>
           <Button type="button" className="flex-1" disabled>
-            Izinkan
+            Allow
           </Button>
         </div>
       </CardContent>

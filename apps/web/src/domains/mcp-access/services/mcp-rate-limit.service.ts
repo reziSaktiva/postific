@@ -77,12 +77,12 @@ export class McpRateLimitService implements McpRateLimiter {
     const limit = this.config[quota];
     if (!Number.isInteger(amount) || amount <= 0) {
       throw new McpInvalidRateLimitInputError(
-        "Jumlah kuota harus bilangan bulat positif",
+        "The quota amount must be a positive integer",
       );
     }
     if (amount > limit) {
       throw new McpInvalidRateLimitInputError(
-        `Permintaan ${amount} melebihi seluruh batas kuota "${quota}" (${limit})`,
+        `A request of ${amount} exceeds the whole "${quota}" quota limit (${limit})`,
       );
     }
 

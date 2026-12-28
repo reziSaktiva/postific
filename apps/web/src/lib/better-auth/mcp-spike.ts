@@ -95,7 +95,7 @@ export function createMcpSpikePlugins({
       // `workspace_id` yang ditolak 403 tanpa penjelasan.
       throw new APIError("BAD_REQUEST", {
         message:
-          "Pilihan workspace kedaluwarsa. Ulangi penyambungan dari klien AI.",
+          "The workspace choice has expired. Connect again from the AI client.",
       });
     }
     return workspaceId;

@@ -200,8 +200,8 @@ describe("McpRateLimitService.assertWithinLimit", () => {
       grantId: GRANT,
       code: "rate_limited",
     });
-    expect((error as Error).message).toContain("60 per menit");
-    expect((error as Error).message).toContain("40 detik");
+    expect((error as Error).message).toContain("60 per minute");
+    expect((error as Error).message).toContain("40 seconds");
   });
 
   it("resets when the next window starts", async () => {
@@ -283,7 +283,7 @@ describe("McpRateLimitService.assertWithinLimit", () => {
       limit: 30,
       retryAfterSeconds: 30 * 60, // 10:30:00 -> 11:00:00
     });
-    expect((error as Error).message).toContain("30 per jam");
+    expect((error as Error).message).toContain("30 per hour");
   });
 
   it("does not consume the call quota when the write quota rejects first", async () => {
@@ -392,7 +392,7 @@ describe("McpRateLimitService.consumeQuota (API for T-153)", () => {
       retryAfterSeconds: 14 * 3600 - 60,
       grantId: null,
     });
-    expect((error as Error).message).toContain("50 per hari");
+    expect((error as Error).message).toContain("50 per day");
   });
 
   it("is all-or-nothing: a batch that does not fit consumes nothing", async () => {

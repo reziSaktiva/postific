@@ -29,11 +29,14 @@ export type McpDenialReason =
   | "not_workspace_member";
 
 const DENIAL_MESSAGE: Record<McpDenialReason, string> = {
-  no_active_grant: "Akses klien ini sudah dicabut atau belum disetujui",
-  token_scope_insufficient: "Scope yang dibutuhkan tool ini tidak ada di token",
+  no_active_grant:
+    "This client's access has been revoked or was never approved",
+  token_scope_insufficient:
+    "The token does not include the scope this tool needs",
   grant_scope_insufficient:
-    "Scope yang dibutuhkan tool ini tidak diizinkan untuk koneksi ini",
-  not_workspace_member: "Pengguna bukan lagi member aktif workspace ini",
+    "This connection is not allowed to use the scope this tool needs",
+  not_workspace_member:
+    "The user is no longer an active member of this workspace",
 };
 
 /**
@@ -111,7 +114,7 @@ export class McpRateLimitExceededError extends McpAccessDomainError {
   }) {
     const label = MCP_QUOTA_LABEL[input.quota];
     super(
-      `Batas ${label.name} workspace tercapai (${input.limit} per ${label.per}). Coba lagi dalam ${input.retryAfterSeconds} detik.`,
+      `Workspace limit for ${label.name} reached (${input.limit} per ${label.per}). Try again in ${input.retryAfterSeconds} seconds.`,
     );
     this.name = "McpRateLimitExceededError";
     this.quota = input.quota;

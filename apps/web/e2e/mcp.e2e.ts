@@ -1156,7 +1156,7 @@ test.describe("MCP server di staging", () => {
       const row = page.locator("tr", { hasText: client.clientName });
       await expect(row, "grant klien tampil di daftar").toBeVisible();
       await expect(row).toContainText(E2E_WORKSPACE_NAME);
-      await expect(row).toContainText(/read/);
+      await expect(row).toContainText("View workspace data");
 
       const revoke = row.getByRole("button", { name: "Revoke", exact: true });
       await waitUntilHydrated(revoke, "Settings Klien AI");
@@ -1164,7 +1164,7 @@ test.describe("MCP server di staging", () => {
 
       const dialog = page.getByRole("alertdialog");
       await expect(dialog).toContainText(
-        `Revoke access for ${client.clientName}?`,
+        `Revoke ${client.clientName}'s access?`,
       );
       // Batal tidak mencabut apa pun.
       await dialog.getByRole("button", { name: "Cancel" }).click();
@@ -1180,7 +1180,7 @@ test.describe("MCP server di staging", () => {
       await revoke.click();
       await page
         .getByRole("alertdialog")
-        .getByRole("button", { name: "Revoke access" })
+        .getByRole("button", { name: "Revoke Access" })
         .click();
       await expect(
         page.locator("tr", { hasText: client.clientName }),

@@ -41,7 +41,7 @@ export type SelectedWorkspaceView = {
 };
 
 const SAVE_FAILED_MESSAGE =
-  "Persetujuan gagal disimpan. Tidak ada akses yang diberikan. Coba lagi, atau tolak dan sambungkan ulang dari klien AI.";
+  "The approval could not be saved. No access was granted. Try again, or deny and reconnect from the AI client.";
 
 /**
  * Langkah 2 persetujuan OAuth klien AI (T-151, KSP-09-F02/F03/F04, ADR-139):
@@ -50,7 +50,7 @@ const SAVE_FAILED_MESSAGE =
  * `draft` tercentang bawaan; `schedule` harus dicentang sengaja. Tanpa
  * pembatasan scope berdasarkan role di MVP. Nama dan host klien selalu
  * tampil; klien tanpa nama atau host tidak lazim memberi peringatan keras,
- * Tolak menjadi tombol utama, dan Izinkan berlabel "Saya paham, izinkan".
+ * Deny menjadi tombol utama, dan Allow berlabel "I understand, allow".
  *
  * Sebelum persetujuan dikirim, workspace yang tampil disimpan ulang di server
  * (`chooseWorkspaceAction`): pilihan itu yang dibaca plugin sebagai
@@ -92,7 +92,7 @@ export function ConsentForm({
   }, [failed, pending]);
 
   const hostLabel =
-    client.hosts.length > 0 ? client.hosts.join(", ") : "host tidak diketahui";
+    client.hosts.length > 0 ? client.hosts.join(", ") : "unknown host";
   const hasScopes = scopes.length > 0;
   // Catatan hanya relevan selama izin berdampak belum dicentang (T-180.3).
   const hasUngrantedImpactfulScope = scopes.some(
@@ -153,12 +153,12 @@ export function ConsentForm({
     >
       {pending === "allow" ? <Spinner /> : null}
       {pending === "allow"
-        ? "Menyimpan…"
+        ? "Saving…"
         : failed
-          ? "Coba Lagi"
+          ? "Try Again"
           : client.isUnusual
-            ? "Saya paham, izinkan"
-            : "Izinkan"}
+            ? "I understand, allow"
+            : "Allow"}
     </Button>
   );
   const denyButton = (
@@ -170,7 +170,7 @@ export function ConsentForm({
       disabled={isSubmitting}
       onClick={() => respond(false)}
     >
-      Tolak
+      Deny
     </Button>
   );
 
@@ -183,11 +183,11 @@ export function ConsentForm({
           title={
             client.name === null
               ? clientDisplayName(client)
-              : `${client.name} meminta akses`
+              : `${client.name} is requesting access`
           }
           description={
             <>
-              Mendaftar sendiri ·{" "}
+              Self-registered ·{" "}
               <span className="font-mono text-xs">{hostLabel}</span>
             </>
           }
@@ -198,9 +198,8 @@ export function ConsentForm({
           <Alert variant="destructive">
             <HugeiconsIcon icon={Alert02Icon} strokeWidth={2} />
             <AlertTitle>
-              Postific tidak dapat memastikan siapa pemilik klien ini. Lanjutkan
-              hanya bila Anda sendiri yang baru saja menambahkan URL MCP
-              Postific ke klien tersebut.
+              Postific cannot verify who owns this client. Continue only if you
+              yourself just added the Postific MCP URL to that client.
             </AlertTitle>
           </Alert>
         ) : null}
@@ -224,20 +223,20 @@ export function ConsentForm({
             </ItemDescription>
           </ItemContent>
           {isSubmitting ? (
-            <span className="text-sm text-muted-foreground">Ubah</span>
+            <span className="text-sm text-muted-foreground">Change</span>
           ) : (
             <Link
               href={changeWorkspaceHref}
               className="text-sm font-medium text-primary underline-offset-4 hover:underline"
             >
-              Ubah
+              Change
             </Link>
           )}
         </Item>
 
         {/* eslint-disable-next-line no-restricted-syntax -- T-151: komposisi Tailwind shadcn (ADR-097) */}
         <div className="flex flex-col gap-2">
-          <p className="text-sm font-medium">Izin yang diminta</p>
+          <p className="text-sm font-medium">Requested permissions</p>
           {hasScopes ? (
             <ItemGroup
               className={cn(
@@ -269,7 +268,7 @@ export function ConsentForm({
                         {copy.title}
                         {copy.impactful ? (
                           <Badge variant="warning" className="ml-auto">
-                            Berdampak
+                            High impact
                           </Badge>
                         ) : null}
                       </ItemTitle>
@@ -285,15 +284,15 @@ export function ConsentForm({
             <Alert variant="destructive">
               <HugeiconsIcon icon={Alert02Icon} strokeWidth={2} />
               <AlertTitle>
-                Klien ini tidak meminta izin yang dikenal Postific. Tolak dan
-                sambungkan ulang dari klien AI.
+                This client did not ask for any permission that Postific knows.
+                Deny, then connect again from the AI client.
               </AlertTitle>
             </Alert>
           )}
           {hasUngrantedImpactfulScope ? (
             <p className="text-sm text-muted-foreground">
-              Izin Jadwalkan tidak aktif secara bawaan — centang hanya bila Anda
-              mengizinkan klien ini menjadwalkan post.
+              The Schedule permission is off by default — tick it only if you
+              allow this client to schedule posts.
             </p>
           ) : null}
         </div>
@@ -305,8 +304,8 @@ export function ConsentForm({
         </div>
 
         <p className="text-center text-sm text-muted-foreground">
-          Nama klien diberikan oleh klien itu sendiri. Anda bisa mencabut akses
-          kapan saja di Settings → Account → Klien AI.
+          The client name is provided by the client itself. You can revoke
+          access at any time in Settings → Account → AI clients.
         </p>
       </CardContent>
     </Card>
