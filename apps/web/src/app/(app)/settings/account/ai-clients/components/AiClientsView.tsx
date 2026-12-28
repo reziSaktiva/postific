@@ -2,8 +2,6 @@
 
 import { useState, useTransition } from "react";
 
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Copy01Icon } from "@hugeicons/core-free-icons";
 import { toast } from "sonner";
 
 import {
@@ -19,13 +17,6 @@ import {
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from "@/components/ui/empty";
-import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { Text } from "@/components/ui/text";
@@ -39,6 +30,7 @@ import {
   SettingsPageHead,
 } from "../../../components/SettingsPageHead";
 import { revokeAiClientAction } from "../actions";
+import { ConnectAiGuide } from "./ConnectAiGuide";
 
 export interface AiClientItem {
   id: string;
@@ -134,59 +126,6 @@ function ClientRow({
   );
 }
 
-function EmptyState({ mcpUrl }: { mcpUrl: string | null }) {
-  async function handleCopy() {
-    if (!mcpUrl) return;
-    try {
-      await navigator.clipboard.writeText(mcpUrl);
-      toast("MCP URL copied");
-    } catch {
-      toast("Could not copy. Copy the URL manually.");
-    }
-  }
-
-  return (
-    <Empty className="rounded-xl border border-border">
-      <EmptyHeader>
-        <EmptyTitle>No AI clients connected yet</EmptyTitle>
-        <EmptyDescription>
-          Connect an AI client such as Claude, ChatGPT, or Cursor so it can read
-          data and prepare drafts for you.
-        </EmptyDescription>
-      </EmptyHeader>
-      <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-left text-sm text-muted-foreground">
-        <li>Open the connector / MCP settings in your AI client.</li>
-        <li>Add a new MCP server with the URL below.</li>
-        <li>
-          Log in to Postific when asked, then choose the workspace and
-          permissions on the approval screen.
-        </li>
-      </ol>
-      {mcpUrl ? (
-        <>
-          {/* eslint-disable-next-line no-restricted-syntax -- file ini komposisi Tailwind shadcn (ADR-097) */}
-          <div className="flex w-full max-w-md gap-2">
-            <Input
-              readOnly
-              value={mcpUrl}
-              aria-label="Postific MCP URL"
-              className="font-mono text-sm"
-            />
-            <Button type="button" variant="outline" onClick={handleCopy}>
-              <HugeiconsIcon icon={Copy01Icon} strokeWidth={2} />
-              Copy
-            </Button>
-          </div>
-        </>
-      ) : (
-        <Text variant="muted">
-          The MCP URL is not configured on this server. Contact an admin.
-        </Text>
-      )}
-    </Empty>
-  );
-}
-
 /**
  * View Settings → Account → AI clients (T-156, ADR-139). Presentasi +
  * orkestrasi Server Action; kepemilikan grant ditegakkan
@@ -245,9 +184,7 @@ export function AiClientsView({ clients, mcpUrl }: Props) {
         </Alert>
       ) : null}
 
-      {clients.length === 0 ? (
-        <EmptyState mcpUrl={mcpUrl} />
-      ) : (
+      {clients.length > 0 ? (
         <>
           {/* eslint-disable-next-line no-restricted-syntax -- file ini komposisi Tailwind shadcn (ADR-097) */}
           <div className="rounded-xl border border-border py-2">
@@ -269,7 +206,9 @@ export function AiClientsView({ clients, mcpUrl }: Props) {
             workspace appears as a separate row.
           </Text>
         </>
-      )}
+      ) : null}
+
+      <ConnectAiGuide mcpUrl={mcpUrl} connected={clients.length > 0} />
 
       <AlertDialog
         open={open}

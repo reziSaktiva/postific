@@ -5,6 +5,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -44,7 +45,7 @@ describe("AiClientsView", () => {
 
   it("shows name, workspace, scope titles and 'Never used'", () => {
     render(<AiClientsView clients={[client()]} mcpUrl={MCP_URL} />);
-    expect(screen.getByText("Claude")).toBeTruthy();
+    expect(within(screen.getByRole("table")).getByText("Claude")).toBeTruthy();
     expect(screen.getByText(/Kopi Selasar/)).toBeTruthy();
     expect(screen.getByText(/Never used/)).toBeTruthy();
     expect(screen.getByText("View workspace data")).toBeTruthy();
@@ -94,27 +95,92 @@ describe("AiClientsView", () => {
     expect(await screen.findByText(/data in this workspace\./)).toBeTruthy();
   });
 
-  it("tombol Copy menulis URL ke clipboard", async () => {
+  it("no client: the guide replaces the empty state, with the configured MCP link", () => {
+    render(<AiClientsView clients={[]} mcpUrl={MCP_URL} />);
+    expect(screen.getByText("Connect your AI")).toBeTruthy();
+    expect(screen.queryByText("No AI clients connected yet")).toBeNull();
+    expect(
+      (screen.getByLabelText("Postific MCP link") as HTMLInputElement).value,
+    ).toBe(MCP_URL);
+  });
+
+  it("clients connected: the guide stays under the list", () => {
+    render(<AiClientsView clients={[client()]} mcpUrl={MCP_URL} />);
+    expect(screen.getByText("Connect another AI client")).toBeTruthy();
+    const list = screen.getByRole("table");
+    const link = screen.getByLabelText("Postific MCP link");
+    expect(
+      list.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("Copy writes the link to the clipboard and says so", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.assign(navigator, { clipboard: { writeText } });
     render(<AiClientsView clients={[]} mcpUrl={MCP_URL} />);
-    fireEvent.click(screen.getByRole("button", { name: /Copy/ }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Copy the Postific link" }),
+    );
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(MCP_URL));
+    expect(
+      await screen.findByText("Link copied. Paste it in your AI app."),
+    ).toBeTruthy();
   });
 
-  it("tanpa URL MCP: tidak ada input/tombol Copy, ada pesan", () => {
+  it("a failed copy tells the person to copy by hand", async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error("denied"));
+    Object.assign(navigator, { clipboard: { writeText } });
+    render(<AiClientsView clients={[]} mcpUrl={MCP_URL} />);
+    fireEvent.click(
+      screen.getByRole("button", { name: "Copy the Postific link" }),
+    );
+    await waitFor(() =>
+      expect(toastMock).toHaveBeenCalledWith(
+        "Could not copy. Copy the URL manually.",
+      ),
+    );
+    expect(screen.queryByText(/Link copied/)).toBeNull();
+  });
+
+  it("has steps for Claude, ChatGPT, Cursor and other apps", () => {
+    render(<AiClientsView clients={[]} mcpUrl={MCP_URL} />);
+    const panel = () => screen.getByRole("tabpanel").textContent;
+    // Radix selects a tab on mouse down.
+    const open = (name: string) =>
+      fireEvent.mouseDown(screen.getByRole("tab", { name }), { button: 0 });
+
+    expect(panel()).toContain("Add custom connector");
+    open("ChatGPT");
+    expect(panel()).toContain("Add custom MCP server");
+    open("Cursor");
+    expect(panel()).toContain("mcp.json");
+    open("Other");
+    expect(panel()).toContain("remote server");
+  });
+
+  it("the Cursor snippet carries the MCP link and can be copied", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { clipboard: { writeText } });
+    render(<AiClientsView clients={[]} mcpUrl={MCP_URL} />);
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Cursor" }), {
+      button: 0,
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Copy snippet" }));
+    await waitFor(() => expect(writeText).toHaveBeenCalled());
+    expect(JSON.parse(writeText.mock.calls[0]![0] as string)).toEqual({
+      mcpServers: { postific: { url: MCP_URL } },
+    });
+  });
+
+  it("without an MCP URL: no link, Copy or snippet, only the message", () => {
     render(<AiClientsView clients={[]} mcpUrl={null} />);
-    expect(screen.queryByLabelText("Postific MCP URL")).toBeNull();
+    expect(screen.queryByLabelText("Postific MCP link")).toBeNull();
     expect(screen.queryByRole("button", { name: /Copy/ })).toBeNull();
     expect(screen.getByText(/The MCP URL is not configured/)).toBeTruthy();
-  });
-
-  it("empty state menampilkan URL MCP", () => {
-    render(<AiClientsView clients={[]} mcpUrl={MCP_URL} />);
-    expect(screen.getByText("No AI clients connected yet")).toBeTruthy();
-    expect(
-      (screen.getByLabelText("Postific MCP URL") as HTMLInputElement).value,
-    ).toBe(MCP_URL);
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Cursor" }), {
+      button: 0,
+    });
+    expect(screen.queryByRole("button", { name: /Copy/ })).toBeNull();
   });
 
   it("Revoke membuka dialog; Cancel tidak memanggil action", async () => {

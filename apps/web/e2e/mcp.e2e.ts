@@ -1158,6 +1158,19 @@ test.describe("MCP server di staging", () => {
       await expect(row).toContainText(E2E_WORKSPACE_NAME);
       await expect(row).toContainText("View workspace data");
 
+      // T-340: with a client connected, the setup guide sits under the list
+      // and shows this server's MCP URL.
+      await expect(page.getByText("Connect another AI client")).toBeVisible();
+      await expect(page.getByLabel("Postific MCP link")).toHaveValue(
+        resourceUrl(BASE_URL),
+      );
+      const cursorTab = page.getByRole("tab", { name: "Cursor" });
+      await waitUntilHydrated(cursorTab, "Connect your AI guide");
+      await cursorTab.click();
+      await expect(page.getByLabel("Cursor mcp.json snippet")).toContainText(
+        resourceUrl(BASE_URL),
+      );
+
       const revoke = row.getByRole("button", { name: "Revoke", exact: true });
       await waitUntilHydrated(revoke, "Settings Klien AI");
       await revoke.click();
