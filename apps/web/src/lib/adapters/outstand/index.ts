@@ -35,7 +35,7 @@ export function getOutstandAdapter(): IOutstandAdapter {
     // Route Handler (webhook, `/api/jobs/run`) yang hanya mengecek
     // `instanceof Error` untuk extract message tidak terdampak.
     throw new ExternalServiceError(
-      "OUTSTAND_API_KEY wajib diisi. Factory OutstandAdapter tidak lagi fallback ke Fake (ADR-119).",
+      "OUTSTAND_API_KEY is required. The OutstandAdapter factory no longer falls back to a Fake (ADR-119).",
     );
   }
 

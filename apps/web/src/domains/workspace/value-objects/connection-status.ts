@@ -23,7 +23,7 @@ export interface ConnectionStatusInput {
 
 const CONNECTION_STATUS_LABEL: Record<ConnectionDisplayStatus, string> = {
   active: "Active",
-  "reconnect-required": "Perlu Reconnect",
+  "reconnect-required": "Needs reconnect",
   disconnected: "Disconnected",
 };
 

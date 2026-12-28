@@ -29,7 +29,7 @@ export function EngageViewToggle({
       onValueChange={(next) => {
         if (next === "post" || next === "list") onChange(next);
       }}
-      aria-label="Tampilan Engage"
+      aria-label="Engage view"
     >
       <ToggleGroupItem value="post" aria-label="By post">
         <HugeiconsIcon icon={SidebarLeftIcon} strokeWidth={2} />

@@ -186,14 +186,14 @@ export function mapHttpErrorToIntegrationError(
   const baseMessage = redactSensitiveOutstandText(
     extractErrorMessage(
       body,
-      `Outstand API mengembalikan HTTP ${status} pada ${safePath}`,
+      `Outstand API returned HTTP ${status} on ${safePath}`,
     ),
   );
 
   if (status === 401) {
     return new OutstandIntegrationError({
       type: "auth_error",
-      message: `Outstand auth error (API key tidak valid/kedaluwarsa): ${baseMessage}`,
+      message: `Outstand auth error (invalid or expired API key): ${baseMessage}`,
       outstandErrorCode,
       retryable: false,
       httpStatus: status,
@@ -202,7 +202,7 @@ export function mapHttpErrorToIntegrationError(
   if (status === 403) {
     return new OutstandIntegrationError({
       type: "account_error",
-      message: `Outstand account error (akses akun dicabut/tidak diizinkan): ${baseMessage}`,
+      message: `Outstand account error (account access revoked or not permitted): ${baseMessage}`,
       outstandErrorCode,
       retryable: false,
       httpStatus: status,
@@ -211,7 +211,7 @@ export function mapHttpErrorToIntegrationError(
   if (status === 404) {
     return new OutstandIntegrationError({
       type: "not_found",
-      message: `Outstand resource tidak ditemukan: ${baseMessage}`,
+      message: `Outstand resource not found: ${baseMessage}`,
       outstandErrorCode,
       retryable: false,
       httpStatus: status,
@@ -254,8 +254,8 @@ export function mapNetworkErrorToIntegrationError(
   return new OutstandIntegrationError({
     type: "transient",
     message: isAbort
-      ? `Outstand API request timeout pada ${safePath}`
-      : `Outstand API network error pada ${safePath}: ${detail}`,
+      ? `Outstand API request timeout on ${safePath}`
+      : `Outstand API network error on ${safePath}: ${detail}`,
     retryable: true,
   });
 }

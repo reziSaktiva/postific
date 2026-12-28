@@ -1183,7 +1183,7 @@ export class WorkspaceService {
     await this.requireInviteEmailSender().sendInviteVerificationCode({
       email: invitation.email,
       code,
-      workspaceName: workspace?.name ?? "workspace ini",
+      workspaceName: workspace?.name ?? "this workspace",
     });
   }
 
@@ -1389,8 +1389,8 @@ export class WorkspaceService {
         invitation.verificationAttempts > 0)
     ) {
       throw new AuthorizationError(
-        "Verifikasi email diperlukan sebelum bergabung ke workspace ini. " +
-          "Selesaikan verifikasi kode terlebih dahulu.",
+        "Verify your email before joining this workspace. " +
+          "Complete the code verification first.",
       );
     }
 

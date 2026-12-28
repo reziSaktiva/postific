@@ -465,7 +465,7 @@ export function ConnectedAccountsList({
               <EmptyTitle>No connected accounts yet</EmptyTitle>
               <EmptyDescription>
                 Connect your first social media account with the Connect Account
-                button di atas.
+                button above.
               </EmptyDescription>
             </EmptyHeader>
           </Empty>
