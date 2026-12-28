@@ -29,6 +29,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { Text } from "@/components/ui/text";
+import { MCP_SCOPE_TITLES } from "@/lib/mcp/scope-titles";
 import { formatShortDate } from "@/lib/utils/format-date";
 import { formatRelativeTime } from "@/lib/utils/format-relative-time";
 import { useUserTimeZone } from "@/lib/time/user-time-zone-context";
@@ -61,6 +62,13 @@ const FALLBACK_WORKSPACE_NAME = "Workspace unavailable";
 
 function displayName(client: AiClientItem): string {
   return client.clientName?.trim() || FALLBACK_CLIENT_NAME;
+}
+
+/** Plain-language title of a granted scope; an unknown code is shown as is. */
+function scopeTitle(scope: string): string {
+  return Object.hasOwn(MCP_SCOPE_TITLES, scope)
+    ? MCP_SCOPE_TITLES[scope as keyof typeof MCP_SCOPE_TITLES]
+    : scope;
 }
 
 function ClientRow({
@@ -100,8 +108,12 @@ function ClientRow({
             {/* eslint-disable-next-line no-restricted-syntax -- sama seperti di atas */}
             <div className="flex flex-wrap gap-1.5">
               {client.scopes.map((scope) => (
-                <Badge key={scope} variant="outline">
-                  {scope}
+                <Badge
+                  key={scope}
+                  variant="outline"
+                  className="h-auto max-w-full shrink text-left whitespace-normal"
+                >
+                  {scopeTitle(scope)}
                 </Badge>
               ))}
             </div>
@@ -146,8 +158,8 @@ function EmptyState({ mcpUrl }: { mcpUrl: string | null }) {
         <li>Open the connector / MCP settings in your AI client.</li>
         <li>Add a new MCP server with the URL below.</li>
         <li>
-          Sign in to Postific when asked, then choose a workspace and
-          permissions on the consent screen.
+          Log in to Postific when asked, then choose the workspace and
+          permissions on the approval screen.
         </li>
       </ol>
       {mcpUrl ? (
@@ -176,7 +188,7 @@ function EmptyState({ mcpUrl }: { mcpUrl: string | null }) {
 }
 
 /**
- * View Settings → Account → Klien AI (T-156, ADR-139). Presentasi +
+ * View Settings → Account → AI clients (T-156, ADR-139). Presentasi +
  * orkestrasi Server Action; kepemilikan grant ditegakkan
  * `McpAccessService.revokeGrant` lewat `revokeAiClientAction`. Rancangan:
  * artifact Postific `ScreenSettingsAiClients` (dikonfirmasi 2026-10-26):
@@ -203,7 +215,7 @@ export function AiClientsView({ clients, mcpUrl }: Props) {
       if (!result.ok) {
         setError(result.error);
       } else {
-        toast("Akses klien AI dicabut");
+        toast("AI client access revoked");
       }
       setOpen(false);
     });
@@ -211,7 +223,7 @@ export function AiClientsView({ clients, mcpUrl }: Props) {
 
   const dialogName = target ? displayName(target) : "";
   const dialogWorkspaceText = target?.workspaceName
-    ? `workspace ${target.workspaceName}`
+    ? `the ${target.workspaceName} workspace`
     : "this workspace";
 
   return (
@@ -224,7 +236,7 @@ export function AiClientsView({ clients, mcpUrl }: Props) {
       <Text variant="muted">
         AI clients you have allowed to access Postific through MCP. Revoking
         access stops that client immediately — posts already created or
-        scheduled stay in place.
+        scheduled stay.
       </Text>
 
       {error ? (
@@ -267,9 +279,9 @@ export function AiClientsView({ clients, mcpUrl }: Props) {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{`Revoke access for ${dialogName}?`}</AlertDialogTitle>
+            <AlertDialogTitle>{`Revoke ${dialogName}'s access?`}</AlertDialogTitle>
             <AlertDialogDescription>
-              {`${dialogName} can no longer read or change data in ${dialogWorkspaceText}. Drafts and posts already created or scheduled through this client stay in place. You can reconnect at any time.`}
+              {`${dialogName} can no longer read or change data in ${dialogWorkspaceText}. Drafts and posts already created or scheduled through ${dialogName} stay. You can connect again at any time.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -283,7 +295,7 @@ export function AiClientsView({ clients, mcpUrl }: Props) {
               }}
             >
               {isPending ? <Spinner /> : null}
-              Revoke access
+              Revoke Access
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -104,7 +104,7 @@ export function mcpGrantPlugin(
           handler: createAuthMiddleware(async () => {
             throw new APIError("FORBIDDEN", {
               message:
-                "Scope koneksi tidak dapat diubah lewat endpoint ini. Sambungkan ulang dari klien AI.",
+                "The scope of a connection cannot be changed through this endpoint. Reconnect from the AI client.",
             });
           }),
         },
@@ -149,10 +149,12 @@ export function mcpGrantPlugin(
               });
             } catch (error) {
               ctx.context.logger.error(
-                "[mcp-grant] pencabutan grant gagal; consent tidak dihapus",
+                "[mcp-grant] grant revocation failed; consent not deleted",
                 error,
               );
-              throw serverError("Koneksi tidak dapat dicabut. Coba lagi.");
+              throw serverError(
+                "The connection could not be revoked. Try again.",
+              );
             }
           }),
         },
@@ -185,7 +187,7 @@ export function mcpGrantPlugin(
               // diidentifikasi tanpa menebak, jadi tidak dihapus di sini.
               // Gerbang per panggilan (`authorizeCall`) tetap fail closed
               // karena grant tidak dibuat.
-              throw serverError("Konteks persetujuan tidak lengkap.");
+              throw serverError("The approval context is incomplete.");
             }
 
             const requestedScopes = (query?.get("scope") ?? "")
@@ -205,7 +207,7 @@ export function mcpGrantPlugin(
                 userId: session.user.id,
                 clientId,
               });
-              throw serverError("Persetujuan tanpa workspace.");
+              throw serverError("The approval has no workspace.");
             }
 
             // Tabel consent tidak punya constraint unik: ambil baris TERBARU
@@ -235,7 +237,7 @@ export function mcpGrantPlugin(
               });
             } catch (error) {
               ctx.context.logger.error(
-                "[mcp-grant] pembuatan grant gagal; consent dikompensasi",
+                "[mcp-grant] grant creation failed; consent compensated",
                 error,
               );
               await compensateConsent(ctx, {
@@ -244,7 +246,9 @@ export function mcpGrantPlugin(
                 workspaceId,
                 consentId: consent.id,
               });
-              throw serverError("Koneksi tidak dapat disimpan. Coba lagi.");
+              throw serverError(
+                "The connection could not be saved. Try again.",
+              );
             }
 
             try {
@@ -254,7 +258,7 @@ export function mcpGrantPlugin(
               });
             } catch (error) {
               ctx.context.logger.error(
-                "[mcp-grant] pembersihan pilihan workspace gagal (diabaikan, kedaluwarsa 10 menit)",
+                "[mcp-grant] workspace choice cleanup failed (ignored, expires in 10 minutes)",
                 error,
               );
             }
@@ -323,7 +327,7 @@ export async function compensateConsent(
     });
   } catch (deleteError) {
     ctx.context.logger.error(
-      "[mcp-grant] kompensasi consent gagal",
+      "[mcp-grant] consent compensation failed",
       deleteError,
     );
   }

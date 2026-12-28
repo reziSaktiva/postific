@@ -1,3 +1,5 @@
+import { MCP_SCOPE_TITLES } from "@/lib/mcp/scope-titles";
+
 /**
  * Teks dan aturan scope di layar persetujuan (KSP-09-F04, rancangan
  * ScreenOauthConsent). Kunci memakai nama scope di kabel OAuth (`mcp:read`,
@@ -10,7 +12,7 @@ export type ConsentScopeCopy = {
   code: "read" | "draft" | "schedule";
   title: string;
   description: string;
-  /** Scope berdampak: tidak tercentang bawaan dan diberi penanda "Berdampak". */
+  /** Scope berdampak: tidak tercentang bawaan dan diberi penanda "High impact". */
   impactful: boolean;
 };
 
@@ -19,25 +21,25 @@ export const CONSENT_SCOPES: readonly ConsentScopeCopy[] = [
   {
     scope: "mcp:read",
     code: "read",
-    title: "Baca",
+    title: MCP_SCOPE_TITLES.read,
     description:
-      "Melihat akun terhubung, draft, antrean, riwayat, dan analitik workspace. Tidak mengubah apa pun.",
+      "See your connected accounts, media library, drafts, scheduled and published posts, analytics, and comments from your audience. Changes nothing and cannot reply to comments.",
     impactful: false,
   },
   {
     scope: "mcp:draft",
     code: "draft",
-    title: "Buat dan ubah draft",
+    title: MCP_SCOPE_TITLES.draft,
     description:
-      "Membuat draft baru dan mengedit draft. Tidak menyentuh post yang sudah terjadwal dan tidak mempublikasikan apa pun.",
+      "Creates new drafts and edits any draft in this workspace, including drafts in review or ready to schedule. Adds images and videos to the media library from web links. Cannot schedule, publish, or delete anything.",
     impactful: false,
   },
   {
     scope: "mcp:schedule",
     code: "schedule",
-    title: "Jadwalkan post",
+    title: MCP_SCOPE_TITLES.schedule,
     description:
-      "Menjadwalkan post ke akun terhubung — post akan terbit otomatis pada waktunya. Pembatalan jadwal hanya bisa dilakukan di aplikasi.",
+      "Creates new posts and schedules them to your connected accounts (not Pinterest). They publish automatically at the set time, even if that is only minutes away. The client cannot edit or cancel them; you can cancel in Postific.",
     impactful: true,
   },
 ];

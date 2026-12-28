@@ -42,13 +42,25 @@ describe("AiClientsView", () => {
   });
   afterEach(cleanup);
 
-  it("menampilkan nama, workspace, scope, dan 'Belum pernah dipakai'", () => {
+  it("shows name, workspace, scope titles and 'Never used'", () => {
     render(<AiClientsView clients={[client()]} mcpUrl={MCP_URL} />);
     expect(screen.getByText("Claude")).toBeTruthy();
     expect(screen.getByText(/Kopi Selasar/)).toBeTruthy();
     expect(screen.getByText(/Never used/)).toBeTruthy();
-    expect(screen.getByText("read")).toBeTruthy();
-    expect(screen.getByText("draft")).toBeTruthy();
+    expect(screen.getByText("View workspace data")).toBeTruthy();
+    expect(screen.getByText("Create and edit drafts, add media")).toBeTruthy();
+  });
+
+  it("shows the schedule title and keeps an unknown scope code as is", () => {
+    render(
+      <AiClientsView
+        clients={[client({ scopes: ["schedule", "future"] })]}
+        mcpUrl={MCP_URL}
+      />,
+    );
+    expect(screen.getByText("Schedule posts")).toBeTruthy();
+    expect(screen.queryByText("schedule")).toBeNull();
+    expect(screen.getByText("future")).toBeTruthy();
   });
 
   it("memakai fallback untuk nama klien dan workspace yang tidak ada", () => {
@@ -62,7 +74,7 @@ describe("AiClientsView", () => {
     expect(screen.getByText(/Workspace unavailable/)).toBeTruthy();
   });
 
-  it("menampilkan 'Terakhir dipakai' relatif dan tanggal singkat", () => {
+  it("shows relative 'Last used' and the short date", () => {
     const lastUsedAt = new Date(Date.now() - 3 * 3600_000).toISOString();
     render(
       <AiClientsView clients={[client({ lastUsedAt })]} mcpUrl={MCP_URL} />,
@@ -71,7 +83,7 @@ describe("AiClientsView", () => {
     expect(screen.getByText(/Connected 2 Oct 2026/)).toBeTruthy();
   });
 
-  it("dialog untuk workspace tak tersedia memakai 'workspace ini'", async () => {
+  it("dialog untuk workspace tak tersedia memakai 'this workspace'", async () => {
     render(
       <AiClientsView
         clients={[client({ workspaceName: null })]}
@@ -82,7 +94,7 @@ describe("AiClientsView", () => {
     expect(await screen.findByText(/data in this workspace\./)).toBeTruthy();
   });
 
-  it("tombol Salin menulis URL ke clipboard", async () => {
+  it("tombol Copy menulis URL ke clipboard", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.assign(navigator, { clipboard: { writeText } });
     render(<AiClientsView clients={[]} mcpUrl={MCP_URL} />);
@@ -90,7 +102,7 @@ describe("AiClientsView", () => {
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(MCP_URL));
   });
 
-  it("tanpa URL MCP: tidak ada input/tombol Salin, ada pesan", () => {
+  it("tanpa URL MCP: tidak ada input/tombol Copy, ada pesan", () => {
     render(<AiClientsView clients={[]} mcpUrl={null} />);
     expect(screen.queryByLabelText("Postific MCP URL")).toBeNull();
     expect(screen.queryByRole("button", { name: /Copy/ })).toBeNull();
@@ -105,10 +117,10 @@ describe("AiClientsView", () => {
     ).toBe(MCP_URL);
   });
 
-  it("Cabut membuka dialog; Batal tidak memanggil action", async () => {
+  it("Revoke membuka dialog; Cancel tidak memanggil action", async () => {
     render(<AiClientsView clients={[client()]} mcpUrl={MCP_URL} />);
     fireEvent.click(screen.getByRole("button", { name: "Revoke" }));
-    expect(await screen.findByText("Revoke access for Claude?")).toBeTruthy();
+    expect(await screen.findByText("Revoke Claude's access?")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(revokeMock).not.toHaveBeenCalled();
   });
@@ -118,7 +130,7 @@ describe("AiClientsView", () => {
     render(<AiClientsView clients={[client()]} mcpUrl={MCP_URL} />);
     fireEvent.click(screen.getByRole("button", { name: "Revoke" }));
     fireEvent.click(
-      await screen.findByRole("button", { name: "Revoke access" }),
+      await screen.findByRole("button", { name: "Revoke Access" }),
     );
     await waitFor(() => expect(revokeMock).toHaveBeenCalledWith("grant-1"));
     await waitFor(() => expect(toastMock).toHaveBeenCalled());
@@ -132,7 +144,7 @@ describe("AiClientsView", () => {
     render(<AiClientsView clients={[client()]} mcpUrl={MCP_URL} />);
     fireEvent.click(screen.getByRole("button", { name: "Revoke" }));
     fireEvent.click(
-      await screen.findByRole("button", { name: "Revoke access" }),
+      await screen.findByRole("button", { name: "Revoke Access" }),
     );
     expect(await screen.findByText("Could not revoke access.")).toBeTruthy();
   });

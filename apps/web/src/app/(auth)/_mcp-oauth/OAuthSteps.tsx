@@ -2,12 +2,12 @@ import { cn } from "@/lib/utils";
 
 /**
  * Penanda dua langkah persetujuan OAuth (KSP-09, rancangan ScreenOauthConsent):
- * "1 Workspace > 2 Izin". Murni tampilan; langkah aktif ditebalkan.
+ * "1 Workspace > 2 Permissions". Murni tampilan; langkah aktif ditebalkan.
  */
 export function OAuthSteps({ current }: { current: 1 | 2 }) {
   return (
     <ol
-      aria-label="Langkah persetujuan"
+      aria-label="Consent steps"
       className="flex items-center gap-2 text-sm text-muted-foreground"
     >
       <li
@@ -21,7 +21,7 @@ export function OAuthSteps({ current }: { current: 1 | 2 }) {
         aria-current={current === 2 ? "step" : undefined}
         className={cn(current === 2 && "font-semibold text-foreground")}
       >
-        2 Izin
+        2 Permissions
       </li>
     </ol>
   );

@@ -61,15 +61,15 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-describe("ConsentForm (T-151, KSP-09 langkah 2)", () => {
+describe("ConsentForm (T-151, KSP-09 step 2)", () => {
   it("shows client name and host, workspace with role and a link to change it", () => {
     renderForm();
 
-    expect(screen.getByText("Claude meminta akses")).toBeTruthy();
+    expect(screen.getByText("Claude is requesting access")).toBeTruthy();
     expect(screen.getByText("claude.ai")).toBeTruthy();
     expect(screen.getByText("Kopi Selasar")).toBeTruthy();
     expect(
-      screen.getByRole("link", { name: "Ubah" }).getAttribute("href"),
+      screen.getByRole("link", { name: "Change" }).getAttribute("href"),
     ).toBe("/select-workspace?client_id=c1&sig=abc");
   });
 
@@ -79,12 +79,12 @@ describe("ConsentForm (T-151, KSP-09 langkah 2)", () => {
     expect(checkbox("mcp:read").getAttribute("aria-checked")).toBe("true");
     expect(checkbox("mcp:draft").getAttribute("aria-checked")).toBe("true");
     expect(checkbox("mcp:schedule").getAttribute("aria-checked")).toBe("false");
-    expect(screen.getByText("Berdampak")).toBeTruthy();
+    expect(screen.getByText("High impact")).toBeTruthy();
   });
 
-  it("hides the 'Jadwalkan off by default' note once schedule is checked", () => {
+  it("hides the 'Schedule off by default' note once schedule is checked", () => {
     renderForm();
-    const note = /Izin Jadwalkan tidak aktif secara bawaan/;
+    const note = /The Schedule permission is off by default/;
     expect(screen.queryByText(note)).toBeTruthy();
 
     fireEvent.click(checkbox("mcp:schedule"));
@@ -103,9 +103,13 @@ describe("ConsentForm (T-151, KSP-09 langkah 2)", () => {
       ]),
     });
 
-    expect(screen.getAllByRole("checkbox")).toHaveLength(3);
-    expect(screen.queryByText(/publish/i)).toBeNull();
-    expect(screen.queryByText(/reply/i)).toBeNull();
+    // Descriptions mention publishing and replying, so assert on the exact
+    // checkbox ids instead of the screen text.
+    expect(screen.getAllByRole("checkbox").map((box) => box.id)).toEqual([
+      "mcp:read",
+      "mcp:draft",
+      "mcp:schedule",
+    ]);
   });
 
   it("does not restrict scopes by role: every scope stays enabled for Creator", () => {
@@ -122,7 +126,7 @@ describe("ConsentForm (T-151, KSP-09 langkah 2)", () => {
     fireEvent.click(checkbox("mcp:schedule"));
     fireEvent.click(checkbox("mcp:draft"));
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Izinkan" }));
+      fireEvent.click(screen.getByRole("button", { name: "Allow" }));
     });
 
     expect(chooseWorkspace).toHaveBeenCalledWith(WORKSPACE.id);
@@ -135,30 +139,30 @@ describe("ConsentForm (T-151, KSP-09 langkah 2)", () => {
     );
   });
 
-  it("Tolak denies without sending scopes or touching the workspace choice", async () => {
+  it("Deny denies without sending scopes or touching the workspace choice", async () => {
     renderForm();
 
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Tolak" }));
+      fireEvent.click(screen.getByRole("button", { name: "Deny" }));
     });
 
     expect(consent).toHaveBeenCalledWith({ accept: false, scope: undefined });
     expect(chooseWorkspace).not.toHaveBeenCalled();
   });
 
-  it("disables Izinkan when every scope is unchecked", () => {
+  it("disables Allow when every scope is unchecked", () => {
     renderForm();
 
     fireEvent.click(checkbox("mcp:read"));
     fireEvent.click(checkbox("mcp:draft"));
 
     expect(
-      (screen.getByRole("button", { name: "Izinkan" }) as HTMLButtonElement)
+      (screen.getByRole("button", { name: "Allow" }) as HTMLButtonElement)
         .disabled,
     ).toBe(true);
   });
 
-  it("locks every control and shows 'Menyimpan…' while saving", async () => {
+  it("locks every control and shows 'Saving…' while saving", async () => {
     let finish: (value: { error: null }) => void = () => {};
     consent.mockReturnValue(
       new Promise((resolve) => {
@@ -168,46 +172,46 @@ describe("ConsentForm (T-151, KSP-09 langkah 2)", () => {
     renderForm();
 
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Izinkan" }));
+      fireEvent.click(screen.getByRole("button", { name: "Allow" }));
     });
 
-    expect(screen.getByRole("button", { name: /Menyimpan…/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Saving…/ })).toBeTruthy();
     expect(
-      (screen.getByRole("button", { name: "Tolak" }) as HTMLButtonElement)
+      (screen.getByRole("button", { name: "Deny" }) as HTMLButtonElement)
         .disabled,
     ).toBe(true);
     for (const box of screen.getAllByRole("checkbox")) {
       expect((box as HTMLButtonElement).disabled).toBe(true);
     }
-    expect(screen.queryByRole("link", { name: "Ubah" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Change" })).toBeNull();
 
     await act(async () => finish({ error: null }));
   });
 
-  it("shows the error banner and 'Coba Lagi' when saving fails, keeping the user's choices", async () => {
+  it("shows the error banner and 'Try Again' when saving fails, keeping the user's choices", async () => {
     consent.mockResolvedValue({ error: { message: "boom" } });
     renderForm();
 
     fireEvent.click(checkbox("mcp:schedule"));
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Izinkan" }));
+      fireEvent.click(screen.getByRole("button", { name: "Allow" }));
     });
 
     expect(
-      screen.getByText(/Persetujuan gagal disimpan\. Tidak ada akses/),
+      screen.getByText(/The approval could not be saved\. No access/),
     ).toBeTruthy();
-    const retry = screen.getByRole("button", { name: "Coba Lagi" });
+    const retry = screen.getByRole("button", { name: "Try Again" });
     expect(retry).toBeTruthy();
     // Fokus kembali ke tombol, bukan jatuh ke body (T-180.3).
     expect(document.activeElement).toBe(retry);
     expect(checkbox("mcp:schedule").getAttribute("aria-checked")).toBe("true");
   });
 
-  it("returns focus to Tolak, not Izinkan, when denying fails", async () => {
+  it("returns focus to Deny, not Allow, when denying fails", async () => {
     consent.mockResolvedValue({ error: { message: "boom" } });
     renderForm();
 
-    const deny = screen.getByRole("button", { name: "Tolak" });
+    const deny = screen.getByRole("button", { name: "Deny" });
     await act(async () => {
       fireEvent.click(deny);
     });
@@ -220,23 +224,23 @@ describe("ConsentForm (T-151, KSP-09 langkah 2)", () => {
     renderForm();
 
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Izinkan" }));
+      fireEvent.click(screen.getByRole("button", { name: "Allow" }));
     });
 
     expect(consent).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: "Coba Lagi" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Try Again" })).toBeTruthy();
   });
 
   it("does not send consent when re-saving the workspace is refused", async () => {
-    chooseWorkspace.mockResolvedValue({ ok: false, error: "bukan anggota" });
+    chooseWorkspace.mockResolvedValue({ ok: false, error: "not a member" });
     renderForm();
 
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Izinkan" }));
+      fireEvent.click(screen.getByRole("button", { name: "Allow" }));
     });
 
     expect(consent).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: "Coba Lagi" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Try Again" })).toBeTruthy();
   });
 
   describe("unnamed client or unusual host", () => {
@@ -245,41 +249,39 @@ describe("ConsentForm (T-151, KSP-09 langkah 2)", () => {
 
       expect(screen.getByText("Unnamed client")).toBeTruthy();
       expect(screen.getByText("localhost:6274")).toBeTruthy();
+      expect(screen.getByText(/Postific cannot verify who owns/)).toBeTruthy();
       expect(
-        screen.getByText(/Postific tidak dapat memastikan siapa pemilik/),
+        screen.getByRole("button", { name: "I understand, allow" }),
       ).toBeTruthy();
-      expect(
-        screen.getByRole("button", { name: "Saya paham, izinkan" }),
-      ).toBeTruthy();
-      expect(screen.queryByRole("button", { name: "Izinkan" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "Allow" })).toBeNull();
     });
 
-    it("makes Tolak the primary button and Izinkan the secondary one", () => {
+    it("makes Deny the primary button and Allow the secondary one", () => {
       renderForm({ client: UNUSUAL });
 
       expect(
         screen
-          .getByRole("button", { name: "Tolak" })
+          .getByRole("button", { name: "Deny" })
           .getAttribute("data-variant"),
       ).toBe("default");
       expect(
         screen
-          .getByRole("button", { name: "Saya paham, izinkan" })
+          .getByRole("button", { name: "I understand, allow" })
           .getAttribute("data-variant"),
       ).toBe("outline");
     });
 
-    it("keeps Izinkan primary and Tolak secondary for a usual client", () => {
+    it("keeps Allow primary and Deny secondary for a usual client", () => {
       renderForm();
 
       expect(
         screen
-          .getByRole("button", { name: "Izinkan" })
+          .getByRole("button", { name: "Allow" })
           .getAttribute("data-variant"),
       ).toBe("default");
       expect(
         screen
-          .getByRole("button", { name: "Tolak" })
+          .getByRole("button", { name: "Deny" })
           .getAttribute("data-variant"),
       ).toBe("outline");
     });
@@ -287,7 +289,7 @@ describe("ConsentForm (T-151, KSP-09 langkah 2)", () => {
     it("shows a placeholder host when none could be read", () => {
       renderForm({ client: { name: "X", hosts: [], isUnusual: true } });
 
-      expect(screen.getByText("host tidak diketahui")).toBeTruthy();
+      expect(screen.getByText("unknown host")).toBeTruthy();
     });
   });
 
@@ -295,9 +297,11 @@ describe("ConsentForm (T-151, KSP-09 langkah 2)", () => {
     renderForm({ scopes: [], passthroughScopes: [] });
 
     expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
-    expect(screen.getByText(/tidak meminta izin yang dikenal/)).toBeTruthy();
     expect(
-      (screen.getByRole("button", { name: "Izinkan" }) as HTMLButtonElement)
+      screen.getByText(/did not ask for any permission that Postific knows/),
+    ).toBeTruthy();
+    expect(
+      (screen.getByRole("button", { name: "Allow" }) as HTMLButtonElement)
         .disabled,
     ).toBe(true);
   });

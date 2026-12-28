@@ -123,12 +123,14 @@ export class McpAccessService {
     // token mentah, jadi kedua sisi harus memakai nilai yang sama.
     const clientId = input.clientId;
     if (clientId.trim() === "") {
-      throw new McpInvalidGrantInputError("clientId grant tidak boleh kosong");
+      throw new McpInvalidGrantInputError(
+        "The grant clientId must not be empty",
+      );
     }
     const scopes = normalizeMcpScopes(input.scopes);
     if (scopes.length === 0) {
       throw new McpInvalidGrantInputError(
-        "Grant harus memuat minimal satu scope MCP",
+        "A grant needs at least one MCP scope",
       );
     }
 
@@ -317,12 +319,12 @@ export class McpAccessService {
   async recordAudit(input: RecordMcpAuditInput): Promise<McpAuditEntry> {
     if (!isMcpScope(input.scope)) {
       throw new McpInvalidAuditInputError(
-        "scope audit harus salah satu dari read, draft, schedule",
+        "The audit scope must be one of read, draft, schedule",
       );
     }
     if (!isMcpAuditStatus(input.status)) {
       throw new McpInvalidAuditInputError(
-        "status audit harus salah satu dari success, denied, error",
+        "The audit status must be one of success, denied, error",
       );
     }
 

@@ -30,13 +30,13 @@ export const MCP_QUOTA_WINDOW_SECONDS: Readonly<Record<McpQuotaKind, number>> =
 /** Batas maksimum per jendela untuk setiap kuota; bilangan bulat positif. */
 export type McpRateLimitConfig = Readonly<Record<McpQuotaKind, number>>;
 
-/** Nama kuota dan satuan jendela untuk pesan error (Bahasa Indonesia). */
+/** Nama kuota dan satuan jendela untuk pesan error. */
 export const MCP_QUOTA_LABEL: Readonly<
   Record<McpQuotaKind, { name: string; per: string }>
 > = {
-  calls: { name: "panggilan", per: "menit" },
-  write_actions: { name: "aksi tulis", per: "jam" },
-  scheduled_contents: { name: "konten terjadwal", per: "hari" },
+  calls: { name: "tool calls", per: "minute" },
+  write_actions: { name: "write actions", per: "hour" },
+  scheduled_contents: { name: "scheduled posts", per: "day" },
 };
 
 export interface McpQuotaWindow {
@@ -81,7 +81,7 @@ export function assertValidRateLimitConfig(config: McpRateLimitConfig): void {
       limit > MCP_RATE_LIMIT_MAX_VALUE
     ) {
       throw new Error(
-        `Batas rate limit MCP "${kind}" harus bilangan bulat positif sampai ${MCP_RATE_LIMIT_MAX_VALUE}`,
+        `MCP rate limit "${kind}" must be a positive integer up to ${MCP_RATE_LIMIT_MAX_VALUE}`,
       );
     }
   }

@@ -94,7 +94,7 @@ export function mcpSkipReason(
  *
  * Klien uji mendaftar dengan redirect `http://127.0.0.1:...`, jadi layar
  * persetujuan memakai varian "host tidak lazim" dan tombol izinnya berlabel
- * "Saya paham, izinkan" (bukan "Izinkan"); selektor menerima keduanya.
+ * "I understand, allow" (bukan "Allow"); selektor menerima keduanya.
  */
 export const harnessScreens = {
   /** Scope MCP yang bisa dicentang di layar consent (id checkbox = nama scope). */
@@ -110,17 +110,17 @@ export const harnessScreens = {
     page.getByRole("button", { name: "Continue", exact: true }),
   /** Label bagian daftar scope (langkah 2). */
   consentHeading: (page: Page) =>
-    page.getByText("Izin yang diminta", { exact: true }),
+    page.getByText("Requested permissions", { exact: true }),
   /** Checkbox scope; `id` = nama scope kabel (mis. `mcp:read`). */
   scopeCheckbox: (page: Page, scope: string) => page.locator(`[id="${scope}"]`),
   consentAllow: (page: Page) =>
-    page.getByRole("button", { name: /^(Izinkan|Saya paham, izinkan)$/ }),
-  /** Label tombol Izinkan selama persetujuan disimpan (menandakan klik terdaftar). */
+    page.getByRole("button", { name: /^(Allow|I understand, allow)$/ }),
+  /** Label tombol Allow selama persetujuan disimpan (menandakan klik terdaftar). */
   consentSaving: (page: Page) =>
-    page.getByRole("button", { name: "Menyimpan…", exact: true }),
-  /** Tombol yang menggantikan Izinkan setelah persetujuan gagal disimpan. */
+    page.getByRole("button", { name: "Saving…", exact: true }),
+  /** Tombol yang menggantikan Allow setelah persetujuan gagal disimpan. */
   consentRetry: (page: Page) =>
-    page.getByRole("button", { name: "Coba Lagi", exact: true }),
+    page.getByRole("button", { name: "Try Again", exact: true }),
   /** Teks galat bila persetujuan gagal disimpan (untuk diagnosis). */
   alert: (page: Page) => page.getByRole("alert"),
 };
@@ -393,7 +393,7 @@ export async function authorizeInBrowser(
           await setScopeChecked(box, grantScopes.includes(scope));
         }
         await harnessScreens.consentAllow(page).click();
-        // Klik terdaftar bila tombol berubah jadi "Menyimpan…" atau redirect terjadi.
+        // Klik terdaftar bila tombol berubah jadi "Saving…" atau redirect terjadi.
         await expect
           .poll(
             async () =>
@@ -402,14 +402,14 @@ export async function authorizeInBrowser(
                 .consentSaving(page)
                 .isVisible()
                 .catch(() => false)),
-            { message: "klik Izinkan tidak terdaftar", timeout: 10_000 },
+            { message: "the Allow click did not register", timeout: 10_000 },
           )
           .toBe(true);
       } else if (
         consented &&
         (await harnessScreens.consentRetry(page).isVisible())
       ) {
-        // Simpan gagal sesaat: tombol berubah jadi "Coba Lagi". Ulangi dua kali,
+        // Simpan gagal sesaat: tombol berubah jadi "Try Again". Ulangi dua kali,
         // lalu gagal dengan alasan yang jelas (bukan menunggu timeout).
         if (consentRetries >= 2) {
           const reason = await harnessScreens
