@@ -489,6 +489,8 @@ function selectConfirmedFacebookAccounts(
     throw new OutstandIntegrationError({
       type: "client_error",
       message:
+        "The Facebook Pages could not be connected. Please start connecting them again.",
+      detail:
         "OutstandAdapter: Facebook finalize returned no account with a valid handle.",
       retryable: false,
     });
@@ -503,6 +505,8 @@ function selectConfirmedFacebookAccounts(
     throw new OutstandIntegrationError({
       type: "client_error",
       message:
+        "The Facebook Pages could not be connected. Please start connecting them again.",
+      detail:
         "OutstandAdapter: Facebook finalize returned more accounts than the selected Pages.",
       retryable: false,
     });
@@ -526,6 +530,8 @@ function assertSinglePinterestTargetWithBoard(
     throw new OutstandIntegrationError({
       type: "client_error",
       message:
+        "One schedule or publish can include only one Pinterest account. Send other Pinterest accounts separately.",
+      detail:
         "OutstandAdapter: one create-post can include only one Pinterest account. The POST /v1/posts body has a single board_id, so send other Pinterest accounts as separate posts.",
       retryable: false,
     });
@@ -539,6 +545,8 @@ function assertSinglePinterestTargetWithBoard(
     throw new OutstandIntegrationError({
       type: "client_error",
       message:
+        "Choose a Pinterest board before scheduling or publishing. A pin cannot be sent without one.",
+      detail:
         "OutstandAdapter: a Pinterest account requires a board_id. Without a board, the request is not sent.",
       retryable: false,
     });
@@ -746,6 +754,8 @@ export function createRealOutstandAdapter(
       throw new OutstandIntegrationError({
         type: "client_error",
         message:
+          "A Story cannot be sent together with a captioned feed post or Reel. Send the Story with an empty caption, separately from the others.",
+        detail:
           "OutstandAdapter: cannot send a Story together with a captioned feed or Reel target in one create-post, because Outstand rejects captions on Stories. Publish the Story (empty caption) separately from the captioned feed.",
         retryable: false,
       });
@@ -830,6 +840,8 @@ export function createRealOutstandAdapter(
     throw new OutstandIntegrationError({
       type: "client_error",
       message:
+        "The social provider sent an unexpected reply. Check Publish > History before trying again.",
+      detail:
         "OutstandAdapter: the create-a-post response has no valid post id.",
       retryable: false,
     });
@@ -873,6 +885,8 @@ export function createRealOutstandAdapter(
         throw new OutstandIntegrationError({
           type: "client_error",
           message:
+            "Connecting accounts is not set up on this server. Please contact support.",
+          detail:
             "OutstandAdapter: OUTSTAND_ORG_ID is not configured. It is needed to build the Outstand OAuth redirect URL (https://www.outstand.so/app/api/socials/{network}/{orgId}).",
           retryable: false,
         });
@@ -958,7 +972,9 @@ export function createRealOutstandAdapter(
         throw new OutstandIntegrationError({
           type: "client_error",
           message:
-            "OutstandAdapter: resolveConnectCallback menerima state yang tidak valid/rusak.",
+            "The account connection link is not valid. Please start connecting the account again.",
+          detail:
+            "OutstandAdapter: resolveConnectCallback received an invalid or corrupt state.",
           retryable: false,
         });
       }
@@ -968,7 +984,9 @@ export function createRealOutstandAdapter(
         throw new OutstandIntegrationError({
           type: "client_error",
           message:
-            "OutstandAdapter: resolveConnectCallback tidak menemukan platform yang valid di dalam state.",
+            "The account connection link is not valid. Please start connecting the account again.",
+          detail:
+            "OutstandAdapter: resolveConnectCallback found no valid platform in the state.",
           retryable: false,
         });
       }
@@ -977,7 +995,9 @@ export function createRealOutstandAdapter(
         throw new OutstandIntegrationError({
           type: "client_error",
           message:
-            "OutstandAdapter: resolveConnectCallback tidak mendukung Facebook Pages (multi-halaman) — Outstand memakai flow session-token+page-selection terpisah (GET/POST /v1/social-accounts/pending/{sessionToken}) yang belum diimplementasikan, lihat KI-070. ADR-112 hanya menutup gap untuk single-page account.",
+            "The account could not be connected. Please start connecting it again.",
+          detail:
+            "OutstandAdapter: resolveConnectCallback does not support Facebook Pages (multi-page). Outstand uses a separate session-token and page-selection flow (/v1/social-accounts/pending/{sessionToken}), see KI-070.",
           retryable: false,
         });
       }
@@ -986,7 +1006,9 @@ export function createRealOutstandAdapter(
         throw new OutstandIntegrationError({
           type: "client_error",
           message:
-            "OutstandAdapter: resolveConnectCallback butuh account_id dan username dari query param callback Outstand — salah satunya kosong.",
+            "The account could not be connected. Please start connecting it again.",
+          detail:
+            "OutstandAdapter: resolveConnectCallback needs account_id and username from the Outstand callback query; one of them is empty.",
           retryable: false,
         });
       }
@@ -1082,7 +1104,8 @@ export function createRealOutstandAdapter(
       if (selectedPageIds.length === 0) {
         throw new OutstandIntegrationError({
           type: "client_error",
-          message:
+          message: "Choose at least one Facebook Page to connect.",
+          detail:
             "OutstandAdapter: confirmFacebookPagesConnection needs at least one value in selectedPageIds.",
           retryable: false,
         });
@@ -1169,7 +1192,8 @@ export function createRealOutstandAdapter(
       if (!uploadUrl || !mediaId) {
         throw new OutstandIntegrationError({
           type: "client_error",
-          message:
+          message: "The media upload did not finish. Please try again.",
+          detail:
             "OutstandAdapter: the media/upload response has no valid upload_url/id.",
           retryable: false,
         });
@@ -1194,7 +1218,8 @@ export function createRealOutstandAdapter(
       if (!outstandMediaUrl || !expiresAt) {
         throw new OutstandIntegrationError({
           type: "client_error",
-          message:
+          message: "The media upload did not finish. Please try again.",
+          detail:
             "OutstandAdapter: the media confirm response has no valid url/expires_at.",
           retryable: false,
         });
@@ -1332,7 +1357,9 @@ export function createRealOutstandAdapter(
         throw new OutstandIntegrationError({
           type: "client_error",
           message:
-            "OutstandAdapter.deletePost: API Outstand tidak mendukung scoped delete per akun (DELETE /remote selalu menghapus SEMUA akun). Jangan panggil dengan accountIds — skip delete kalau post masih punya sibling target live, atau hapus tanpa filter hanya bila target ini satu-satunya.",
+            "The post cannot be removed from the social provider for only one account.",
+          detail:
+            "OutstandAdapter.deletePost: the Outstand API has no per-account delete (DELETE /remote always removes ALL accounts). Do not call it with accountIds.",
           retryable: false,
         });
       }
@@ -1634,6 +1661,8 @@ export function createRealOutstandAdapter(
         throw new OutstandIntegrationError({
           type: "client_error",
           message:
+            "The social provider sent an unexpected reply. Check the comments before replying again.",
+          detail:
             "OutstandAdapter: the publish-a-comment response (POST /v1/posts/{id}/replies) has no valid reply_id.",
           retryable: false,
         });
@@ -1689,6 +1718,8 @@ export function createRealOutstandAdapter(
         throw new OutstandIntegrationError({
           type: "client_error",
           message:
+            "The social provider did not start the import. Please try again later.",
+          detail:
             "OutstandAdapter: the POST /v1/social-accounts/{id}/imports response has no valid job id.",
           retryable: false,
         });
@@ -1812,7 +1843,9 @@ export function createRealOutstandAdapter(
         // sukses/gagal (ADR-059).
         throw new OutstandIntegrationError({
           type: "client_error",
-          message: `OutstandAdapter.fetchImportJobStatus: unrecognized job status ("${rawStatus}").`,
+          message:
+            "The social provider sent an unexpected import status. Please try syncing again later.",
+          detail: `OutstandAdapter.fetchImportJobStatus: unrecognized job status ("${rawStatus}").`,
           retryable: false,
         });
       }

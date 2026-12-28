@@ -49,7 +49,13 @@ export type OutstandErrorType =
 
 export interface OutstandIntegrationErrorParams {
   type: OutstandErrorType;
+  /**
+   * Shown to users and MCP clients (CC-D02): no env variable names, ADR
+   * numbers, endpoint paths or internal method/field names.
+   */
   message: string;
+  /** Internal detail, written to the server log only (T-364). */
+  detail?: string;
   outstandErrorCode?: string;
   retryable: boolean;
   /** HTTP status asli (kalau ada) — murni untuk observability/log, bukan dibaca domain. */
@@ -69,6 +75,11 @@ export class OutstandIntegrationError extends ExternalServiceError {
     this.outstandErrorCode = params.outstandErrorCode;
     this.retryable = params.retryable;
     this.httpStatus = params.httpStatus;
+    if (params.detail !== undefined) {
+      console.error(
+        `[outstand] ${params.type}: ${redactSensitiveOutstandText(params.detail)}`,
+      );
+    }
   }
 }
 
@@ -136,6 +147,51 @@ function extractErrorMessage(body: unknown, fallback: string): string {
   return fallback;
 }
 
+/** Upstream text that names our request shape or infrastructure. */
+const INTERNAL_WORDING = [
+  /\b[a-z]+[A-Z]\w*/, // camelCase
+  /\w_\w/, // snake_case, ENV_VARS
+  /[A-Za-z]{2}\.[A-Za-z_]{2}/, // dotted.paths, host names
+  /(^|[\s("'])\/[\w{]/, // endpoint paths
+  /[{}[\]<>=`]/,
+  /\b(ADR-\d+|GET|POST|PUT|PATCH|DELETE)\b/,
+  /\b(api[ -]?key|token)\b/i,
+];
+const MAX_USER_REASON_LENGTH = 200;
+
+/**
+ * The part of an upstream error body that a user can act on: plain sentences
+ * from the message fields only. Field-level validation items (`path`/`field`),
+ * raw string bodies and unknown JSON stay in the server log.
+ */
+function userReasonOf(body: unknown): string | undefined {
+  if (!body || typeof body !== "object") return undefined;
+  const rec = body as Record<string, unknown>;
+  const texts = [
+    rec.message,
+    rec.error,
+    rec.detail,
+    rec.error_description,
+    rec.errors,
+  ]
+    .flat()
+    .filter((item) => {
+      const fields = item as { path?: unknown; field?: unknown } | null;
+      return !fields?.path && !fields?.field;
+    })
+    .map(textOfErrorItem)
+    .filter(
+      (text): text is string =>
+        text !== undefined &&
+        text.length <= MAX_USER_REASON_LENGTH &&
+        !INTERNAL_WORDING.some((pattern) => pattern.test(text)),
+    );
+  if (texts.length === 0) return undefined;
+  return Array.from(new Set(texts.map((t) => t.replace(/\.+$/, "")))).join(
+    "; ",
+  );
+}
+
 /** Cari field kode error vendor lazim (`code`/`error_code`/`errorCode`), juga di dalam `error`. */
 function extractErrorCode(body: unknown): string | undefined {
   if (body && typeof body === "object") {
@@ -190,54 +246,74 @@ export function mapHttpErrorToIntegrationError(
     ),
   );
 
-  if (status === 401) {
-    return new OutstandIntegrationError({
-      type: "auth_error",
-      message: `Outstand auth error (invalid or expired API key): ${baseMessage}`,
+  const reason = userReasonOf(body);
+  const withReason = (summary: string, nextStep: string) =>
+    reason ? `${summary}: ${reason}. ${nextStep}` : `${summary}. ${nextStep}`;
+  const build = (
+    type: OutstandErrorType,
+    message: string,
+    retryable: boolean,
+  ) =>
+    new OutstandIntegrationError({
+      type,
+      message,
+      detail: `HTTP ${status} on ${safePath}: ${baseMessage}`,
       outstandErrorCode,
-      retryable: false,
+      retryable,
       httpStatus: status,
     });
+
+  if (status === 401) {
+    return build(
+      "auth_error",
+      "The social provider did not accept Postific's sign-in. Please contact support.",
+      false,
+    );
   }
   if (status === 403) {
-    return new OutstandIntegrationError({
-      type: "account_error",
-      message: `Outstand account error (account access revoked or not permitted): ${baseMessage}`,
-      outstandErrorCode,
-      retryable: false,
-      httpStatus: status,
-    });
+    return build(
+      "account_error",
+      withReason(
+        "The social provider denied access",
+        "Reconnect the account in Settings > Connected Accounts, then try again.",
+      ),
+      false,
+    );
   }
   if (status === 404) {
-    return new OutstandIntegrationError({
-      type: "not_found",
-      message: `Outstand resource not found: ${baseMessage}`,
-      outstandErrorCode,
-      retryable: false,
-      httpStatus: status,
-    });
+    return build(
+      "not_found",
+      withReason(
+        "The social provider could not find this item",
+        "Refresh and try again.",
+      ),
+      false,
+    );
   }
   // 429 Too Many Requests — transient (rate limit), retryable seperti 5xx.
-  if (status === 429 || status >= 500) {
-    return new OutstandIntegrationError({
-      type: "transient",
-      message:
-        status === 429
-          ? `Outstand rate limited (HTTP 429): ${baseMessage}`
-          : `Outstand server error (HTTP ${status}): ${baseMessage}`,
-      outstandErrorCode,
-      retryable: true,
-      httpStatus: status,
-    });
+  if (status === 429) {
+    return build(
+      "transient",
+      "The social provider is limiting requests. Wait a few minutes, then try again.",
+      true,
+    );
+  }
+  if (status >= 500) {
+    return build(
+      "transient",
+      "The social provider is having a problem. Try again in a few minutes.",
+      true,
+    );
   }
   // Sisa 4xx (400, 409, 422, dst.) — client error, tidak retryable.
-  return new OutstandIntegrationError({
-    type: "client_error",
-    message: `Outstand client error (HTTP ${status}): ${baseMessage}`,
-    outstandErrorCode,
-    retryable: false,
-    httpStatus: status,
-  });
+  return build(
+    "client_error",
+    withReason(
+      "The social provider rejected the request",
+      "Check the content and accounts, then try again.",
+    ),
+    false,
+  );
 }
 
 /** Network failure (DNS/connection refused/dsb) atau timeout (`AbortError`) → transient, retryable. */
@@ -254,8 +330,11 @@ export function mapNetworkErrorToIntegrationError(
   return new OutstandIntegrationError({
     type: "transient",
     message: isAbort
-      ? `Outstand API request timeout on ${safePath}`
-      : `Outstand API network error on ${safePath}: ${detail}`,
+      ? "The social provider took too long to respond. Try again in a few minutes."
+      : "Could not reach the social provider. Try again in a few minutes.",
+    detail: isAbort
+      ? `Request timeout on ${safePath}`
+      : `Network error on ${safePath}: ${detail}`,
     retryable: true,
   });
 }
