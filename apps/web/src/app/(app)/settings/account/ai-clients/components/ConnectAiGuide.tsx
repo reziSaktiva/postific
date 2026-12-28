@@ -106,10 +106,13 @@ function Steps({ children }: { children: ReactNode }) {
 export function ConnectAiGuide({
   mcpUrl,
   connected,
+  clientsListId,
 }: {
   /** Null bila base URL belum dikonfigurasi. */
   mcpUrl: string | null;
   connected: boolean;
+  /** Id of the connected clients list on the same page. */
+  clientsListId: string;
 }) {
   const [copied, setCopied] = useState<CopyTarget | null>(null);
   const resetTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -361,8 +364,13 @@ export function ConnectAiGuide({
           <HugeiconsIcon icon={InformationCircleIcon} strokeWidth={2} />
           <AlertTitle>You stay in control</AlertTitle>
           <AlertDescription>
-            You can remove an AI&apos;s access at any time in Settings → Account
-            → AI clients. Posts it already created or scheduled stay.
+            You can remove an AI&apos;s access at any time in{" "}
+            {connected ? (
+              <a href={`#${clientsListId}`}>Settings → Account → AI clients</a>
+            ) : (
+              "Settings → Account → AI clients"
+            )}
+            . Posts it already created or scheduled stay.
           </AlertDescription>
         </Alert>
       </CardContent>
