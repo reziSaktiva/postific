@@ -180,15 +180,21 @@ export function ConnectAiGuide({
         <Step number={2} title="Add it to your AI app">
           <Tabs defaultValue="claude" className="gap-3">
             <TabsList
-              className="w-full group-data-horizontal/tabs:h-auto group-data-horizontal/tabs:min-h-9"
+              className="w-full flex-wrap rounded-2xl group-data-horizontal/tabs:h-auto group-data-horizontal/tabs:min-h-9 sm:flex-nowrap sm:rounded-4xl"
               aria-label="Choose your AI app"
             >
-              <TabsTrigger value="claude">Claude</TabsTrigger>
-              <TabsTrigger value="chatgpt">ChatGPT</TabsTrigger>
-              <TabsTrigger value="cursor" className="whitespace-normal">
+              <TabsTrigger value="claude" className="basis-2/5 sm:basis-0">
+                Claude
+              </TabsTrigger>
+              <TabsTrigger value="chatgpt" className="basis-2/5 sm:basis-0">
+                ChatGPT
+              </TabsTrigger>
+              <TabsTrigger value="cursor" className="basis-2/5 sm:basis-0">
                 Grok Build (Cursor)
               </TabsTrigger>
-              <TabsTrigger value="other">Other</TabsTrigger>
+              <TabsTrigger value="other" className="basis-2/5 sm:basis-0">
+                Other
+              </TabsTrigger>
             </TabsList>
             <TabsContent value="claude" className="flex flex-col gap-2">
               <Steps>
