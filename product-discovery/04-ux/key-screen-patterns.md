@@ -591,6 +591,8 @@ The Inbox is the comment triage center — Raka reads and replies to comments fr
 
 A sent reply does not demote `resolved` or `dismissed`. Old rows with status `done` are migrated to `resolved` (T-217.4). The sidebar badge still counts `unread` only (the Engagement Snapshot on Home was removed by ADR-168).
 
+**The account's own comment** (written by the connected account itself, ADR-175) stays in the list and in the comment total, but has no status badge and no status actions (Resolve, Dismiss, Reopen). It is not counted as unreplied, replied or to handle, it does not count toward the sidebar badge or the Weekly Takeaways comments waiting for a reply, and it matches no Status filter.
+
 ---
 
 ### Functional Zones
@@ -686,7 +688,7 @@ The Dashboard answers "what changed, and what should I do next" for Maya on one 
 | -- | -------- | ----------- | --------- |
 | KSP-07-F01 | Date presets | 7 days, 30 days, Month to date, Last month, Custom with a calendar (default 30 days). The range is shown as dates with a "Compared to" range of equal length that ends the day before it starts. Days follow the user's time zone (ADR-146) | UXP-03 |
 | KSP-07-F02 | Channel filter | Multi-select, searchable, with Select all. It is the only filter. The preset, the custom range and the channels live in the URL, so a view survives a refresh and can be shared | UXP-03 |
-| KSP-07-F03 | Summary | Tiles for Posts, Reach, Impressions, Reactions, Comments and Eng. Rate, each with a change badge and a definition button, plus an Accounts tile (active connected channels now, no badge). The Engagement Summary numbers (comments, likes) are the Comments and Reactions tiles | UXP-02, UXP-03 |
+| KSP-07-F03 | Summary | Tiles for Posts, Reach, Impressions, Reactions, Comments and Eng. Rate, each with a change badge and a definition button, plus an Accounts tile (active connected channels now, no badge). The Engagement Summary numbers (comments, likes) are the Comments and Reactions tiles. Instagram reports views instead of impressions: with only Instagram channels selected the tile reads **Views**; in a selection that mixes Instagram with other channels it reads **Impressions** and leaves Instagram out (ADR-169 addendum point 5, ADR-175) | UXP-02, UXP-03 |
 | KSP-07-F04 | Top 5 posts | The range's best posts ranked by Reactions or Comments, with "View comments" (to Engage) and "Duplicate post" (to the Draft Editor) | UXP-02 |
 | KSP-07-F05 | Performance by channel | One row per selected channel with each metric and its change; columns sort; "View More" applies that channel as the filter. Replaces Account Overview and the account comparison of the old Reports tab | UXP-02 |
 | KSP-07-F06 | Posts per channel | A stacked bar chart of posts sent by day (by week for ranges over 31 days), split by channel | UXP-02 |
