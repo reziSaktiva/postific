@@ -406,8 +406,12 @@ export interface PinterestBoard {
  * follow-up T-041, bukan bagian ADR ini.
  */
 export interface FetchPostMetricsResult {
-  /** For an Instagram post these are its views (T-366). */
   impressions: number;
+  /**
+   * Views reported by the post's Instagram account(s), which stand in for
+   * impressions on an Instagram row (T-366). `undefined` when none reports.
+   */
+  instagramViews?: number;
   reach: number;
   likes: number;
   comments: number;

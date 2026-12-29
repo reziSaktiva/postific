@@ -1,11 +1,11 @@
-import type {
-  ConnectedAccountId,
-  IOutstandAdapter,
-  OutstandMetricsPeriod,
-  PostId,
+import {
   SocialPlatform,
-  UserId,
-  WorkspaceId,
+  type ConnectedAccountId,
+  type IOutstandAdapter,
+  type OutstandMetricsPeriod,
+  type PostId,
+  type UserId,
+  type WorkspaceId,
 } from "@postific/shared";
 import { mapWithConcurrency } from "@/lib/utils/map-with-concurrency";
 import type {
@@ -203,7 +203,12 @@ export class AnalyticsIngestionUseCase {
           postId: target.postId,
           connectedAccountId: target.connectedAccountId,
           platform: target.platform,
-          impressions: metrics.impressions,
+          // An Instagram row holds Instagram's views or nothing, never the
+          // aggregate, which can be another network's impressions (T-366).
+          impressions:
+            target.platform === SocialPlatform.Instagram
+              ? (metrics.instagramViews ?? 0)
+              : metrics.impressions,
           reach: metrics.reach,
           likes: metrics.likes,
           comments: metrics.comments,

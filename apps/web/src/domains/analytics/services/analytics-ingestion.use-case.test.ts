@@ -159,7 +159,7 @@ describe("AnalyticsIngestionUseCase.syncPostMetrics", () => {
         {
           postId: POST_ID,
           connectedAccountId: CONNECTED_ACCOUNT_1,
-          platform: SocialPlatform.Instagram,
+          platform: SocialPlatform.Facebook,
           outstandPostId: "outstand-post-1",
         },
       ],
@@ -171,7 +171,7 @@ describe("AnalyticsIngestionUseCase.syncPostMetrics", () => {
       expect.objectContaining({
         postId: POST_ID,
         connectedAccountId: CONNECTED_ACCOUNT_1,
-        platform: SocialPlatform.Instagram,
+        platform: SocialPlatform.Facebook,
         impressions: 1000,
         reach: 700,
         likes: 50,
@@ -182,6 +182,62 @@ describe("AnalyticsIngestionUseCase.syncPostMetrics", () => {
       }),
     ]);
   });
+
+  // T-366: one Outstand post, two accounts. The aggregated impressions are the
+  // other network's number and never belong on the Instagram row.
+  it.each([
+    [{ instagramViews: 58 }, 58],
+    [{}, 0],
+  ])(
+    "stores only Instagram's own views on the Instagram row (%o)",
+    async (perAccount, instagramImpressions) => {
+      const stored = new Map<string, number>();
+      const useCase = new AnalyticsIngestionUseCase(
+        createFakeRepository({
+          upsertPostMetrics: async (input) => {
+            stored.set(input.platform, input.impressions);
+            return { id: asPostMetricsId("metric"), ...input };
+          },
+        }),
+        createFakeOutstandAdapter({
+          fetchPostMetrics: async () => ({
+            impressions: 1200,
+            reach: 700,
+            likes: 50,
+            comments: 10,
+            shares: 5,
+            clicks: null,
+            engagementRate: 0.0929,
+            ...perAccount,
+          }),
+        }),
+        createFakeTerminalPostsPort(),
+      );
+
+      await useCase.syncPostMetrics(
+        [
+          {
+            postId: POST_ID,
+            connectedAccountId: CONNECTED_ACCOUNT_1,
+            platform: SocialPlatform.Facebook,
+            outstandPostId: "outstand-post-1",
+          },
+          {
+            postId: POST_ID,
+            connectedAccountId: CONNECTED_ACCOUNT_2,
+            platform: SocialPlatform.Instagram,
+            outstandPostId: "outstand-post-1",
+          },
+        ],
+        ACTING_USER_ID,
+      );
+
+      expect(Object.fromEntries(stored)).toEqual({
+        [SocialPlatform.Facebook]: 1200,
+        [SocialPlatform.Instagram]: instagramImpressions,
+      });
+    },
+  );
 
   it("is idempotent: calling twice for the same target upserts the same values instead of accumulating (T-041.5)", async () => {
     // Simulasi tabel sungguhan: upsert MENIMPA baris yang sama (dikunci per
@@ -214,7 +270,7 @@ describe("AnalyticsIngestionUseCase.syncPostMetrics", () => {
     const target = {
       postId: POST_ID,
       connectedAccountId: CONNECTED_ACCOUNT_1,
-      platform: SocialPlatform.Instagram,
+      platform: SocialPlatform.Facebook,
       outstandPostId: "outstand-post-1",
     };
 

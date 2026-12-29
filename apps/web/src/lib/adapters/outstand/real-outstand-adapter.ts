@@ -260,20 +260,26 @@ interface ClassificationSignals {
 
 /**
  * T-366 (ADR-169 addendum, point 5): Instagram reports views instead of
- * impressions, so its `total_impressions` is always 0. True only when every
- * account of the post is Instagram: the aggregate of a cross-network post
- * would add Instagram views to the other network's numbers.
+ * impressions (its `total_impressions` is always 0). Its own views are read
+ * per account, so the number of another network in a cross-network post never
+ * stands in for them. `undefined` when no Instagram account reports views.
  */
-function isInstagramOnly(response: Record<string, unknown>): boolean {
+function extractInstagramViews(
+  response: Record<string, unknown>,
+): number | undefined {
   const accounts = Array.isArray(response.metrics_by_account)
     ? (response.metrics_by_account as {
         social_account?: { network?: unknown };
+        metrics?: { views?: unknown } | null;
       }[])
     : [];
-  return (
-    accounts.length > 0 &&
-    accounts.every((a) => a.social_account?.network === "instagram")
+  const views = accounts.flatMap((account) =>
+    account.social_account?.network === "instagram" &&
+    typeof account.metrics?.views === "number"
+      ? [account.metrics.views]
+      : [],
   );
+  return views.length > 0 ? views.reduce((sum, n) => sum + n, 0) : undefined;
 }
 
 /**
@@ -1439,11 +1445,8 @@ export function createRealOutstandAdapter(
       const classification = extractClassificationSignals(response);
 
       return {
-        impressions: toNumber(
-          isInstagramOnly(response)
-            ? aggregated.total_views
-            : aggregated.total_impressions,
-        ),
+        impressions: toNumber(aggregated.total_impressions),
+        instagramViews: extractInstagramViews(response),
         reach,
         likes,
         comments,
