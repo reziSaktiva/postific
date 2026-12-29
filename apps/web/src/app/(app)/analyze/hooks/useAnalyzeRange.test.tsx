@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { act, cleanup, renderHook } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type {
   AnalyzeRangeAnswer,
@@ -49,6 +49,11 @@ function deferred<T>() {
 }
 
 describe("useAnalyzeRange", () => {
+  afterEach(() => {
+    cleanup();
+    window.history.replaceState(null, "", "/analyze");
+  });
+
   it("puts the new view in the URL at once and shows the answer for it", async () => {
     const load = vi.fn().mockResolvedValue(answerFor("7d"));
     const replaceUrl = vi.fn();
@@ -149,10 +154,12 @@ describe("useAnalyzeRange", () => {
 
   it("starts in error when the first load failed, and Retry loads the view from the URL", async () => {
     const load = vi.fn().mockResolvedValue(answerFor("mtd"));
+    window.history.replaceState(null, "", "/analyze?dateRange=mtd");
+    const initialSelection: AnalyzeSelection = { ...DEFAULT, preset: "mtd" };
     const { result } = renderHook(() =>
       useAnalyzeRange({
         initialAnswer: null,
-        initialSelection: { ...DEFAULT, preset: "mtd" },
+        initialSelection,
         load,
         replaceUrl: vi.fn(),
       }),
@@ -190,5 +197,111 @@ describe("useAnalyzeRange", () => {
 
     expect(replaceUrl).toHaveBeenLastCalledWith("");
     expect(result.current.selection.preset).toBe("30d");
+  });
+});
+
+// T-365: the page stays mounted when the router shows it again (sidebar link,
+// back, forward), so the view has to follow the address bar.
+describe("useAnalyzeRange and the address bar", () => {
+  afterEach(() => {
+    cleanup();
+    window.history.replaceState(null, "", "/analyze");
+  });
+
+  const SEVEN: AnalyzeSelection = { ...DEFAULT, preset: "7d" };
+
+  /** One server render of `/analyze`: its props are new objects each time. */
+  function serverRender(preset: "7d" | "30d") {
+    return {
+      initialAnswer: answerFor(preset),
+      initialSelection: { ...DEFAULT, preset },
+    };
+  }
+
+  function setup(
+    props: ReturnType<typeof serverRender>,
+    load: (params: AnalyzeSearchParams) => Promise<AnalyzeRangeAnswer>,
+  ) {
+    return renderHook(
+      (current: ReturnType<typeof serverRender>) =>
+        useAnalyzeRange({ ...current, load }),
+      { initialProps: props },
+    );
+  }
+
+  it("shows the server's view when a link leads back to /analyze", () => {
+    window.history.replaceState(null, "", "/analyze?dateRange=7d");
+    const load = vi.fn();
+    const { result, rerender } = setup(serverRender("7d"), load);
+
+    window.history.replaceState(null, "", "/analyze");
+    rerender(serverRender("30d"));
+
+    expect(result.current.selection).toEqual(DEFAULT);
+    expect(result.current.answer?.selection.preset).toBe("30d");
+    expect(result.current.status).toBe("ready");
+    expect(load).not.toHaveBeenCalled();
+  });
+
+  it("ignores a late answer for the view the link replaced", async () => {
+    const older = deferred<AnalyzeRangeAnswer>();
+    const { result, rerender } = setup(
+      serverRender("30d"),
+      () => older.promise,
+    );
+    act(() => result.current.apply(SEVEN));
+
+    window.history.replaceState(null, "", "/analyze");
+    rerender(serverRender("30d"));
+    await act(async () => older.resolve(answerFor("7d")));
+
+    expect(result.current.selection).toEqual(DEFAULT);
+    expect(result.current.answer?.selection.preset).toBe("30d");
+    expect(window.location.search).toBe("");
+  });
+
+  it("loads the address's view when a restored page brings older props", async () => {
+    // Filtered to 7 days, left the page, came back with Back: the router
+    // replays the first server render under the filtered address.
+    window.history.replaceState(null, "", "/analyze?dateRange=7d");
+    const load = vi.fn().mockResolvedValue(answerFor("7d"));
+    const { result } = setup(serverRender("30d"), load);
+    await act(async () => {});
+
+    expect(load).toHaveBeenCalledWith({ dateRange: "7d" });
+    expect(result.current.selection).toEqual(SEVEN);
+    expect(result.current.answer?.selection.preset).toBe("7d");
+  });
+
+  it("follows back and forward between two views of the page", async () => {
+    const load = vi.fn(async (params: AnalyzeSearchParams) =>
+      answerFor(params.dateRange === "7d" ? "7d" : "30d"),
+    );
+    const { result } = setup(serverRender("30d"), load);
+
+    for (const [url, preset] of [
+      ["/analyze?dateRange=7d", "7d"],
+      ["/analyze", "30d"],
+    ]) {
+      await act(async () => {
+        window.history.replaceState(null, "", url);
+        window.dispatchEvent(new PopStateEvent("popstate"));
+      });
+      expect(result.current.selection.preset).toBe(preset);
+      expect(result.current.answer?.selection.preset).toBe(preset);
+    }
+  });
+
+  it("leaves the view alone when back or forward goes to another page", async () => {
+    window.history.replaceState(null, "", "/analyze?dateRange=7d");
+    const load = vi.fn();
+    setup(serverRender("7d"), load);
+
+    await act(async () => {
+      window.history.replaceState(null, "", "/publish");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+
+    expect(load).not.toHaveBeenCalled();
   });
 });
