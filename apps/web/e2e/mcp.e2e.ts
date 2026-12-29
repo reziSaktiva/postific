@@ -44,7 +44,10 @@ import {
   readRole,
   readTableRls,
 } from "./support/mcp-tables-db";
-import { E2E_WORKSPACE_NAME } from "./support/workspace";
+import {
+  E2E_WORKSPACE_NAME,
+  switchToWorkspaceNamed,
+} from "./support/workspace";
 
 /**
  * T-178 (S-002, ADR-149, ADR-139): E2E MCP terhadap staging. Tes memainkan
@@ -265,6 +268,40 @@ async function assertSourceFilterContract(
   }
 }
 
+/** Metric shape of `get_analytics` (summary tiles and channel rows). */
+type McpMetric = {
+  current: number | null;
+  previous: number | null;
+  change: {
+    direction: "up" | "down";
+    value: number;
+    unit: "percent" | "points";
+  } | null;
+};
+
+/**
+ * The text `/analyze` draws for one MCP metric: the value and its change badge,
+ * or "No data yet". Written out here on purpose, so a change to the page's
+ * formatting cannot silently change the expectation with it.
+ */
+function analyzeText(metric: McpMetric, kind: "count" | "rate" = "count") {
+  if (metric.current === null) return "No data yet";
+  const value =
+    kind === "rate"
+      ? `${(metric.current * 100).toFixed(1)}%`
+      : metric.current.toLocaleString("en-US");
+  const { change } = metric;
+  if (!change) return value;
+  const sign = change.value > 0 ? "+" : "";
+  const badge =
+    change.unit === "points"
+      ? `${sign}${change.value.toFixed(1)}pt`
+      : `${sign}${change.value}%`;
+  return `${value} ${badge}`;
+}
+
+const squash = (text: string) => text.replace(/\s+/g, " ").trim();
+
 /** Batas kuota `calls` per menit (sama dengan server; env hanya bila server diubah). */
 const RATE_LIMIT_CALLS = Number(process.env.E2E_MCP_RATE_LIMIT_CALLS) || 60;
 
@@ -463,6 +500,114 @@ test.describe("MCP server di staging", () => {
     expect(badRange.isError).toBe(true);
     expect(badRange.errorCode).toBe("invalid_input");
     expect(JSON.stringify(badRange.payload)).toContain("must not be after");
+  });
+
+  test("(a2) get_analytics numbers equal /analyze for the same range", async () => {
+    const page = await session.newPage();
+    try {
+      await switchToWorkspaceNamed(page, E2E_WORKSPACE_NAME);
+      for (const [range, query] of [
+        ["30d", ""],
+        ["last_month", "?dateRange=last-month"],
+      ] as const) {
+        const answer = await callTool(
+          api,
+          clientA.accessToken,
+          "get_analytics",
+          { range },
+        );
+        expect(answer.isError, JSON.stringify(answer.payload)).toBe(false);
+        const report = answer.payload as {
+          summary: Record<
+            | "posts"
+            | "reach"
+            | "impressions"
+            | "reactions"
+            | "comments"
+            | "engagementRate",
+            McpMetric
+          > & { impressionsLabel: string; accounts: number };
+          channels: (Record<
+            "posts" | "reach" | "reactions" | "comments" | "engagementRate",
+            McpMetric
+          > & { accountHandle: string })[];
+          followers?: { total: McpMetric };
+          instagram?: {
+            shares?: McpMetric;
+            saves?: McpMetric;
+            storyViews?: McpMetric;
+          };
+        };
+        const { summary } = report;
+
+        await page.goto(`/analyze${query}`);
+        const tiles = page.getByLabel("Summary tiles");
+        await expect(tiles).toBeVisible({ timeout: 30_000 });
+        const tileTexts = (
+          await tiles.getByRole("listitem").allInnerTexts()
+        ).map(squash);
+
+        // The Posts tile says "No data yet" when both ranges have no post.
+        const posts =
+          summary.posts.current === 0 && summary.posts.previous === 0
+            ? "No data yet"
+            : analyzeText(summary.posts);
+        const expected = [
+          `Posts ${posts}`,
+          `Reach ${analyzeText(summary.reach)}`,
+          `${summary.impressionsLabel} ${analyzeText(summary.impressions)}`,
+          `Reactions ${analyzeText(summary.reactions)}`,
+          `Comments ${analyzeText(summary.comments)}`,
+          `Eng. Rate ${analyzeText(summary.engagementRate, "rate")}`,
+          `Accounts ${summary.accounts.toLocaleString("en-US")}`,
+        ];
+        // Present only when exactly Instagram is selected (T-332).
+        for (const [label, metric] of [
+          ["Shares", report.instagram?.shares],
+          ["Saves", report.instagram?.saves],
+          ["Stories", report.instagram?.storyViews],
+        ] as const) {
+          if (metric) expected.push(`${label} ${analyzeText(metric)}`);
+        }
+        for (const text of expected) {
+          expect(tileTexts, `${range}: summary tiles`).toContain(text);
+        }
+        const followers = tileTexts.find((text) =>
+          /^(Total )?Followers /.test(text),
+        );
+        expect(followers?.replace(/^(Total )?Followers /, ""), range).toBe(
+          report.followers
+            ? analyzeText(report.followers.total)
+            : "No data yet",
+        );
+
+        for (const channel of report.channels) {
+          const row = page
+            .getByRole("table")
+            .filter({
+              has: page.getByRole("columnheader", { name: "Channel" }),
+            })
+            .filter({
+              has: page.getByRole("columnheader", { name: "Actions" }),
+            })
+            .getByRole("row")
+            .filter({ hasText: channel.accountHandle });
+          const cells = (await row.getByRole("cell").allInnerTexts()).map(
+            squash,
+          );
+          // First cell is the channel name, last is the "View More" action.
+          expect(cells.slice(1, -1), `${range}: channel row`).toEqual([
+            analyzeText(channel.posts),
+            analyzeText(channel.reach),
+            analyzeText(channel.reactions),
+            analyzeText(channel.comments),
+            analyzeText(channel.engagementRate, "rate"),
+          ]);
+        }
+      }
+    } finally {
+      await page.close();
+    }
   });
 
   test("(b) tanpa token 401, Origin asing 403, GET 405", async () => {
