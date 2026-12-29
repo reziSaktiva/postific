@@ -127,9 +127,6 @@ Global ticket ID, never recycled. Next: **T-365**. Next spec: **S-014**. New tic
 | T-350 | ✅ | App copy in English: navigation, notifications, shared primitives, Server Action messages (S-012) | [v0.1](tickets/v01-foundation.md) |
 | T-352 | ✅ | App copy in English: transactional emails (S-012) | [v0.1](tickets/v01-foundation.md) |
 | T-351 | ✅ | S-012 guard, E2E update and staging verification (HITL) (S-012) · [#361](https://github.com/reziSaktiva/postific/issues/361) | [v0.1](tickets/v01-foundation.md) |
-| T-338 | ⏳ | Consent screen wording (S-011, HITL design gate). Depends T-151 · [#364](https://github.com/reziSaktiva/postific/issues/364) | [v0.5](tickets/v05-mcp-server-mvp.md) |
-| T-339 | ⏳ | Settings → AI clients: last used and plain-language scopes (S-011, HITL design gate). Depends T-156 · [#365](https://github.com/reziSaktiva/postific/issues/365) | [v0.5](tickets/v05-mcp-server-mvp.md) |
-| T-341 | 🟡 | S-011 QA, E2E and staging verification (S-011, HITL). Depends T-336 to T-340 · [#367](https://github.com/reziSaktiva/postific/issues/367) | [v0.5](tickets/v05-mcp-server-mvp.md) |
 | T-335 | ✅ | Done (code) 2026-12-03, Verified (staging) on the deploy of #337. The Status filter reads "Status: Selesai", hides the other comments on the post, and keeps the just-resolved row while the save is held and after it lands. AFK | [v0.1](tickets/v01-foundation.md) |
 | T-334 | ✅ | Done (code) 2026-12-02, Verified (staging) in T-329. Engage deep link: open one post's comments from `/engage?postId=` (S-010 follow-up, AFK, design check for the empty state). Depends T-323 | [v0.3](tickets/v03-analytics-mvp.md) |
 | T-329 | 🟡 | In progress 2026-12-03: Playwright passed on staging, DB checks and manual pass open. Analyze redesign: E2E and staging verification of the wave (S-010, HITL). Depends T-322 to T-327 · [#368](https://github.com/reziSaktiva/postific/issues/368) | [v0.3](tickets/v03-analytics-mvp.md) |
