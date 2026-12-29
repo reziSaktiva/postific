@@ -438,9 +438,11 @@ Rapikan temuan pertimbangan dari review gelombang B yang sengaja tidak dikerjaka
 
 ### T-336 · MCP tool text for AI clients: English, examples, actionable errors, server instructions
 
-> **Tracker:** GitHub issue #362 (ADR-172). Update status there; this section is frozen until the ticket closes.
+> **Tracker:** GitHub issue #362 (ADR-172), closed 2026-12-29.
 
-`🟡 In Progress` · **Mode** AFK · **Domain** mcp-access · **ADR** ADR-170, ADR-133 · **Depends** none (T-189 is not a blocker)
+`✅ Done (code, 2026-12-03)` · **Mode** AFK · **Domain** mcp-access · **ADR** ADR-170, ADR-133 · **Depends** none (T-189 is not a blocker)
+
+**Result (PR #336, merged to `staging`):** checked again 2026-12-29: the MCP unit tests (301) and typecheck pass. Seen on staging with a real client (Claude Code): the server instructions, the English descriptions and input examples of the six tool definitions loaded (`get_workspace`, `list_accounts`, `list_drafts`, `create_draft`, `schedule_posts`, `get_analytics`), and two English actionable errors (reversed custom range in `get_analytics`, bad cursor in `list_drafts`). **Not yet proven in a real client:** the other six tool definitions, the missing-scope and rate-limit errors, translated domain errors, and the read-only and non-destructive hints. Staging verification of S-011 is T-341.
 
 **Read first:** `specs/S-011.md` · `apps/web/src/lib/mcp/tools/*.ts` · `run-tool.ts` · `server.ts`
 
@@ -453,13 +455,13 @@ Rapikan temuan pertimbangan dari review gelombang B yang sengaja tidak dikerjaka
 
 > **Tracker:** GitHub issue #363 (ADR-172). Update status there; this section is frozen until the ticket closes.
 
-`🟡 In Progress` · **Mode** AFK · **Domain** mcp-access · analytics · **ADR** ADR-170, ADR-169, ADR-146 · **Depends** T-321, T-323 to T-326, T-330 to T-332 (all done)
+`✅ Done (code, 2026-12-29)` · **Mode** AFK · **Domain** mcp-access · analytics · **ADR** ADR-170, ADR-169, ADR-146 · **Depends** T-321, T-323 to T-326, T-330 to T-332 (all done)
 
 **Read first:** `specs/S-011.md` § `get_analytics` · `specs/S-010.md` · `apps/web/src/domains/analytics/` (range read model)
 
 - [x] **T-337.1** `✅ Done (code, 2026-12-03)` New input (`range`, `from`, `to`, `accountIds`, `postId`; `period` kept as alias) and handler that calls the analytics service public API; no business logic in the handler. **Result:** the handler calls `AnalyzeRangeService.getAnalyzeRange` (the service `/analyze` calls; `McpToolServices.analyzeRange`, wired in `get-mcp-tool-services.ts`). `rankTopPosts` moved from the Analyze page folder into the `publishing` domain and the page re-exports it; `checkCustomDateRange` added to `analyze-range.ts` so custom-range errors are explained instead of silently falling back.
 - [x] **T-337.2** `✅ Done (code, 2026-12-03)` Output: ranges in the user's time zone, summary with change against previous range, per-channel rows, top posts by reactions and comments, followers and Instagram extras when present. **Result:** `tools/analytics-format.ts` (pure mapping). Followers and Instagram are absent, not 0, without data. The follower chart series and Instagram follower growth days are not exposed (chart data).
-- [ ] **T-337.3** `🟡 Partly done (code, 2026-12-03)` Parity test with the Analyze page for the same range and channels; E2E step in `mcp.e2e.ts` (ADR-149). **Done:** parity unit test in `tools/analytics-tool.test.ts` (real `AnalyzeRangeService` with local fakes: tool output equals the service answer the page reads, and every MCP range equals `resolvePresetRange`). **Not proven:** the E2E step (valid `range: 7d`, bad custom range error) is written in `e2e/mcp.e2e.ts` scenario (a) but was NOT run (no E2E against staging in this session), and no number was compared with a real `/analyze` page.
+- [x] **T-337.3** `✅ Done (code, 2026-12-29)` Parity test with the Analyze page for the same range and channels; E2E step in `mcp.e2e.ts` (ADR-149). **Result:** parity unit test in `tools/analytics-tool.test.ts` (real `AnalyzeRangeService` with local fakes: tool output equals the service answer the page reads, and every MCP range equals `resolvePresetRange`). **Verification:** staging (partial). E2E scenarios (a) and (a2) passed against staging on 2026-12-29, run from a developer machine with `E2E_BASE_URL`, not as the whole `mcp.e2e.ts` suite or the staging workflow: (a2) compares the summary tiles and channel rows drawn by `/analyze` with `get_analytics` for `30d` and `last_month` in E2E Sandbox. **Not proven:** non-zero reach, reactions, comments or engagement rate and any follower history (the sandbox has one Instagram account with 3 Stories at zero), the channel filter, the `7d`, `mtd` and `custom` ranges against the page, Top posts and per-channel followers against the page, and no Ridwan or Najwa pass. Staging verification of S-011 is T-341.
 
 ### T-338 · Consent screen wording (HITL design gate, then AFK)
 
