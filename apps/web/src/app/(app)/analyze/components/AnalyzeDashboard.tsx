@@ -15,6 +15,7 @@
 // Performance last.
 // A section ticket fills its own component file. The header carries the
 // Export menu (T-327): a CSV of the current view, PDF disabled as "Later".
+import { useSearchParams } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Analytics01Icon } from "@hugeicons/core-free-icons";
 
@@ -48,6 +49,7 @@ export function AnalyzeDashboard({
     initialAnswer,
     initialSelection,
     load: getAnalyzeRangeAction,
+    addressSearch: useSearchParams()?.toString(),
   });
 
   const hasChannels = (answer?.summary.accounts ?? 0) > 0;

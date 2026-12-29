@@ -35,7 +35,9 @@ const ANALYZE_PATH = "/analyze";
  * The address bar says which view to show (T-365). The page stays mounted
  * when the router shows it again (sidebar link, back, forward), so new server
  * props are adopted when they match the address, and the address's view is
- * loaded when they do not (a restored page can bring older props).
+ * loaded when they do not (a restored page can bring older props). A link can
+ * also change the address and bring no new props at all, so the address itself
+ * is followed too (`addressSearch`).
  *
  * Guard: every request gets a number and only the newest one may write
  * state, so a slow answer for an older selection is ignored (same idea as
@@ -46,12 +48,15 @@ export function useAnalyzeRange({
   initialAnswer,
   initialSelection,
   load,
+  addressSearch,
   replaceUrl = defaultReplaceUrl,
 }: {
   /** `null` when the server could not answer the first load. */
   initialAnswer: AnalyzeRangeAnswer | null;
   initialSelection: AnalyzeSelection;
   load: (params: AnalyzeSearchParams) => Promise<AnalyzeRangeAnswer>;
+  /** The router's query string (`useSearchParams`): changes on navigation. */
+  addressSearch?: string;
   replaceUrl?: (search: string) => void;
 }) {
   const [selection, setSelection] = useState(initialSelection);
@@ -125,6 +130,14 @@ export function useAnalyzeRange({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     adoptServerView();
   }, [initialSelection]);
+
+  // The router reuses a page it already holds: opened at `/analyze`, filtered,
+  // then the sidebar link, renders no new props. The address bar is read, not
+  // `addressSearch`: that can still be one change behind.
+  useEffect(() => {
+    if (window.location.pathname !== ANALYZE_PATH) return;
+    loadAddress(selectionFromSearch(window.location.search));
+  }, [addressSearch]);
 
   useEffect(() => {
     const path = window.location.pathname;
