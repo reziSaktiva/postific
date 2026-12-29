@@ -506,9 +506,9 @@ test.describe("MCP server di staging", () => {
     const page = await session.newPage();
     try {
       await switchToWorkspaceNamed(page, E2E_WORKSPACE_NAME);
-      for (const [range, query] of [
-        ["30d", ""],
-        ["last_month", "?dateRange=last-month"],
+      for (const [range, query, preset] of [
+        ["30d", "", "30 days"],
+        ["last_month", "?dateRange=last-month", "Last month"],
       ] as const) {
         const answer = await callTool(
           api,
@@ -518,6 +518,7 @@ test.describe("MCP server di staging", () => {
         );
         expect(answer.isError, JSON.stringify(answer.payload)).toBe(false);
         const report = answer.payload as {
+          range: { preset: string };
           summary: Record<
             | "posts"
             | "reach"
@@ -533,6 +534,7 @@ test.describe("MCP server di staging", () => {
           > & { accountHandle: string })[];
           followers?: { total: McpMetric };
           instagram?: {
+            status: "ok" | "unavailable";
             shares?: McpMetric;
             saves?: McpMetric;
             storyViews?: McpMetric;
@@ -540,7 +542,14 @@ test.describe("MCP server di staging", () => {
         };
         const { summary } = report;
 
+        expect(report.range.preset).toBe(range);
+        expect(report.channels.length, range).toBeGreaterThan(0);
+
         await page.goto(`/analyze${query}`);
+        // The page falls back to 30 days on an unknown preset, so check it.
+        await expect(page.getByRole("radio", { name: preset })).toBeChecked({
+          timeout: 30_000,
+        });
         const tiles = page.getByLabel("Summary tiles");
         await expect(tiles).toBeVisible({ timeout: 30_000 });
         const tileTexts = (
@@ -561,21 +570,30 @@ test.describe("MCP server di staging", () => {
           `Eng. Rate ${analyzeText(summary.engagementRate, "rate")}`,
           `Accounts ${summary.accounts.toLocaleString("en-US")}`,
         ];
-        // Present only when exactly Instagram is selected (T-332).
-        for (const [label, metric] of [
-          ["Shares", report.instagram?.shares],
-          ["Saves", report.instagram?.saves],
-          ["Stories", report.instagram?.storyViews],
-        ] as const) {
-          if (metric) expected.push(`${label} ${analyzeText(metric)}`);
+        // Instagram tiles (T-332): the tool leaves out a metric without data,
+        // the page still draws its tile.
+        const { instagram } = report;
+        if (instagram) {
+          for (const [label, metric] of [
+            ["Shares", instagram.shares],
+            ["Saves", instagram.saves],
+            ["Stories", instagram.storyViews],
+          ] as const) {
+            expected.push(
+              instagram.status === "unavailable"
+                ? `${label} Couldn't load`
+                : `${label} ${metric ? analyzeText(metric) : "No data yet"}`,
+            );
+          }
         }
+        // Plus the Followers tile, checked below: no tile goes uncompared.
+        expect(tileTexts, range).toHaveLength(expected.length + 1);
         for (const text of expected) {
           expect(tileTexts, `${range}: summary tiles`).toContain(text);
         }
-        const followers = tileTexts.find((text) =>
-          /^(Total )?Followers /.test(text),
-        );
-        expect(followers?.replace(/^(Total )?Followers /, ""), range).toBe(
+        const followersLabel = /^(Total )?Followers /;
+        const followers = tileTexts.find((text) => followersLabel.test(text));
+        expect(followers?.replace(followersLabel, ""), range).toBe(
           report.followers
             ? analyzeText(report.followers.total)
             : "No data yet",
