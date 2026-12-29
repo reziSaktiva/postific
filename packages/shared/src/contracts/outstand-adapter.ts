@@ -406,6 +406,7 @@ export interface PinterestBoard {
  * follow-up T-041, bukan bagian ADR ini.
  */
 export interface FetchPostMetricsResult {
+  /** For an Instagram post these are its views (T-366). */
   impressions: number;
   reach: number;
   likes: number;
