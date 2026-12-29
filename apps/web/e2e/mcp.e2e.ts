@@ -1330,37 +1330,42 @@ test.describe("MCP server di staging", () => {
       const cursorTab = page.getByRole("tab", { name: "Grok Build (Cursor)" });
       await waitUntilHydrated(cursorTab, "Connect your AI guide");
 
-      // Both Copy buttons against the browser's real clipboard (unit tests
-      // only see a fake one). The clipboard starts with a marker, so a button
-      // that writes nothing cannot pass on a leftover value.
-      await session.grantPermissions(["clipboard-read", "clipboard-write"], {
-        origin: BASE_URL,
-      });
-      const readClipboard = () =>
-        page.evaluate(() => navigator.clipboard.readText());
-      const resetClipboard = () =>
-        page.evaluate(() => navigator.clipboard.writeText("[e2e] not copied"));
-
-      await resetClipboard();
-      await page
-        .getByRole("button", { name: "Copy the Postific link" })
-        .click();
-      await expect.poll(readClipboard).toBe(resourceUrl(BASE_URL));
-
-      await cursorTab.click();
-      const snippet = page.getByLabel("Cursor mcp.json snippet");
-      await expect(snippet).toContainText(resourceUrl(BASE_URL));
-      await resetClipboard();
-      await page.getByRole("button", { name: "Copy snippet" }).click();
-      // Parsed, so Windows line endings in the clipboard do not matter.
-      await expect
-        .poll(async () => {
-          const text = await readClipboard();
-          return text.startsWith("{") ? JSON.parse(text) : text;
-        })
-        .toEqual({
-          mcpServers: { postific: { url: resourceUrl(BASE_URL) } },
+      await test.step("both guide Copy buttons write to the clipboard", async () => {
+        // Both Copy buttons against the browser's real clipboard (unit tests
+        // only see a fake one). The clipboard starts with a marker, so a button
+        // that writes nothing cannot pass on a leftover value.
+        await session.grantPermissions(["clipboard-read", "clipboard-write"], {
+          origin: BASE_URL,
         });
+        const readClipboard = () =>
+          page.evaluate(() => navigator.clipboard.readText());
+        const resetClipboard = () =>
+          page.evaluate(() =>
+            navigator.clipboard.writeText("[e2e] not copied"),
+          );
+
+        await resetClipboard();
+        await page
+          .getByRole("button", { name: "Copy the Postific link" })
+          .click();
+        await expect.poll(readClipboard).toBe(resourceUrl(BASE_URL));
+
+        await cursorTab.click();
+        const snippet = page.getByLabel("Cursor mcp.json snippet");
+        await expect(snippet).toContainText(resourceUrl(BASE_URL));
+        await resetClipboard();
+        await page.getByRole("button", { name: "Copy snippet" }).click();
+        // Parsed, so Windows line endings in the clipboard do not matter.
+        await expect
+          .poll(async () => {
+            const text = await readClipboard();
+            return text.startsWith("{") ? JSON.parse(text) : text;
+          })
+          .toEqual({
+            mcpServers: { postific: { url: resourceUrl(BASE_URL) } },
+          });
+        await session.clearPermissions();
+      });
 
       const revoke = row.getByRole("button", { name: "Revoke", exact: true });
       await waitUntilHydrated(revoke, "Settings Klien AI");
