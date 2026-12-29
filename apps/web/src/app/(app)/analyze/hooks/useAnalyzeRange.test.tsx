@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type {
   AnalyzeRangeAnswer,
@@ -303,5 +303,99 @@ describe("useAnalyzeRange and the address bar", () => {
     });
 
     expect(load).not.toHaveBeenCalled();
+  });
+});
+
+// T-365: Next patches `history.replaceState`. A call whose state carries its
+// `__NA` marker is taken for Next's own and the router never learns the URL;
+// a later refresh then renders, and writes back, the URL it still holds. This
+// stand-in follows `next/dist/client/components/app-router.js` (16.2).
+describe("useAnalyzeRange and the Next router", () => {
+  const original = window.history.replaceState.bind(window.history);
+  let routerUrl: URL;
+
+  beforeEach(() => {
+    original({ __NA: true }, "", "/analyze");
+    routerUrl = new URL(window.location.href);
+    window.history.replaceState = (data, unused, url) => {
+      if (data?.__NA) return original(data, unused, url);
+      if (url) routerUrl = new URL(url, window.location.href);
+      original({ ...data, __NA: true }, unused, url);
+    };
+  });
+
+  afterEach(() => {
+    cleanup();
+    window.history.replaceState = original;
+    original(null, "", "/analyze");
+  });
+
+  const SEVEN: AnalyzeSelection = { ...DEFAULT, preset: "7d" };
+  const nextTask = () => act(() => new Promise<void>((r) => setTimeout(r)));
+
+  /** One server render of the URL the router holds. */
+  function serverRender() {
+    const preset =
+      routerUrl.searchParams.get("dateRange") === "7d" ? "7d" : "30d";
+    return {
+      initialAnswer: answerFor(preset),
+      initialSelection: { ...DEFAULT, preset } as AnalyzeSelection,
+    };
+  }
+
+  function setup(
+    load: (p: AnalyzeSearchParams) => Promise<AnalyzeRangeAnswer>,
+  ) {
+    return renderHook(
+      (props: ReturnType<typeof serverRender>) =>
+        useAnalyzeRange({ ...props, load }),
+      { initialProps: serverRender() },
+    );
+  }
+
+  it("keeps a changed filter through a refresh", async () => {
+    const { result, rerender } = setup(async () => answerFor("7d"));
+    act(() => result.current.apply(SEVEN));
+    await nextTask();
+
+    // `router.refresh()`: the router's URL goes back to the address bar and
+    // the server renders it.
+    original({ __NA: true }, "", routerUrl);
+    rerender(serverRender());
+    await act(async () => {});
+
+    expect(window.location.search).toBe("?dateRange=7d");
+    expect(result.current.selection).toEqual(SEVEN);
+    expect(result.current.answer?.selection.preset).toBe("7d");
+  });
+
+  // Next 16.2's action queue drops a server action dispatched while its URL
+  // restore is running over a pending one, so the router must be told in a
+  // task of its own, never between the click and the load.
+  it("tells the router only after the load was asked, in its own task", async () => {
+    let routerSearchAtLoad: string | undefined;
+    const { result } = setup(async () => {
+      routerSearchAtLoad = routerUrl.search;
+      return answerFor("7d");
+    });
+
+    act(() => result.current.apply(SEVEN));
+
+    expect(window.location.search).toBe("?dateRange=7d");
+    expect(routerSearchAtLoad).toBe("");
+    expect(routerUrl.search).toBe("");
+    await nextTask();
+    expect(routerUrl.search).toBe("?dateRange=7d");
+  });
+
+  it("does not write over another page left for in the meantime", async () => {
+    const { result } = setup(async () => answerFor("7d"));
+    act(() => result.current.apply(SEVEN));
+
+    original({ __NA: true }, "", "/publish");
+    await nextTask();
+
+    expect(window.location.pathname).toBe("/publish");
+    expect(routerUrl.pathname).toBe("/analyze");
   });
 });

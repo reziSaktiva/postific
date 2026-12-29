@@ -23,6 +23,8 @@ import {
 
 export type AnalyzeStatus = "ready" | "loading" | "error";
 
+const ANALYZE_PATH = "/analyze";
+
 /**
  * Holds the Analyze view (T-322): the selection, the answer for it and the
  * state of the request. A change updates the address bar with
@@ -141,7 +143,25 @@ export function useAnalyzeRange({
   return { selection, answer, status, apply, retry };
 }
 
+/**
+ * The address bar changes at once; the router learns the URL one task later.
+ *
+ * - Next 16.2 takes a `replaceState` carrying `window.history.state` (its
+ *   `__NA` marker) for its own and keeps the old URL, so a refresh would reset
+ *   the filter. A `null` state is what tells the router.
+ * - Telling it restores the router state. When a server action (Weekly
+ *   Takeaways) is pending, an action dispatched during that restore is never
+ *   run (`app-router-instance.js`, stale `actionQueue.last`), so the router
+ *   must not be told between the click and the load.
+ */
 function defaultReplaceUrl(search: string) {
-  const url = `${window.location.pathname}${search ? `?${search}` : ""}`;
+  // An answer can arrive after the user left: leave the other page's URL alone.
+  const isOnAnalyze = () => window.location.pathname === ANALYZE_PATH;
+  if (!isOnAnalyze()) return;
+  const url = `${ANALYZE_PATH}${search ? `?${search}` : ""}`;
   window.history.replaceState(window.history.state, "", url);
+  setTimeout(() => {
+    if (!isOnAnalyze()) return;
+    window.history.replaceState(null, "", window.location.href);
+  });
 }
