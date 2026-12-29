@@ -13,15 +13,13 @@ import { engagePostHref } from "@/domains/engagement";
 import { useDraftEditor } from "../../components/draft-editor/Context";
 
 /**
- * Engage button (T-323): links to Engage for one post. The link comes from the
- * Engagement public API, so Analyze never spells the Engage route itself.
- * Engage does not read `postId` yet (T-334), so it lands on the plain inbox;
- * the label says "Open Engage" until then and becomes "View comments" with
- * T-334. Weekly Takeaways reuses this button (T-326).
+ * "View comments" (T-323, T-367): links to that post in Engage. The link comes
+ * from the Engagement public API, so Analyze never spells the Engage route
+ * itself. Weekly Takeaways reuses this button with its own label (T-326).
  */
 export function ViewCommentsButton({
   postId,
-  label = "Open Engage",
+  label = "View comments",
   className,
 }: {
   postId?: PostId;
