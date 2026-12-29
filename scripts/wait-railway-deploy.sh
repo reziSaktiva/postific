@@ -11,14 +11,20 @@ APPEAR_TIMEOUT="${APPEAR_TIMEOUT:-300}"
 DONE_TIMEOUT="${DONE_TIMEOUT:-1200}"
 POLL="${POLL_INTERVAL:-15}"
 
-# Cocokkan path dengan satu pola watchPatterns (awalan "/", "**" dan "*" = glob bash).
+# Salinan Watch Paths service Railway (T-280.7).
+WATCH_PATHS_FILE="$(dirname "${BASH_SOURCE[0]}")/railway-watch-paths.txt"
+grep -q '^/' "$WATCH_PATHS_FILE" || { echo "::error::$WATCH_PATHS_FILE tidak terbaca atau tidak berisi path" >&2; exit 1; }
+
+# Cocokkan path dengan satu Watch Path (awalan "/", "**" dan "*" = glob bash).
 matches_watch_pattern() {
   local path="/$1" pattern
   while IFS= read -r pattern; do
+    pattern="${pattern%$'\r'}"
+    [[ "$pattern" == /* ]] || continue
     pattern="${pattern//\*\*/*}"
     # shellcheck disable=SC2053
     [[ "$path" == $pattern ]] && return 0
-  done < <(jq -r '.build.watchPatterns[]?' railway.json)
+  done < "$WATCH_PATHS_FILE"
   return 1
 }
 
@@ -32,10 +38,10 @@ find_previous_deployment() {
     if [ -n "$id" ]; then
       while IFS= read -r changed; do
         if matches_watch_pattern "$changed"; then
-          echo "::error::$changed berubah antara $commit dan $SHA dan cocok dengan watchPatterns, tetapi Railway tidak men-deploy $SHA" >&2
+          echo "::error::$changed berubah antara $commit dan $SHA dan cocok dengan Watch Paths, tetapi Railway tidak men-deploy $SHA" >&2
           return 1
         fi
-      done < <(git diff --name-only "$commit" "$SHA")
+      done < <(git diff --name-only --no-renames "$commit" "$SHA")
       echo "Railway melewati $SHA (hanya perubahan non-deploy); memakai deployment $id dari $commit" >&2
       echo "$id"
       return 0
@@ -53,7 +59,7 @@ while [ -z "$deployment_id" ]; do
   [ -n "$deployment_id" ] && break
   if [ $((SECONDS - start)) -ge "$APPEAR_TIMEOUT" ]; then
     # T-280.6: Railway melewati deploy bila commit hanya mengubah path di luar
-    # build.watchPatterns (railway.json). Telusuri ke commit induk terdekat yang
+    # Watch Paths (railway-watch-paths.txt). Telusuri ke commit induk terdekat yang
     # punya deployment; gagal bila commit ini mengubah path yang seharusnya di-deploy.
     echo "Tidak ada deployment untuk $SHA dalam ${APPEAR_TIMEOUT}s; mencari deploy sebelumnya..."
     deployment_id=$(find_previous_deployment) || exit 1
