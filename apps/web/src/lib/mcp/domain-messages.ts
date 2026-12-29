@@ -9,10 +9,11 @@ import {
 } from "@/domains/publishing";
 
 /**
- * English, actionable text for the errors other domains raise in Bahasa
- * Indonesia (S-011, T-336.2, King Rezi 2026-12-03). Applied ONLY at the MCP
- * boundary (`run-tool.ts` and the per-content failures of `schedule_posts`):
- * domain messages and UI text are not touched.
+ * Actionable text for AI clients for the errors other domains raise (S-011,
+ * T-336.2, King Rezi 2026-12-03). The domain messages are written for people
+ * using the app; these add what an MCP client should change. Applied ONLY at
+ * the MCP boundary (`run-tool.ts` and the per-content failures of
+ * `schedule_posts`): domain messages and UI text are not touched.
  *
  * The domains only expose a message (no code), so entries match the message.
  * Messages a domain exports as a constant are matched through that constant,

@@ -7,6 +7,8 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+import { redirect } from "next/navigation";
+import { Component, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { revokeMock, toastMock } = vi.hoisted(() => ({
@@ -44,6 +46,32 @@ function client(over: Partial<AiClientItem> = {}): AiClientItem {
     lastUsedAt: null,
     ...over,
   };
+}
+
+/** Stands in for Next's redirect boundary: records what reaches it. */
+class Boundary extends Component<
+  { onError: (error: unknown) => void; children: ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(error: unknown) {
+    this.props.onError(error);
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+/** The error Next rejects a Server Action with when it redirects. */
+function redirectError(): unknown {
+  try {
+    redirect("/login");
+  } catch (error) {
+    return error;
+  }
 }
 
 describe("AiClientsView", () => {
@@ -264,5 +292,38 @@ describe("AiClientsView", () => {
       await screen.findByRole("button", { name: "Revoke Access" }),
     );
     expect(await screen.findByText("Could not revoke access.")).toBeTruthy();
+  });
+
+  it("keeps the page and says so when the revoke request itself fails", async () => {
+    revokeMock.mockRejectedValue(new TypeError("Failed to fetch"));
+    render(<AiClientsView clients={[client()]} mcpUrl={MCP_URL} />);
+    fireEvent.click(screen.getByRole("button", { name: "Revoke" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Revoke Access" }),
+    );
+    expect(
+      await screen.findByText("Could not revoke access. Try again."),
+    ).toBeTruthy();
+    expect(toastMock).not.toHaveBeenCalled();
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+
+  it("lets the sign-in redirect of an expired session through", async () => {
+    const error = redirectError();
+    revokeMock.mockRejectedValue(error);
+    const onError = vi.fn();
+    // React logs what a boundary catches; keep the test output clean.
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <Boundary onError={onError}>
+        <AiClientsView clients={[client()]} mcpUrl={MCP_URL} />
+      </Boundary>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Revoke" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Revoke Access" }),
+    );
+    await waitFor(() => expect(onError).toHaveBeenCalledWith(error));
+    log.mockRestore();
   });
 });

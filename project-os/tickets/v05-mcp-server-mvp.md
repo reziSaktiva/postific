@@ -485,9 +485,11 @@ Rapikan temuan pertimbangan dari review gelombang B yang sengaja tidak dikerjaka
 
 ### T-340 · "Connect your AI" setup guide (HITL design gate, then AFK)
 
-> **Tracker:** GitHub issue #366 (ADR-172). Update status there; this section is frozen until the ticket closes.
+> **Tracker:** GitHub issue #366 (ADR-172).
 
-`⏳ Not started (design confirmed 2026-12-03)` · **Mode** HITL · **Domain** mcp-access · UI · **ADR** ADR-170, ADR-097 · **Depends** T-156
+`✅ Done (code, 2026-12-28)` · **Mode** HITL · **Domain** mcp-access · UI · **ADR** ADR-170, ADR-097 · **Depends** T-156
+
+**Result (PRs #401, #402, #403):** the guide is in Settings → Account → AI clients, on `staging`: the MCP link with Copy, steps for Claude, ChatGPT, Grok Build (Cursor) and other apps, the approval step, what the AI can do, and how to remove access. **Verification:** staging (partial). On 2026-12-29 `mcp.e2e.ts` scenario (l), run alone from a developer machine, passed against staging: the guide shows this server's MCP link, and both Copy buttons write the right text to a real Chrome clipboard. **Not yet proven:** the per-app steps follow vendor documentation only and nobody has followed them in the apps (the Grok Build label sits on Cursor's steps); copying in Safari or Firefox. The architecture and QA reviews of S-011 (run under T-341) found the scope badge gap, fixed in #402; the clipboard check added on 2026-12-29 had `/code-review` only. Staging verification of S-011 is T-341. The history below is kept as written before the build.
 
 **English only (King Rezi, 2026-12-03, hard rule):** all copy in this screen and its design is English; no Bahasa Indonesia. The label is "AI clients". Gallery entry now sits in the Settings section, confirmed 2026-12-03. MCP URL with Copy and short steps for Claude, ChatGPT and Cursor. **Gate:** no design exists. STOP: Neymar designs it (location decided with King Rezi), King Rezi confirms in Postific Design Review, then code.
 
@@ -495,11 +497,20 @@ Rapikan temuan pertimbangan dari review gelombang B yang sengaja tidak dikerjaka
 
 ### T-341 · S-011 QA, E2E and staging verification (HITL)
 
-> **Tracker:** GitHub issue #367 (ADR-172). Update status there; this section is frozen until the ticket closes.
+> **Tracker:** GitHub issue #367 (ADR-172). Update status there.
 
-`⏳ Not started` · **Mode** HITL · **ADR** ADR-149, ADR-153, ADR-161 · **Depends** T-336 to T-340
+`🟡 In Progress` · **Mode** HITL · **ADR** ADR-149, ADR-153, ADR-161 · **Depends** T-336 to T-340
 
 E2E in `mcp.e2e.ts`, Ridwan review, Najwa QA, then Verified (staging) with a real client (Claude Code or Cursor).
+
+**Results 2026-12-29 (automated unless said otherwise):**
+
+- **E2E:** the whole `mcp.e2e.ts` on staging, run from a developer machine with `E2E_MCP_DRAFTS=1`: 15 scenarios and login setup passed; (h) real `schedule_posts` and (k2) upload golden path skipped (opt-in). (g) did not verify the "in the past" message: it found no active account for it.
+- **Architecture review (Ridwan):** no blocking finding; one outdated comment in `domain-messages.ts`, fixed.
+- **QA (Najwa), staging, 375px and 1280px, light and dark:** the client list, Revoke dialog and setup guide passed. Found: the `/consent` title was cut off (fixed: it wraps, as the design card shows; `/select-workspace` shares the header), and a failed Revoke request replaced the whole page (fixed: the page stays and shows the error). Both fixes have unit tests; neither is verified on staging yet. Cosmetic, not fixed: long client names wrap with tight lines at 375px.
+- **Real client (Claude Code) on staging:** all 12 tool definitions read in English; the six read tools other than `get_workspace` and `get_analytics` answered, as did those two; the rate-limit, reversed-range, bad-cursor and read-only-post errors came back in English. No tool that writes succeeded from this client.
+
+**Still open:** deploy and re-check the two fixes on staging; (h) and (k2) need King Rezi's permission (they write to a real connected account or the media library); the vendor steps in Claude, ChatGPT and Cursor; missing-scope error in a real client (covered by E2E (c) and (j)).
 
 
 ## Tiket lama yang dibatalkan (ADR-138)
