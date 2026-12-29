@@ -1,0 +1,11 @@
+# Copy of the Watch Paths set on the Railway services (T-280). Railway decides
+# from its own setting; scripts/wait-railway-deploy.sh reads this copy. Change
+# both together (product-discovery/06-engineering/cicd-pipeline.md).
+/apps/**
+/packages/**
+/patches/**
+/scripts/trigger-*.ts
+/package.json
+/bun.lock
+/tsconfig.json
+/railway*.json
