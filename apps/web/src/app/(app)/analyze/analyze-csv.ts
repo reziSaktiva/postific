@@ -251,7 +251,7 @@ export function buildAnalyzeCsv(answer: AnalyzeRangeAnswer): string {
         "Published (UTC)",
         "Caption",
         "Reach",
-        "Impressions",
+        "Impressions (Views on Instagram)",
         "Reactions",
         "Comments",
         "Engagement rate",

@@ -308,6 +308,7 @@ const getAnalytics: McpToolDefinition = {
     "Use it for questions such as how the last 30 days went, which posts did best, or how channels compare. " +
     "Returns: range (current and previous range as YYYY-MM-DD dates in the user's time zone; the previous range has equal length and ends the day before the current one starts); " +
     "summary (posts, reach, impressions, reactions, comments, engagementRate as a decimal where 0.065 means 6.5%; each is {current, previous, change}); " +
+    "Instagram reports views instead of impressions: on an Instagram post, impressions holds its views; summary.impressionsLabel is Views when only Instagram is selected, and a selection with other channels too leaves Instagram out of summary.impressions. " +
     "channels (one row per channel with the same metrics); topPosts (the 5 best posts by reactions and by comments); " +
     "followers and instagram (shares, saves, storyViews) only when that data exists. " +
     'A value of null means no data yet; it is never 0. change is null when there is nothing to compare (either side has no data, the previous value is 0, or the change rounds to 0); otherwise {direction, value, unit} with unit "percent" (whole number) or "points" (engagementRate, one decimal). ' +
