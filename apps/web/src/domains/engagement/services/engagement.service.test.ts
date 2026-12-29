@@ -46,6 +46,7 @@ function makeInboxItem(
     authorHandle: "@rezi",
     content: "Halo, ini komentar",
     status: "unread",
+    isOwn: false,
     postId: null,
     receivedAt: new Date(0),
     readAt: null,
@@ -802,6 +803,31 @@ describe("EngagementService.reply menandai replied (T-217.3)", () => {
     );
     return rows.get(INBOX_ITEM_ID)?.status;
   }
+
+  it("does not mark the account's own comment replied (T-368)", async () => {
+    const { repository, rows } = createStatefulRepository([
+      makeInboxItem({ isOwn: true, postId: asPostId("post-1") }),
+    ]);
+    const service = createService(
+      repository,
+      createFakeAdapter(),
+      createFakePublishingPosts(),
+      createFakeConnectedAccounts({
+        findConnectedAccountById: async () => ({ handle: "@brand_ig" }),
+      }),
+    );
+
+    await service.reply(
+      {
+        workspaceId: WORKSPACE_ID,
+        inboxItemId: INBOX_ITEM_ID,
+        content: "More info",
+      },
+      USER_ID,
+    );
+
+    expect(rows.get(INBOX_ITEM_ID)?.status).toBe("unread");
+  });
 
   it("unread menjadi replied setelah balasan terkirim", async () => {
     await expect(replyTo("unread")).resolves.toBe("replied");

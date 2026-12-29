@@ -798,7 +798,7 @@ export function useEngageInbox({
       return;
     }
     // Server menandai `replied` hanya dari `unread` (T-217.3); cerminkan itu.
-    const marked = replyTarget.status === "unread";
+    const marked = replyTarget.status === "unread" && !replyTarget.isOwn;
     if (marked) {
       patchStatus(replyTarget, "unread", "replied");
     }

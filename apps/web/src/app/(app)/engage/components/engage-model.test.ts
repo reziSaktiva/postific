@@ -16,14 +16,15 @@ import {
 } from "./engage-model";
 
 let seq = 0;
-const item = (status: InboxItemStatus, iso: string) => {
+const item = (status: InboxItemStatus, iso: string, isOwn = false) => {
   seq += 1;
-  return { id: `item-${seq}`, status, receivedAt: new Date(iso) };
+  return { id: `item-${seq}`, status, isOwn, receivedAt: new Date(iso) };
 };
 
 const group = (unreplied: number, handled: number, replied = 0) =>
   ({
     totalCount: unreplied + handled,
+    ownCount: 0,
     unrepliedCount: unreplied,
     handledCount: handled,
     repliedCount: replied,
@@ -33,6 +34,7 @@ describe("summarizeGroup", () => {
   it("memakai hitungan kelompok (count query), bukan komentar yang dimuat", () => {
     expect(summarizeGroup(group(1, 3, 1))).toEqual({
       total: 4,
+      toHandle: 4,
       replied: 1,
       unread: 1,
       handled: 3,
@@ -224,5 +226,28 @@ describe("countPanelFilters", () => {
         platform: "tiktok",
       }),
     ).toBe(3);
+  });
+});
+
+describe("the account's own comments (T-368)", () => {
+  it("sorts an own comment with the handled ones in unreplied first", () => {
+    const own = item("unread", "2026-11-05T00:00:00Z", true);
+    const waiting = item("unread", "2026-11-01T00:00:00Z");
+
+    expect([own, waiting].sort(compareComments("unreplied_first"))).toEqual([
+      waiting,
+      own,
+    ]);
+  });
+
+  it("leaves own comments out of what there is to handle", () => {
+    const withOwn = { ...group(0, 1), totalCount: 3, ownCount: 2 };
+
+    expect(summarizeGroup(withOwn)).toMatchObject({ total: 3, toHandle: 1 });
+    expect(handledPercent(withOwn)).toBe(100);
+    expect(handledPercent({ ...withOwn, handledCount: 0 })).toBe(0);
+    expect(handledPercent({ ...withOwn, ownCount: 3, handledCount: 0 })).toBe(
+      100,
+    );
   });
 });

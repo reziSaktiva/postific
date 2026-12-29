@@ -92,7 +92,7 @@ export function PostCard({
           <Progress
             value={percent}
             className="h-1 flex-1"
-            aria-label={`${group.handledCount} of ${group.totalCount} comments handled`}
+            aria-label={`${group.handledCount} of ${group.totalCount - group.ownCount} comments handled`}
           />
           {group.unrepliedCount > 0 ? (
             <Badge aria-label={`${group.unrepliedCount} unreplied`}>

@@ -33,6 +33,8 @@ export interface EngagementInboxItemRecord {
   content: string;
   status: InboxItemStatus;
   postId: PostId | null;
+  /** Written by the connected account itself (T-368): no status badge, never waiting. */
+  isOwn: boolean;
   receivedAt: Date;
   readAt: Date | null;
   createdAt: Date;
@@ -101,6 +103,8 @@ export interface InboxPostGroupSummary {
   totalCount: number;
   /** Komentar berstatus `unread`. */
   unrepliedCount: number;
+  /** Komentar akun sendiri (T-368): di `totalCount`, di luar hitungan lainnya. */
+  ownCount: number;
   /** Komentar `replied` + `resolved` + `dismissed` (untuk progress bar). */
   handledCount: number;
   /** Komentar `replied` (ringkasan "x dibalas / y total", T-303). */
