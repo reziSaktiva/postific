@@ -127,7 +127,6 @@ Global ticket ID, never recycled. Next: **T-365**. Next spec: **S-014**. New tic
 | T-350 | ✅ | App copy in English: navigation, notifications, shared primitives, Server Action messages (S-012) | [v0.1](tickets/v01-foundation.md) |
 | T-352 | ✅ | App copy in English: transactional emails (S-012) | [v0.1](tickets/v01-foundation.md) |
 | T-351 | ✅ | S-012 guard, E2E update and staging verification (HITL) (S-012) · [#361](https://github.com/reziSaktiva/postific/issues/361) | [v0.1](tickets/v01-foundation.md) |
-| T-336 | 🟡 | MCP tool text for AI clients: English, examples, actionable errors, server instructions (S-011, AFK) · [#362](https://github.com/reziSaktiva/postific/issues/362) | [v0.5](tickets/v05-mcp-server-mvp.md) |
 | T-337 | 🟡 | MCP `get_analytics` mirrors Analyze v1 (S-011, AFK) · [#363](https://github.com/reziSaktiva/postific/issues/363) | [v0.5](tickets/v05-mcp-server-mvp.md) |
 | T-338 | ⏳ | Consent screen wording (S-011, HITL design gate). Depends T-151 · [#364](https://github.com/reziSaktiva/postific/issues/364) | [v0.5](tickets/v05-mcp-server-mvp.md) |
 | T-339 | ⏳ | Settings → AI clients: last used and plain-language scopes (S-011, HITL design gate). Depends T-156 · [#365](https://github.com/reziSaktiva/postific/issues/365) | [v0.5](tickets/v05-mcp-server-mvp.md) |

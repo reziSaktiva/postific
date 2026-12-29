@@ -438,9 +438,11 @@ Rapikan temuan pertimbangan dari review gelombang B yang sengaja tidak dikerjaka
 
 ### T-336 · MCP tool text for AI clients: English, examples, actionable errors, server instructions
 
-> **Tracker:** GitHub issue #362 (ADR-172). Update status there; this section is frozen until the ticket closes.
+> **Tracker:** GitHub issue #362 (ADR-172), closed 2026-12-29.
 
-`🟡 In Progress` · **Mode** AFK · **Domain** mcp-access · **ADR** ADR-170, ADR-133 · **Depends** none (T-189 is not a blocker)
+`✅ Done (code, 2026-12-03)` · **Mode** AFK · **Domain** mcp-access · **ADR** ADR-170, ADR-133 · **Depends** none (T-189 is not a blocker)
+
+**Result (PR #336, merged to `staging`):** checked again 2026-12-29: the MCP unit tests (301) and typecheck pass. Seen on staging with a real client (Claude Code): the server instructions, the English descriptions and input examples of the six tool definitions loaded (`get_workspace`, `list_accounts`, `list_drafts`, `create_draft`, `schedule_posts`, `get_analytics`), and two English actionable errors (reversed custom range in `get_analytics`, bad cursor in `list_drafts`). **Not yet proven in a real client:** the other six tool definitions, the missing-scope and rate-limit errors, translated domain errors, and the read-only and non-destructive hints. Staging verification of S-011 is T-341.
 
 **Read first:** `specs/S-011.md` · `apps/web/src/lib/mcp/tools/*.ts` · `run-tool.ts` · `server.ts`
 
