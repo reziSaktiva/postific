@@ -7,7 +7,11 @@ import {
   asWorkspaceId,
   type SocialPlatform,
 } from "@postific/shared";
-import { isOwnComment, ownHandleCore } from "@/domains/engagement";
+import {
+  countToHandle,
+  isOwnComment,
+  normalizeHandle,
+} from "@/domains/engagement";
 import type {
   IEngagementRepository,
   EngagementInboxItemRecord,
@@ -67,7 +71,7 @@ async function loadOwnComments(
 ): Promise<OwnComments> {
   const handles = await loadAccountHandles(tx, workspaceId, connectedAccountId);
   const candidates = [...handles].flatMap(([id, handle]) => {
-    const core = ownHandleCore(handle);
+    const core = normalizeHandle(handle);
     return core
       ? [
           {
@@ -93,6 +97,19 @@ async function loadOwnComments(
         authorHandle,
       })),
   };
+}
+
+/** One item, with its `isOwn` read from its account's handle. */
+async function mapWithHandles(
+  tx: Tx,
+  item: EngagementInboxItem,
+): Promise<EngagementInboxItemRecord> {
+  const handles = await loadAccountHandles(
+    tx,
+    item.workspaceId,
+    item.connectedAccountId,
+  );
+  return mapInboxItem(item, handles);
 }
 
 function notOwn(own: OwnComments): Prisma.EngagementInboxItemWhereInput {
@@ -316,7 +333,9 @@ function groupsFingerprint(
 }
 
 function mapGroup(row: GroupRow): InboxPostGroupSummary {
-  const handled = row.total_count - row.own_count - row.unreplied_count;
+  const handled =
+    countToHandle({ totalCount: row.total_count, ownCount: row.own_count }) -
+    row.unreplied_count;
   return {
     postId: row.post_key ? asPostId(row.post_key) : null,
     connectedAccountId: asConnectedAccountId(row.primary_account_id),
@@ -559,13 +578,7 @@ export const engagementRepository: IEngagementRepository = {
       const item = await tx.engagementInboxItem.findFirst({
         where: { id: inboxItemId, workspaceId },
       });
-      if (!item) return null;
-      const handles = await loadAccountHandles(
-        tx,
-        workspaceId,
-        item.connectedAccountId,
-      );
-      return mapInboxItem(item, handles);
+      return item ? mapWithHandles(tx, item) : null;
     });
   },
 
@@ -639,13 +652,8 @@ export const engagementRepository: IEngagementRepository = {
         },
       });
 
-      const handles = await loadAccountHandles(
-        tx,
-        workspaceId,
-        connectedAccountId,
-      );
       return {
-        item: mapInboxItem(item, handles),
+        item: await mapWithHandles(tx, item),
         isNew: existing === null,
       };
     });
@@ -679,13 +687,7 @@ export const engagementRepository: IEngagementRepository = {
       const item = await tx.engagementInboxItem.findFirst({
         where: { id: inboxItemId, workspaceId },
       });
-      if (!item) return null;
-      const handles = await loadAccountHandles(
-        tx,
-        workspaceId,
-        item.connectedAccountId,
-      );
-      return mapInboxItem(item, handles);
+      return item ? mapWithHandles(tx, item) : null;
     });
   },
 

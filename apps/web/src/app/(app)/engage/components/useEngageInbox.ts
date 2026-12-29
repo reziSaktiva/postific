@@ -19,6 +19,7 @@ import {
 } from "@postific/shared";
 import {
   inboxDateRangeStart,
+  isAwaitingReply,
   type EngagementInboxItemRecord,
   type InboxDateRange,
   type InboxItemCounts,
@@ -798,7 +799,7 @@ export function useEngageInbox({
       return;
     }
     // Server menandai `replied` hanya dari `unread` (T-217.3); cerminkan itu.
-    const marked = replyTarget.status === "unread" && !replyTarget.isOwn;
+    const marked = isAwaitingReply(replyTarget);
     if (marked) {
       patchStatus(replyTarget, "unread", "replied");
     }

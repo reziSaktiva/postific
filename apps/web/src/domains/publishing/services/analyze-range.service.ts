@@ -435,11 +435,11 @@ export class AnalyzeRangeService {
     // Instagram's stored number is views, not impressions (T-366). They are
     // never added together (ADR-169 addendum, point 5): only-Instagram shows
     // Views, a mixed selection leaves Instagram out of Impressions.
-    const onlyInstagramSelected =
+    const isOnlyInstagramSelected =
       instagramIds.length > 0 &&
       instagramIds.length === selectedAccounts.length;
     const impressionsOf = (result: RangeMetricsAnswer["current"]) => {
-      if (instagramIds.length === 0 || onlyInstagramSelected) {
+      if (instagramIds.length === 0 || isOnlyInstagramSelected) {
         return result.totals.impressions;
       }
       const reported = result.channels.flatMap((channel) =>
@@ -479,7 +479,7 @@ export class AnalyzeRangeService {
         metrics.previous.totals.engagementRate,
         computeEngagementRateChange,
       ),
-      impressionsLabel: onlyInstagramSelected ? "Views" : "Impressions",
+      impressionsLabel: isOnlyInstagramSelected ? "Views" : "Impressions",
       instagram: extras
         ? {
             status: extras.status,

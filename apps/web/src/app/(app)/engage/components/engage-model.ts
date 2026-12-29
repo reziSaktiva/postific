@@ -1,8 +1,10 @@
-import type {
-  InboxDateRange,
-  InboxItemCounts,
-  InboxItemStatus,
-  InboxPostSort,
+import {
+  countToHandle,
+  isAwaitingReply,
+  type InboxDateRange,
+  type InboxItemCounts,
+  type InboxItemStatus,
+  type InboxPostSort,
 } from "@/domains/engagement";
 
 import type { InboxPostGroupDto } from "../engage-dto";
@@ -107,7 +109,7 @@ export function summarizeGroup(
     replied: group.repliedCount,
     unread: group.unrepliedCount,
     handled: group.handledCount,
-    toHandle: group.totalCount - group.ownCount,
+    toHandle: countToHandle(group),
   };
 }
 
@@ -119,7 +121,7 @@ export function handledPercent(
   group: Pick<InboxPostGroupDto, "totalCount" | "ownCount" | "handledCount">,
 ): number {
   if (group.totalCount === 0) return 0;
-  const toHandle = group.totalCount - group.ownCount;
+  const toHandle = countToHandle(group);
   return toHandle > 0 ? Math.round((group.handledCount / toHandle) * 100) : 100;
 }
 
@@ -136,8 +138,8 @@ export function compareComments(
 ): (a: CommentOrderKey, b: CommentOrderKey) => number {
   return (a, b) => {
     if (sort === "unreplied_first") {
-      const rankA = a.status === "unread" && !a.isOwn ? 0 : 1;
-      const rankB = b.status === "unread" && !b.isOwn ? 0 : 1;
+      const rankA = isAwaitingReply(a) ? 0 : 1;
+      const rankB = isAwaitingReply(b) ? 0 : 1;
       if (rankA !== rankB) return rankA - rankB;
     }
     const byTime = a.receivedAt.getTime() - b.receivedAt.getTime();

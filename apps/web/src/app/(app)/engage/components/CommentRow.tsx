@@ -7,9 +7,10 @@ import {
   SentIcon,
 } from "@hugeicons/core-free-icons";
 
-import type {
-  EngagementInboxItemRecord,
-  InboxItemStatus,
+import {
+  isAwaitingReply,
+  type EngagementInboxItemRecord,
+  type InboxItemStatus,
 } from "@/domains/engagement";
 import { formatRelativeTime } from "@/lib/utils/format-relative-time";
 import { getInitials } from "@/lib/utils/get-initials";
@@ -103,14 +104,14 @@ export function CommentRow({
   const actions = status
     ? availableStatusActions(status)
     : { resolve: false, dismiss: false, reopen: false };
-  const unreplied = status === "unread";
-  const dismissed = status === "dismissed";
+  const isUnreplied = isAwaitingReply(comment);
+  const isDismissed = status === "dismissed";
   return (
     <div
       data-status={status ?? "own"}
       className={cn(
         "group/comment relative flex gap-2.5 p-3 not-first:border-t not-first:border-border",
-        unreplied && "bg-muted/40",
+        isUnreplied && "bg-muted/40",
       )}
     >
       <Avatar>
@@ -123,8 +124,8 @@ export function CommentRow({
           <span
             className={cn(
               "text-sm",
-              unreplied ? "font-bold" : "font-medium",
-              dismissed && "text-muted-foreground",
+              isUnreplied ? "font-bold" : "font-medium",
+              isDismissed && "text-muted-foreground",
             )}
           >
             {comment.authorHandle}
@@ -144,7 +145,7 @@ export function CommentRow({
         <p
           className={cn(
             "text-sm leading-snug wrap-anywhere",
-            dismissed && "text-muted-foreground",
+            isDismissed && "text-muted-foreground",
           )}
         >
           {comment.content}
