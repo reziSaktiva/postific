@@ -485,9 +485,11 @@ Rapikan temuan pertimbangan dari review gelombang B yang sengaja tidak dikerjaka
 
 ### T-340 · "Connect your AI" setup guide (HITL design gate, then AFK)
 
-> **Tracker:** GitHub issue #366 (ADR-172). Update status there; this section is frozen until the ticket closes.
+> **Tracker:** GitHub issue #366 (ADR-172).
 
-`⏳ Not started (design confirmed 2026-12-03)` · **Mode** HITL · **Domain** mcp-access · UI · **ADR** ADR-170, ADR-097 · **Depends** T-156
+`✅ Done (code, 2026-12-28)` · **Mode** HITL · **Domain** mcp-access · UI · **ADR** ADR-170, ADR-097 · **Depends** T-156
+
+**Result (PRs #401, #402, #403):** the guide is in Settings → Account → AI clients, on `staging`: the MCP link with Copy, steps for Claude, ChatGPT, Grok Build (Cursor) and other apps, the approval step, what the AI can do, and how to remove access. **Verification:** staging (partial). On 2026-12-29 `mcp.e2e.ts` scenario (l), run alone from a developer machine, passed against staging: the guide shows this server's MCP link, and both Copy buttons write the right text to a real Chrome clipboard. **Not yet proven:** the per-app steps follow vendor documentation only and nobody has followed them in the apps (the Grok Build label sits on Cursor's steps); copying in Safari or Firefox; no Ridwan or Najwa pass recorded here. Staging verification of S-011 is T-341. The history below is kept as written before the build.
 
 **English only (King Rezi, 2026-12-03, hard rule):** all copy in this screen and its design is English; no Bahasa Indonesia. The label is "AI clients". Gallery entry now sits in the Settings section, confirmed 2026-12-03. MCP URL with Copy and short steps for Claude, ChatGPT and Cursor. **Gate:** no design exists. STOP: Neymar designs it (location decided with King Rezi), King Rezi confirms in Postific Design Review, then code.
 
