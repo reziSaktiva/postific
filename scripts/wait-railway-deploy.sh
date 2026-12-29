@@ -13,7 +13,7 @@ POLL="${POLL_INTERVAL:-15}"
 
 # Salinan Watch Paths service Railway (T-280.7).
 WATCH_PATHS_FILE="$(dirname "${BASH_SOURCE[0]}")/railway-watch-paths.txt"
-[ -r "$WATCH_PATHS_FILE" ] || { echo "::error::$WATCH_PATHS_FILE tidak terbaca" >&2; exit 1; }
+grep -q '^/' "$WATCH_PATHS_FILE" || { echo "::error::$WATCH_PATHS_FILE tidak terbaca atau tidak berisi path" >&2; exit 1; }
 
 # Cocokkan path dengan satu Watch Path (awalan "/", "**" dan "*" = glob bash).
 matches_watch_pattern() {
@@ -41,7 +41,7 @@ find_previous_deployment() {
           echo "::error::$changed berubah antara $commit dan $SHA dan cocok dengan Watch Paths, tetapi Railway tidak men-deploy $SHA" >&2
           return 1
         fi
-      done < <(git diff --name-only "$commit" "$SHA")
+      done < <(git diff --name-only --no-renames "$commit" "$SHA")
       echo "Railway melewati $SHA (hanya perubahan non-deploy); memakai deployment $id dari $commit" >&2
       echo "$id"
       return 0
