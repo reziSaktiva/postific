@@ -2,6 +2,7 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Comment01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 
+import { countToHandle } from "@/domains/engagement";
 import type { ConnectedAccountRecord } from "@/domains/workspace";
 import { cn } from "@/lib/utils";
 
@@ -92,7 +93,7 @@ export function PostCard({
           <Progress
             value={percent}
             className="h-1 flex-1"
-            aria-label={`${group.handledCount} of ${group.totalCount} comments handled`}
+            aria-label={`${group.handledCount} of ${countToHandle(group)} comments handled`}
           />
           {group.unrepliedCount > 0 ? (
             <Badge aria-label={`${group.unrepliedCount} unreplied`}>

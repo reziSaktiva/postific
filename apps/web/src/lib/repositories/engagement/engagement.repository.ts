@@ -7,6 +7,11 @@ import {
   asWorkspaceId,
   type SocialPlatform,
 } from "@postific/shared";
+import {
+  countToHandle,
+  isOwnComment,
+  normalizeHandle,
+} from "@/domains/engagement";
 import type {
   IEngagementRepository,
   EngagementInboxItemRecord,
@@ -32,8 +37,113 @@ import {
   type ItemsCursorPosition,
 } from "./inbox-cursor";
 
-function mapInboxItem(item: EngagementInboxItem): EngagementInboxItemRecord {
+type Tx = Prisma.TransactionClient;
+
+/** Stored (account, author) pairs that are the account's own comments (T-368). */
+interface OwnComments {
+  handles: Map<string, string>;
+  authors: { connectedAccountId: string; authorHandle: string }[];
+}
+
+async function loadAccountHandles(
+  tx: Tx,
+  workspaceId: string,
+  connectedAccountId?: string,
+): Promise<Map<string, string>> {
+  const accounts = await tx.workspaceConnectedAccount.findMany({
+    where: {
+      workspaceId,
+      ...(connectedAccountId ? { id: connectedAccountId } : {}),
+    },
+    select: { id: true, handle: true },
+  });
+  return new Map(accounts.map((account) => [account.id, account.handle]));
+}
+
+/**
+ * Prisma cannot compare two columns, so the matching pairs are read first. The
+ * `contains` only narrows the candidates; `isOwnComment` decides.
+ */
+async function loadOwnComments(
+  tx: Tx,
+  workspaceId: string,
+  connectedAccountId?: string,
+): Promise<OwnComments> {
+  const handles = await loadAccountHandles(tx, workspaceId, connectedAccountId);
+  const candidates = [...handles].flatMap(([id, handle]) => {
+    const core = normalizeHandle(handle);
+    return core
+      ? [
+          {
+            connectedAccountId: id,
+            authorHandle: { contains: core, mode: "insensitive" as const },
+          },
+        ]
+      : [];
+  });
+  if (candidates.length === 0) return { handles, authors: [] };
+  const groups = await tx.engagementInboxItem.groupBy({
+    by: ["connectedAccountId", "authorHandle"],
+    where: { workspaceId, OR: candidates },
+  });
   return {
+    handles,
+    authors: groups
+      .filter((group) =>
+        isOwnComment(group.authorHandle, handles.get(group.connectedAccountId)),
+      )
+      .map(({ connectedAccountId, authorHandle }) => ({
+        connectedAccountId,
+        authorHandle,
+      })),
+  };
+}
+
+/** One item, with its `isOwn` read from its account's handle. */
+async function mapWithHandles(
+  tx: Tx,
+  item: EngagementInboxItem,
+): Promise<EngagementInboxItemRecord> {
+  const handles = await loadAccountHandles(
+    tx,
+    item.workspaceId,
+    item.connectedAccountId,
+  );
+  return mapInboxItem(item, handles);
+}
+
+function notOwn(own: OwnComments): Prisma.EngagementInboxItemWhereInput {
+  return own.authors.length > 0 ? { NOT: { OR: own.authors } } : {};
+}
+
+/** A status never matches the account's own comment: it shows none (T-368). */
+function statusWhere(
+  status: InboxItemStatus,
+  own: OwnComments,
+): Prisma.EngagementInboxItemWhereInput {
+  return { AND: [{ status }, notOwn(own)] };
+}
+
+/** The same rule in SQL, for the grouped queries. */
+function ownSql(own: OwnComments): Prisma.Sql {
+  if (own.authors.length === 0) return Prisma.sql`FALSE`;
+  return Prisma.sql`(("connected_account_id", "author_handle") IN (${Prisma.join(
+    own.authors.map(
+      (author) =>
+        Prisma.sql`(${author.connectedAccountId}::uuid, ${author.authorHandle})`,
+    ),
+  )}))`;
+}
+
+function mapInboxItem(
+  item: EngagementInboxItem,
+  handles: Map<string, string>,
+): EngagementInboxItemRecord {
+  return {
+    isOwn: isOwnComment(
+      item.authorHandle,
+      handles.get(item.connectedAccountId),
+    ),
     id: asInboxItemId(item.id),
     workspaceId: asWorkspaceId(item.workspaceId),
     connectedAccountId: asConnectedAccountId(item.connectedAccountId),
@@ -86,13 +196,20 @@ interface ItemSegment {
 function itemSegments(
   sort: InboxPostSort,
   status: InboxItemStatus | undefined,
+  own: OwnComments,
 ): ItemSegment[] {
   const order = sort === "oldest" ? "asc" : "desc";
-  if (status) return [{ where: { status }, order }];
+  if (status) return [{ where: statusWhere(status, own), order }];
   if (sort === "unreplied_first") {
     return [
-      { where: { status: "unread" }, order },
-      { where: { status: { not: "unread" } }, order },
+      { where: statusWhere("unread", own), order },
+      {
+        where:
+          own.authors.length > 0
+            ? { OR: [{ status: { not: "unread" } }, { OR: own.authors }] }
+            : { status: { not: "unread" } },
+        order,
+      },
     ];
   }
   return [{ where: {}, order }];
@@ -112,19 +229,22 @@ function itemsFingerprint(
   ]);
 }
 
-function itemsBaseWhere({
-  workspaceId,
-  connectedAccountId,
-  platform,
-  status,
-  postId,
-  receivedSince,
-}: InboxItemFilter): Prisma.EngagementInboxItemWhereInput {
+function itemsBaseWhere(
+  {
+    workspaceId,
+    connectedAccountId,
+    platform,
+    status,
+    postId,
+    receivedSince,
+  }: InboxItemFilter,
+  own: OwnComments,
+): Prisma.EngagementInboxItemWhereInput {
   return {
     workspaceId,
     ...(connectedAccountId ? { connectedAccountId } : {}),
     ...(platform ? { platform } : {}),
-    ...(status ? { status } : {}),
+    ...(status ? statusWhere(status, own) : {}),
     ...(postId !== undefined ? { postId } : {}),
     ...(receivedSince ? { receivedAt: { gte: receivedSince } } : {}),
   };
@@ -151,6 +271,7 @@ const STATUS_ALIASED = Prisma.sql`CASE WHEN "status" = 'done' THEN 'resolved' EL
 interface GroupRow {
   post_key: string | null;
   total_count: number;
+  own_count: number;
   unreplied_count: number;
   replied_count: number;
   latest_received_at: Date;
@@ -187,9 +308,12 @@ function groupsWhere(
 }
 
 /** Hanya kelompok yang punya minimal satu komentar berstatus ini (hitungan tetap atas semua). */
-function groupsHaving(status: InboxItemStatus | undefined): Prisma.Sql {
+function groupsHaving(
+  status: InboxItemStatus | undefined,
+  own: OwnComments,
+): Prisma.Sql {
   return status
-    ? Prisma.sql`HAVING bool_or(${STATUS_ALIASED} = ${status})`
+    ? Prisma.sql`HAVING bool_or(NOT ${ownSql(own)} AND ${STATUS_ALIASED} = ${status})`
     : Prisma.empty;
 }
 
@@ -209,13 +333,16 @@ function groupsFingerprint(
 }
 
 function mapGroup(row: GroupRow): InboxPostGroupSummary {
-  const handled = row.total_count - row.unreplied_count;
+  const handled =
+    countToHandle({ totalCount: row.total_count, ownCount: row.own_count }) -
+    row.unreplied_count;
   return {
     postId: row.post_key ? asPostId(row.post_key) : null,
     connectedAccountId: asConnectedAccountId(row.primary_account_id),
     platform: row.primary_platform as SocialPlatform,
     connectedAccountIds: row.account_ids.map(asConnectedAccountId),
     totalCount: row.total_count,
+    ownCount: row.own_count,
     unrepliedCount: row.unreplied_count,
     handledCount: handled,
     repliedCount: row.replied_count,
@@ -226,45 +353,37 @@ function mapGroup(row: GroupRow): InboxPostGroupSummary {
 }
 
 export const engagementRepository: IEngagementRepository = {
-  async listInboxItems(
-    {
-      workspaceId,
-      connectedAccountId,
-      platform,
-      status,
-      postId,
-      receivedSince,
-    },
-    userId,
-  ) {
-    const items = await withCurrentUser(userId, (tx) =>
-      tx.engagementInboxItem.findMany({
-        where: {
-          workspaceId,
-          ...(connectedAccountId ? { connectedAccountId } : {}),
-          ...(platform ? { platform } : {}),
-          ...(status ? { status } : {}),
-          ...(postId !== undefined ? { postId } : {}),
-          ...(receivedSince ? { receivedAt: { gte: receivedSince } } : {}),
-        },
+  async listInboxItems(filter, userId) {
+    return withCurrentUser(userId, async (tx) => {
+      const own = await loadOwnComments(
+        tx,
+        filter.workspaceId,
+        filter.connectedAccountId,
+      );
+      const items = await tx.engagementInboxItem.findMany({
+        where: itemsBaseWhere(filter, own),
         orderBy: { receivedAt: "desc" },
         take:
-          postId !== undefined
+          filter.postId !== undefined
             ? LIST_INBOX_ITEMS_BY_POST_LIMIT
             : LIST_INBOX_ITEMS_LIMIT,
-      }),
-    );
-
-    return items.map(mapInboxItem);
+      });
+      return items.map((item) => mapInboxItem(item, own.handles));
+    });
   },
 
   async listInboxItemsPage(filter, { sort, cursor, limit }, userId) {
     const fingerprint = itemsFingerprint(filter, sort);
-    const segments = itemSegments(sort, filter.status);
-    const start = decodeItemsCursor(cursor, fingerprint, segments.length);
-    const base = itemsBaseWhere(filter);
 
     return withCurrentUser(userId, async (tx) => {
+      const own = await loadOwnComments(
+        tx,
+        filter.workspaceId,
+        filter.connectedAccountId,
+      );
+      const segments = itemSegments(sort, filter.status, own);
+      const start = decodeItemsCursor(cursor, fingerprint, segments.length);
+      const base = itemsBaseWhere(filter, own);
       const items: EngagementInboxItem[] = [];
       let next: ItemsCursorPosition | null = null;
       for (let g = start.segment; g < segments.length && !next; g += 1) {
@@ -300,22 +419,27 @@ export const engagementRepository: IEngagementRepository = {
         }
       }
       return {
-        items: items.map(mapInboxItem),
+        items: items.map((item) => mapInboxItem(item, own.handles)),
         nextCursor: next ? encodeItemsCursor(fingerprint, next) : null,
       };
     });
   },
 
   async countInboxItems(filter, userId) {
-    const base = itemsBaseWhere(filter);
-    const [total, unread] = await withCurrentUser(userId, (tx) =>
-      Promise.all([
+    const [total, unread] = await withCurrentUser(userId, async (tx) => {
+      const own = await loadOwnComments(
+        tx,
+        filter.workspaceId,
+        filter.connectedAccountId,
+      );
+      const base = itemsBaseWhere(filter, own);
+      return Promise.all([
         tx.engagementInboxItem.count({ where: base }),
         tx.engagementInboxItem.count({
-          where: { AND: [base, { status: "unread" }] },
+          where: { AND: [base, statusWhere("unread", own)] },
         }),
-      ]),
-    );
+      ]);
+    });
     return { total, unread };
   },
 
@@ -353,35 +477,40 @@ export const engagementRepository: IEngagementRepository = {
       }
     }
 
-    const rows = await withCurrentUser(
-      userId,
-      (tx) =>
-        tx.$queryRaw<GroupRow[]>`
+    const rows = await withCurrentUser(userId, async (tx) => {
+      const own = await loadOwnComments(
+        tx,
+        filter.workspaceId,
+        filter.connectedAccountId,
+      );
+      const isOwn = ownSql(own);
+      return tx.$queryRaw<GroupRow[]>`
         WITH g AS (
           SELECT
             "post_id",
             (count(*))::int AS "total_count",
-            (count(*) FILTER (WHERE "status" = 'unread'))::int AS "unreplied_count",
-            (count(*) FILTER (WHERE "status" = 'replied'))::int AS "replied_count",
+            (count(*) FILTER (WHERE ${isOwn}))::int AS "own_count",
+            (count(*) FILTER (WHERE "status" = 'unread' AND NOT ${isOwn}))::int AS "unreplied_count",
+            (count(*) FILTER (WHERE "status" = 'replied' AND NOT ${isOwn}))::int AS "replied_count",
             max("received_at") AS "latest_received_at",
             min("received_at") AS "oldest_received_at",
             array_agg(DISTINCT "connected_account_id"::text) AS "account_ids",
             (array_agg("connected_account_id"::text ORDER BY "connected_account_id"))[1] AS "primary_account_id",
             (array_agg("platform" ORDER BY "connected_account_id"))[1] AS "primary_platform",
-            array_agg(DISTINCT ${STATUS_ALIASED}) AS "statuses"
+            array_remove(array_agg(DISTINCT CASE WHEN ${isOwn} THEN NULL ELSE ${STATUS_ALIASED} END), NULL) AS "statuses"
           FROM "engagement_inbox_items"
           WHERE ${groupsWhere(filter, scope)}
           GROUP BY "post_id"
-          ${groupsHaving(filter.status)}
+          ${groupsHaving(filter.status, own)}
         )
-        SELECT g."post_id"::text AS "post_key", g."total_count", g."unreplied_count",
+        SELECT g."post_id"::text AS "post_key", g."total_count", g."own_count", g."unreplied_count",
                g."replied_count", g."latest_received_at", g."oldest_received_at",
                g."account_ids", g."primary_account_id", g."primary_platform", g."statuses"
         FROM g
         ${keyset}
         ${orderBy}
-        LIMIT ${limit + 1}`,
-    );
+        LIMIT ${limit + 1}`;
+    });
 
     const kept = rows.slice(0, limit);
     const last = kept[kept.length - 1];
@@ -397,23 +526,26 @@ export const engagementRepository: IEngagementRepository = {
   },
 
   async countInboxPostGroups(filter, userId) {
-    const rows = await withCurrentUser(
-      userId,
-      (tx) =>
-        tx.$queryRaw<{ post_count: number; unreplied_count: number }[]>`
+    const rows = await withCurrentUser(userId, async (tx) => {
+      const own = await loadOwnComments(
+        tx,
+        filter.workspaceId,
+        filter.connectedAccountId,
+      );
+      return tx.$queryRaw<{ post_count: number; unreplied_count: number }[]>`
         WITH g AS (
           SELECT
             "post_id",
-            (count(*) FILTER (WHERE "status" = 'unread'))::int AS "unreplied_count"
+            (count(*) FILTER (WHERE "status" = 'unread' AND NOT ${ownSql(own)}))::int AS "unreplied_count"
           FROM "engagement_inbox_items"
           WHERE ${groupsWhere(filter, "all")}
           GROUP BY "post_id"
-          ${groupsHaving(filter.status)}
+          ${groupsHaving(filter.status, own)}
         )
         SELECT (count(*) FILTER (WHERE g."post_id" IS NOT NULL))::int AS "post_count",
                (coalesce(sum(g."unreplied_count"), 0))::int AS "unreplied_count"
-        FROM g`,
-    );
+        FROM g`;
+    });
     return {
       postCount: rows[0]?.post_count ?? 0,
       unrepliedCount: rows[0]?.unreplied_count ?? 0,
@@ -442,13 +574,12 @@ export const engagementRepository: IEngagementRepository = {
   },
 
   async findInboxItemById({ workspaceId, inboxItemId }, userId) {
-    const item = await withCurrentUser(userId, (tx) =>
-      tx.engagementInboxItem.findFirst({
+    return withCurrentUser(userId, async (tx) => {
+      const item = await tx.engagementInboxItem.findFirst({
         where: { id: inboxItemId, workspaceId },
-      }),
-    );
-
-    return item ? mapInboxItem(item) : null;
+      });
+      return item ? mapWithHandles(tx, item) : null;
+    });
   },
 
   async upsertInboxItem(
@@ -521,7 +652,10 @@ export const engagementRepository: IEngagementRepository = {
         },
       });
 
-      return { item: mapInboxItem(item), isNew: existing === null };
+      return {
+        item: await mapWithHandles(tx, item),
+        isNew: existing === null,
+      };
     });
   },
 
@@ -529,7 +663,7 @@ export const engagementRepository: IEngagementRepository = {
     { workspaceId, inboxItemId, status, onlyFromStatus },
     userId,
   ) {
-    const item = await withCurrentUser(userId, async (tx) => {
+    return withCurrentUser(userId, async (tx) => {
       await tx.engagementInboxItem.updateMany({
         where: {
           id: inboxItemId,
@@ -550,20 +684,25 @@ export const engagementRepository: IEngagementRepository = {
 
       // Tidak cocok `onlyFromStatus` / sudah berstatus sama: kembalikan baris
       // apa adanya (idempoten); `null` hanya bila memang tidak ditemukan.
-      return tx.engagementInboxItem.findFirst({
+      const item = await tx.engagementInboxItem.findFirst({
         where: { id: inboxItemId, workspaceId },
       });
+      return item ? mapWithHandles(tx, item) : null;
     });
-
-    return item ? mapInboxItem(item) : null;
   },
 
   async countUnreadInboxItems({ workspaceId, since }, userId) {
-    return withCurrentUser(userId, (tx) =>
-      tx.engagementInboxItem.count({
-        where: { workspaceId, status: "unread", receivedAt: { gte: since } },
-      }),
-    );
+    return withCurrentUser(userId, async (tx) => {
+      const own = await loadOwnComments(tx, workspaceId);
+      return tx.engagementInboxItem.count({
+        where: {
+          workspaceId,
+          status: "unread",
+          receivedAt: { gte: since },
+          ...notOwn(own),
+        },
+      });
+    });
   },
 
   async createReply(

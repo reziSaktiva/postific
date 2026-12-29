@@ -259,6 +259,30 @@ interface ClassificationSignals {
 }
 
 /**
+ * T-366 (ADR-169 addendum, point 5): Instagram reports views instead of
+ * impressions (its `total_impressions` is always 0). Its own views are read
+ * per account, so the number of another network in a cross-network post never
+ * stands in for them. `undefined` when no Instagram account reports views.
+ */
+function extractInstagramViews(
+  response: Record<string, unknown>,
+): number | undefined {
+  const accounts = Array.isArray(response.metrics_by_account)
+    ? (response.metrics_by_account as {
+        social_account?: { network?: unknown };
+        metrics?: { views?: unknown } | null;
+      }[])
+    : [];
+  const views = accounts.flatMap((account) =>
+    account.social_account?.network === "instagram" &&
+    typeof account.metrics?.views === "number"
+      ? [account.metrics.views]
+      : [],
+  );
+  return views.length > 0 ? views.reduce((sum, n) => sum + n, 0) : undefined;
+}
+
+/**
  * ADR-135 (T-132) — baca sinyal klasifikasi jenis konten dari entri PERTAMA
  * `metrics_by_account[]` response `get-post-analytics`. Bentuk response
  * DIVERIFIKASI LANGSUNG lewat MCP resmi `mcp.outstand.so`
@@ -1422,6 +1446,7 @@ export function createRealOutstandAdapter(
 
       return {
         impressions: toNumber(aggregated.total_impressions),
+        instagramViews: extractInstagramViews(response),
         reach,
         likes,
         comments,

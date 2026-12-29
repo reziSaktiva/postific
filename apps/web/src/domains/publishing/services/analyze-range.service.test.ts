@@ -229,7 +229,7 @@ describe("AnalyzeRangeService.getAnalyzeRange", () => {
       metrics: {
         current: buildRangeMetricsResult([
           {
-            connectedAccountId: IG,
+            connectedAccountId: FB,
             metricRows: 2,
             reach: 1500,
             impressions: 3000,
@@ -240,7 +240,7 @@ describe("AnalyzeRangeService.getAnalyzeRange", () => {
         ]),
         previous: buildRangeMetricsResult([
           {
-            connectedAccountId: IG,
+            connectedAccountId: FB,
             metricRows: 2,
             reach: 1000,
             impressions: 2000,
@@ -698,6 +698,73 @@ describe("AnalyzeRangeService.getAnalyzeRange", () => {
       expect(all.summary.impressionsLabel).toBe("Impressions");
       expect(fb.summary.instagram).toBeNull();
       expect(fb.summary.impressionsLabel).toBe("Impressions");
+    });
+
+    const row = (
+      connectedAccountId: ConnectedAccountId,
+      impressions: number | null,
+    ) => ({
+      connectedAccountId,
+      metricRows: 1,
+      reach: 10,
+      impressions,
+      likes: 0,
+      comments: 0,
+      engagementRateSum: 0,
+    });
+
+    // T-366: Instagram's stored number is views (ADR-169 addendum, point 5).
+    it("never adds Instagram views into the Impressions of a mixed selection", async () => {
+      const h = createHarness({
+        counts: () => [],
+        metrics: {
+          current: buildRangeMetricsResult([row(IG, 7000), row(FB, 500)]),
+          previous: buildRangeMetricsResult([row(IG, 100), row(FB, 400)]),
+        },
+      });
+
+      const { summary } = await run(h);
+
+      expect(summary.impressionsLabel).toBe("Impressions");
+      expect(summary.impressions).toEqual({
+        current: 500,
+        previous: 400,
+        change: { direction: "up", value: 25, unit: "percent" },
+      });
+    });
+
+    it("says No data yet for a mixed selection where only Instagram reports a number", async () => {
+      const h = createHarness({
+        counts: () => [],
+        metrics: {
+          current: buildRangeMetricsResult([row(IG, 7000), row(FB, null)]),
+          previous: buildRangeMetricsResult([]),
+        },
+      });
+
+      const { summary } = await run(h);
+
+      expect(summary.impressions.current).toBeNull();
+    });
+
+    it("shows Views when every selected channel is Instagram", async () => {
+      const IG2 = asConnectedAccountId("ig2");
+      const h = createHarness({
+        counts: () => [],
+        metrics: {
+          current: buildRangeMetricsResult([row(IG, 70), row(IG2, 5)]),
+          previous: buildRangeMetricsResult([row(IG, 50)]),
+        },
+        accounts: [
+          ...ACCOUNTS,
+          { ...ACCOUNTS[0], id: IG2, outstandAccountId: "out-ig2" },
+        ],
+      });
+
+      const { summary } = await run(h, { channels: [IG, IG2] });
+
+      expect(summary.impressionsLabel).toBe("Views");
+      expect(summary.impressions).toMatchObject({ current: 75, previous: 50 });
     });
 
     it("skips the live read for callers that do not show the tiles", async () => {

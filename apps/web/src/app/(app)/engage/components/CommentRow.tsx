@@ -7,9 +7,10 @@ import {
   SentIcon,
 } from "@hugeicons/core-free-icons";
 
-import type {
-  EngagementInboxItemRecord,
-  InboxItemStatus,
+import {
+  isAwaitingReply,
+  type EngagementInboxItemRecord,
+  type InboxItemStatus,
 } from "@/domains/engagement";
 import { formatRelativeTime } from "@/lib/utils/format-relative-time";
 import { getInitials } from "@/lib/utils/get-initials";
@@ -98,14 +99,19 @@ export function CommentRow({
   context?: React.ReactNode;
   inline?: React.ReactNode;
 }) {
-  const actions = availableStatusActions(comment.status);
-  const dismissed = comment.status === "dismissed";
+  // The account's own comment shows no status and has no status actions (T-368).
+  const status = comment.isOwn ? null : comment.status;
+  const actions = status
+    ? availableStatusActions(status)
+    : { resolve: false, dismiss: false, reopen: false };
+  const isUnreplied = isAwaitingReply(comment);
+  const isDismissed = status === "dismissed";
   return (
     <div
-      data-status={comment.status}
+      data-status={status ?? "own"}
       className={cn(
         "group/comment relative flex gap-2.5 p-3 not-first:border-t not-first:border-border",
-        comment.status === "unread" && "bg-muted/40",
+        isUnreplied && "bg-muted/40",
       )}
     >
       <Avatar>
@@ -118,8 +124,8 @@ export function CommentRow({
           <span
             className={cn(
               "text-sm",
-              comment.status === "unread" ? "font-bold" : "font-medium",
-              dismissed && "text-muted-foreground",
+              isUnreplied ? "font-bold" : "font-medium",
+              isDismissed && "text-muted-foreground",
             )}
           >
             {comment.authorHandle}
@@ -127,17 +133,19 @@ export function CommentRow({
           <span className="text-xs text-muted-foreground">
             {formatRelativeTime(comment.receivedAt, timeZone)}
           </span>
-          <Badge
-            variant={STATUS_BADGE_VARIANT[comment.status]}
-            className="md:ml-auto"
-          >
-            {STATUS_LABEL[comment.status]}
-          </Badge>
+          {status ? (
+            <Badge
+              variant={STATUS_BADGE_VARIANT[status]}
+              className="md:ml-auto"
+            >
+              {STATUS_LABEL[status]}
+            </Badge>
+          ) : null}
         </div>
         <p
           className={cn(
             "text-sm leading-snug wrap-anywhere",
-            dismissed && "text-muted-foreground",
+            isDismissed && "text-muted-foreground",
           )}
         >
           {comment.content}

@@ -21,6 +21,7 @@ import {
   canTransitionInboxStatus,
   inboxCountWindowStart,
 } from "../inbox-status";
+import { isAwaitingReply } from "../own-comment";
 import {
   INBOX_DATE_RANGES,
   INBOX_POST_SORTS,
@@ -457,6 +458,7 @@ export class EngagementService {
             platform: ref.platform,
             connectedAccountIds: [ref.connectedAccountId],
             totalCount: 0,
+            ownCount: 0,
             unrepliedCount: 0,
             handledCount: 0,
             repliedCount: 0,
@@ -622,6 +624,7 @@ export class EngagementService {
         platform: ref.platform,
         connectedAccountIds: [ref.connectedAccountId],
         totalCount: 0,
+        ownCount: 0,
         unrepliedCount: 0,
         handledCount: 0,
         repliedCount: 0,
@@ -909,7 +912,7 @@ export class EngagementService {
     // status berubah di antara baca dan tulis. Kegagalan di sini tidak boleh
     // membuat balasan yang sudah terkirim tampak gagal (pengguna akan
     // mengirim ulang), jadi hanya dicatat ke log.
-    if (item.status === "unread") {
+    if (isAwaitingReply(item)) {
       try {
         await this.repository.markInboxItemStatus(
           {

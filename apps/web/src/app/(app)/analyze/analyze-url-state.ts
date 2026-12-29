@@ -60,9 +60,9 @@ export function buildAnalyzeSearch(selection: AnalyzeSelection): string {
 }
 
 /**
- * Lenient read of the raw URL, only for the case where the server could not
- * answer the first load: it keeps what the URL says so Retry asks for the
- * same view. The server stays the one that validates (T-321).
+ * Lenient read of the raw URL: for a first load the server could not answer
+ * (Retry asks for the same view) and for following the address bar (T-365).
+ * The server stays the one that validates (T-321).
  */
 export function selectionFromSearchParams(
   searchParams: AnalyzeSearchParams,
@@ -93,6 +93,16 @@ export function selectionFromSearchParams(
     custom,
     channelIds: [...new Set(channelIds)],
   };
+}
+
+/** The same lenient read, from the address bar's query string. */
+export function selectionFromSearch(search: string): AnalyzeSelection {
+  const params = new URLSearchParams(search);
+  const searchParams: AnalyzeSearchParams = {};
+  for (const key of new Set(params.keys())) {
+    searchParams[key] = params.getAll(key);
+  }
+  return selectionFromSearchParams(searchParams);
 }
 
 /**

@@ -85,6 +85,7 @@ function group(
     platform: "instagram",
     connectedAccountIds: ["a1"],
     totalCount: counts.unread + counts.handled,
+    ownCount: 0,
     unrepliedCount: counts.unread,
     handledCount: counts.handled,
     repliedCount: counts.replied ?? 0,
@@ -1390,5 +1391,32 @@ describe("EngageInboxView: satu posting dari /engage?postId= (T-334)", () => {
     renderView();
     expect(screen.queryByText("Showing comments on one post")).toBeNull();
     expect(await screen.findByText("@maya")).toBeTruthy();
+  });
+});
+
+describe("the account's own comment (T-368)", () => {
+  it("shows no status badge and no status actions, but can be replied to", async () => {
+    mocks.fetchCommentsPage.mockResolvedValue({
+      items: [
+        ...COMMENTS.p1,
+        { ...comment("c9", "@kopiselasar", "unread", "p1", 9), isOwn: true },
+      ],
+      nextCursor: null,
+      counts: null,
+      postCaptions: CAPTIONS,
+    });
+    renderView();
+    const actions = await screen.findByRole("group", {
+      name: "Actions for comment by @kopiselasar",
+    });
+    const row = actions.closest("[data-status]") as HTMLElement;
+
+    expect(within(row).queryByText("Unreplied")).toBeNull();
+    expect(within(row).queryByText("Replied")).toBeNull();
+    expect(
+      within(row)
+        .getAllByRole("button")
+        .map((button) => button.getAttribute("aria-label")),
+    ).toEqual(["Reply"]);
   });
 });

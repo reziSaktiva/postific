@@ -6,7 +6,7 @@ Engage Mengikuti Pola Community Buffer: Unit Utama Per Posting, Status `replied`
 
 ### Status
 
-**Accepted** (keputusan King Rezi, 2026-11-05, lewat `AskUserQuestion`; jawaban Q1 sampai Q5 dicatat di bagian "Jawaban King Rezi"). Mengamandemen KSP-06 dan KSP-D06 setelah rancangan dikonfirmasi di galeri Postific Design Review (urutan yang sama dengan ADR-155). Tidak mengubah ADR-040.
+**Accepted** — Amended by ADR-175 (2026-12-29). (keputusan King Rezi, 2026-11-05, lewat `AskUserQuestion`; jawaban Q1 sampai Q5 dicatat di bagian "Jawaban King Rezi"). Mengamandemen KSP-06 dan KSP-D06 setelah rancangan dikonfirmasi di galeri Postific Design Review (urutan yang sama dengan ADR-155). Tidak mengubah ADR-040.
 
 ### Date
 

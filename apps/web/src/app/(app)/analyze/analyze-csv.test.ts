@@ -164,6 +164,12 @@ describe("buildAnalyzeCsv", () => {
     ]);
   });
 
+  it("says that the Top 5 column holds Views for Instagram posts", () => {
+    expect(buildAnalyzeCsv(answer())).toContain(
+      "Reach,Impressions (Views on Instagram),Reactions",
+    );
+  });
+
   it("names Impressions Views and adds Shares, Saves, Stories and Followers for a single Instagram channel", () => {
     const instagram = answer({
       summary: {

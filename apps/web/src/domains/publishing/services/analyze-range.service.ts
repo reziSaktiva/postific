@@ -123,7 +123,7 @@ export interface AnalyzeRangeSummary {
   reach: AnalyzeMetric;
   impressions: AnalyzeMetric;
   /**
-   * Label of the `impressions` tile: "Views" when exactly Instagram is
+   * Label of the `impressions` tile: "Views" when only Instagram is
    * selected (Meta reports views there), otherwise "Impressions" (ADR-169
    * addendum, point 5).
    */
@@ -432,6 +432,27 @@ export class AnalyzeRangeService {
         : Promise.resolve(null),
     ]);
 
+    // Instagram's stored number is views, not impressions (T-366). They are
+    // never added together (ADR-169 addendum, point 5): only-Instagram shows
+    // Views, a mixed selection leaves Instagram out of Impressions.
+    const isOnlyInstagramSelected =
+      instagramIds.length > 0 &&
+      instagramIds.length === selectedAccounts.length;
+    const impressionsOf = (result: RangeMetricsAnswer["current"]) => {
+      if (instagramIds.length === 0 || isOnlyInstagramSelected) {
+        return result.totals.impressions;
+      }
+      const reported = result.channels.flatMap((channel) =>
+        instagramIds.includes(channel.connectedAccountId) ||
+        channel.impressions === null
+          ? []
+          : [channel.impressions],
+      );
+      return reported.length === 0
+        ? null
+        : reported.reduce((sum, n) => sum + n, 0);
+    };
+
     const sumCounts = (counts: Map<ConnectedAccountId, number>) =>
       [...counts.values()].reduce((sum, n) => sum + n, 0);
 
@@ -442,8 +463,8 @@ export class AnalyzeRangeService {
         metrics.previous.totals.reach,
       ),
       impressions: relativeMetric(
-        metrics.current.totals.impressions,
-        metrics.previous.totals.impressions,
+        impressionsOf(metrics.current),
+        impressionsOf(metrics.previous),
       ),
       reactions: relativeMetric(
         metrics.current.totals.likes,
@@ -458,11 +479,7 @@ export class AnalyzeRangeService {
         metrics.previous.totals.engagementRate,
         computeEngagementRateChange,
       ),
-      impressionsLabel:
-        selectedAccounts.length === 1 &&
-        selectedAccounts[0].platform === SocialPlatform.Instagram
-          ? "Views"
-          : "Impressions",
+      impressionsLabel: isOnlyInstagramSelected ? "Views" : "Impressions",
       instagram: extras
         ? {
             status: extras.status,

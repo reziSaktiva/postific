@@ -34,6 +34,7 @@ function group(postId: string | null, mediaIds: string[]) {
     platform: SocialPlatform.Instagram,
     connectedAccountIds: [ACCOUNT],
     totalCount: 2,
+    ownCount: 0,
     unrepliedCount: 1,
     handledCount: 1,
     repliedCount: 0,

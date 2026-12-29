@@ -790,6 +790,37 @@ describe("RealOutstandAdapter analytics (fetchPostMetrics/fetchWorkspaceMetrics,
     expect(result.engagementRate).toBe(0);
   });
 
+  // Instagram has no per-post impressions since Meta's change: it reports
+  // views, and `total_impressions` stays 0 (T-366, ADR-169 addendum, point 5).
+  // Payload shape verified with `get_post_analytics` on a real Instagram post.
+  it("fetchPostMetrics keeps Instagram views apart from the aggregated impressions of a cross-network post", async () => {
+    const account = (network: string, views: number) => ({
+      social_account: { id: `acc-${network}`, network },
+      metrics: { reach: 60, views },
+    });
+    const fetchImpl = vi.fn().mockResolvedValue(
+      jsonResponse(200, {
+        success: true,
+        post: { id: "post-views" },
+        metrics_by_account: [
+          account("facebook", 900),
+          account("instagram", 58),
+        ],
+        aggregated_metrics: {
+          total_views: 958,
+          total_impressions: 1200,
+          total_reach: 120,
+        },
+      }),
+    );
+    const adapter = buildAdapter(fetchImpl);
+
+    const result = await adapter.fetchPostMetrics("post-views");
+
+    expect(result.impressions).toBe(1200);
+    expect(result.instagramViews).toBe(58);
+  });
+
   describe("fetchPostMetrics classification signals (ADR-135, T-132 — payload nyata lewat MCP mcp.outstand.so, 2026-10-20)", () => {
     it("reads Instagram media_product_type FEED from metrics_by_account[0] (real payload, post MAnO3)", async () => {
       const fetchImpl = vi.fn().mockResolvedValue(

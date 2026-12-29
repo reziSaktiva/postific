@@ -192,8 +192,9 @@ export class SyncCommentsUseCase {
         ),
       );
 
-      for (const { isNew } of results) {
-        if (isNew) {
+      for (const { item, isNew } of results) {
+        // The account's own reply is not a comment to act on (T-368).
+        if (isNew && !item.isOwn) {
           newCommentsCount += 1;
         }
       }
