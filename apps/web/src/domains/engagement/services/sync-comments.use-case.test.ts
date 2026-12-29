@@ -99,7 +99,7 @@ function createFakeRepository(
     listInboxItems: async () => [],
     findInboxItemById: async () => null,
     upsertInboxItem: async () => ({
-      item: {} as EngagementInboxItemRecord,
+      item: { isOwn: false } as EngagementInboxItemRecord,
       isNew: true,
     }),
     markInboxItemStatus: async () => null,
@@ -157,7 +157,7 @@ describe("SyncCommentsUseCase.sync", () => {
           postId: input.postId,
         });
         return {
-          item: {} as EngagementInboxItemRecord,
+          item: { isOwn: false } as EngagementInboxItemRecord,
           isNew: true,
         };
       },
@@ -180,6 +180,28 @@ describe("SyncCommentsUseCase.sync", () => {
     ]);
   });
 
+  it("does not count the account's own reply as a new comment (T-368)", async () => {
+    const repository = createFakeRepository({
+      upsertInboxItem: async (input) => ({
+        item: {
+          isOwn: input.externalId === "comment-1",
+        } as EngagementInboxItemRecord,
+        isNew: true,
+      }),
+    });
+    const useCase = new SyncCommentsUseCase(
+      repository,
+      createFakeAdapter(async () => ({
+        comments: [makeComment(1), makeComment(2)],
+      })),
+      createFakePublishingPosts(),
+    );
+
+    await expect(useCase.sync(PAYLOAD, USER_ID)).resolves.toEqual({
+      newCommentsCount: 1,
+    });
+  });
+
   it("idempoten — sync kedua untuk komentar yang sama tidak menghitung komentar baru", async () => {
     // Simulasikan state persisten sederhana: sekali externalId pernah
     // di-upsert, panggilan berikutnya untuk externalId yang sama
@@ -190,7 +212,7 @@ describe("SyncCommentsUseCase.sync", () => {
       upsertInboxItem: async (input) => {
         const isNew = !seen.has(input.externalId);
         seen.add(input.externalId);
-        return { item: {} as EngagementInboxItemRecord, isNew };
+        return { item: { isOwn: false } as EngagementInboxItemRecord, isNew };
       },
     });
     const adapter = createFakeAdapter(async () => ({
@@ -224,7 +246,10 @@ describe("SyncCommentsUseCase.sync", () => {
     const repository = createFakeRepository({
       upsertInboxItem: async (input) => {
         upserted.push(input.externalId);
-        return { item: {} as EngagementInboxItemRecord, isNew: true };
+        return {
+          item: { isOwn: false } as EngagementInboxItemRecord,
+          isNew: true,
+        };
       },
     });
     const publishingPosts = createFakePublishingPosts([
@@ -354,7 +379,7 @@ describe("SyncCommentsUseCase.sync", () => {
     const notify = vi.fn(async () => undefined);
     const repository = createFakeRepository({
       upsertInboxItem: async () => ({
-        item: {} as EngagementInboxItemRecord,
+        item: { isOwn: false } as EngagementInboxItemRecord,
         isNew: false,
       }),
     });

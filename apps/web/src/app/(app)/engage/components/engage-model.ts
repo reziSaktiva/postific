@@ -83,6 +83,8 @@ export interface CommentSummary {
   unread: number;
   /** `replied` + `resolved` + `dismissed`. */
   handled: number;
+  /** `total` without the account's own comments (T-368). */
+  toHandle: number;
 }
 
 /**
@@ -93,7 +95,11 @@ export interface CommentSummary {
 export function summarizeGroup(
   group: Pick<
     InboxPostGroupDto,
-    "totalCount" | "repliedCount" | "unrepliedCount" | "handledCount"
+    | "totalCount"
+    | "ownCount"
+    | "repliedCount"
+    | "unrepliedCount"
+    | "handledCount"
   >,
 ): CommentSummary {
   return {
@@ -101,21 +107,26 @@ export function summarizeGroup(
     replied: group.repliedCount,
     unread: group.unrepliedCount,
     handled: group.handledCount,
+    toHandle: group.totalCount - group.ownCount,
   };
 }
 
-/** Persentase komentar yang sudah ditangani (progress bar kartu), 0 bila belum ada komentar. */
+/**
+ * Persentase komentar yang sudah ditangani (progress bar kartu), 0 bila belum
+ * ada komentar; 100 bila semua komentarnya milik akun sendiri (T-368).
+ */
 export function handledPercent(
-  group: Pick<InboxPostGroupDto, "totalCount" | "handledCount">,
+  group: Pick<InboxPostGroupDto, "totalCount" | "ownCount" | "handledCount">,
 ): number {
-  return group.totalCount > 0
-    ? Math.round((group.handledCount / group.totalCount) * 100)
-    : 0;
+  if (group.totalCount === 0) return 0;
+  const toHandle = group.totalCount - group.ownCount;
+  return toHandle > 0 ? Math.round((group.handledCount / toHandle) * 100) : 100;
 }
 
 interface CommentOrderKey {
   id: string;
   status: InboxItemStatus;
+  isOwn: boolean;
   receivedAt: Date;
 }
 
@@ -125,8 +136,8 @@ export function compareComments(
 ): (a: CommentOrderKey, b: CommentOrderKey) => number {
   return (a, b) => {
     if (sort === "unreplied_first") {
-      const rankA = a.status === "unread" ? 0 : 1;
-      const rankB = b.status === "unread" ? 0 : 1;
+      const rankA = a.status === "unread" && !a.isOwn ? 0 : 1;
+      const rankB = b.status === "unread" && !b.isOwn ? 0 : 1;
       if (rankA !== rankB) return rankA - rankB;
     }
     const byTime = a.receivedAt.getTime() - b.receivedAt.getTime();

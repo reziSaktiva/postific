@@ -169,8 +169,8 @@ export function PostCommentsPanel({
               {summary.total} total comments
             </span>
             <span className="text-xs text-muted-foreground">
-              {summary.unread} unreplied · {summary.handled} of {summary.total}{" "}
-              handled
+              {summary.unread} unreplied · {summary.handled} of{" "}
+              {summary.toHandle} handled
             </span>
           </div>
           {comments.length > 0 ? (

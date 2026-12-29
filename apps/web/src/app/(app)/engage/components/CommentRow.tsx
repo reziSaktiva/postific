@@ -98,14 +98,19 @@ export function CommentRow({
   context?: React.ReactNode;
   inline?: React.ReactNode;
 }) {
-  const actions = availableStatusActions(comment.status);
-  const dismissed = comment.status === "dismissed";
+  // The account's own comment shows no status and has no status actions (T-368).
+  const status = comment.isOwn ? null : comment.status;
+  const actions = status
+    ? availableStatusActions(status)
+    : { resolve: false, dismiss: false, reopen: false };
+  const unreplied = status === "unread";
+  const dismissed = status === "dismissed";
   return (
     <div
-      data-status={comment.status}
+      data-status={status ?? "own"}
       className={cn(
         "group/comment relative flex gap-2.5 p-3 not-first:border-t not-first:border-border",
-        comment.status === "unread" && "bg-muted/40",
+        unreplied && "bg-muted/40",
       )}
     >
       <Avatar>
@@ -118,7 +123,7 @@ export function CommentRow({
           <span
             className={cn(
               "text-sm",
-              comment.status === "unread" ? "font-bold" : "font-medium",
+              unreplied ? "font-bold" : "font-medium",
               dismissed && "text-muted-foreground",
             )}
           >
@@ -127,12 +132,14 @@ export function CommentRow({
           <span className="text-xs text-muted-foreground">
             {formatRelativeTime(comment.receivedAt, timeZone)}
           </span>
-          <Badge
-            variant={STATUS_BADGE_VARIANT[comment.status]}
-            className="md:ml-auto"
-          >
-            {STATUS_LABEL[comment.status]}
-          </Badge>
+          {status ? (
+            <Badge
+              variant={STATUS_BADGE_VARIANT[status]}
+              className="md:ml-auto"
+            >
+              {STATUS_LABEL[status]}
+            </Badge>
+          ) : null}
         </div>
         <p
           className={cn(

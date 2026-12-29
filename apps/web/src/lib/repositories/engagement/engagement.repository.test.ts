@@ -27,36 +27,55 @@ type Row = {
 const { table } = vi.hoisted(() => ({ table: [] as unknown[] }));
 const rows = table as Row[];
 
-type Where = {
-  id?: string;
-  workspaceId?: string;
-  status?: string;
-  readAt?: null;
-  receivedAt?: { gte: Date };
-  connectedAccountId?: string;
-  platform?: string;
-  postId?: string | null;
-};
+// Subset of Prisma `where` that the repository uses.
+type Where = Record<string, unknown>;
 
-function matches(row: Row, where: Where): boolean {
+function matchesField(value: unknown, cond: unknown): boolean {
+  if (cond === undefined) return true;
+  if (cond === null || typeof cond !== "object") return value === cond;
+  if (cond instanceof Date) return (value as Date).getTime() === cond.getTime();
+  const { gte, not, contains } = cond as {
+    gte?: Date;
+    not?: unknown;
+    contains?: string;
+  };
   return (
-    (where.id === undefined || row.id === where.id) &&
-    (where.workspaceId === undefined ||
-      row.workspaceId === where.workspaceId) &&
-    (where.status === undefined || row.status === where.status) &&
-    (where.readAt === undefined || row.readAt === null) &&
-    (where.receivedAt === undefined ||
-      row.receivedAt >= where.receivedAt.gte) &&
-    (where.connectedAccountId === undefined ||
-      row.connectedAccountId === where.connectedAccountId) &&
-    (where.platform === undefined || row.platform === where.platform) &&
-    (where.postId === undefined || row.postId === where.postId)
+    (gte === undefined || (value as Date) >= gte) &&
+    (not === undefined || value !== not) &&
+    (contains === undefined ||
+      (value as string).toLowerCase().includes(contains.toLowerCase()))
   );
 }
+
+function matches(row: Row, where: Where): boolean {
+  return Object.entries(where).every(([key, cond]) => {
+    if (cond === undefined) return true;
+    if (key === "AND")
+      return (cond as Where[]).every((part) => matches(row, part));
+    if (key === "OR")
+      return (cond as Where[]).some((part) => matches(row, part));
+    if (key === "NOT") return !matches(row, cond as Where);
+    return matchesField(row[key as keyof Row], cond);
+  });
+}
+
+const accounts: { id: string; workspaceId: string; handle: string }[] = [];
 
 // Tabel in-memory yang menafsirkan `where` seperti Prisma, supaya tes
 // menegaskan perilaku akhir baris, bukan bentuk panggilan.
 const tx = {
+  workspaceConnectedAccount: {
+    findMany: async ({
+      where,
+    }: {
+      where: { workspaceId: string; id?: string };
+    }) =>
+      accounts.filter(
+        (a) =>
+          a.workspaceId === where.workspaceId &&
+          (where.id === undefined || a.id === where.id),
+      ),
+  },
   engagementInboxItem: {
     updateMany: async ({
       where,
@@ -276,5 +295,85 @@ describe("engagementRepository.listInboxItems (T-218)", () => {
       USER,
     );
     expect(all).toHaveLength(2);
+  });
+});
+
+describe("engagementRepository and the account's own comments (T-368)", () => {
+  const ACCOUNT = "22222222-2222-4222-8222-222222222222";
+  const since = new Date("2025-01-01T00:00:00.000Z");
+
+  beforeEach(() => {
+    rows.length = 0;
+    accounts.length = 0;
+    accounts.push({
+      id: ACCOUNT,
+      workspaceId: WORKSPACE,
+      handle: "@insvire.demo",
+    });
+    seed("own", { authorHandle: "Insvire.Demo" });
+    seed("other", { authorHandle: "insvire.demo.fan" });
+  });
+
+  it("counts only the other person's comment as unread", async () => {
+    await expect(
+      engagementRepository.countUnreadInboxItems(
+        { workspaceId: WORKSPACE, since },
+        USER,
+      ),
+    ).resolves.toBe(1);
+    await expect(
+      engagementRepository.countInboxItems({ workspaceId: WORKSPACE }, USER),
+    ).resolves.toEqual({ total: 2, unread: 1 });
+  });
+
+  it("leaves the own comment out of a status filter", async () => {
+    const listed = await engagementRepository.listInboxItems(
+      { workspaceId: WORKSPACE, status: "unread" },
+      USER,
+    );
+    expect(listed.map((item) => item.id)).toEqual(["other"]);
+    await expect(
+      engagementRepository.countInboxItems(
+        { workspaceId: WORKSPACE, status: "unread" },
+        USER,
+      ),
+    ).resolves.toEqual({ total: 1, unread: 1 });
+  });
+
+  it("keeps the own comment in the unfiltered list, marked as own", async () => {
+    const listed = await engagementRepository.listInboxItems(
+      { workspaceId: WORKSPACE },
+      USER,
+    );
+    expect(
+      Object.fromEntries(listed.map((item) => [item.id, item.isOwn])),
+    ).toEqual({ own: true, other: false });
+  });
+
+  it("orders the own comment after the waiting ones in unreplied first", async () => {
+    seed("older", { receivedAt: new Date("2026-09-01T00:00:00.000Z") });
+
+    const page = await engagementRepository.listInboxItemsPage(
+      { workspaceId: WORKSPACE },
+      { sort: "unreplied_first", limit: 10 },
+      USER,
+    );
+
+    expect(page.items.map((item) => item.id)).toEqual([
+      "other",
+      "older",
+      "own",
+    ]);
+  });
+
+  it("only treats a comment as own for the account that received it", async () => {
+    seed("elsewhere", {
+      connectedAccountId: "33333333-3333-4333-8333-333333333333",
+      authorHandle: "insvire.demo",
+    });
+
+    await expect(
+      engagementRepository.countInboxItems({ workspaceId: WORKSPACE }, USER),
+    ).resolves.toEqual({ total: 3, unread: 2 });
   });
 });
