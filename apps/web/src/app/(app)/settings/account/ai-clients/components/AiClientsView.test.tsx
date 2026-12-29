@@ -265,4 +265,18 @@ describe("AiClientsView", () => {
     );
     expect(await screen.findByText("Could not revoke access.")).toBeTruthy();
   });
+
+  it("keeps the page and says so when the revoke request itself fails", async () => {
+    revokeMock.mockRejectedValue(new TypeError("Failed to fetch"));
+    render(<AiClientsView clients={[client()]} mcpUrl={MCP_URL} />);
+    fireEvent.click(screen.getByRole("button", { name: "Revoke" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Revoke Access" }),
+    );
+    expect(
+      await screen.findByText("Could not revoke access. Try again."),
+    ).toBeTruthy();
+    expect(toastMock).not.toHaveBeenCalled();
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
 });

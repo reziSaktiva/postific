@@ -151,11 +151,16 @@ export function AiClientsView({ clients, mcpUrl }: Props) {
     if (!target) return;
     const grantId = target.id;
     startTransition(async () => {
-      const result = await revokeAiClientAction(grantId);
-      if (!result.ok) {
-        setError(result.error);
-      } else {
-        toast("AI client access revoked");
+      try {
+        const result = await revokeAiClientAction(grantId);
+        if (!result.ok) {
+          setError(result.error);
+        } else {
+          toast("AI client access revoked");
+        }
+      } catch {
+        // The request itself failed: uncaught, it replaces the whole page.
+        setError("Could not revoke access. Try again.");
       }
       setOpen(false);
     });

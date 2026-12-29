@@ -46,7 +46,7 @@ export function ClientHeader({
       </Avatar>
       {/* eslint-disable-next-line no-restricted-syntax -- T-151, sama seperti di atas */}
       <div className="flex min-w-0 flex-col gap-0.5">
-        <CardTitle className="truncate">{title}</CardTitle>
+        <CardTitle className="break-words">{title}</CardTitle>
         <CardDescription className="break-words">{description}</CardDescription>
       </div>
     </div>
