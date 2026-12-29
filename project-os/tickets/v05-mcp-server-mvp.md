@@ -497,7 +497,7 @@ Rapikan temuan pertimbangan dari review gelombang B yang sengaja tidak dikerjaka
 
 ### T-341 · S-011 QA, E2E and staging verification (HITL)
 
-> **Tracker:** GitHub issue #367 (ADR-172).
+> **Tracker:** GitHub issue #367 (ADR-172). Update status there.
 
 `🟡 In Progress` · **Mode** HITL · **ADR** ADR-149, ADR-153, ADR-161 · **Depends** T-336 to T-340
 
@@ -505,9 +505,9 @@ E2E in `mcp.e2e.ts`, Ridwan review, Najwa QA, then Verified (staging) with a rea
 
 **Results 2026-12-29 (automated unless said otherwise):**
 
-- **E2E:** the whole `mcp.e2e.ts` on staging, run from a developer machine with `E2E_MCP_DRAFTS=1`: 16 scenarios and login setup passed; (h) real `schedule_posts` and (k2) upload golden path skipped (opt-in). (g) did not verify the "in the past" message: it found no active account for it.
+- **E2E:** the whole `mcp.e2e.ts` on staging, run from a developer machine with `E2E_MCP_DRAFTS=1`: 15 scenarios and login setup passed; (h) real `schedule_posts` and (k2) upload golden path skipped (opt-in). (g) did not verify the "in the past" message: it found no active account for it.
 - **Architecture review (Ridwan):** no blocking finding; one outdated comment in `domain-messages.ts`, fixed.
-- **QA (Najwa), staging, 375px and 1280px, light and dark:** the client list, Revoke dialog and setup guide passed. Found: the `/consent` title was cut off (fixed: it wraps, as the design card shows), and a failed Revoke request replaced the whole page (fixed: the page stays and shows the error). Both fixes have unit tests; neither is verified on staging yet. Cosmetic, not fixed: long client names wrap with tight lines at 375px.
+- **QA (Najwa), staging, 375px and 1280px, light and dark:** the client list, Revoke dialog and setup guide passed. Found: the `/consent` title was cut off (fixed: it wraps, as the design card shows; `/select-workspace` shares the header), and a failed Revoke request replaced the whole page (fixed: the page stays and shows the error). Both fixes have unit tests; neither is verified on staging yet. Cosmetic, not fixed: long client names wrap with tight lines at 375px.
 - **Real client (Claude Code) on staging:** all 12 tool definitions read in English; the six read tools other than `get_workspace` and `get_analytics` answered, as did those two; the rate-limit, reversed-range, bad-cursor and read-only-post errors came back in English. No tool that writes succeeded from this client.
 
 **Still open:** deploy and re-check the two fixes on staging; (h) and (k2) need King Rezi's permission (they write to a real connected account or the media library); the vendor steps in Claude, ChatGPT and Cursor; missing-scope error in a real client (covered by E2E (c) and (j)).

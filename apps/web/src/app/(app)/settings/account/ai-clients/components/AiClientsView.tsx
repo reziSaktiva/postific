@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 
+import { unstable_rethrow } from "next/navigation";
 import { toast } from "sonner";
 
 import {
@@ -158,7 +159,9 @@ export function AiClientsView({ clients, mcpUrl }: Props) {
         } else {
           toast("AI client access revoked");
         }
-      } catch {
+      } catch (error) {
+        // An expired session rejects with Next's redirect to /login.
+        unstable_rethrow(error);
         // The request itself failed: uncaught, it replaces the whole page.
         setError("Could not revoke access. Try again.");
       }
