@@ -243,6 +243,32 @@ describe("useAnalyzeRange and the address bar", () => {
     expect(load).not.toHaveBeenCalled();
   });
 
+  // When the page was opened at plain `/analyze`, the router reuses it for the
+  // sidebar link: the address changes and no new server props arrive.
+  it("follows a link that changes the address and brings no new props", async () => {
+    const load = vi.fn(async (params: AnalyzeSearchParams) =>
+      answerFor(params.dateRange === "7d" ? "7d" : "30d"),
+    );
+    const props = serverRender("30d");
+    const { result, rerender } = renderHook(
+      ({ addressSearch }: { addressSearch: string }) =>
+        useAnalyzeRange({ ...props, load, addressSearch }),
+      { initialProps: { addressSearch: "" } },
+    );
+    await act(async () => result.current.apply(SEVEN));
+    rerender({ addressSearch: "dateRange=7d" });
+    expect(load).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      window.history.replaceState(null, "", "/analyze");
+      rerender({ addressSearch: "" });
+    });
+
+    expect(result.current.selection).toEqual(DEFAULT);
+    expect(result.current.answer?.selection.preset).toBe("30d");
+    expect(load).toHaveBeenLastCalledWith({});
+  });
+
   it("ignores a late answer for the view the link replaced", async () => {
     const older = deferred<AnalyzeRangeAnswer>();
     const { result, rerender } = setup(
