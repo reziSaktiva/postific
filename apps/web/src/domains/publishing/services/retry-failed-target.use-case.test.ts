@@ -281,6 +281,7 @@ describe("RetryFailedTargetUseCase.execute", () => {
         status: "published",
         platformPostId: "platform-outstand-acc-1",
         platformPostUrl: "https://fake.outstand.local/posts/outstand-acc-1",
+        publishedAt: new Date(0),
         error: undefined,
       },
     ]);

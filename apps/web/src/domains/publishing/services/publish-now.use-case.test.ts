@@ -322,6 +322,7 @@ describe("PublishNowUseCase.execute", () => {
           status: "published",
           platformPostId: "platform-outstand-acc-1",
           platformPostUrl: "https://fake.outstand.local/posts/outstand-acc-1",
+          publishedAt: new Date(0),
           error: undefined,
         },
         {
@@ -329,6 +330,7 @@ describe("PublishNowUseCase.execute", () => {
           status: "published",
           platformPostId: "platform-outstand-acc-2",
           platformPostUrl: "https://fake.outstand.local/posts/outstand-acc-2",
+          publishedAt: new Date(0),
           error: undefined,
         },
       ]),

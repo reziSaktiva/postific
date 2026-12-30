@@ -590,7 +590,8 @@ export interface ImportedPostData {
    */
   outstandPostId: string | null;
   caption: string;
-  publishedAt: Date;
+  /** #423: `null` when the platform gives no publish time. */
+  publishedAt: Date | null;
   platformPostUrl: string | null;
   /**
    * URL media eksternal dari platform asal (BUKAN Supabase Storage/media

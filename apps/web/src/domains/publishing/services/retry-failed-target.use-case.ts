@@ -228,6 +228,7 @@ export class RetryFailedTargetUseCase {
               status: outcome.status,
               platformPostId: outcome.platformPostId ?? undefined,
               platformPostUrl: outcome.platformPostUrl ?? undefined,
+              publishedAt: outcome.publishedAt ?? undefined,
               error: outcome.error ?? undefined,
             },
             input.actingUserId,

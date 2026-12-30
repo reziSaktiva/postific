@@ -515,15 +515,32 @@ export const publishingRepository: IPublishingRepository = {
   },
 
   async updateTargetOutcome(
-    { postTargetId, platformPostId, status, platformPostUrl, error },
+    {
+      postTargetId,
+      platformPostId,
+      status,
+      platformPostUrl,
+      publishedAt,
+      error,
+    },
     userId,
   ) {
-    await withCurrentUser(userId, (tx) =>
-      tx.publishingPostTarget.update({
+    await withCurrentUser(userId, async (tx) => {
+      const target = await tx.publishingPostTarget.update({
         where: { id: postTargetId },
         data: { platformPostId, status, platformPostUrl, error },
-      }),
-    );
+      });
+      if (status !== "published" || !publishedAt) return;
+      // #423: only the platform's time is stored, the earliest across the
+      // accounts of the post.
+      await tx.publishingPost.updateMany({
+        where: {
+          id: target.postId,
+          OR: [{ publishedAt: null }, { publishedAt: { gt: publishedAt } }],
+        },
+        data: { publishedAt },
+      });
+    });
   },
 
   async setOutstandPostId({ workspaceId, postId, outstandPostId }, userId) {
@@ -553,7 +570,7 @@ export const publishingRepository: IPublishingRepository = {
             status: { in: [...SCHEDULE_AND_PUBLISH_SOURCE_STATUSES] },
             deletedAt: null,
           },
-          data: { status: ContentStatus.Published, publishedAt: new Date() },
+          data: { status: ContentStatus.Published },
         });
 
         if (count === 0) {
@@ -774,9 +791,8 @@ export const publishingRepository: IPublishingRepository = {
     // bukan duplikat receipt), dan panggilan kedua yang menemukan post
     // SUDAH `Published` harus diam-diam no-op.
     //
-    // T-107 (koreksi KI-049) — `publishedAt` sekarang benar-benar ditulis
-    // (sebelumnya hanya `status`), konsisten dengan `publishNow` di bawah
-    // yang sudah mengisi field ini sejak awal.
+    // #423: `publishedAt` diisi `updateTargetOutcome` dengan waktu dari
+    // platform, bukan waktu pemrosesan di sini.
     await withCurrentUser(userId, (tx) =>
       tx.publishingPost.updateMany({
         where: {
@@ -785,7 +801,7 @@ export const publishingRepository: IPublishingRepository = {
           status: ContentStatus.Scheduled,
           deletedAt: null,
         },
-        data: { status: ContentStatus.Published, publishedAt: new Date() },
+        data: { status: ContentStatus.Published },
       }),
     );
   },

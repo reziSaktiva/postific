@@ -303,6 +303,7 @@ export class PublishNowUseCase {
                 status: outcome.status,
                 platformPostId: outcome.platformPostId ?? undefined,
                 platformPostUrl: outcome.platformPostUrl ?? undefined,
+                publishedAt: outcome.publishedAt ?? undefined,
                 error: outcome.error ?? undefined,
               },
               input.actingUserId,

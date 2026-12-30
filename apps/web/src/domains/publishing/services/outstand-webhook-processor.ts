@@ -225,6 +225,7 @@ export class OutstandWebhookProcessor {
             status: outcome.status as "published" | "failed",
             platformPostId: outcome.platformPostId ?? undefined,
             platformPostUrl: outcome.platformPostUrl ?? undefined,
+            publishedAt: outcome.publishedAt ?? undefined,
             error: outcome.error ?? undefined,
           },
           post.authorId,

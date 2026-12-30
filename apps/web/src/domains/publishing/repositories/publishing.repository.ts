@@ -388,7 +388,8 @@ export interface ImportedPostTargetInput {
    */
   outstandPostId: string | null;
   caption: string;
-  publishedAt: Date;
+  /** #423: `null` when the platform gives no publish time. */
+  publishedAt: Date | null;
   /** Media eksternal — disimpan di `PublishingPostTarget.platformOptions` (lihat catatan `ImportedPostData.mediaUrls`), bukan kolom baru. */
   mediaUrls: string[];
 }
@@ -602,6 +603,8 @@ export interface IPublishingRepository {
       platformPostId?: string;
       status: "scheduled" | "published" | "failed";
       platformPostUrl?: string;
+      /** #423: the platform's publish time; absent when it gives none. */
+      publishedAt?: Date;
       error?: string;
     },
     userId: UserId,
