@@ -1216,7 +1216,7 @@ controlled) benar-benar menutup panel (`sheet-content` hilang dari DOM).
 
 | Field | Value |
 | --- | --- |
-| **Status** | 🟡 In Progress — kontinu by design, snapshot kedua (T-037.4–.6) sudah dicatat 2026-10-13 |
+| **Status** | ✅ Closed 2026-12-30; the reason and any follow-up are in issue #341 |
 | **Domain** | DX |
 | **ADR** | ADR-034 |
 | **Depends** | — |
@@ -3011,7 +3011,7 @@ Rancangan dikonfirmasi King Rezi 2026-11-03 di galeri Postific Design Review. Ur
 
 | Field | Value |
 | --- | --- |
-| **Status** | 🟡 In Progress (merged ke staging lewat PR 253; butir `[~]` belum terbukti tes) |
+| **Status** | ✅ Closed 2026-12-30; the reason and any follow-up are in issue #349 |
 | **Mode** | AFK |
 | **Domain** | draft editor · UI |
 | **Spec** | S-005 |
@@ -3308,7 +3308,7 @@ Rancangan dikonfirmasi King Rezi 2026-11-03 di galeri Postific Design Review. Ur
 
 | Field | Value |
 | --- | --- |
-| **Status** | 🟡 In Progress (T-209.3 selesai; T-209.1 sebagian, T-209.2 terbuka, T-209.5 sebagian) |
+| **Status** | ✅ Closed 2026-12-30; the reason and any follow-up are in issue #350 |
 | **Mode** | HITL (unduhan file logo dan izin merek di tangan King Rezi) |
 | **Domain** | UI · platform icons |
 | **Spec** | S-005 (tindak lanjut T-204.4) |
@@ -3641,7 +3641,7 @@ Jalur MCP `schedule_posts` (`ScheduleContentsUseCase` memanggil `SchedulePostsUs
 
 | Field | Value |
 | --- | --- |
-| **Status** | 🟡 In Progress (T-253.1 to T-253.3 done; T-253.4 browser check open) |
+| **Status** | ✅ Closed 2026-12-30; the reason and any follow-up are in issue #352 |
 | **Spec** | S-005 (temuan King Rezi di T-249.3, 2026-11-12) |
 | **Mode** | HITL (UI: cek rancangan popover Channels di artifact dan konfirmasi galeri, rule 10) |
 | **Depends** | T-201 |
@@ -4136,7 +4136,7 @@ Not yet proven: item 4 (browser at 768 and 390 px, light and dark) was not obser
 
 | Field | Value |
 | --- | --- |
-| **Status** | ⏳ Not Started |
+| **Status** | ⏸️ Closed, not planned before the public launch 2026-12-30; the reason and any follow-up are in issue #353 |
 | **Mode** | HITL (data check and design confirmed by King Rezi), then AFK |
 | **Verification** | `staging` |
 | **Domain** | publishing, media (Outstand import through the ACL) |
@@ -4376,7 +4376,7 @@ Not yet proven: item 4 (browser at 768 and 390 px, light and dark) was not obser
 
 | Field | Value |
 | --- | --- |
-| **Status** | 🟡 In progress |
+| **Status** | ✅ Closed 2026-12-30; the reason and any follow-up are in issue #354 |
 | **Mode** | AFK (code), HITL (the `--execute` run on staging needs King Rezi's go-ahead) |
 | **Verification** | `staging` |
 | **Domain** | publishing (import, thumbnails) |

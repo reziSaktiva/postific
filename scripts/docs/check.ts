@@ -64,6 +64,8 @@ const RESERVED_IDS = new Set(["JOB-05", "JOB-06", "UXP-08", "T-049"]);
  */
 const ALLOWED_POINTERS = new Set([
   "product-discovery/06-engineering/design-tokens.md→../../project-os/CHANGELOG.md",
+  // Example path in a vendored skill (ADR-176).
+  ".claude/skills/triage/OUT-OF-SCOPE.md→.out-of-scope/dark-mode.md",
 ]);
 
 /** Documents that are the source of truth for pointers (not historical records). */

@@ -39,7 +39,7 @@ of:
 
 | Argument                          | Meaning                                                                 |
 | --------------------------------- | ------------------------------------------------------------------------ |
-| `project-os`                      | `project-os/PROJECT_STATE.md`, `project-os/AVAILABLE_TICKETS.md` + every `project-os/tickets/vXX-*.md` + `project-os/tickets/known-issues.md` + `project-os/specs/`, `project-os/DECISIONS.md` + every `project-os/decisions/ADR-*.md` |
+| `project-os`                      | `project-os/PROJECT_STATE.md`, every `project-os/tickets/vXX-*.md` + `project-os/tickets/known-issues.md` + `project-os/specs/`, `project-os/DECISIONS.md` + every `project-os/decisions/ADR-*.md` |
 | `context`                         | Every `context/ctx-*.md` + `context/README.md`                          |
 | `product-discovery`               | Every `product-discovery/**/*.md`                                       |
 | Combination (`product-discovery+context`, etc.) | Union of the named areas, separated by `+`                |
@@ -54,7 +54,7 @@ above):
 
 1. Grep the topic keyword (and clear synonyms/related terms — e.g.
    "calendar" also search "T-033", "kalender") across:
-   - `project-os/AVAILABLE_TICKETS.md` + `project-os/tickets/`
+   - `project-os/tickets/` + open GitHub Issues
    - `project-os/DECISIONS.md` + `project-os/decisions/`
    - `project-os/PROJECT_STATE.md`
    - `context/`
@@ -85,12 +85,12 @@ subagent.
 
 Check across the documents in scope for the following categories:
 
-1. **Status/progress drift** — the status of an open task in
-   `AVAILABLE_TICKETS.md` differs from the ticket in `tickets/vXX-*.md` or
-   `tickets/known-issues.md`, or a ✅ task is still left in the queue.
-2. **Legacy row drift** — `AVAILABLE_TICKETS.md` contains a ✅ row, or a
-   ⏳/🟡/🚫 legacy ticket in a ticket file has no row there (open tickets
-   themselves are GitHub Issues, ADR-172).
+1. **Status/progress drift** — the status of an old T-NNN
+   ticket in `tickets/vXX-*.md` or `tickets/known-issues.md` differs from its
+   GitHub Issue (open or closed).
+2. **Untracked open work** — a ⏳/🟡/🚫 ticket in a ticket file has no open
+   GitHub Issue (ADR-172), except T-055 and T-080 to T-088, which wait for
+   their release (ADR-176).
 3. **Amended ADR not reflected** — a new ADR changes/amends an older ADR, but
    other documents that refer to the old decision (a `product-discovery/`
    baseline, `context/ctx-*.md`, or another task) have not been updated to
@@ -167,8 +167,8 @@ do not invent findings to make the report look substantial.
 3. Every fix that is actually executed only needs to be recorded in the
    ticket or ADR. Do not write a separate changelog (ADR-131).
 4. If a fix touches a ticket status, update the ticket file
-   (`tickets/vXX-*.md` or `tickets/known-issues.md`) and
-   `AVAILABLE_TICKETS.md` together.
+   (`tickets/vXX-*.md` or `tickets/known-issues.md`) and its GitHub Issue
+   together.
 
 ---
 

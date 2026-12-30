@@ -92,12 +92,11 @@ Includes:
 
 - `PROJECT_STATE.md` — source of truth for **phase, milestone (M0–M9), overall progress, Active Conversation Mode, Known Issues, and Blockers**.
 - GitHub Issues — open tickets and active specs (ADR-172).
-- `AVAILABLE_TICKETS.md` — legacy rows not yet moved to Issues, no longer extended (ADR-172); it keeps the next free T-NNN ID (ADR-131).
 - `tickets/vXX-*.md` — release tickets, including finished ones (ADR-062, ADR-131).
 - `tickets/known-issues.md` — tickets born from a Known Issue (ADR-134).
 - `specs/` — specs for work that spans more than one session (ADR-131).
 
-**Ticket-status homes (the one statement of this rule; every other document links here):** the status of the _project phase_ belongs to `PROJECT_STATE.md`; the status of a _task_ belongs to GitHub Issues (open ones, ADR-172), `AVAILABLE_TICKETS.md` (legacy rows not yet moved) and `tickets/` (all file tickets). `PROJECT_STATE.md` names no task; it points to GitHub Issues.
+**Ticket-status homes (the one statement of this rule; every other document links here):** the status of the _project phase_ belongs to `PROJECT_STATE.md`; the status of a _task_ belongs to GitHub Issues (ADR-172); `tickets/` keeps the status of old T-NNN tickets as history. `PROJECT_STATE.md` names no task; it points to GitHub Issues.
 
 **Append-Only**
 
@@ -127,9 +126,9 @@ Includes:
 So that `PROJECT_STATE.md` does not swell again, this is checked as part of the **Definition of Done** each time a milestone is finished:
 
 - The `PROJECT_STATE.md` section "Completed (Summary)" is kept at **≤ 5 items** (a rolling window of the newest items — a binding rule, see **Working Rules for AI Sessions** below); "Recent Decisions (Summary)" is kept at ≤ ~10 items. Items pushed out stay in the `tickets/` tickets and in `DECISIONS.md`.
-- `AVAILABLE_TICKETS.md` holds only legacy rows and the next free T-NNN ID (see **Living Document** above); open tickets are GitHub Issues (ADR-172).
+- `AVAILABLE_TICKETS.md` is retired (ADR-176); open tickets are GitHub Issues (ADR-172). New issues use only their GitHub number (ADR-176).
 - Release tickets, including finished ones (✅), stay in `tickets/vXX-*.md`. Tickets born from a Known Issue are in `tickets/known-issues.md` (ADR-134). The AI opens that file only after the ID is chosen, and only that ticket's section.
-- A new ticket is a GitHub Issue (ADR-172) and follows the shape in `specs/README.md`: what to build, acceptance, blocked by, a spec link or "none — fits in one session". Do not write session stories into a ticket. Session history is in git.
+- A new ticket is a GitHub Issue (ADR-172) that holds everything needed to build it, in English: what to build, decisions, acceptance, blocked by, and a spec link if there is one (ADR-176). Do not write session stories into a ticket. Session history is in git.
 
 ---
 
@@ -235,26 +234,41 @@ routes to this section (ADR-173); it does not repeat it.
 
 ## Working a ticket
 
+**The flow (ADR-176, Matt Pocock's skills).** `/ask-matt` helps to choose.
+
+| Situation | What King Rezi runs |
+| --- | --- |
+| Small idea, one session | `/grill-with-docs`, then `/implement` |
+| Big idea, several sessions | `/grill-with-docs`, `/to-spec`, `/to-tickets`, then `/implement` per ticket or `/implement-spec` for all |
+| Raw or incomplete issue | `/triage`, then `/implement` once it is ready |
+| Hard bug | `/diagnosing-bugs` |
+| Huge and unclear | `/wayfinder`, then `/to-spec` |
+| After a build that went badly | `/retro` |
+
+- Grilling, spec and tickets stay in one session. Each `/implement` starts in a fresh one.
+- **Ready** (`ready-for-agent`) means: no open decision, any design it needs is approved, nothing blocks it, and an agent can meet every acceptance item. Build only such issues.
+- **A decision is missing while building:** stop, ask King Rezi, save the answer in the issue, then continue. Without an answer, label it `needs-info`.
+- **Order:** finish one issue or spec before starting another. Urgent bugs first, then work already started, then new work.
+
+Steps:
+
 1. Check `PROJECT_STATE.md`: the task must fit the active phase, and
    `Active Conversation Mode` must allow this kind of action.
 2. Code in `apps/` or `packages/` needs a ticket first (ADR-132). If there is
    none, create it as a GitHub Issue before the first line of code (ADR-172;
-   title `T-NNN: ...`, labels per `docs/agents/issue-tracker.md`). Legacy tickets
-   stay in files: release tickets in `tickets/vXX-*.md`, tickets born from a Known
-   Issue in `tickets/known-issues.md` (ADR-134), S-004 in
-   `tickets/s004-orchestration-language.md`, S-007 in
-   `tickets/s007-documentation-language.md`.
-3. Delegation decision (mandatory, ADR-063): check the ticket's **Domain**
-   against the Domain → Subagent map in `.claude/agents/README.md`, then choose one
-   of: do it yourself (trivial or documentation scope), one subagent, or several
-   parallel subagents for independent tickets that touch different domains and files.
+   labels per `docs/agents/issue-tracker.md`). Old tickets stay in
+   `project-os/tickets/` as history.
+3. Named subagents run only when King Rezi asks, except Neymar for design work
+   (ADR-176). See **Skills and subagents** below.
 4. Read the relevant baseline before creating a document and copy the format of
    an existing one in the same folder.
 5. When the work is done, in the **same PR before merge** (not a later PR;
    ADR-153 addendum 2026-11-06):
-   - a GitHub Issue ticket is closed by the PR (`Closes #N`, ADR-172);
-   - a legacy ticket gets its status changed in its ticket file, and its row
-     is removed from `AVAILABLE_TICKETS.md` once it is `✅`;
+   - a GitHub Issue is closed by hand right after the merge to `staging`, with a
+     comment that links the PR (`Closes #N` works only for `main`, ADR-176).
+     Leftover manual checks go to the "Staging checks" issue first;
+   - an issue that came from a T-NNN ticket also gets its status changed in
+     its ticket file;
    - `PROJECT_STATE.md` changes only when the phase, milestone, Known Issues or
      nearest focus changes. Do not copy task details there (ADR-062).
 
@@ -276,16 +290,16 @@ agent records the reason in the ticket. The CI gate against staging for
 `staging` → `main` PRs is set in CI-D07, not here.
 
 **Ticket status ladder (ADR-153, S-003):** a ticket has two stages. **Done (code)**
-covers the ADR-149 definition above, `/code-review` and architecture review
-(Ridwan) with no open findings, QA (Najwa) passed, and `typecheck`, `lint`,
-and tests green; a ticket is `✅` at this stage without waiting for merge
-or deploy (ADR-161, amending ADR-153). Each ticket carries a **Verification**
+covers the ADR-149 definition above, `/code-review` with no open findings
+(ADR-176), and `typecheck`, `lint`, and tests green; a ticket is `✅` at this stage without waiting for merge
+or deploy (ADR-161, amending ADR-153). A GitHub Issue closes when that code is
+merged to `staging` (ADR-176). Each ticket carries a **Verification**
 field: `local` (provable locally) or `staging` (some item is provable only
 after a deploy). **Verified (staging)** is one verification per spec/release batch after one
 deploy of that batch (kept as a convention in the issue and PR text, ADR-172), for things that cannot be proven locally (OAuth behind
 the Railway proxy, `app_runtime` RLS, a real MCP client, multi-instance).
-Staging-only items move to the batch's verification ticket instead of holding
-the originating ticket. The "Not yet proven" section in the originating ticket
+Staging-only items move to the shared "Staging checks" issue (ADR-176) instead of
+holding the originating ticket; a failed check becomes a new bug issue. The "Not yet proven" section in the originating ticket
 stays mandatory and points to that verification ticket, so `✅` does not hide a
 claim that has not been tested. There is no intermediate
 `🟡 Done (code), waiting for Verified (staging)` status; the only ticket that
@@ -419,14 +433,10 @@ skills. Pocock's skills have no migration or staging gate: the shared-DB
 migration (ADR-081) and the merge to staging still need King Rezi's direct
 permission.
 
-**Subagent delegation (ADR-063):** a trivial change — one file, no domain
-boundary, no UI surface (examples: renaming a file, a one-line fix in a
-document, a typo) — is done by the main agent directly, with no need to go
-through the Domain → Subagent evaluation in `.claude/agents/README.md`. The
-delegation chain (including Ridwan → Najwa → Gibran for feature
-implementation) remains mandatory once the work touches a code domain
-(`apps/`, `packages/`) or a UI surface. If in doubt whether a change is
-"trivial", treat it as not trivial and run the delegation evaluation as usual.
+**Named subagents (ADR-063, amended by ADR-176):** general helpers and the
+`code-review` skill are the default. The named subagents run only when King Rezi
+asks for them, except Neymar Product Designer, who does all work in the design
+artifact. The chain Ridwan → Najwa → Gibran is no longer mandatory.
 
 **Session hygiene:** one task per conversation. If a session has already
 finished one task and is asked for a new unrelated task, briefly record the
@@ -444,5 +454,4 @@ every later turn in the same session.
 - `ARCHITECTURE_OVERVIEW.md`
 - `PROJECT_STATE.md`
 - `DECISIONS.md`
-- `AVAILABLE_TICKETS.md`
 - `../product-discovery/README.md`

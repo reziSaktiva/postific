@@ -22,7 +22,10 @@ Code in `apps/` and `packages/` starts only after its ticket exists (ADR-132).
 
 ```mermaid
 flowchart TD
-  A["New need, or pick one open issue<br/>(GitHub Issues, ADR-172)"] --> B{Does product truth change?}
+  A["New need, or pick one open issue<br/>(GitHub Issues, ADR-172)"] --> T{Issue ready-for-agent,<br/>every decision made?}
+  T -->|No| T2["/triage or /grill-with-docs<br/>answers saved in the issue (ADR-176)"]
+  T2 --> B
+  T -->|Yes| B{Does product truth change?}
 
   B -->|Yes| C[Write product-discovery/ first]
   C --> C2{Does the context/ pointer change?}
@@ -49,7 +52,7 @@ flowchart TD
   I -->|Yes| J[Read apps/web/.claude/CLAUDE.md<br/>then the shadcn CLI/MCP]
   J --> K[Domain, job, or API code]
 
-  K --> L["When a ticket is worked: issue closed by the PR (Closes #N)<br/>no session story"]
+  K --> L["When a ticket is worked: issue closed by hand after the merge to staging<br/>leftover checks go to Staging checks (ADR-176)"]
   L --> M{Does phase, milestone, KI,<br/>or nearest focus change?}
   M -->|Yes| P[Update PROJECT_STATE.md]
   M -->|No| O[Done]
@@ -158,7 +161,7 @@ queue until the account reconnects.
 - `../context/README.md` — index of AI Context per domain
 - `PROJECT_STATE.md` — phase, milestone, Known Issues, blockers
 - GitHub Issues — open tickets and active specs (ADR-172)
-- `AVAILABLE_TICKETS.md` — legacy rows and the next free T-NNN ID (ADR-172); where each ticket status lives: `PROJECT_RULES.md` § Documentation Governance
+- Open tickets are GitHub Issues (ADR-172, ADR-176); where each ticket status lives: `PROJECT_RULES.md` § Documentation Governance
 - `specs/README.md` — spec shape (finished specs stay as files) for work that spans more than one session (ADR-131)
 - `DECISIONS.md` — ADR index; full text in `decisions/`
 - `../product-discovery/04-ux/user-flows.md` — full flows (UF-01 through UF-06)

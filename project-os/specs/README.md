@@ -8,10 +8,10 @@ The home of the **spec** layer (ADR-131). Not the home of docs, not the home of 
 | --- | --- | --- |
 | Docs | `product-discovery/`, `context/`, `decisions/` | When it needs the domain language or a decision that already exists |
 | Spec | `specs/S-NNN.md` in this folder | When the work spans more than one session |
-| Ticket | `tickets/vXX-*.md`, `tickets/known-issues.md` for tickets born from a Known Issue (ADR-134), `tickets/s004-orchestration-language.md` for S-004 (ADR-159), or `tickets/s007-documentation-language.md` for S-007 (ADR-164) | After a task ID is chosen from `AVAILABLE_TICKETS.md` |
+| Ticket | `tickets/vXX-*.md`, `tickets/known-issues.md` for tickets born from a Known Issue (ADR-134), `tickets/s004-orchestration-language.md` for S-004 (ADR-159), or `tickets/s007-documentation-language.md` for S-007 (ADR-164) | History of an old T-NNN ticket. Open tickets are GitHub Issues (ADR-172, ADR-176) |
 | Implement | code and tests | When the ticket is worked. The result is a commit, not a new paragraph in the ticket |
 
-Since ADR-172, active specs and open tickets are GitHub Issues; finished ones stay as files.
+Since ADR-172 and ADR-176, specs and tickets are GitHub Issues with only their GitHub number, and stay there when finished. The files here and in `tickets/` are history, and the shapes below describe those old files.
 
 Work that fits one session does not get a spec. The ticket points to the applicable docs and is implemented directly.
 
@@ -42,7 +42,7 @@ At which boundary this is tested. Module names, not code snippets.
 What is deliberately left out.
 ```
 
-Spec IDs are global and never recycled. The next number is recorded in `AVAILABLE_TICKETS.md` when the first spec is created. While this folder is still empty, the first spec is **S-001**.
+Spec IDs are global and never recycled. S-001 to S-013 are the last numbered specs: a new spec is a GitHub Issue labelled `spec` and uses only its GitHub number (ADR-176).
 
 ## Shape of a ticket
 
@@ -75,4 +75,4 @@ Release tickets stay in `tickets/vXX-*.md`, including after they are finished. T
 
 Do not write file paths, test counts, subagent names, or session stories into a ticket. They belong to the commit.
 
-When a ticket is ✅, its row leaves `AVAILABLE_TICKETS.md`. Its section in the ticket file stays.
+When a T-NNN ticket is ✅, its section in the ticket file stays as history.

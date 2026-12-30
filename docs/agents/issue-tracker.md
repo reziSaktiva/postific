@@ -1,14 +1,16 @@
 # Issue tracker: GitHub
 
-Issues and specs for this repo live as GitHub issues on `reziSaktiva/postific` (ADR-172). Use the `gh` CLI for all operations.
+Issues and specs for this repo live as GitHub issues on `reziSaktiva/postific` (ADR-172, ADR-176). Use the `gh` CLI for all operations.
 
 ## Postific rules (on top of the conventions below)
 
-- **Title:** start with the ticket ID, for example `T-337: MCP get_analytics mirrors Analyze v1`. A new ticket takes the next free ID from `project-os/AVAILABLE_TICKETS.md` ("Next: T-NNN") and bumps it there.
-- **Labels:** `ready-for-agent` (AFK), `ready-for-human` (HITL, needs King Rezi or a design gate), `needs-info`, `blocked`, `spec`. These already exist. There is no `triage` skill and no `needs-triage` label.
-- **Specs:** an active spec is an issue labelled `spec` that links its file in `project-os/specs/`. A finished spec and finished tickets stay as files in `project-os/specs/` and `project-os/tickets/` (history).
-- **Public repo:** nothing with secrets, keys, account IDs, customer data or an unfixed security hole goes in an issue. T-312 (KI-110), T-119 and T-158 stay in files.
-- **Gates:** a migration to the shared database (ADR-081) and a merge to `staging` need King Rezi's direct permission in chat. A PR closes its issue with `Closes #N`.
+- **Title:** plain words that name the problem or the result. No ID: the GitHub number is the ID. Titles with `T-NNN` are from before ADR-176.
+- **Body:** everything needed to build it, in English: what to build, decisions already made, acceptance items, blockers. A link to a ticket file is background only.
+- **Labels:** the meaning of each is in `triage-labels.md`. A raw issue starts as `needs-triage`. `ready-for-agent` has four conditions: `project-os/PROJECT_RULES.md` § Working a ticket.
+- **Closing:** close by hand after the merge to `staging`, with a comment that links the PR. `Closes #N` works only for the default branch, `main`. Move leftover manual checks to the open "Staging checks" issue first.
+- **Specs:** a spec is an issue labelled `spec`; it stays a closed issue when finished. The files in `project-os/specs/` and `project-os/tickets/` are history.
+- **Public repo:** nothing with secrets, keys, account IDs, customer data or an unfixed security hole goes in an issue. An unfixed security hole goes in a private GitHub security advisory, not in a file of this public repo either (ADR-176).
+- **Gates:** a migration to the shared database (ADR-081) and a merge to `staging` need King Rezi's direct permission in chat.
 - **Order of reading:** `AGENTS.md`, then the issue, then the spec file it links.
 
 ## Conventions

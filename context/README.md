@@ -48,7 +48,7 @@ context/
 
 ## How to use (agent)
 
-1. Read `../AGENTS.md` and the Snapshot in `../project-os/PROJECT_STATE.md` first. If you are going to work a task: pick an open GitHub Issue (ADR-172); for a legacy row, continue to `../project-os/AVAILABLE_TICKETS.md` and stop there to choose an ID, then open only that ticket's section in `tickets/vXX-*.md`.
+1. Read `../AGENTS.md` and the Snapshot in `../project-os/PROJECT_STATE.md` first. If you are going to work a task: pick an open GitHub Issue labelled `ready-for-agent` (ADR-172, ADR-176). For the history of an old T-NNN, open only that ticket's section in `tickets/`.
 2. Open **one or two** `ctx-*` files relevant to the task (see the mapping table in `.claude/skills/project-os-navigator/SKILL.md`).
 3. Follow the links to the baseline; read the source document before changing code or making a material decision.
 4. Do not duplicate progress status in `context/` files; where status and ticket state live is defined in `../project-os/PROJECT_RULES.md` § Documentation Governance.
