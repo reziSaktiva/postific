@@ -1,4 +1,4 @@
-import type { ConnectedAccountId } from "@postific/shared";
+import { SocialPlatform, type ConnectedAccountId } from "@postific/shared";
 
 import type {
   AnalyticsDayRange,
@@ -113,6 +113,19 @@ export function buildRangeMetricsResult(
   );
 
   return { totals: toMetricTotals(sums.metricRows, sums), channels };
+}
+
+/**
+ * A post's stored number as it may be shown. An Instagram row stores 0 when no
+ * views were reported (T-366), so that 0 is "No data yet", not a count.
+ */
+export function reportedImpressions(
+  platform: SocialPlatform,
+  impressions: number | null,
+): number | null {
+  return platform === SocialPlatform.Instagram && impressions === 0
+    ? null
+    : impressions;
 }
 
 /** "YYYY-MM-DD" of the UTC day a stored follower row belongs to. */

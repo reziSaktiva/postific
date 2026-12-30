@@ -4,6 +4,7 @@ import {
   asConnectedAccountId,
   asPostId,
 } from "@postific/shared";
+import { reportedImpressions } from "@/domains/analytics";
 import {
   checkCustomDateRange,
   getAllowedContentFormats,
@@ -397,7 +398,10 @@ const getAnalytics: McpToolDefinition = {
             post.metrics?.map((metric) => ({
               accountId: metric.connectedAccountId,
               platform: metric.platform,
-              impressions: metric.impressions,
+              impressions: reportedImpressions(
+                metric.platform,
+                metric.impressions,
+              ),
               reach: metric.reach,
               likes: metric.likes,
               comments: metric.comments,

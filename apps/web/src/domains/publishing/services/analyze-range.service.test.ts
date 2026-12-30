@@ -505,6 +505,45 @@ describe("AnalyzeRangeService.getAnalyzeRange", () => {
     });
   });
 
+  // T-366: the stored column cannot hold "not reported", so it is 0.
+  it("has no views, never 0, on an Instagram post row without a reported number", async () => {
+    const row = {
+      contentFormat: "post",
+      caption: "hello",
+      publishedAt: new Date("2026-12-01T05:00:00Z"),
+      reach: 10,
+      impressions: 0,
+      likes: 3,
+      comments: 1,
+      engagementRate: 0.04,
+    };
+    const h = createHarness({
+      counts: () => [],
+      metrics: {
+        current: buildRangeMetricsResult([]),
+        previous: buildRangeMetricsResult([]),
+      },
+      postRows: [
+        {
+          ...row,
+          postId: asPostId("p1"),
+          connectedAccountId: IG,
+          platform: SocialPlatform.Instagram,
+        },
+        {
+          ...row,
+          postId: asPostId("p2"),
+          connectedAccountId: FB,
+          platform: SocialPlatform.Facebook,
+        },
+      ],
+    });
+
+    const { posts } = await run(h);
+
+    expect(posts.map((post) => post.impressions)).toEqual([null, 0]);
+  });
+
   it("passes on whether the post rows were capped, and says so when they were", async () => {
     const metrics = {
       current: buildRangeMetricsResult([]),
