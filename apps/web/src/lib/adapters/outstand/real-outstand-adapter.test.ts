@@ -2210,15 +2210,78 @@ describe("RealOutstandAdapter.importPosts / fetchImportJobStatus (T-112)", () =>
     });
     expect(fetchImpl).toHaveBeenCalledTimes(2);
     const [secondUrl] = fetchImpl.mock.calls[1];
-    // Code review PR #149 — `GET /v1/posts` sekarang disempitkan dengan
-    // `created_after`/`created_before` dari `since`/`until` JOB ini (bukan
-    // hanya `social_account_id`+`limit` seperti sebelumnya), supaya hasil
-    // tidak match post lain di akun yang sama di luar rentang job ini.
+    // Bounded below by the job's `since` only; an upper bound at `until`
+    // hides the posts this job created (issue #342).
     expect(secondUrl).toBe(
       "https://api.outstand.so/v1/posts?social_account_id=acc-ig-1&limit=100&offset=0" +
-        "&created_after=2026-07-10T00%3A00%3A00.000Z" +
-        "&created_before=2026-10-08T00%3A00%3A00.000Z",
+        "&created_after=2026-07-10T00%3A00%3A00.000Z",
     );
+  });
+
+  it("fetchImportJobStatus returns posts Outstand creates while the job runs, after the job's until (issue #342)", async () => {
+    const until = "2026-12-29T01:00:00.000Z";
+    const storedPosts = [
+      { id: "before-window", createdAt: "2026-12-27T00:00:00.000Z" },
+      { id: "created-by-this-job", createdAt: "2026-12-29T01:00:04.000Z" },
+    ];
+    // Applies the created_after/created_before filters like Outstand does.
+    const fetchImpl = vi.fn(async (input: string | URL | Request) => {
+      const url = new URL(String(input));
+      if (url.pathname.includes("/imports/")) {
+        return jsonResponse(200, {
+          success: true,
+          data: {
+            id: "import-job-1",
+            status: "completed",
+            since: "2026-12-28T01:00:00.000Z",
+            until,
+            imported: 1,
+            skipped: 0,
+            failed: 0,
+            error: null,
+          },
+        });
+      }
+      const after = url.searchParams.get("created_after");
+      const before = url.searchParams.get("created_before");
+      const matching = storedPosts.filter(
+        ({ createdAt }) =>
+          (!after || createdAt >= after) && (!before || createdAt <= before),
+      );
+      return jsonResponse(200, {
+        success: true,
+        data: matching.map(({ id }) => ({
+          id,
+          containers: [{ id: `c-${id}`, content: "x", media: [] }],
+          socialAccounts: [
+            {
+              id: "acc-ig-1",
+              status: "published",
+              platformPostId: `ig-${id}`,
+              platformPostUrl: null,
+              publishedAt: "2026-12-28T12:00:00.000Z",
+            },
+          ],
+        })),
+        pagination: {
+          limit: 100,
+          offset: 0,
+          total: matching.length,
+          count: matching.length,
+        },
+      });
+    });
+    const adapter = buildAdapter(fetchImpl);
+
+    const result = await adapter.fetchImportJobStatus(
+      "acc-ig-1",
+      "import-job-1",
+    );
+
+    expect(result.status).toBe("completed");
+    expect(result.posts.map((post) => post.outstandPostId)).toEqual([
+      "created-by-this-job",
+    ]);
   });
 
   it("fetchImportJobStatus paginates GET /v1/posts in pages of max 100 when the job reports more than 100 posts (T-141/KI-101)", async () => {
@@ -2285,9 +2348,7 @@ describe("RealOutstandAdapter.importPosts / fetchImportJobStatus (T-112)", () =>
     expect(result.posts).toHaveLength(230);
     expect(result.posts[229]?.platformPostId).toBe("ig-post-229");
     expect(fetchImpl).toHaveBeenCalledTimes(4);
-    const range =
-      "&created_after=2026-07-10T00%3A00%3A00.000Z" +
-      "&created_before=2026-10-08T00%3A00%3A00.000Z";
+    const range = "&created_after=2026-07-10T00%3A00%3A00.000Z";
     expect(fetchImpl.mock.calls[1][0]).toBe(
       `https://api.outstand.so/v1/posts?social_account_id=acc-ig-1&limit=100&offset=0${range}`,
     );

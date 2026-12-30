@@ -1764,22 +1764,21 @@ export function createRealOutstandAdapter(
      *    diamandemen dari `(importJobId)` jadi
      *    `(outstandAccountId, importJobId)`, ADR-123).
      * 2. Kalau status real API `completed`/`partial` → `GET /v1/posts?
-     *    social_account_id={outstandAccountId}&created_after=...&
-     *    created_before=...` untuk data post sesungguhnya (endpoint status
-     *    TIDAK membawanya, hanya angka ringkasan). `created_after`/
-     *    `created_before` diisi dari `since`/`until` JOB ini (bukan
-     *    `since`/`until` request terakhir ke `importPosts` — job bisa jadi
-     *    lebih lama, lihat `pollImportJobStatus`) — diverifikasi ADA di
-     *    OpenAPI spec resmi (`api.outstand.so/v1/posts/openapi.json`,
-     *    param `created_after`/`created_before`, bukan `since`/`until`).
+     *    social_account_id={outstandAccountId}&created_after=...` untuk
+     *    data post sesungguhnya (endpoint status TIDAK membawanya, hanya
+     *    angka ringkasan). `created_after` diisi dari `since` JOB ini.
+     *    `created_before` is NOT sent (issue #342): Outstand creates the
+     *    imported posts while the job runs, after the job's `until`, so an
+     *    upper bound leaves out exactly the posts this job imported. Posts
+     *    already stored are skipped by `upsertImportedPosts`.
      *    **Catatan jujur:** ini filter berdasar WAKTU DIBUAT di Outstand,
      *    bukan `publishedAt` platform — tidak dijamin 100% berkorelasi
      *    dengan post yang SPESIFIK ditarik job ini (tidak ada `importJobId`
      *    sebagai filter query di endpoint ini), tapi jauh mempersempit
      *    risiko dibanding tanpa filter waktu sama sekali (lihat code
      *    review PR #149: sebelumnya HANYA `social_account_id` + `limit`,
-     *    beresiko match post lain di akun yang sama kalau ada aktivitas di
-     *    luar rentang job ini). Hasil dipaginasi (T-141/T-143.2, limit 100
+     *    beresiko match post lain di akun yang sama kalau ada aktivitas
+     *    sebelum `since` job ini). Hasil dipaginasi (T-141/T-143.2, limit 100
      *    per halaman) sampai `pagination.total` tercapai — BUKAN lagi
      *    dibatasi `imported + skipped` job (angka itu bisa 0/0 dan dulu
      *    jatuh ke 100, memotong hasil). Angka `imported`/`skipped`/`failed`
@@ -1880,18 +1879,15 @@ export function createRealOutstandAdapter(
       const fallbackPublishedAt = until ?? since ?? new Date();
 
       // T-141/KI-101 — paginasi lewat `fetchAllPostsPages` (limit maks 100
-      // per halaman). Batas berhenti adalah `pagination.total` (post di
-      // rentang job ini), BUKAN `imported + skipped` dari job.
+      // per halaman). Batas berhenti adalah `pagination.total` (post yang
+      // dibuat sejak `since` job ini), BUKAN `imported + skipped` dari job.
       const { rows: rawPosts, complete } = await fetchAllPostsPages(
         client,
         outstandAccountId,
-        // Code review PR #149 — persempit hasil ke rentang waktu job
-        // ini (lihat catatan "jujur" di docstring method ini), bukan
-        // hanya mengandalkan `social_account_id`.
-        {
-          ...(since ? { created_after: since.toISOString() } : {}),
-          ...(until ? { created_before: until.toISOString() } : {}),
-        },
+        // No `created_before`: Outstand creates the imported posts after the
+        // job's `until`, so that filter hid them until the next daily run
+        // (issue #342).
+        since ? { created_after: since.toISOString() } : {},
         `fetchImportJobStatus: job "${importJobId}" (account ${outstandAccountId})`,
       );
 
