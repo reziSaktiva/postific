@@ -13,12 +13,20 @@ export function formatPublishDateTime(
   timeZone: string,
   month: "short" | "long" = "short",
 ): string {
-  const day = getZonedFormatter(
+  return `${formatPublishDay(date, timeZone, month)} ${formatPublishTime(date, timeZone)}`;
+}
+
+/** Day of a post, e.g. "12 Dec 2026". */
+export function formatPublishDay(
+  date: Date,
+  timeZone: string,
+  month: "short" | "long" = "short",
+): string {
+  return getZonedFormatter(
     "en-GB",
     { day: "numeric", month, year: "numeric" },
     timeZone,
   ).format(date);
-  return `${day} ${formatPublishTime(date, timeZone)}`;
 }
 
 /** Time of a post on the Publish page, HH:mm (24 h, ":"), as the Calendar chips. */
