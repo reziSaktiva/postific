@@ -612,7 +612,36 @@ describe("Editor, media, dan blok jaringan (T-202)", () => {
     expect(screen.queryByText(/ADR-/)).toBeNull();
   });
 
-  it("T-202.5 banner lintas jaringan di atas editor: lebih dari satu akun Pinterest dan Story dengan caption", async () => {
+  it("T-202.5 cross-network banner above the settings: Story with a filled caption", async () => {
+    const user = await renderCreate();
+    await pickAccounts(
+      user,
+      "Choose Instagram kopi_ig",
+      "Choose Pinterest kopi-pin",
+    );
+    const instagram = accordionTriggers().find((t) =>
+      /kopi_ig/.test(t.textContent ?? ""),
+    )!;
+    if (instagram.getAttribute("aria-expanded") !== "true") {
+      await user.click(instagram);
+    }
+    await user.click(screen.getByRole("radio", { name: "Story" }));
+    const banner = () =>
+      screen.queryByText(/^A Story can't be combined with other targets/);
+    expect(banner()).toBeNull();
+
+    await user.type(screen.getByLabelText("Caption"), "Kopi susu");
+    await waitFor(() => expect(banner()).toBeTruthy());
+    const heading = screen.getByRole("heading", {
+      name: "Settings per network",
+    });
+    expect(
+      banner()!.compareDocumentPosition(heading) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("T-202.5 banner lintas jaringan di atas editor: lebih dari satu akun Pinterest", async () => {
     const SECOND_PIN = {
       id: "pin2",
       platform: SocialPlatform.Pinterest,
