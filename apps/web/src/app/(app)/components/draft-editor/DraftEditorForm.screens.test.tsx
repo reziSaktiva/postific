@@ -166,6 +166,14 @@ async function pickAccounts(
   await user.keyboard("{Escape}");
 }
 
+// Cross-network banners sit above the editor, so above its first field.
+function expectAboveEditor(banner: HTMLElement) {
+  expect(
+    banner.compareDocumentPosition(screen.getByLabelText("Caption")) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+}
+
 describe("Baris channel (T-201)", () => {
   it("T-201.1 popover: pencarian, Pilih semua, daftar dengan status koneksi, tautan Connect account", async () => {
     const user = await renderCreate();
@@ -612,7 +620,7 @@ describe("Editor, media, dan blok jaringan (T-202)", () => {
     expect(screen.queryByText(/ADR-/)).toBeNull();
   });
 
-  it("T-202.5 cross-network banner above the settings: Story with a filled caption", async () => {
+  it("T-202.5 cross-network banner above the editor: Story with a filled caption", async () => {
     const user = await renderCreate();
     await pickAccounts(
       user,
@@ -632,16 +640,10 @@ describe("Editor, media, dan blok jaringan (T-202)", () => {
 
     await user.type(screen.getByLabelText("Caption"), "Kopi susu");
     await waitFor(() => expect(banner()).toBeTruthy());
-    const heading = screen.getByRole("heading", {
-      name: "Settings per network",
-    });
-    expect(
-      banner()!.compareDocumentPosition(heading) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    expectAboveEditor(banner()!);
   });
 
-  it("T-202.5 banner lintas jaringan di atas editor: lebih dari satu akun Pinterest", async () => {
+  it("T-202.5 cross-network banner above the editor: more than one Pinterest account", async () => {
     const SECOND_PIN = {
       id: "pin2",
       platform: SocialPlatform.Pinterest,
@@ -668,17 +670,11 @@ describe("Editor, media, dan blok jaringan (T-202)", () => {
         ),
       ).toBe(true),
     );
-    // Banner lintas jaringan ada sebelum judul "Settings per network".
-    const banner = alerts().find((el) =>
-      /one Pinterest account/i.test(el.textContent ?? ""),
-    )!;
-    const heading = screen.getByRole("heading", {
-      name: "Settings per network",
-    });
-    expect(
-      banner.compareDocumentPosition(heading) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    expectAboveEditor(
+      alerts().find((el) =>
+        /one Pinterest account/i.test(el.textContent ?? ""),
+      )!,
+    );
   });
 });
 
