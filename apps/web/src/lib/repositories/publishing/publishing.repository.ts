@@ -853,6 +853,16 @@ export const publishingRepository: IPublishingRepository = {
           OR: [
             { scheduledAt: { gte: from, lte: to } },
             { publishedAt: { gte: from, lte: to } },
+            // #423: a published post can lack a publish date (the platform
+            // has not reported it); Calendar places it by its last update.
+            {
+              scheduledAt: null,
+              publishedAt: null,
+              status: {
+                in: [ContentStatus.Published, ContentStatus.Imported],
+              },
+              updatedAt: { gte: from, lte: to },
+            },
           ],
         },
         include: {

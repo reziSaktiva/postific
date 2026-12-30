@@ -1,3 +1,5 @@
+import { ContentStatus } from "@postific/shared";
+
 import type { CalendarItemRecord } from "../repositories/publishing.repository";
 
 /**
@@ -6,7 +8,8 @@ import type { CalendarItemRecord } from "../repositories/publishing.repository";
  * `scheduledAt` didahulukan (post Scheduled/Failed masih membawa jadwal
  * aslinya), fallback ke `publishedAt` (post yang dipublish langsung lewat
  * Publish Now tanpa pernah melalui status Scheduled — lihat
- * `publishNow` di repository Prisma, tidak mengisi `scheduledAt`).
+ * `publishNow` di repository Prisma, tidak mengisi `scheduledAt`). Post
+ * terbit yang belum punya tanggal dari platform memakai `updatedAt` (#423).
  *
  * Post tanpa `scheduledAt` maupun `publishedAt` (Draft/InReview/
  * ReadyToSchedule — lihat catatan gap di `CalendarItemRecord`) tidak
@@ -16,7 +19,13 @@ import type { CalendarItemRecord } from "../repositories/publishing.repository";
  * kalau suatu saat dipanggil di luar hasil query berrentang.
  */
 export function effectiveCalendarDate(item: CalendarItemRecord): Date {
-  return item.scheduledAt ?? item.publishedAt ?? item.createdAt;
+  const date = item.scheduledAt ?? item.publishedAt;
+  if (date) return date;
+  // #423: published but the platform gave no date yet: last update.
+  const published =
+    item.status === ContentStatus.Published ||
+    item.status === ContentStatus.Imported;
+  return published ? item.updatedAt : item.createdAt;
 }
 
 /**

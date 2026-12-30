@@ -9,6 +9,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const updateTarget = vi.fn();
 const updatePosts = vi.fn();
+const findPosts = vi.fn();
 
 vi.mock("@/lib/prisma/with-current-user", () => ({
   withCurrentUser: async (
@@ -17,7 +18,7 @@ vi.mock("@/lib/prisma/with-current-user", () => ({
   ) =>
     fn({
       publishingPostTarget: { update: updateTarget },
-      publishingPost: { updateMany: updatePosts },
+      publishingPost: { updateMany: updatePosts, findMany: findPosts },
     }),
 }));
 vi.mock("@/lib/prisma/client", () => ({ prisma: {} }));
@@ -31,6 +32,7 @@ const publishedAt = new Date("2026-11-03T01:10:00Z");
 beforeEach(() => {
   updateTarget.mockReset().mockResolvedValue({ postId: "p1" });
   updatePosts.mockReset();
+  findPosts.mockReset().mockResolvedValue([]);
 });
 
 describe("publish date of a post (#423)", () => {
@@ -72,6 +74,25 @@ describe("publish date of a post (#423)", () => {
 
     expect(updatePosts.mock.calls[0][0].data).toEqual({
       status: ContentStatus.Published,
+    });
+  });
+});
+
+describe("Calendar without a publish date (#423)", () => {
+  it("also lists published posts with no date, by their last update", async () => {
+    const from = new Date("2026-11-01T00:00:00Z");
+    const to = new Date("2026-11-30T23:59:59Z");
+
+    await publishingRepository.listCalendarPosts(
+      { workspaceId: asWorkspaceId("w1"), from, to },
+      userId,
+    );
+
+    expect(findPosts.mock.calls[0][0].where.OR).toContainEqual({
+      scheduledAt: null,
+      publishedAt: null,
+      status: { in: [ContentStatus.Published, ContentStatus.Imported] },
+      updatedAt: { gte: from, lte: to },
     });
   });
 });
