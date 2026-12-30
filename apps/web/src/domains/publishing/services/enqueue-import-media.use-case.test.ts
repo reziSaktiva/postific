@@ -63,7 +63,7 @@ describe("EnqueueImportMediaUseCase (T-230)", () => {
     expect(scheduleJob).not.toHaveBeenCalled();
   });
 
-  it("meminta paling banyak 200 target per pemanggilan", async () => {
+  it("mengantrikan seluruh hasil satu import (1000 posting) sekaligus, sebelum link platformnya kedaluwarsa (#421)", async () => {
     const { repository, scheduler, list } = setup([]);
     await new EnqueueImportMediaUseCase(
       repository,
@@ -74,7 +74,7 @@ describe("EnqueueImportMediaUseCase (T-230)", () => {
       actingUserId,
     });
     expect(list).toHaveBeenCalledWith(
-      { workspaceId, connectedAccountId, limit: 200 },
+      { workspaceId, connectedAccountId, limit: 1000 },
       actingUserId,
     );
   });

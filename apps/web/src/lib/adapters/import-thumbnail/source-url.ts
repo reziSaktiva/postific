@@ -10,6 +10,8 @@ const ALLOWED_HOST_SUFFIXES = [
   ".tiktokcdn.com",
   ".tiktokcdn-us.com",
   ".tiktokcdn-eu.com",
+  // Thumbnail YouTube (`i.ytimg.com`, `i9.ytimg.com`), #421.
+  ".ytimg.com",
 ];
 
 export function isAllowedThumbnailSource(rawUrl: string): boolean {

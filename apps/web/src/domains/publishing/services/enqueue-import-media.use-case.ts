@@ -6,8 +6,12 @@ import {
   IMPORT_MEDIA_JOB_TYPE,
 } from "./import-media-job-handler";
 
-/** Batas target yang diantrikan per pemanggilan, agar import pertama (1000 posting) tidak membanjiri `background_jobs` sekaligus; sisanya terambil pada pemanggilan berikutnya. */
-const MAX_TARGETS_PER_ENQUEUE = 200;
+/**
+ * Batas target per pemanggilan: sama dengan batas satu import (1000 posting).
+ * Lebih kecil dari itu berarti sisanya menunggu import harian berikutnya, dan
+ * link CDN yang berumur di bawah sehari sudah mati saat gilirannya tiba (#421).
+ */
+const MAX_TARGETS_PER_ENQUEUE = 1000;
 
 export interface BackfillAccount {
   workspaceId: WorkspaceId;
