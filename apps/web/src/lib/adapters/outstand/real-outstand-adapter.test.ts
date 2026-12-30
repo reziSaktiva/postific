@@ -2218,6 +2218,55 @@ describe("RealOutstandAdapter.importPosts / fetchImportJobStatus (T-112)", () =>
     );
   });
 
+  it("fetchImportJobStatus stores no publish date when the platform gives none (#423)", async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse(200, {
+          success: true,
+          data: {
+            status: "completed",
+            since: "2026-07-01T00:00:00.000Z",
+            until: "2026-08-02T00:00:00.000Z",
+            imported: 1,
+            skipped: 0,
+            failed: 0,
+            error: null,
+          },
+        }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse(200, {
+          success: true,
+          data: [
+            {
+              id: "post-1",
+              containers: [{ id: "c1", content: "No date", media: [] }],
+              socialAccounts: [
+                {
+                  id: "acc-ig-1",
+                  status: "published",
+                  platformPostId: "ig-post-1",
+                  publishedAt: null,
+                },
+              ],
+            },
+          ],
+          pagination: { limit: 100, offset: 0, total: 1, count: 1 },
+        }),
+      );
+
+    const result = await buildAdapter(fetchImpl).fetchImportJobStatus(
+      "acc-ig-1",
+      "import-job-1",
+    );
+
+    expect(result).toMatchObject({
+      status: "completed",
+      posts: [{ platformPostId: "ig-post-1", publishedAt: null }],
+    });
+  });
+
   it("fetchImportJobStatus returns posts Outstand creates while the job runs, after the job's until (issue #342)", async () => {
     const until = "2026-12-29T01:00:00.000Z";
     const storedPosts = [

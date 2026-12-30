@@ -186,7 +186,11 @@ describe("publishingRepository thumbnail posting impor (T-230)", () => {
       platformOptions: null,
       thumbnailStoragePath: "w1/imports/t1.webp",
       thumbnailKind: "video_poster",
-      post: { caption: "c", mediaIds: [] },
+      post: {
+        caption: "c",
+        mediaIds: [],
+        publishedAt: new Date("2026-11-03T01:10:00Z"),
+      },
     });
     const ok = await publishingRepository.findPostSnapshotForEngagement(
       { workspaceId, postId: "p1" as never, connectedAccountId },
@@ -196,6 +200,7 @@ describe("publishingRepository thumbnail posting impor (T-230)", () => {
       thumbnailStoragePath: "w1/imports/t1.webp",
       thumbnailKind: "video_poster",
       externalMediaUrl: null,
+      publishedAt: new Date("2026-11-03T01:10:00Z"),
     });
 
     findFirst.mockResolvedValue({

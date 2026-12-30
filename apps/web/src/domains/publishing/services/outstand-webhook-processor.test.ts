@@ -229,6 +229,7 @@ describe("OutstandWebhookProcessor — post.published / post.error", () => {
       expect.objectContaining({
         postTargetId: POST_TARGET_ID_A,
         status: "published",
+        publishedAt: new Date(0),
       }),
       AUTHOR_ID,
     );

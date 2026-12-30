@@ -5,6 +5,7 @@ import {
   attachStoredThumbnailToP1,
   cleanupEngageFixtures,
   seedEngageFixtures,
+  seedExtraEngagePosts,
   type EngageSeed,
 } from "./support/seed-engage-db";
 
@@ -149,6 +150,10 @@ test("daftar posting, komentar posting terpilih, dan post asal", async ({
   await expect
     .poll(() => visibleCommentOrder(page))
     .toEqual(["c1", "c2", "c3"]);
+  // #423: publish date and time on the card above the comments.
+  await expect(
+    page.getByText(/^\d{1,2} \w{3,4} \d{4} · \d{2}:\d{2} \S+$/),
+  ).toBeVisible();
   await expect(page.getByRole("link", { name: "Open post" })).toHaveAttribute(
     "href",
     seed.p1Url,
@@ -521,4 +526,49 @@ test("T-230: thumbnail tersimpan (signed URL Storage) tampil, mengalahkan URL ek
       timeout: 15_000,
     })
     .toBeGreaterThan(0);
+});
+
+/** #357: list cards whose content is taller than the card, so it is cut off. */
+async function cutOffCards(page: Page): Promise<number> {
+  return page
+    .locator("[data-slot=card]")
+    .filter({ has: page.getByRole("progressbar") })
+    .evaluateAll(
+      (cards) =>
+        cards.filter((el) => el.scrollHeight - el.clientHeight > 1).length,
+    );
+}
+
+test("#357: post cards keep their height in a full list", async ({ page }) => {
+  const captions = await seedExtraEngagePosts(seed, 12);
+
+  for (const viewport of [
+    { width: 375, height: 812 },
+    { width: 1280, height: 500 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await openEngage(page);
+    const last = card(page, captions[captions.length - 1]);
+    await expect(last).toBeAttached();
+
+    // The list must be full (it scrolls), otherwise nothing could shrink.
+    const scrolls = await last.evaluate((el) => {
+      const list = el.parentElement!;
+      return list.scrollHeight > list.clientHeight;
+    });
+    expect(scrolls).toBe(true);
+    expect(await cutOffCards(page)).toBe(0);
+  }
+
+  // #423: the date fits on a narrow screen.
+  await page.setViewportSize({ width: 375, height: 812 });
+  // Narrow screen: opening a post hides the list, so no `selectPost` here.
+  await card(page, seed.captions.p1).getByRole("button").click();
+  await expect(page.getByRole("link", { name: "Open post" })).toBeVisible();
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
 });

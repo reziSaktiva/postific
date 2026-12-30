@@ -1,7 +1,10 @@
 import { asPostId, ContentStatus, PostCreatedVia } from "@postific/shared";
 import { describe, expect, it } from "vitest";
 import type { CalendarItemRecord } from "../repositories/publishing.repository";
-import { sortCalendarItemsByEffectiveDate } from "./sort-calendar-items";
+import {
+  effectiveCalendarDate,
+  sortCalendarItemsByEffectiveDate,
+} from "./sort-calendar-items";
 
 function createCalendarItem(
   overrides: Partial<CalendarItemRecord> = {},
@@ -95,5 +98,34 @@ describe("sortCalendarItemsByEffectiveDate", () => {
     sortCalendarItemsByEffectiveDate(items);
 
     expect(items).toEqual(original);
+  });
+});
+
+describe("effectiveCalendarDate without a publish date (#423)", () => {
+  const updatedAt = new Date("2026-07-20T08:00:00Z");
+
+  it.each([ContentStatus.Published, ContentStatus.Imported])(
+    "places a %s post by its last update",
+    (status) => {
+      const item = createCalendarItem({
+        status,
+        scheduledAt: null,
+        publishedAt: null,
+        updatedAt,
+      });
+
+      expect(effectiveCalendarDate(item)).toEqual(updatedAt);
+    },
+  );
+
+  it("keeps the creation date for a post that is not published", () => {
+    const item = createCalendarItem({
+      status: ContentStatus.Draft,
+      scheduledAt: null,
+      publishedAt: null,
+      updatedAt,
+    });
+
+    expect(effectiveCalendarDate(item)).toEqual(item.createdAt);
   });
 });

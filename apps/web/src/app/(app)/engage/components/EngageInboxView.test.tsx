@@ -1420,3 +1420,31 @@ describe("the account's own comment (T-368)", () => {
     ).toEqual(["Reply"]);
   });
 });
+
+describe("PostPreviewCard publish date (#423)", () => {
+  function withPublishedAt(publishedAt: Date | null) {
+    const first = GROUPS[0];
+    return [
+      {
+        ...first,
+        postSnapshot: { ...first.postSnapshot!, publishedAt },
+      },
+    ];
+  }
+
+  it("shows the publish date and time in the user's time zone", async () => {
+    renderView({
+      initialGroups: withPublishedAt(new Date("2026-11-03T01:10:00Z")),
+    });
+    expect(
+      await screen.findByText("3 Nov 2026 · 08:10 WIB", { exact: true }),
+    ).toBeTruthy();
+  });
+
+  it("shows no date when the publish date is unknown", async () => {
+    renderView({ initialGroups: withPublishedAt(null) });
+    await screen.findByText("@maya");
+    expect(screen.queryByText(/WIB/)).toBeNull();
+    expect(screen.queryByText("·", { exact: true })).toBeNull();
+  });
+});

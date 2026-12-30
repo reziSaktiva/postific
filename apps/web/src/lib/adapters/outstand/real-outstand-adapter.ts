@@ -1815,9 +1815,8 @@ export function createRealOutstandAdapter(
      * mengirim >1 container untuk kasus Import). `mediaUrls` = seluruh
      * `containers[].media[].url` digabung satu array datar.
      * `publishedAt` diambil dari field PER-akun (`socialAccounts[].
-     * publishedAt`), fallback ke `since`/`until` job (lalu `new Date()`)
-     * kalau null — konsisten pola `toDateOrNull` fallback di
-     * `fetchComments`. `outstandPostId` = `rawPost.id` (id internal
+     * publishedAt`), lalu `publishedAt` level post; `null` kalau keduanya
+     * kosong (#423: tidak ada tanggal tebakan). `outstandPostId` = `rawPost.id` (id internal
      * Outstand di LEVEL POST, bukan per-akun — field yang sama dipakai
      * path param `GET /v1/posts/{id}` di `fetchPostOutcome`/
      * `fetchComments`) — T-113/KI-090, dibutuhkan supaya
@@ -1875,8 +1874,6 @@ export function createRealOutstandAdapter(
       }
 
       const since = toDateOrNull(job.since);
-      const until = toDateOrNull(job.until);
-      const fallbackPublishedAt = until ?? since ?? new Date();
 
       // T-141/KI-101 — paginasi lewat `fetchAllPostsPages` (limit maks 100
       // per halaman). Batas berhenti adalah `pagination.total` (post yang
@@ -1949,8 +1946,7 @@ export function createRealOutstandAdapter(
           caption,
           publishedAt:
             toDateOrNull(matchedAccount.publishedAt) ??
-            toDateOrNull(rawPost.publishedAt) ??
-            fallbackPublishedAt,
+            toDateOrNull(rawPost.publishedAt),
           platformPostUrl: toStringOrNull(matchedAccount.platformPostUrl),
           mediaUrls,
         });

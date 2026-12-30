@@ -46,6 +46,7 @@ function group(postId: string | null, mediaIds: string[]) {
           caption: "Caption",
           mediaIds: mediaIds.map((id) => asMediaId(id)),
           platformPostUrl: null,
+          publishedAt: new Date("2026-11-03T01:10:00Z"),
         }
       : null,
   };
@@ -98,6 +99,7 @@ describe("loadPostGroupsPage (T-218, T-303)", () => {
     expect(page.groups[0].postSnapshot).toEqual({
       caption: "Caption",
       platformPostUrl: null,
+      publishedAt: new Date("2026-11-03T01:10:00Z"),
       thumbnail: { url: "https://signed.example/m1", type: "image" },
     });
     expect(page.groups[1].postSnapshot?.thumbnail).toBeNull();
