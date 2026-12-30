@@ -327,6 +327,60 @@ export async function seedEngageFixtures(): Promise<EngageSeed> {
 }
 
 /**
+ * #357: extra posts of the run's Instagram account, each with one unread
+ * comment, so the post list is taller than its panel. Call only from the test
+ * that needs them: other tests count on the three posts of the base seed.
+ * `cleanupEngageFixtures` removes them through the same prefix.
+ */
+export async function seedExtraEngagePosts(
+  seed: EngageSeed,
+  count: number,
+): Promise<string[]> {
+  const captions = Array.from(
+    { length: count },
+    (_, i) => `${ENGAGE_PREFIX}${seed.stamp} extra post ${i + 1}`,
+  );
+  await withTx(async (client, { workspaceId, actorId }) => {
+    const account = await client.query<{ id: string }>(
+      `SELECT id FROM workspace_connected_accounts
+        WHERE workspace_id = $1 AND handle = $2`,
+      [workspaceId, seed.accounts.instagram],
+    );
+    const accountId = account.rows[0].id;
+    for (const [i, caption] of captions.entries()) {
+      const post = await client.query<{ id: string }>(
+        `INSERT INTO publishing_posts
+           (workspace_id, author_id, status, caption, published_at, updated_at)
+         VALUES ($1, $2, 'published', $3, now(), now()) RETURNING id`,
+        [workspaceId, actorId, caption],
+      );
+      await client.query(
+        `INSERT INTO publishing_post_targets
+           (post_id, connected_account_id, platform, status, content_format,
+            updated_at)
+         VALUES ($1, $2, 'instagram', 'published', 'post', now())`,
+        [post.rows[0].id, accountId],
+      );
+      await client.query(
+        `INSERT INTO engagement_inbox_items
+           (workspace_id, connected_account_id, platform, external_id,
+            author_handle, content, status, post_id, received_at, updated_at)
+         VALUES ($1, $2, 'instagram', $3, $4, $5, 'unread', $6, now(), now())`,
+        [
+          workspaceId,
+          accountId,
+          `${ENGAGE_PREFIX}${seed.stamp}-extra-${i + 1}`,
+          `@e2e-eng-${seed.stamp}-extra${i + 1}`,
+          `extra comment ${i + 1}`,
+          post.rows[0].id,
+        ],
+      );
+    }
+  });
+  return captions;
+}
+
+/**
  * Hapus semua data semai Engage. Dengan `stamp`: hanya milik run itu. Tanpa
  * `stamp`: sisa berawalan `ENGAGE_PREFIX` yang lebih tua dari `STALE_AFTER`
  * (run lain di DB bersama tidak kehilangan fixture yang sedang dipakai).
