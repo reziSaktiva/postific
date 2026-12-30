@@ -135,7 +135,8 @@ export function NetworkBlocks({
             const isOpen = account.id === activeAccountId;
             return (
               <AccordionItem key={account.id} value={account.id}>
-                <AccordionTrigger className="items-center">
+                {/* min-w-0: tanpa ini tombol selebar teks peringatan dan terpotong kartu. */}
+                <AccordionTrigger className="min-w-0 items-center">
                   <NetworkBlockSummary
                     account={account}
                     format={formatOf(account)}
