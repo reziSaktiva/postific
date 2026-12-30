@@ -1409,7 +1409,9 @@ export const publishingRepository: IPublishingRepository = {
           platformOptions: true,
           thumbnailStoragePath: true,
           thumbnailKind: true,
-          post: { select: { caption: true, mediaIds: true } },
+          post: {
+            select: { caption: true, mediaIds: true, publishedAt: true },
+          },
         },
       }),
     );
@@ -1420,6 +1422,7 @@ export const publishingRepository: IPublishingRepository = {
       caption: target.post.caption,
       mediaIds: target.post.mediaIds.map((id) => asMediaId(id)),
       platformPostUrl: target.platformPostUrl,
+      publishedAt: target.post.publishedAt,
       externalMediaUrl: firstExternalMediaUrl(target.platformOptions),
       thumbnailStoragePath: target.thumbnailStoragePath,
       thumbnailKind:

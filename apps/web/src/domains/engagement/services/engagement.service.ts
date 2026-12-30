@@ -81,6 +81,7 @@ interface PublishingPostReferencePort {
     caption: string;
     mediaIds: MediaId[];
     platformPostUrl: string | null;
+    publishedAt?: Date | null;
     externalMediaUrl?: string | null;
     thumbnailStoragePath?: string | null;
     thumbnailKind?: "image" | "video_poster" | null;
@@ -138,6 +139,8 @@ export interface InboxItemPostSnapshot {
   caption: string;
   mediaIds: MediaId[];
   platformPostUrl: string | null;
+  /** #423: publish time of the post; `null` or absent when unknown. */
+  publishedAt?: Date | null;
   externalMediaUrl?: string | null;
   /** T-230: thumbnail tersimpan posting impor (path di bucket `media`); diutamakan atas `externalMediaUrl`. */
   thumbnailStoragePath?: string | null;

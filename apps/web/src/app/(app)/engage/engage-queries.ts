@@ -138,6 +138,7 @@ export async function loadPostGroupsPage(
         ? {
             caption: postSnapshot.caption,
             platformPostUrl: postSnapshot.platformPostUrl,
+            publishedAt: postSnapshot.publishedAt ?? null,
             thumbnail: resolveSnapshotThumbnail(
               postSnapshot,
               thumbnailByMediaId,

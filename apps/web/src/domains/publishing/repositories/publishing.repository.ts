@@ -1537,6 +1537,8 @@ export interface PostSnapshotForEngagementRecord {
   caption: string;
   mediaIds: MediaId[];
   platformPostUrl: string | null;
+  /** #423: publish time of the post; `null` when unknown. */
+  publishedAt: Date | null;
   /**
    * T-227: URL media pertama dari `platformOptions.mediaUrls` target (posting
    * hasil Import tidak punya `mediaIds`). URL CDN platform, bisa kedaluwarsa;

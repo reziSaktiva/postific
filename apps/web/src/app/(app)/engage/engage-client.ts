@@ -71,6 +71,10 @@ function nullableDate(value: unknown): Date | null {
 function reviveGroup(group: InboxPostGroupDto): InboxPostGroupDto {
   return {
     ...group,
+    postSnapshot: group.postSnapshot && {
+      ...group.postSnapshot,
+      publishedAt: nullableDate(group.postSnapshot.publishedAt),
+    },
     latestReceivedAt: nullableDate(group.latestReceivedAt),
     oldestReceivedAt: nullableDate(group.oldestReceivedAt),
   };

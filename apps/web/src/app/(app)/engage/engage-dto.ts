@@ -19,6 +19,8 @@ import type { MediaThumbnailDto } from "@/domains/media";
 export interface InboxPostGroupSnapshotDto {
   caption: string;
   platformPostUrl: string | null;
+  /** #423: `null` when the publish time is unknown. */
+  publishedAt: Date | null;
   thumbnail: MediaThumbnailDto | null;
 }
 
