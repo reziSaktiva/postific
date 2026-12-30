@@ -476,6 +476,51 @@ describe("Editor, media, dan blok jaringan (T-202)", () => {
     ]);
   });
 
+  it("T-202.2 one active account: a chip, a block and the preview picker move together", async () => {
+    const user = await renderCreate();
+    await pickAccounts(
+      user,
+      "Choose Instagram kopi_ig",
+      "Choose Pinterest kopi-pin",
+    );
+    const chip = (name: string) => screen.getByRole("button", { name });
+    const expectActive = (handle: "kopi_ig" | "kopi-pin") => {
+      for (const [name, own] of [
+        ["Show Instagram kopi_ig", "kopi_ig"],
+        ["Show Pinterest kopi-pin", "kopi-pin"],
+      ] as const) {
+        expect(chip(name).getAttribute("aria-pressed")).toBe(
+          String(own === handle),
+        );
+      }
+      const open = accordionTriggers().filter(
+        (t) => t.getAttribute("aria-expanded") === "true",
+      );
+      expect(open).toHaveLength(1);
+      expect(open[0]!.textContent).toContain(handle);
+      expect(
+        within(preview()).getByRole("combobox").getAttribute("aria-label"),
+      ).toContain(handle);
+    };
+
+    await user.click(chip("Show Instagram kopi_ig"));
+    expectActive("kopi_ig");
+
+    await user.click(chip("Show Pinterest kopi-pin"));
+    expectActive("kopi-pin");
+
+    // Opening a block moves the chip and the preview too.
+    await user.click(
+      accordionTriggers().find((t) => t.textContent?.includes("kopi_ig"))!,
+    );
+    expectActive("kopi_ig");
+
+    // So does the preview picker.
+    await user.click(within(preview()).getByRole("combobox"));
+    await user.click(screen.getByRole("option", { name: /kopi-pin/ }));
+    expectActive("kopi-pin");
+  });
+
   it("T-202.5 banner per jaringan di dalam blok: Instagram tanpa media dan Pinterest tanpa board", async () => {
     const user = await renderCreate();
     await pickAccounts(user, "Choose Instagram kopi_ig");
@@ -723,7 +768,7 @@ describe("Pratinjau live (T-203)", () => {
     );
     await user.type(screen.getByLabelText("Caption"), "Satu caption");
     expect(
-      within(preview()).getByLabelText("Instagram post preview"),
+      within(preview()).getByLabelText("Facebook post preview"),
     ).toBeTruthy();
 
     // Radix Select membuka lewat keyboard di jsdom (tanpa pointer capture).
@@ -734,21 +779,21 @@ describe("Pratinjau live (T-203)", () => {
       { key: "Enter" },
     );
     fireEvent.click(
-      await screen.findByRole("option", { name: "Facebook kopi-fb" }),
+      await screen.findByRole("option", { name: "Instagram kopi_ig" }),
     );
     expect(
-      within(preview()).getByLabelText("Facebook post preview"),
+      within(preview()).getByLabelText("Instagram post preview"),
     ).toBeTruthy();
     expect(
-      within(preview()).queryByLabelText("Instagram post preview"),
+      within(preview()).queryByLabelText("Facebook post preview"),
     ).toBeNull();
 
     // Melepas akun aktif: pratinjau jatuh ke akun terpilih yang tersisa.
     await user.click(
-      screen.getByRole("button", { name: "Remove Facebook kopi-fb" }),
+      screen.getByRole("button", { name: "Remove Instagram kopi_ig" }),
     );
     expect(
-      within(preview()).getByLabelText("Instagram post preview"),
+      within(preview()).getByLabelText("Facebook post preview"),
     ).toBeTruthy();
   });
 

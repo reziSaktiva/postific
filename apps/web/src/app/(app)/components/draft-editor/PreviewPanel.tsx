@@ -74,6 +74,8 @@ function PreviewCard({ model }: { model: PostPreviewModel }) {
 export function PreviewPanel({
   selectedAccounts: selectedAccountsInput,
   selectedAccountIds,
+  activeAccountId,
+  onActiveAccountChange,
   formatByAccount,
   caption,
   mediaItems,
@@ -91,6 +93,9 @@ export function PreviewPanel({
    * mengikuti urutan ini; bila tidak, memakai urutan `selectedAccounts`.
    */
   selectedAccountIds?: string[];
+  /** The editor's active account. Without it the picker keeps its own choice. */
+  activeAccountId?: string;
+  onActiveAccountChange?: (accountId: string) => void;
   formatByAccount: Record<string, ContentFormat | undefined>;
   caption: string;
   mediaItems: PreviewMediaInput[];
@@ -108,7 +113,7 @@ export function PreviewPanel({
   );
   const activeId = resolveActivePreviewAccountId(
     selectedAccounts.map((account) => account.id),
-    requestedAccountId,
+    activeAccountId ?? requestedAccountId,
   );
   const activeAccount =
     selectedAccounts.find((account) => account.id === activeId) ?? null;
@@ -138,7 +143,13 @@ export function PreviewPanel({
           ) : null}
         </span>
         {selectedAccounts.length > 1 && activeId ? (
-          <Select value={activeId} onValueChange={setRequestedAccountId}>
+          <Select
+            value={activeId}
+            onValueChange={(accountId) => {
+              setRequestedAccountId(accountId);
+              onActiveAccountChange?.(accountId);
+            }}
+          >
             <SelectTrigger
               className="w-full"
               aria-label={`Previewing account: ${

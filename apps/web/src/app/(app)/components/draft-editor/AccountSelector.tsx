@@ -13,6 +13,8 @@ export function AccountSelector({
   isLoadingAccounts,
   selectedAccountIds,
   lastUsedAccountIds,
+  activeAccountId,
+  onActivateAccount,
   onToggleAccount,
   onSetSelection,
 }: {
@@ -21,6 +23,8 @@ export function AccountSelector({
   selectedAccountIds: string[];
   /** Akun yang dipakai sebelumnya (pintasan "Terakhir dipakai"); sumber datanya belum diputuskan (T-201.2). */
   lastUsedAccountIds?: string[];
+  activeAccountId: string | undefined;
+  onActivateAccount: (accountId: string) => void;
   onToggleAccount: (account: ConnectedAccount, checked: boolean) => void;
   onSetSelection: (nextAccountIds: string[]) => void;
 }) {
@@ -41,6 +45,8 @@ export function AccountSelector({
           accounts={accounts}
           selectedAccountIds={selectedAccountIds}
           lastUsedAccountIds={lastUsedAccountIds}
+          activeAccountId={activeAccountId}
+          onActivateAccount={onActivateAccount}
           onToggleAccount={onToggleAccount}
           onSetSelection={onSetSelection}
         />

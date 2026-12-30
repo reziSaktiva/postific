@@ -51,11 +51,16 @@ export function ChannelRow({
   accounts,
   selectedAccountIds,
   lastUsedAccountIds,
+  activeAccountId,
+  onActivateAccount,
   onToggleAccount,
   onSetSelection,
 }: {
   accounts: ConnectedAccount[];
   selectedAccountIds: string[];
+  /** Account whose settings block and preview are showing; its chip is highlighted. */
+  activeAccountId: string | undefined;
+  onActivateAccount: (accountId: string) => void;
   /** Id akun yang dipakai sebelumnya; kosong atau tidak diisi menyembunyikan pintasan. */
   lastUsedAccountIds?: string[];
   onToggleAccount: (account: ConnectedAccount, checked: boolean) => void;
@@ -95,22 +100,35 @@ export function ChannelRow({
         ? selectedAccounts.map((account) => {
             const isDisconnected =
               getConnectionStatus(account) === "disconnected";
+            const isActive = account.id === activeAccountId;
             return (
               <span
                 key={account.id}
                 data-testid="channel-chip"
                 className={cn(
                   "inline-flex h-9 max-w-full items-center gap-2 rounded-full border bg-input/30 px-1 text-sm",
+                  isActive && "border-ring ring-3 ring-ring/40",
+                  // After the active style, so the warning border stays.
                   isDisconnected && "border-warning",
                 )}
               >
-                <ChannelAvatarBadge
-                  handle={account.handle}
-                  platform={account.platform}
-                />
-                <span className="max-w-40 truncate font-medium">
-                  {account.handle}
-                </span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 min-w-0 gap-2 rounded-full px-0 hover:bg-transparent dark:hover:bg-transparent [&_svg:not([class*='size-'])]:size-2.25"
+                  aria-label={`Show ${PLATFORM_LABEL[account.platform]} ${account.handle}`}
+                  aria-pressed={isActive}
+                  onClick={() => onActivateAccount(account.id)}
+                >
+                  <ChannelAvatarBadge
+                    handle={account.handle}
+                    platform={account.platform}
+                  />
+                  <span className="max-w-40 truncate font-medium">
+                    {account.handle}
+                  </span>
+                </Button>
                 {isDisconnected ? (
                   <span className="text-warning" title="Account disconnected">
                     <HugeiconsIcon

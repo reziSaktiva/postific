@@ -120,6 +120,8 @@ export function DraftEditorForm({
                     selectedAccountIds={form.selectedAccountIds}
                     onToggleAccount={form.toggleAccount}
                     onSetSelection={form.setAccountSelection}
+                    activeAccountId={form.activeAccountId}
+                    onActivateAccount={form.setActiveAccountId}
                     lastUsedAccountIds={form.lastUsedAccountIds}
                   />
                   <FormAlerts
@@ -178,6 +180,8 @@ export function DraftEditorForm({
             placement={showNarrowPreview ? "full" : "side"}
             selectedAccounts={form.selectedAccounts}
             selectedAccountIds={form.selectedAccountIds}
+            activeAccountId={form.activeAccountId}
+            onActiveAccountChange={form.setActiveAccountId}
             formatByAccount={form.formatByAccount}
             caption={form.caption}
             mediaItems={form.mediaItems}
