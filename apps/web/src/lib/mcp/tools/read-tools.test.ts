@@ -516,6 +516,34 @@ describe("get_analytics", () => {
     expect(JSON.stringify(data)).not.toContain("Nama Rahasia");
   });
 
+  it("has no views, never 0, for an Instagram post without a reported number (T-366)", async () => {
+    const metric = {
+      connectedAccountId: ACCOUNT,
+      impressions: 0,
+      fetchedAt: new Date("2026-10-07T00:00:00.000Z"),
+    };
+    const { services } = fakeServices({
+      publishing: {
+        ...fakeServices().services.publishing,
+        getHistoryById: async () =>
+          ({
+            id: POST,
+            status: ContentStatus.Published,
+            metrics: [
+              { ...metric, platform: SocialPlatform.Instagram },
+              { ...metric, platform: SocialPlatform.Facebook },
+            ],
+          }) as never,
+      },
+    });
+
+    const { data } = (await tool("get_analytics").handler(context(services), {
+      postId: POST,
+    })) as { data: { metrics: { impressions: number | null }[] } };
+
+    expect(data.metrics.map((m) => m.impressions)).toEqual([null, 0]);
+  });
+
   it("propagates not found for a post outside this workspace", async () => {
     const { services } = fakeServices({
       publishing: {

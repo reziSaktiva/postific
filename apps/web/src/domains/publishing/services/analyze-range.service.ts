@@ -8,6 +8,7 @@ import {
 
 import {
   RANGE_POST_ROWS_LIMIT,
+  reportedImpressions,
   type AnalyticsDayRange,
   type AnalyticsInstantRange,
   type InstagramRangeExtras,
@@ -584,11 +585,7 @@ export class AnalyzeRangeService {
       caption: row.caption,
       publishedAt: row.publishedAt,
       reach: row.reach,
-      // An Instagram row stores 0 when no views were reported (T-366).
-      impressions:
-        row.platform === SocialPlatform.Instagram && row.impressions === 0
-          ? null
-          : row.impressions,
+      impressions: reportedImpressions(row.platform, row.impressions),
       reactions: row.likes,
       comments: row.comments,
       engagementRate: row.engagementRate,
