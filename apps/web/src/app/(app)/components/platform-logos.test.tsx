@@ -88,6 +88,30 @@ describe("logo resmi platform (T-209.3)", () => {
     }
   });
 
+  it("draws the TikTok and X glyphs black in light mode and white in dark mode, whatever colour the caller passes (issue #418)", () => {
+    for (const platform of [SocialPlatform.TikTok, SocialPlatform.Twitter]) {
+      const svg = renderIcon(platform, 9).querySelector("svg")!;
+      const classes = svg.getAttribute("class")?.split(" ");
+      expect(classes).toContain("text-black");
+      expect(classes).toContain("dark:text-white");
+      // An inline colour would be the same in both modes.
+      expect(svg.style.color).toBe("");
+      cleanup();
+    }
+  });
+
+  it("keeps the caller's colour and classes on the other glyphs and the caller's classes on TikTok (issue #418)", () => {
+    const pinterest = renderIcon(SocialPlatform.Pinterest, 14);
+    expect(pinterest.querySelector("svg")!.style.color).toBe("rgb(18, 52, 86)");
+    cleanup();
+    const { Icon } = PLATFORM_ICON[SocialPlatform.TikTok];
+    const svg = render(
+      <Icon size={14} className="shrink-0" />,
+    ).container.querySelector("svg")!;
+    expect(svg.getAttribute("class")).toContain("shrink-0");
+    expect(svg.getAttribute("width")).toBe("14");
+  });
+
   it("logo dihiasi aria-hidden dan tanpa teks alternatif (dekoratif)", () => {
     const img = renderIcon(SocialPlatform.Facebook, 16).querySelector("img");
     expect(img?.getAttribute("aria-hidden")).toBe("true");
