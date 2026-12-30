@@ -6,7 +6,7 @@ Integrasi Delegasi Subagent ke Alur Kerja Wajib + Pemetaan Domain → Subagent
 
 ### Status
 
-Accepted
+Accepted — Amended by ADR-176 (2026-12-30)
 
 ### Date
 

@@ -360,7 +360,7 @@ Menampung temuan review Ridwan, QA Najwa, dan catatan penulis gelombang 1 yang t
 
 > **Tracker:** GitHub issue #345 (ADR-172). Update status there; this section is frozen until the ticket closes.
 
-`🟡 In Progress (2026-11-03)` · **Mode** HITL (T-189.9) · **Domain** mcp-access, QA · **ADR** ADR-152 (Accepted), ADR-153 (Accepted) · **Spec** S-003 · **Terkait** T-151, T-152, T-154, T-155, T-156, T-157, T-180 · **Depends** deploy `e3c973a1` (PR 227, live 2026-10-30)
+`✅ Closed 2026-12-30; the reason and any follow-up are in issue #345` · **Mode** HITL (T-189.9) · **Domain** mcp-access, QA · **ADR** ADR-152 (Accepted), ADR-153 (Accepted) · **Spec** S-003 · **Terkait** T-151, T-152, T-154, T-155, T-156, T-157, T-180 · **Depends** deploy `e3c973a1` (PR 227, live 2026-10-30)
 
 **Read first:** `project-os/specs/S-003.md` § Behavior 1 · bagian "Not yet proven" di tiket yang dirujuk
 

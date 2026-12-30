@@ -12,7 +12,6 @@ referenced document wins.
 | -------------------------------- | ---------------------------------------------- |
 | Status, phase, milestone, issue  | `project-os/PROJECT_STATE.md`                  |
 | Open tickets, active specs       | GitHub Issues `reziSaktiva/postific` (ADR-172) |
-| Legacy rows, next free T-NNN ID  | `project-os/AVAILABLE_TICKETS.md`              |
 | Finished tickets (history)       | `project-os/tickets/`                          |
 | Finished specs                   | `project-os/specs/`                            |
 | Working rules and governance     | `project-os/PROJECT_RULES.md`                  |
@@ -27,10 +26,9 @@ referenced document wins.
 ## Required at the start of a session
 
 1. Read the **Snapshot** in `project-os/PROJECT_STATE.md` — phase, conversation mode, nearest focus.
-2. When working a ticket: open tickets and active specs are GitHub Issues (ADR-172) — list and pick with `gh issue list -R reziSaktiva/postific` (labels `ready-for-agent` / `ready-for-human`) and read the issue. Only a ticket not yet in Issues (a legacy row in `project-os/AVAILABLE_TICKETS.md`, or a security ticket such as T-312) uses the file route: open `AVAILABLE_TICKETS.md` and stop there to choose an ID. Then open **one** section in the file named by the File column (`tickets/vXX-*.md`, `tickets/known-issues.md` for a ticket born from a Known Issue — ADR-134, `tickets/s004-orchestration-language.md` for S-004, ADR-159, or `tickets/s007-documentation-language.md` for S-007, ADR-164). Code changes only when the ticket already exists (ADR-132). Description follows ADR-131 (docs → spec → ticket → implement).
-   Find a `path:line` for an ID or title with `bun run docs:where <query>` (then read with `offset`/`limit`); check links and counters with `bun run docs:check` (T-186).
-3. **Evaluate subagent delegation** (ADR-063) when the task is code or UI implementation — see the Domain → Subagent map and the trivial-change exception in `project-os/PROJECT_RULES.md` § Working Rules for AI Sessions and `.claude/agents/README.md`.
-   Implementing: `implement` (one ticket) and `implement-spec` (whole spec), only when King Rezi asks (ADR-172); a migration to the shared DB (ADR-081) and a merge to staging still need King Rezi's direct permission in chat. A PR closes its issue (`Closes #N`).
+2. When working a ticket: follow the flow in `project-os/PROJECT_RULES.md` § Working a ticket (Matt Pocock's skills, ADR-176); `/ask-matt` names the skill that fits. Open tickets and specs are GitHub Issues: `gh issue list -R reziSaktiva/postific`. **Build only an issue labelled `ready-for-agent`.** If a decision is missing, stop, ask King Rezi, and save the answer in the issue; without an answer, label it `needs-info`. Code changes only when the ticket already exists (ADR-132).
+   Find a `path:line` for an old ID or title with `bun run docs:where <query>` (then read with `offset`/`limit`); check links and counters with `bun run docs:check` (T-186).
+3. `implement` (one ticket) and `implement-spec` (whole spec) run only when King Rezi asks; a migration to the shared DB (ADR-081) and a merge to staging still need King Rezi's direct permission in chat. After the merge to `staging`, close the issue by hand: `Closes #N` works only for `main` (ADR-176).
 4. Follow the project skill: `.claude/skills/project-os-navigator/SKILL.md` — read cascade, task → document mapping and where each kind of information lives. Session hygiene and skill/subagent housekeeping are in `project-os/PROJECT_RULES.md` § Working Rules for AI Sessions.
 5. For a decision that is not in the baseline yet: follow `.claude/skills/grilling/SKILL.md` (ask in rounds, recommend an answer for each question; vocabulary from `GLOSSARY.md`, decisions in `project-os/decisions/`).
 6. After the work is finished: follow `.claude/skills/work-report-simple/SKILL.md`.
@@ -102,8 +100,8 @@ Detail: `project-os/PROJECT_OVERVIEW.md`, `context/ctx-technical-context.md`, an
 Designer, Elon Backend Engineer, Ridwan Architecture Reviewer, Najwa QA
 Engineer, Gibran Project Manager) are defined in `.claude/agents/*.md` —
 Static Reference, read-only, changed only on an explicit request from King Rezi.
-Usage guidance, orchestration rules, and the Domain → Subagent map are in
-`.claude/agents/README.md`.
+They run only when King Rezi asks, except Neymar, who does all design work
+(ADR-176). Usage guidance is in `.claude/agents/README.md`.
 
 ## Skills (`.claude/skills/`)
 
@@ -116,7 +114,7 @@ under **Working Rules for AI Sessions** § Skills and subagents.
 
 ### Issue tracker
 
-GitHub Issues on `reziSaktiva/postific` (ADR-172). See `docs/agents/issue-tracker.md`.
+GitHub Issues on `reziSaktiva/postific` (ADR-172, ADR-176). See `docs/agents/issue-tracker.md`.
 
 ### Domain docs
 

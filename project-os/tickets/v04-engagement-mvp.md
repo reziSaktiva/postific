@@ -408,7 +408,7 @@ Gelombang tiket T-216 sampai T-222 dan T-224, plus T-223 Deferred. ADR-157 **Acc
 
 | Field | Value |
 | --- | --- |
-| **Status** | 🟡 In Progress (E2E, review, dan QA selesai; T-222.1/.2 belum dicentang; Verified (staging) menunggu HITL) |
+| **Status** | ✅ Closed 2026-12-30; the reason and any follow-up are in issue #356 |
 | **Mode** | AFK untuk E2E, review, dan QA; HITL untuk Verified (staging) |
 | **Domain** | engagement · QA |
 | **Spec** | S-006 |

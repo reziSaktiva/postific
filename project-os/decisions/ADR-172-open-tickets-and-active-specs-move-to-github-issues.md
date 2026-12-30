@@ -6,7 +6,7 @@ Open tickets and active specs move to GitHub Issues; wave-plan and wave-work are
 
 ### Status
 
-**Accepted** (King Rezi approved in chat, 2026-12-21). The 28 open tickets and three active specs (S-010 to S-012) were posted as GitHub Issues #341 to #371 on the same day.
+**Accepted — Amended by ADR-176 (2026-12-30)** (King Rezi approved in chat, 2026-12-21). The 28 open tickets and three active specs (S-010 to S-012) were posted as GitHub Issues #341 to #371 on the same day.
 
 ### Date
 
@@ -34,11 +34,11 @@ The skills King Rezi chose work through an issue tracker. Moving open work there
 
 ### Alternatives Considered
 
-| Option                                    | Why not                                                                  |
-| ----------------------------------------- | ------------------------------------------------------------------------ |
+| Option                                    | Why not                                                                 |
+| ----------------------------------------- | ----------------------------------------------------------------------- |
 | Keep ticket files and adapt Pocock skills | Needs an adapter for blocking links and labels; more custom code to own |
-| Move every ticket and spec, done included | About 350 tickets of history as noise, with no value to agents           |
-| Keep wave-plan and wave-work              | King Rezi chose to replace them                                          |
+| Move every ticket and spec, done included | About 350 tickets of history as noise, with no value to agents          |
+| Keep wave-plan and wave-work              | King Rezi chose to replace them                                         |
 
 ### Risks
 
@@ -48,9 +48,9 @@ The skills King Rezi chose work through an issue tracker. Moving open work there
 
 ### King Rezi's answers
 
-| #   | Question                              | Answer                                       |
-| --- | ------------------------------------- | -------------------------------------------- |
-| Q1  | Tickets to move                       | Not started + in progress, skip security     |
-| Q2  | Where specs live                      | Active specs as issues, finished as files    |
-| Q3  | Order                                 | ADR and labels first, then a dry run         |
-| Q4  | Public repo OK for issue text         | "Its fine" (2026-12-21)                      |
+| #   | Question                      | Answer                                    |
+| --- | ----------------------------- | ----------------------------------------- |
+| Q1  | Tickets to move               | Not started + in progress, skip security  |
+| Q2  | Where specs live              | Active specs as issues, finished as files |
+| Q3  | Order                         | ADR and labels first, then a dry run      |
+| Q4  | Public repo OK for issue text | "Its fine" (2026-12-21)                   |

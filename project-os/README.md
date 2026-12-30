@@ -47,7 +47,7 @@ social-media-management/
 │   ├── ARCHITECTURE_OVERVIEW.md
 │   ├── PROJECT_RULES.md
 │   ├── PROJECT_STATE.md      → read the "Snapshot" section first for a quick lookup
-│   ├── AVAILABLE_TICKETS.md    → legacy rows and the next free T-NNN ID
+│   ├── AVAILABLE_TICKETS.md    → retired (ADR-176); open tickets are GitHub Issues
 │   ├── tickets/              → tickets per release, including finished ones
 │   ├── specs/                → specs for multi-session work
 │   ├── reports/              → spike and investigation reports (e.g. T-148)
@@ -77,7 +77,7 @@ social-media-management/
 | `ARCHITECTURE_OVERVIEW.md` | High-level architecture for the Figma blueprint (not the detailed architecture SoT). |
 | `PROJECT_RULES.md` | Project working rules and principles. |
 | `PROJECT_STATE.md` | Phase, milestone, overall progress, Known Issues, and Blockers. The "Snapshot" section at the top is for a quick lookup without reading it in full. Not the place for task detail. |
-| `AVAILABLE_TICKETS.md` | Legacy rows not yet moved to Issues and the next free T-NNN ID. Open tickets are GitHub Issues (ADR-172); the status homes are in `PROJECT_RULES.md` § Documentation Governance. |
+| `AVAILABLE_TICKETS.md` | Retired (ADR-176); kept because old tickets link to it. Open tickets are GitHub Issues (ADR-172); the status homes are in `PROJECT_RULES.md` § Documentation Governance. |
 | `tickets/` | Tickets per release, including finished ones. |
 | `specs/` | Specs for work that spans more than one session. Their shape is in `specs/README.md`. |
 | `DECISIONS.md` | Compact index of all ADRs (table + links); the full text of each ADR is in `decisions/ADR-XXX-slug.md`. |

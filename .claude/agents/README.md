@@ -41,12 +41,10 @@ fix it, sometimes costing more than the savings.
 
 The AI (Claude Code) delegates through the `Agent` tool with `subagent_type` =
 the file name without `.md` (e.g. `subagent_type: "elon-backend-engineer"`). The user
-does not need to call a subagent directly — just give a task, and the AI
-picks the suitable subagent based on the `description` in each file's
-frontmatter. The user can also force a specific subagent explicitly
-("use Ridwan Architecture Reviewer to check this").
+asks for one by name ("use Ridwan Architecture Reviewer to check this") or asks
+for the named subagents in general.
 
-**Choosing the subagent is the AI's job, not a question for the user.** Do not
+**When King Rezi asks without a name, choosing the subagent is the AI's job.** Do not
 use `AskUserQuestion` to ask "who should do this task" —
 the Domain → Subagent map below is enough to decide on its own.
 Reserve `AskUserQuestion` for scope/product decisions (what to build),
@@ -108,22 +106,13 @@ verify `Artifact` loads there, then continue.
 
 ---
 
-## When evaluation is REQUIRED (not optional)
+## When they run (ADR-176)
 
-This is not just passive reference — `AGENTS.md` ("Required at the start of a session") and
-`.claude/skills/project-os-navigator/SKILL.md` and `project-os/PROJECT_RULES.md` (§ Working Rules for AI Sessions)
-require the AI to stop at this point **before** starting code implementation:
-
-1. Does the task have a **Domain** field (in its ticket file) whose scope is
-   code implementation (not pure discussion/documentation)? → check the
-   mapping table below.
-2. Are there **more than one independent task/subtask** (different domains or files,
-   not touching each other) that can be done at the same time? → run the
-   relevant subagents in parallel (see "Orchestration rules" above)
-   instead of doing them yourself one by one sequentially.
-3. If the task matches one of the subagents and there is no strong reason to
-   do it yourself (e.g. very small scope, 1-2 lines, or pure
-   documentation) → delegate through the `Agent`/`Task` tool.
+The named subagents run only when King Rezi asks for them. The exception is
+Neymar Product Designer, who does all work in the design artifact. For
+everything else, general helpers and the `code-review` skill are the default
+(`project-os/PROJECT_RULES.md` § Skills and subagents). The rest of this
+document applies when a named subagent is used.
 
 ## Domain → Subagent map
 

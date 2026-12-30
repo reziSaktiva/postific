@@ -683,7 +683,7 @@ Lane notes: design confirmed by King Rezi 2026-12-02 (Postific Design Review, "E
 
 | Field | Value |
 | --- | --- |
-| **Status** | 🟡 In progress 2026-12-03: Playwright passed on staging; DB checks, King Rezi's manual pass and the day-2 follower checks open |
+| **Status** | ✅ Closed 2026-12-30; the reason and any follow-up are in issue #368 |
 | **Mode** | HITL (King Rezi's check on staging) |
 | **Verification** | `staging` |
 | **Domain** | analytics, QA |

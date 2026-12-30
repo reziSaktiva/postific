@@ -105,6 +105,8 @@ di branch `feature/t137-smtp-staging-email`, akan masuk PR #189.
 
 ### T-119 · Isi env Google OAuth (KI-015)
 
+> **Tracker:** GitHub issue #425 (ADR-176). Update status there.
+
 | Field | Value |
 | --- | --- |
 | **Status** | 🚫 Blocked |
@@ -1302,6 +1304,8 @@ post TikTok (`list_posts`, `total: 118`); DB kita hanya 100 (14 Mar – 30 Mei
 
 ### T-158 · Project Claude Design lama belum dilepas dan isinya belum diverifikasi terhadap artifact (KI-103, ADR-140)
 
+> **Tracker:** GitHub issue #426 (ADR-176). Update status there.
+
 | Field | Value |
 | --- | --- |
 | **Status** | 🚫 Menunggu King Rezi (langkah manual di akun Claude Design) |
@@ -1483,7 +1487,7 @@ pilihan tema Light/Dark eksplisit pengguna (cookie `theme` sudah benar).
 
 | Field | Value |
 | --- | --- |
-| **Status** | 🟡 In Progress |
+| **Status** | ✅ Closed 2026-12-30; the reason and any follow-up are in issue #347 |
 | **Domain** | publishing, integrasi Outstand (ACL) |
 | **Spec** | tidak ada: investigasi dulu, spec bila perbaikannya multi-sesi |
 | **Docs** | KI-105, ADR-092, T-025.2, `real-outstand-adapter.ts` (`schedulePost`, `createPost`) |
@@ -1775,7 +1779,7 @@ T-195; belum terbukti sampai pesan 400 terbaca (T-195.1 di staging).
 
 | Field | Value |
 | --- | --- |
-| **Status** | 🟡 Perbaikan di `staging`; bukti browser Realtime aktif untuk Queue, Calendar, dan Drafts (3 run hijau, gelombang 9). Mekanisme router Next dibaca sebagian (sebab macetnya belum terbukti) dan Schedule/Publish Now hanya tes unit, jadi belum ✅; Verified (staging) ikut gelombang S-005 |
+| **Status** | ✅ Closed 2026-12-30; the reason and any follow-up are in issue #348 |
 | **Mode** | AFK |
 | **Domain** | publishing, draft editor, realtime |
 | **Spec** | tidak ada (menghalangi penutupan gelombang 0 S-005 lewat T-199.4 dan T-207.2) |
@@ -1863,7 +1867,7 @@ T-195; belum terbukti sampai pesan 400 terbaca (T-195.1 di staging).
 
 | Field | Value |
 | --- | --- |
-| **Status** | 🟡 In Progress (found 2026-11-27 by the Supabase advisor after T-196; T-312.1 and T-312.2 done 2026-11-30, T-312.3 SQL applied to staging by hand 2026-11-30 with King Rezi's approval; open: sign-in, invitation, Realtime, cron and webhook checks) |
+| **Status** | ✅ Closed on staging 2026-12-30: a live check showed the public roles can no longer call these functions, and the cron and webhook paths work. Left: two browser checks (accept an invitation, live updates) in issue #351. Before the first production release, confirm the `app_runtime` role exists there |
 | **Mode** | HITL (which functions the browser needs is a decision for King Rezi), then AFK |
 | **Domain** | database, security |
 | **Spec** | none |

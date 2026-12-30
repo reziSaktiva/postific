@@ -6,7 +6,7 @@ Each fact has one home; `GLOSSARY.md` holds the domain vocabulary; Pocock's `gri
 
 ### Status
 
-**Accepted** (King Rezi approved in chat, 2026-12-21).
+**Accepted — Amended by ADR-176 (2026-12-30)** (King Rezi approved in chat, 2026-12-21).
 
 ### Date
 

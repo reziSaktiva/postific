@@ -16,13 +16,13 @@ Escalate step by step and stop as soon as you can answer. Do not read all of `pr
 **Level 2 — status, progress, "why was X decided"**:
 
 - Read only the **Snapshot** at the top of `project-os/PROJECT_STATE.md`.
-- For what comes next, run `gh issue list -R reziSaktiva/postific` (open tickets are GitHub Issues, ADR-172). Legacy rows and the next free T-NNN ID are in `AVAILABLE_TICKETS.md`; where each ticket status lives: `PROJECT_RULES.md` § Documentation Governance.
+- For what comes next, run `gh issue list -R reziSaktiva/postific` (open tickets are GitHub Issues, ADR-172). Which one to take first and which skill to run: `PROJECT_RULES.md` § Working a ticket (ADR-176). Where each ticket status lives: `PROJECT_RULES.md` § Documentation Governance.
 - For a chosen ticket: `gh issue view <N>`; for a legacy ticket open only its section in the file named by the File column (`tickets/vXX-*.md`, `tickets/known-issues.md`, `tickets/s004-orchestration-language.md`, `tickets/s007-documentation-language.md`).
 - For a named ADR open only `project-os/decisions/ADR-XXX-*.md`; the index is `project-os/DECISIONS.md`.
 
 **Level 3 — real task** (new work, planning a change, bug or inconsistency), in order: `PROJECT_STATE.md` → the ticket (Issue, or legacy section plus its **Docs** / **Read first**) → `PROJECT_RULES.md` → `DECISIONS.md` and the relevant ADR → `PROJECT_OVERVIEW.md`. If the work has no ticket yet, ask King Rezi whether to create one first (ADR-132).
 
-For a domain, also read `GLOSSARY.md` and `product-discovery/0X-*/` (the product Source of Truth, a sibling of `project-os/`). Before code work, check the Domain → Subagent map in `.claude/agents/README.md` (ADR-063).
+For a domain, also read `GLOSSARY.md` and `product-discovery/0X-*/` (the product Source of Truth, a sibling of `project-os/`). The named subagents run only on request (ADR-176).
 
 **Consistency check.** When you read a Static Reference document (README, `PROJECT_OVERVIEW.md`, `PROJECT_RULES.md`, `SKILL.md`, a baseline) and it holds status (✅ 🟡 ⏳), progress (%) or the active phase, state it as an inconsistency before continuing. Never fix it silently. `bun run docs:check` catches the mechanical cases.
 
@@ -32,7 +32,7 @@ For a domain, also read `GLOSSARY.md` and `product-discovery/0X-*/` (the product
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Discussion / Q&A**                | Stay aligned with the baselines; name a conflicting ADR; stay inside the active phase (`Active Conversation Mode` in `PROJECT_STATE.md`); record an important insight in `CONVERSATIONS.md`.                       |
 | **Brainstorming**                   | Explore freely, mark "speculative" versus "aligned with baseline", evaluate afterwards, record worthwhile ideas in `BRAINSTORM.md`.                                                                                |
-| **New work / document creation**    | Fit the task to the active phase and mode; make sure the ticket exists; read the baseline first; copy an existing document's format; at the end close the issue through the PR (`Closes #N`) and update `PROJECT_STATE.md` only if phase, milestone, Known Issues or focus changed. Steps to follow: `PROJECT_RULES.md` § Working a ticket; finished-ticket and verification rules are in the same section group. |
+| **New work / document creation**    | Fit the task to the active phase and mode; make sure the ticket exists; read the baseline first; copy an existing document's format; after the merge to `staging` close the issue by hand (ADR-176) and update `PROJECT_STATE.md` only if phase, milestone, Known Issues or focus changed. Steps to follow: `PROJECT_RULES.md` § Working a ticket; finished-ticket and verification rules are in the same section group. |
 | **Planning a change / decision**    | Identify the impact on documents. A baseline, architecture, stack, scope or domain change needs a new ADR first (`PROJECT_RULES.md` § Decisions and ADRs), then the affected documents and the `PROJECT_STATE.md` Snapshot. |
 | **Bug / document inconsistency**    | Find which documents conflict, pick the Source of Truth (usually the earlier baseline or the one covered by an ADR), fix the other, and write an ADR if a decision was undocumented.                                |
 | **A decision is not in the baseline** | Use the `grilling` skill: ask in rounds and recommend an answer for each question.                                                                                                                              |
@@ -60,7 +60,6 @@ For a domain, also read `GLOSSARY.md` and `product-discovery/0X-*/` (the product
 | Domain vocabulary                           | `GLOSSARY.md`                                                     |
 | Phase, milestone, Known Issues              | `project-os/PROJECT_STATE.md` (Snapshot first)                    |
 | Open tickets and active specs               | GitHub Issues (ADR-172)                                           |
-| Legacy rows, next free `T-NNN`              | `project-os/AVAILABLE_TICKETS.md`                                 |
 | Finished tickets and specs                  | `project-os/tickets/`, `project-os/specs/`                        |
 | Decisions                                   | `project-os/DECISIONS.md` (index) + `project-os/decisions/`       |
 | Process and working rules                   | `project-os/PROJECT_RULES.md`                                     |

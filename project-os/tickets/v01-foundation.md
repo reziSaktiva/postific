@@ -1009,7 +1009,7 @@ Tindak lanjut T-247.5: tiket di luar daftar yang disetujui King Rezi (2026-11-12
 
 > **Tracker:** GitHub issue #359 (ADR-172). Update status there; this section is frozen until the ticket closes.
 
-`🟡 In progress` · **Mode** AFK · **Verification** staging · **Domain** deploy, project-os · **ADR** — · **Spec** — · **Depends** —
+`✅ Closed 2026-12-30; the reason and any follow-up are in issue #359` · **Mode** AFK · **Verification** staging · **Domain** deploy, project-os · **ADR** — · **Spec** — · **Depends** —
 **Read first:** `railway.json` · `railway.cron.json` · `railway.cron.analytics.json` · `product-discovery/06-engineering/cicd-pipeline.md` (CI-D04, Railway CD) · Railway docs "Configure watch paths"
 
 A push to `staging` or `main` that only touches documentation (`project-os/`, `product-discovery/`, `context/`, `.claude/`, `*.md`) still builds and deploys the web service and both cron services on Railway. That wastes build minutes and restarts staging for no runtime change. Goal: Railway skips the deployment when no changed file can affect the running app. Railway does this with watch paths (`build.watchPatterns` in the config-as-code file): a commit whose changed files match none of the patterns creates no deployment.
