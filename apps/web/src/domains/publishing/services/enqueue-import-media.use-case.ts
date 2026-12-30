@@ -6,8 +6,12 @@ import {
   IMPORT_MEDIA_JOB_TYPE,
 } from "./import-media-job-handler";
 
-/** Batas target yang diantrikan per pemanggilan, agar import pertama (1000 posting) tidak membanjiri `background_jobs` sekaligus; sisanya terambil pada pemanggilan berikutnya. */
-const MAX_TARGETS_PER_ENQUEUE = 200;
+/**
+ * Batas target per pemanggilan: sama dengan batas satu import (1000 posting).
+ * Lebih kecil dari itu berarti sisanya menunggu import harian berikutnya, dan
+ * link pratinjau Facebook (berumur di bawah sehari) sudah mati saat gilirannya tiba (#421).
+ */
+const MAX_TARGETS_PER_ENQUEUE = 1000;
 
 export interface BackfillAccount {
   workspaceId: WorkspaceId;
@@ -74,7 +78,7 @@ export class EnqueueImportMediaUseCase {
     for (let i = 0; i < targetIds.length; i += IMPORT_MEDIA_BATCH_SIZE) {
       batches.push(targetIds.slice(i, i + IMPORT_MEDIA_BATCH_SIZE));
     }
-    // Paralel (bukan satu per satu): puluhan insert berurutan memperpanjang
+    // Paralel (bukan satu per satu): sampai 200 insert berurutan memperpanjang
     // jalur import saat DB lambat.
     await Promise.all(
       batches.map((batch) =>
