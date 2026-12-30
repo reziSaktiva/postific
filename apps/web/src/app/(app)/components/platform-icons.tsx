@@ -8,13 +8,34 @@ import {
   FaXTwitter,
   FaYoutube,
 } from "react-icons/fa6";
-import type { IconType } from "react-icons";
+import type { IconBaseProps, IconType } from "react-icons";
 
 import { SocialPlatform } from "@postific/shared";
+
+import { cn } from "@/lib/utils";
 
 import { withOfficialLogo } from "./platform-logos";
 
 const BRAND_DIR = "/brand/platforms";
+
+/**
+ * Glyph that is black in light mode and white in dark mode (issue #418). The
+ * caller's `color` is ignored, like on the official logos: most callers pass the
+ * light brand colour as an inline style, which left these logos black on black.
+ */
+function withBlackWhiteGlyph(Glyph: IconType): IconType {
+  function BlackWhiteGlyph(props: IconBaseProps) {
+    return (
+      <Glyph
+        {...props}
+        color={undefined}
+        className={cn("text-black dark:text-white", props.className)}
+      />
+    );
+  }
+  BlackWhiteGlyph.displayName = "BlackWhiteGlyph";
+  return BlackWhiteGlyph;
+}
 
 /**
  * Mapping platform -> ikon brand (react-icons/fa6) + warna brand asli.
@@ -53,7 +74,7 @@ export const PLATFORM_ICON: Record<
     label: "Facebook",
   },
   [SocialPlatform.Twitter]: {
-    Icon: FaXTwitter,
+    Icon: withBlackWhiteGlyph(FaXTwitter),
     color: "#000000",
     colorDark: "#FFFFFF",
     label: "X (Twitter)",
@@ -68,7 +89,7 @@ export const PLATFORM_ICON: Record<
     label: "LinkedIn",
   },
   [SocialPlatform.TikTok]: {
-    Icon: FaTiktok,
+    Icon: withBlackWhiteGlyph(FaTiktok),
     color: "#000000",
     colorDark: "#FFFFFF",
     label: "TikTok",
