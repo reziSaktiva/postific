@@ -134,6 +134,11 @@ describe.each([
       "listConnectedAccounts",
     ).mockResolvedValue([account(platform)] as never);
     stubStoredMedia();
+    // #434 reads the stored status; these posts are not scheduled.
+    vi.spyOn(
+      PublishNowUseCase.prototype,
+      "releaseSchedule",
+    ).mockResolvedValue();
   });
 
   const paths = [

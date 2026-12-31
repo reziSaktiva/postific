@@ -519,7 +519,12 @@ export interface IPublishingRepository {
   findPostStatusById(
     input: { workspaceId: WorkspaceId; postId: PostId },
     userId: UserId,
-  ): Promise<{ status: ContentStatus } | null>;
+  ): Promise<{
+    status: ContentStatus;
+    /** Read by Publish Now to drop a schedule first (#434). */
+    scheduledAt?: Date | null;
+    outstandPostId?: string | null;
+  } | null>;
 
   /**
    * Returns null when no matching draft exists in this workspace. `userId`

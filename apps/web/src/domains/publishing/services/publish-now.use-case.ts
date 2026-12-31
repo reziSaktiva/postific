@@ -1,3 +1,4 @@
+import { ContentStatus } from "@postific/shared";
 import type {
   MemberRole,
   PostId,
@@ -23,6 +24,13 @@ import {
   resolveOutstandPostMedia,
   type PostMediaLookupPort,
 } from "./resolve-outstand-post-media";
+
+function assertTargetsAllowed(targets: SchedulePostsTargetInput[]): void {
+  for (const target of targets) {
+    assertContentFormatAllowed(target.platform, target.contentFormat);
+  }
+  assertPinterestBoardConstraints(targets);
+}
 
 /**
  * Use-case terpisah dari `PublishingService`, mengikuti pola
@@ -110,6 +118,60 @@ export class PublishNowUseCase {
     private readonly mediaLookup?: PostMediaLookupPort,
   ) {}
 
+  /**
+   * #434 — Publish Now on a `Scheduled` post drops the schedule first; other
+   * statuses are left alone. Call it before saving the editor content, then
+   * `execute`. Outstand is cancelled before the database, so a failed cancel
+   * keeps the schedule and the post can't go out twice.
+   */
+  async releaseSchedule(input: {
+    workspaceId: WorkspaceId;
+    postId: PostId;
+    targets: SchedulePostsTargetInput[];
+    actorRole: MemberRole;
+    actingUserId: UserId;
+  }): Promise<void> {
+    assertActorCanPublishNow(input.actorRole);
+
+    const ids = { workspaceId: input.workspaceId, postId: input.postId };
+    const post = await this.repository.findPostStatusById(
+      ids,
+      input.actingUserId,
+    );
+    if (post?.status !== ContentStatus.Scheduled) {
+      return;
+    }
+    // Outstand may already be sending it: publishing now could post it twice.
+    if (post.scheduledAt && post.scheduledAt.getTime() <= Date.now()) {
+      throw new ConflictError(
+        "This post's scheduled time has passed, so it may already be going out. Check it again in a few minutes.",
+      );
+    }
+    // Before anything changes: `execute` would reject these after the schedule
+    // is gone.
+    assertTargetsAllowed(input.targets);
+
+    if (post.outstandPostId) {
+      try {
+        await this.outstandAdapter.cancelScheduledPost(post.outstandPostId);
+      } catch (error) {
+        console.error(
+          `[PublishNowUseCase] cancelScheduledPost failed (postId=${input.postId}, outstandPostId=${post.outstandPostId}):`,
+          error,
+        );
+        throw new ConflictError(
+          "The scheduled post couldn't be canceled, so nothing was published. The schedule is unchanged. Try again.",
+        );
+      }
+    }
+
+    if (!(await this.repository.cancelSchedule(ids, input.actingUserId))) {
+      throw new ConflictError(
+        "The post changed while it was being published. Check it and try again.",
+      );
+    }
+  }
+
   async execute(input: {
     workspaceId: WorkspaceId;
     postId: PostId;
@@ -132,10 +194,7 @@ export class PublishNowUseCase {
       input.actingUserId,
     );
 
-    for (const target of input.targets) {
-      assertContentFormatAllowed(target.platform, target.contentFormat);
-    }
-    assertPinterestBoardConstraints(input.targets);
+    assertTargetsAllowed(input.targets);
 
     const record = await this.repository.publishNow(
       {
