@@ -161,7 +161,7 @@ King Rezi accepted differences D1 to D12 as shipped behaviour on 2026-11-17. On 
 
 1. **New Post presets (T-287, T-291, T-323).** A Calendar day fills the date, a Queue suggestion fills the account, date and time, and "Duplicate post" fills the account and caption. A preset skips the Resume dialog, except one with a caption when an unsaved post exists.
 2. **Channel chips (T-202).** Clicking a chip opens that account's settings block and preview. A newly added account becomes the active one.
-3. **Confirmation Summary on narrow screens.** The Preview panel is not shown there. ADR-155 addendum B.5 ("the Preview stays visible") holds on wide screens only. D1 to D12 did not check this.
+3. **Confirmation Summary on narrow screens.** The Preview panel is not shown there, and on wide screens it shows only if it was on. ADR-155 addendum B.5 ("the Preview stays visible") holds under those conditions only. D1 to D12 did not check this.
 
 ### Comparison with the wave 11 list of 15 differences
 
