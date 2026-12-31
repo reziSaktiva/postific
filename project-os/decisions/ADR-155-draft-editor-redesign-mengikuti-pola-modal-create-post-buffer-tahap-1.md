@@ -136,7 +136,7 @@ ADR-054, ADR-065, ADR-107, ADR-121, ADR-140, ADR-149, ADR-153, ADR-154, `specs/S
 
 ## Addendum 2026-12-31: the UX baselines describe the shipped Draft Editor (T-281)
 
-**Status: Proposed. Waits for King Rezi's approval of the text (#355).**
+**Status: Accepted by King Rezi, 2026-12-31 (#355).**
 
 King Rezi accepted differences D1 to D12 as shipped behaviour on 2026-11-17. On 2026-12-31, after the code had moved on, King Rezi decided that the baselines describe the code as it is now, and that this addendum records what changed since D1 to D12. Checked by reading the code on 2026-12-31, not in a browser. The delta report is in `../tickets/v02-publishing-mvp.md`, section "T-207.7 delta report". Code paths are under `apps/web/src/app/(app)/components/draft-editor/` unless noted.
 
