@@ -372,11 +372,11 @@ export const publishingRepository: IPublishingRepository = {
           workspaceId,
           deletedAt: null,
         },
-        select: { status: true },
+        select: { status: true, scheduledAt: true, outstandPostId: true },
       }),
     );
 
-    return post ? { status: post.status as ContentStatus } : null;
+    return post ? { ...post, status: post.status as ContentStatus } : null;
   },
 
   async updateDraftCaption(

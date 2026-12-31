@@ -895,6 +895,24 @@ export async function publishNowAction(
     // T-200: Reel wajib tepat satu video (jenis media, bukan hanya jumlah).
     assertReelMediaRule(targets, media);
 
+    const publishNow = new PublishNowUseCase(
+      publishingRepository,
+      getOutstandAdapter(),
+      backgroundJobScheduler,
+      createPostMediaLookup(),
+    );
+    // #434: a scheduled post can't be saved or published until its schedule is
+    // dropped.
+    if (input.postId) {
+      await publishNow.releaseSchedule({
+        workspaceId,
+        postId: asPostId(input.postId),
+        targets,
+        actorRole: role,
+        actingUserId,
+      });
+    }
+
     const post = input.postId
       ? await publishingService.updateDraft(
           {
@@ -912,12 +930,7 @@ export async function publishNowAction(
           mediaIds,
         });
 
-    const published = await new PublishNowUseCase(
-      publishingRepository,
-      getOutstandAdapter(),
-      backgroundJobScheduler,
-      createPostMediaLookup(),
-    ).execute({
+    const published = await publishNow.execute({
       workspaceId,
       postId: post.id,
       targets,
