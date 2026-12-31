@@ -133,3 +133,36 @@ Dokumen baseline `product-discovery/04-ux/` (KSP-05, KSP-D02, NP-D11, dan yang t
 ### Referensi addendum
 
 ADR-054, ADR-065, ADR-107, ADR-121, ADR-140, ADR-149, ADR-153, ADR-154, `specs/S-005.md`, `tickets/v02-publishing-mvp.md` (T-199 sampai T-207).
+
+## Addendum 2026-12-31: the UX baselines describe the shipped Draft Editor (T-281)
+
+**Status: Accepted by King Rezi, 2026-12-31 (#355).**
+
+King Rezi accepted differences D1 to D12 as shipped behaviour on 2026-11-17. On 2026-12-31, after the code had moved on, King Rezi decided that the baselines describe the code as it is now, and that this addendum records what changed since D1 to D12. Checked by reading the code on 2026-12-31, not in a browser. The delta report is in `../tickets/v02-publishing-mvp.md`, section "T-207.7 delta report". Code paths are under `apps/web/src/app/(app)/components/draft-editor/` unless noted.
+
+### D1 to D12
+
+| ID  | Shipped behaviour                                                                                                                                                                  | Source                                                                                    | On 2026-12-31                                                                 |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| D1  | The narrow layout applies at 767px and below.                                                                                                                                      | `dialog-layout.ts`                                                                        | Unchanged                                                                     |
+| D2  | With no schedule the button reads "Set schedule"; with a date and no time, "<date> · choose a time". Schedule needs a valid date and time; Publish Now does not.                   | `schedule-label.ts`, `action-readiness.ts`                                                | English labels (ADR-171)                                                      |
+| D3  | The zone label is the user's zone: WIB, WITA, WIT for Indonesian zones, otherwise the zone's short name or a UTC offset.                                                           | `schedule-label.ts`, ADR-146                                                              | Unchanged (non-Indonesian zones can show a short name such as EST)            |
+| D4  | A time in the past is rejected, as is one beyond 30 days. The limit message shows an English month and the IANA zone name (T-213.3).                                               | `apps/web/src/domains/publishing/schedule-time-constraints.ts`                            | Unchanged                                                                     |
+| D5  | Only the caption of an unsaved New Post is kept. Escape and outside click do not close the modal.                                                                                  | `Modal.tsx`, `Context.tsx`                                                                | Unchanged                                                                     |
+| D6  | The "Last used (n)" and "All (n)" shortcuts show only while nothing is selected. "Select all (n)" counts connected accounts only.                                                  | `ChannelRow.tsx`, `account-selection.ts`                                                  | English labels                                                                |
+| D7  | Footer left: "N accounts · M warnings" (hidden on narrow screens). Right: Set schedule, Save as Draft, Publish Now, Schedule.                                                      | `EditorFooter.tsx`, `footer-actions.ts`                                                   | English labels; "Submit for Review" sits on the left (T-296)                  |
+| D8  | The status chip and the Preview and Fullscreen toggles are hidden on the Confirmation Summary.                                                                                     | `EditorHeader.tsx`, `dialog-layout.ts`                                                    | Unchanged                                                                     |
+| D9  | Scheduled opens as Edit Draft with an empty schedule picker. Published, Failed and Imported never open in the editor, and it has no Unschedule, Retry or view-on-platform control. | `footer-actions.ts`, `apps/web/src/domains/publishing/readonly-terminal-status.ts`, T-091 | Cancel Schedule is now on Calendar, Queue and Board (ADR-165), not Queue only |
+| D10 | Standard card: `min(1120px, 94vw)` wide, `min(100dvh - 40px, 820px)` high.                                                                                                         | `Modal.tsx`                                                                               | Unchanged                                                                     |
+| D11 | Reel is disabled when media exists and is not exactly one video.                                                                                                                   | `network-validation.ts`, T-200, ADR-154                                                   | Unchanged                                                                     |
+| D12 | The Resume dialog is skipped when New Post opens with a pre-selected account.                                                                                                      | `Context.tsx`, ADR-058 addendum point 9                                                   | Widened, see below                                                            |
+
+### Changed since D1 to D12
+
+1. **New Post presets (T-287, T-291, T-323).** A Calendar day fills the date, a Queue suggestion fills the account, date and time, and "Duplicate post" fills the account and caption. A preset skips the Resume dialog, except one with a caption when an unsaved post exists.
+2. **Channel chips (T-202).** Clicking a chip opens that account's settings block and preview. A newly added account becomes the active one.
+3. **Confirmation Summary on narrow screens.** The Preview panel is not shown there, and on wide screens it shows only if it was on. ADR-155 addendum B.5 ("the Preview stays visible") holds under those conditions only. D1 to D12 did not check this.
+
+### Comparison with the wave 11 list of 15 differences
+
+The repo does not itemise all 15. Every difference it does name is covered: the narrow breakpoint (D1), the Scheduled, Published and Failed rows (D9), the hidden status chip and toggles (D8), the footer order (D7), and items 3 (D2), 4 (D3), 5 (D4), 10 and 11 (D5), 12 (D6), 14 (D7) and 15 (D10). D11 and D12 are also in the baseline now. The other numbers of the 15 cannot be traced to a text in the repo. From the wave 8 audit in the same ticket, the footer limit message format is added to D4; the Fullscreen sidebar point was found to be no difference.
