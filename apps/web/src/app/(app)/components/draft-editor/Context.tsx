@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -78,6 +79,7 @@ interface DraftEditorContextValue {
   discardAndStartNew: () => void;
   close: () => void;
   persistUnsavedNewPost: (caption: string) => void;
+  /** Does nothing in a session that skipped the Resume check (#433). */
   clearUnsavedNewPost: () => void;
 }
 
@@ -117,13 +119,18 @@ export function DraftEditorProvider({
   children: React.ReactNode;
 }) {
   const [state, setState] = useState<DraftEditorState>({ mode: "closed" });
+  // True while the open new post skipped the Resume check with a post still
+  // stored: the user never chose to drop it, so this session must not (#433).
+  const keepStoredRef = useRef(false);
 
   const openNewPost = useCallback(
     (arg?: string | NewPostPreset) => {
       // Entry point berbeda konteks (terikat akun tertentu, atau tanggal/
       // waktu dari Calendar/Queue) — skip resume-check sepenuhnya, ADR-058
       // addendum poin 9, T-287.
+      keepStoredRef.current = false;
       if (typeof arg === "string" && arg) {
+        keepStoredRef.current = readUnsavedNewPost(workspaceId) !== null;
         setState({ mode: "create", preSelectedAccountId: arg });
         return;
       }
@@ -132,9 +139,11 @@ export function DraftEditorProvider({
         if (connectedAccountId || caption || date || time) {
           // A preset with a caption (Duplicate post) would replace the stored
           // unsaved post on the next autosave, so ask first (resume or discard).
-          const unsaved = caption ? readUnsavedNewPost(workspaceId) : null;
+          const unsaved = readUnsavedNewPost(workspaceId);
+          // Asking hands the choice to the user, so nothing is held back then.
+          keepStoredRef.current = !caption && unsaved !== null;
           setState(
-            unsaved
+            caption && unsaved
               ? { mode: "resume-check", unsaved, pending: arg }
               : createStateFromPreset(arg),
           );
@@ -186,6 +195,9 @@ export function DraftEditorProvider({
   );
 
   const clearUnsavedNewPost = useCallback(() => {
+    if (keepStoredRef.current) {
+      return;
+    }
     window.localStorage.removeItem(storageKey(workspaceId));
   }, [workspaceId]);
 
