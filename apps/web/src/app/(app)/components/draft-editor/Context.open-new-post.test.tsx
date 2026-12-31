@@ -6,7 +6,13 @@
  * not asserted. Only the Server Actions are mocked.
  */
 import { SocialPlatform } from "@postific/shared";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -35,9 +41,12 @@ vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 vi.mock("@/domains/publishing", async () => {
   const matrix = await import("@/domains/publishing/content-format-matrix");
   const story = await import("@/domains/publishing/story-caption-constraints");
+  const search =
+    await import("@/domains/publishing/services/parse-publish-view-state");
   return {
     maxMediaCountForFormats: matrix.maxMediaCountForFormats,
     isCaptionRequiredForFormats: story.isCaptionRequiredForFormats,
+    buildPublishSearch: search.buildPublishSearch,
   };
 });
 
@@ -192,5 +201,77 @@ describe("openNewPost with a caption (Duplicate post, T-323)", () => {
       expect((caption as HTMLTextAreaElement).value).toBe("Duplicated");
       expect(window.localStorage.getItem(key)).toBeNull();
     });
+  });
+});
+
+// A preset session skips the Resume dialog, so the user never chose to drop the
+// stored post: it must survive that session (#433).
+describe("openNewPost with a preset and an unsaved post already stored", () => {
+  const key = "sm_draft_editor_new_post_unsaved_v1:ws-1";
+  const stored = () => window.localStorage.getItem(key) ?? "";
+
+  beforeEach(() => {
+    window.localStorage.setItem(
+      key,
+      JSON.stringify({ caption: "Half-written post", savedAt: Date.now() }),
+    );
+  });
+
+  async function open(preset: Parameters<typeof renderApp>[0]) {
+    const user = userEvent.setup();
+    renderApp(preset);
+    await user.click(screen.getByRole("button", { name: "Open editor" }));
+    const caption = await screen.findByRole("textbox", { name: "Caption" });
+    const close = () =>
+      user.click(screen.getByRole("button", { name: "Close" }));
+    return { user, caption, close };
+  }
+
+  it.each([
+    ["a channel +", "acc-1"],
+    ["a Calendar day", { date: "2027-01-15" }],
+    [
+      "a Queue suggestion",
+      { connectedAccountId: "acc-1", date: "2027-01-15", time: "09:00" },
+    ],
+  ])("keeps it when %s is closed without typing", async (_entry, preset) => {
+    const { close } = await open(preset);
+
+    await close();
+
+    expect(stored()).toContain("Half-written post");
+  });
+
+  it("keeps it when the new post is saved as a draft", async () => {
+    actionMocks.saveDraftAction.mockResolvedValue({ postId: "post-1" });
+    const { user, caption } = await open("acc-1");
+
+    await user.type(caption, "Another post");
+    await user.click(screen.getByRole("button", { name: "Save as Draft" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(actionMocks.saveDraftAction).toHaveBeenCalledTimes(1);
+    expect(stored()).toContain("Half-written post");
+  });
+
+  it("replaces it with a newly typed caption on close", async () => {
+    const { user, caption, close } = await open("acc-1");
+
+    await user.type(caption, "Newer text");
+    await close();
+
+    expect(stored()).toContain("Newer text");
+  });
+
+  it("still deletes it when a resumed post is emptied and closed", async () => {
+    const user = userEvent.setup();
+    renderApp(undefined);
+    await user.click(screen.getByRole("button", { name: "Open editor" }));
+    await user.click(await screen.findByRole("button", { name: "Resume" }));
+
+    await user.clear(await screen.findByRole("textbox", { name: "Caption" }));
+    await user.click(screen.getByRole("button", { name: "Close" }));
+
+    expect(window.localStorage.getItem(key)).toBeNull();
   });
 });
